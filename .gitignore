@@ -7,6 +7,8 @@ dist/
 # Build viejo y respaldos (el respaldo oficial es git: usar tags)
 build/
 *.zip
-*BACKUP*
-*backup*
-*-extract/
+/BACKUP_*/
+/backup-src/
+/src_backup_*/
+*_BACKUP_*
+/*-extract/
