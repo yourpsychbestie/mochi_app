@@ -3,3 +3,10 @@ dist/
 
 # Local Netlify folder
 .netlify
+
+# Build viejo y respaldos (el respaldo oficial es git: usar tags)
+build/
+*.zip
+*BACKUP*
+*backup*
+*-extract/
