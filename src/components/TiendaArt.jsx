@@ -1,8 +1,7 @@
 import { useId } from 'react';
 
-// Tienda: catálogo, dibujos y ropa puesta en los pandas.
-// Cada dibujo vive en una caja de 100×100 con la base apoyada en y≈94, así el mismo
-// dibujo sirve de ícono en la tienda y de objeto colocado en el jardín.
+// Ropa de los pandas: íconos de la tienda, catálogo y cómo se ve puesta.
+// Cada ícono vive en una caja de 100×100.
 
 const INK = "#3d2b1f";
 const GRAY = "#6c6c76";
@@ -38,441 +37,29 @@ function Flor({ x, y, r = 6, fill = G.pink, center = G.gold, s = 1.8 }) {
   );
 }
 
-function Tallo({ d, w = 3.5, fill = "#6cbf68" }) {
-  return <g><path d={d} {...ln(w + 3)} /><path d={d} {...ln(w, fill)} /></g>;
-}
-
-function Maceta({ fill, top = 66, w = 40, h = 28, rim = 8 }) {
-  const x = 50 - w / 2;
+// Ícono de traje: la prenda sola, con su diseño recortado a la silueta
+const CAMISA = "M30 24 L42 19 C44 26 56 26 58 19 L70 24 L86 40 L76 50 L70 44 L70 82 L30 82 L30 44 L24 50 L14 40Z";
+function Camisa({ fill, puno, children, detras = null, encima = null, s = SW }) {
+  const clip = useId().replace(/:/g, "");
   return (
     <g>
-      <path d={`M${x + 3} ${top + rim} L${x + w - 3} ${top + rim} L${x + w - 8} ${top + h} L${x + 8} ${top + h}Z`} {...o(fill)} />
-      <rect x={x - 2} y={top} width={w + 4} height={rim} rx="3" {...o(fill)} />
+      {detras}
+      <defs><clipPath id={clip}><path d={CAMISA} /></clipPath></defs>
+      <path d={CAMISA} fill={fill} />
+      <g clipPath={`url(#${clip})`}>
+        {children}
+        <path d="M86 40 L76 50 L72 46 L82 36Z M14 40 L24 50 L28 46 L18 36Z" {...o(puno, s * 0.7)} />
+      </g>
+      <path d={CAMISA} {...o("none", s)} />
+      {encima}
     </g>
   );
-}
-
-function Carita({ x, y, k = 1, dormida = false }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${k})`}>
-      {dormida
-        ? <><path d="M-10 -1 Q-7 2 -4 -1" {...ln(2)} /><path d="M4 -1 Q7 2 10 -1" {...ln(2)} /></>
-        : <><circle cx="-7" cy="-1" r="2" fill={INK} /><circle cx="7" cy="-1" r="2" fill={INK} /></>}
-      <path d="M-3 3 Q-1.5 5 0 3 Q1.5 5 3 3" {...ln(1.6)} />
-      <ellipse cx="-12" cy="4" rx="3.5" ry="2" fill="#f4a9b8" opacity="0.8" />
-      <ellipse cx="12" cy="4" rx="3.5" ry="2" fill="#f4a9b8" opacity="0.8" />
-    </g>
-  );
-}
-
-const NUBE = "M22 72 C9 72 8 55 20 52 C18 38 34 31 43 39 C47 27 67 25 71 39 C83 35 93 47 87 57 C95 61 91 73 80 72 Z";
-const COPA = "M26 66 C12 66 10 46 22 42 C20 26 36 16 50 22 C62 12 82 20 80 36 C92 40 92 62 76 66 Z";
-const destello = (x, y, r) => `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z`;
-
-function Tronco() {
-  return <path d="M43 94 C45 84 45 70 44 58 L56 58 C55 70 55 84 57 94Z" {...o(G.trunk)} />;
-}
-function Marquitas({ pts }) {
-  return <g>{pts.map(([x, y], i) => <path key={i} d={`M${x - 4} ${y} Q${x} ${y - 4} ${x + 4} ${y}`} {...ln(2)} opacity="0.7" />)}</g>;
-}
-function Brillo({ x, y, rx = 7, ry = 4 }) {
-  return <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#fff" opacity="0.45" transform={`rotate(-30 ${x} ${y})`} />;
 }
 
 // ═══════════════════════════════════════════════
-// DIBUJOS (caja 100×100). Cada uno recibe el grosor de línea para poder escalarse.
+// ÍCONOS (caja 100×100). Cada uno recibe el grosor de línea para poder escalarse.
 // ═══════════════════════════════════════════════
 export const ART = {
-  // ── Bambú
-  bambu_tallo: () => (
-    <g>
-      <Leaf x={56} y={22} len={24} rot={-28} />
-      <Leaf x={56} y={30} len={18} rot={12} />
-      <Leaf x={45} y={66} len={18} rot={205} />
-      <rect x="44" y="8" width="12" height="86" rx="6" {...o(G.bamboo)} />
-      {[30, 52, 74].map(y => <path key={y} d={`M44 ${y} L56 ${y}`} {...ln(2.4)} />)}
-      <path d="M48 13 L48 25" {...ln(2.2, "#fff")} opacity="0.7" />
-    </g>
-  ),
-  bambu_trio: () => (
-    <g>
-      <ellipse cx="50" cy="88" rx="42" ry="8" {...o(G.bamboo)} />
-      <Leaf x={33} y={32} len={18} rot={-150} />
-      <Leaf x={77} y={30} len={18} rot={-25} />
-      <Leaf x={55} y={20} len={16} rot={-40} />
-      {[[22, 30, 10], [44, 12, 11], [67, 24, 10]].map(([x, y, w]) => (
-        <g key={x}>
-          <rect x={x} y={y} width={w} height={88 - y} rx={w / 2} {...o(G.bamboo)} />
-          {[y + 20, y + 40].filter(n => n < 82).map(n => <path key={n} d={`M${x} ${n} L${x + w} ${n}`} {...ln(2.2)} />)}
-          <path d={`M${x + 3.5} ${y + 5} L${x + 3.5} ${y + 15}`} {...ln(2, "#fff")} opacity="0.7" />
-        </g>
-      ))}
-    </g>
-  ),
-  bambu_brote: () => (
-    <g>
-      <ellipse cx="50" cy="88" rx="30" ry="7" {...o("#b07f52")} />
-      <Leaf x={50} y={14} len={11} w={4} rot={-62} />
-      <path d="M50 12 C60 28 70 56 68 86 L32 86 C30 56 40 28 50 12Z" {...o("#cfe39a")} />
-      <path d="M50 14 C48 42 44 64 38 86" {...ln(2)} opacity="0.7" />
-      <path d="M53 34 C57 54 60 70 61 86" {...ln(2)} opacity="0.7" />
-      <path d="M44 34 C42 44 40 54 40 62" {...ln(2.2, "#fff")} opacity="0.6" />
-    </g>
-  ),
-  bambu_ramita: () => (
-    <g>
-      <Leaf x={66} y={26} len={20} rot={-10} />
-      <Leaf x={62} y={34} len={20} rot={160} />
-      <Leaf x={50} y={54} len={20} rot={20} />
-      <Leaf x={45} y={60} len={18} rot={190} />
-      <Leaf x={72} y={16} len={14} rot={-60} />
-      <path d="M28 90 L76 12" {...ln(9)} />
-      <path d="M28 90 L76 12" {...ln(4.5, G.bamboo)} />
-      {[[40, 70], [53, 49], [65, 30]].map(([x, y]) => <path key={x} d={`M${x - 4} ${y - 2.5} L${x + 4} ${y + 2.5}`} {...ln(2)} />)}
-    </g>
-  ),
-  bambu_maceta: () => (
-    <g>
-      <Leaf x={47} y={24} len={16} rot={-160} />
-      <Leaf x={62} y={34} len={16} rot={-20} />
-      <rect x="37" y="16" width="10" height="54" rx="5" {...o(G.bamboo)} />
-      <rect x="53" y="28" width="10" height="42" rx="5" {...o(G.bamboo)} />
-      <path d="M37 40 L47 40 M53 50 L63 50" {...ln(2.2)} />
-      <Maceta fill="#a9d0ec" top={64} w={48} h={30} rim={9} />
-    </g>
-  ),
-  bambu_snack: () => (
-    <g>
-      <Leaf x={28} y={46} len={16} rot={-150} />
-      <Leaf x={30} y={44} len={14} rot={-110} />
-      <rect x="12" y="64" width="64" height="18" rx="9" {...o(G.bamboo)} />
-      <ellipse cx="76" cy="73" rx="5" ry="9" {...o(G.bambooL)} />
-      <rect x="24" y="46" width="58" height="18" rx="9" {...o(G.bamboo)} />
-      <ellipse cx="82" cy="55" rx="5" ry="9" {...o(G.bambooL)} />
-      <path d="M30 64 L30 82 M60 46 L60 64" {...ln(2)} />
-      <rect x="44" y="44" width="9" height="40" rx="2" {...o(G.pink, 2.4)} />
-      <path d="M48 44 C38 30 32 40 46 44 M49 44 C60 30 66 40 51 44" {...o(G.pink, 2.4)} />
-      <circle cx="48.5" cy="44" r="3.5" {...o(G.pink, 2.2)} />
-    </g>
-  ),
-
-  // ── Árboles
-  arbol_redondo: () => (
-    <g><Tronco /><path d={COPA} {...o(G.leaf)} /><Brillo x={33} y={34} /><Marquitas pts={[[40, 48], [62, 40], [56, 56], [72, 52]]} /></g>
-  ),
-  arbol_pino: () => (
-    <g>
-      <rect x="44" y="80" width="12" height="14" rx="2" {...o(G.trunk)} />
-      <path d="M50 34 L82 82 L18 82Z" {...o("#5fae68")} />
-      <path d="M50 20 L74 58 L26 58Z" {...o("#6dbf72")} />
-      <path d="M50 6 L67 38 L33 38Z" {...o("#7ccc7c")} />
-      <path d="M46 16 L40 30" {...ln(2.4, "#fff")} opacity="0.55" />
-    </g>
-  ),
-  arbol_cerezo: () => (
-    <g>
-      <Tronco /><path d={COPA} {...o("#f8c8da")} />
-      {[[34, 40], [52, 30], [66, 44], [44, 54], [74, 30], [26, 54]].map(([x, y], i) => <Flor key={i} x={x} y={y} r={4.2} fill={i % 2 ? "#fff" : "#f49cb6"} center="#f8d860" s={1.3} />)}
-      {[[30, 80], [70, 86], [64, 74]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="2.5" ry="1.6" fill="#f49cb6" stroke={INK} strokeWidth="1" transform={`rotate(${i * 40} ${x} ${y})`} />)}
-    </g>
-  ),
-  arbol_manzano: () => (
-    <g>
-      <Tronco /><path d={COPA} {...o(G.leaf)} /><Brillo x={33} y={34} />
-      {[[36, 46], [54, 32], [68, 48], [50, 56], [28, 56], [74, 36]].map(([x, y], i) => (
-        <g key={i}><path d={`M${x} ${y - 4} L${x + 1} ${y - 7}`} {...ln(1.6)} /><circle cx={x} cy={y} r="4.2" {...o("#e9606a", 1.8)} /></g>
-      ))}
-    </g>
-  ),
-  arbol_otono: () => (
-    <g>
-      <Tronco /><path d={COPA} {...o("#f6b65c")} /><Brillo x={33} y={34} />
-      <Marquitas pts={[[40, 48], [64, 40], [56, 56]]} />
-      {[[28, 80], [74, 84], [66, 72]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="3.2" ry="1.8" fill="#c27a3e" stroke={INK} strokeWidth="1" transform={`rotate(${i * 50 - 20} ${x} ${y})`} />)}
-    </g>
-  ),
-  arbol_palmera: () => (
-    <g>
-      <ellipse cx="50" cy="90" rx="24" ry="5" {...o("#f3dca0")} />
-      <path d="M43 90 C45 70 50 50 58 30 L65 32 C58 52 54 72 55 90Z" {...o("#c08a55")} />
-      {[78, 64, 50, 40].map((y, i) => <path key={y} d={`M${45 + i * 2.5} ${y} L${54 + i * 2.8} ${y + 1}`} {...ln(1.8)} />)}
-      {[-170, -130, -55, -15, 25, 150].map(r => <Leaf key={r} x={61} y={28} len={r === 25 || r === 150 ? 20 : 27} w={7} rot={r} fill="#7cc47a" />)}
-      <circle cx="57" cy="33" r="4" {...o("#8a5a34", 2)} /><circle cx="65" cy="34" r="4" {...o("#8a5a34", 2)} />
-    </g>
-  ),
-  arbusto: () => (
-    <g>
-      <path d="M16 88 C6 88 6 68 18 66 C18 52 34 46 44 52 C50 42 68 44 70 54 C84 50 94 64 88 74 C96 80 92 90 84 88 Z" {...o(G.leaf)} />
-      <Brillo x={30} y={62} />
-      {[[30, 76, "#c9b3ea"], [46, 62, "#fff"], [58, 78, G.gold], [70, 64, "#f6a3bd"], [80, 78, "#c9b3ea"]].map(([x, y, c], i) => <Flor key={i} x={x} y={y} r={4.4} fill={c} s={1.3} />)}
-    </g>
-  ),
-
-  // ── Plantas
-  planta_monstera: () => (
-    <g>
-      <path d="M50 68 L30 34 M50 68 L50 22 M50 68 L70 36" {...ln(3)} />
-      {[[28, 34, -30], [50, 22, 0], [72, 36, 30]].map(([x, y, r]) => (
-        <g key={x} transform={`translate(${x} ${y}) rotate(${r})`}>
-          <circle r="15" {...o("#5fae68")} />
-          <path d="M0 -12 L0 12" {...ln(1.8)} opacity="0.6" />
-          {[-8, 0, 8].map(n => <g key={n}><path d={`M-15 ${n} L-8 ${n * 0.6}`} {...ln(1.8)} /><path d={`M15 ${n} L8 ${n * 0.6}`} {...ln(1.8)} /></g>)}
-        </g>
-      ))}
-      <Maceta fill="#f8c3d3" />
-    </g>
-  ),
-  planta_cactus: () => (
-    <g>
-      <rect x="27" y="30" width="10" height="22" rx="5" {...o("#7cc47a")} />
-      <rect x="63" y="38" width="10" height="18" rx="5" {...o("#7cc47a")} />
-      <path d="M31 48 L44 48 M69 52 L56 52" {...ln(9)} /><path d="M31 48 L44 48 M69 52 L56 52" {...ln(4, "#7cc47a")} />
-      <rect x="40" y="22" width="20" height="48" rx="10" {...o("#7cc47a")} />
-      {[[46, 36], [54, 46], [46, 56], [32, 38], [68, 46]].map(([x, y], i) => <path key={i} d={`M${x - 2} ${y} L${x + 2} ${y}`} {...ln(1.6)} />)}
-      <Flor x={50} y={20} r={4.5} fill="#f49cb6" s={1.4} />
-      <Maceta fill="#f2a679" />
-    </g>
-  ),
-  planta_suculenta: () => (
-    <g>
-      {[-160, -130, -100, -80, -50, -20].map(a => (
-        <path key={a} d="M0 0 Q6 -5 18 0 Q6 5 0 0Z" {...o("#bfe3c4", 2)} transform={`translate(50 64) rotate(${a})`} />
-      ))}
-      {[-140, -90, -40].map(a => <path key={a} d="M0 0 Q4 -4 12 0 Q4 4 0 0Z" {...o("#9fd4a8", 2)} transform={`translate(50 64) rotate(${a})`} />)}
-      <Maceta fill="#ede0cc" top={64} w={50} h={28} />
-    </g>
-  ),
-  planta_helecho: () => (
-    <g>
-      {[-62, -36, -12, 12, 36, 62].map(a => (
-        <g key={a} transform={`translate(50 68) rotate(${a})`}>
-          <path d="M0 0 Q7 -22 0 -46 Q-7 -22 0 0Z" {...o("#5fae68", 2.2)} />
-          <path d="M0 -4 L0 -40" {...ln(1.4)} opacity="0.6" />
-        </g>
-      ))}
-      <Maceta fill="#c9b3ea" w={44} />
-    </g>
-  ),
-  planta_colgante: () => (
-    <g>
-      <path d="M50 8 L30 46 M50 8 L70 46 M50 8 L50 46" {...ln(1.8)} />
-      <circle cx="50" cy="6" r="3" {...o(G.gold, 1.8)} />
-      {[[36, 58, 34, 94], [50, 58, 52, 84], [64, 58, 67, 92]].map(([x1, y1, x2, y2]) => (
-        <g key={x1}>
-          <path d={`M${x1} ${y1} Q${x1 - 6} ${(y1 + y2) / 2} ${x2} ${y2}`} {...ln(2)} />
-          {[0.35, 0.65, 0.95].map(t => <ellipse key={t} cx={x1 + (x2 - x1) * t - 3} cy={y1 + (y2 - y1) * t} rx="3.2" ry="2" fill="#7cc47a" stroke={INK} strokeWidth="1.3" transform={`rotate(-30 ${x1 + (x2 - x1) * t - 3} ${y1 + (y2 - y1) * t})`} />)}
-        </g>
-      ))}
-      <path d="M30 50 L70 50 L65 62 L35 62Z" {...o("#f8dc8a")} />
-      <rect x="27" y="44" width="46" height="7" rx="3" {...o("#f8dc8a")} />
-      <Leaf x={42} y={44} len={12} rot={-130} fill="#7cc47a" s={1.8} />
-      <Leaf x={58} y={44} len={12} rot={-50} fill="#7cc47a" s={1.8} />
-    </g>
-  ),
-  planta_brote: () => (
-    <g>
-      <path d="M50 68 L50 42" {...ln(3)} />
-      <Leaf x={50} y={44} len={16} w={7} rot={-150} fill="#7cc47a" />
-      <Leaf x={50} y={42} len={16} w={7} rot={-30} fill="#7cc47a" />
-      <Maceta fill="#f8c3d3" w={36} />
-    </g>
-  ),
-  hongos: () => (
-    <g>
-      <ellipse cx="50" cy="89" rx="42" ry="6" {...o(G.bamboo)} />
-      <rect x="68" y="70" width="10" height="18" rx="4" {...o("#fbf3e4")} />
-      <path d="M59 74 C59 58 87 58 87 74Z" {...o("#f3a564")} />
-      <circle cx="74" cy="66" r="2.6" fill="#fff" />
-      <rect x="35" y="56" width="17" height="32" rx="6" {...o("#fbf3e4")} />
-      <path d="M17 60 C17 32 71 32 71 60Z" {...o(G.red)} />
-      <circle cx="33" cy="48" r="4.5" fill="#fff" /><circle cx="50" cy="41" r="3.5" fill="#fff" /><circle cx="58" cy="52" r="3" fill="#fff" />
-    </g>
-  ),
-
-  // ── Flores
-  flor_tulipan: () => (
-    <g>
-      <path d="M50 92 C34 82 31 66 35 57 C44 66 50 76 50 92Z" {...o("#7cc47a", 2.4)} />
-      <path d="M50 92 C66 82 69 66 65 57 C56 66 50 76 50 92Z" {...o("#7cc47a", 2.4)} />
-      <Tallo d="M50 94 L50 46" />
-      <path d="M35 20 L43 31 L50 18 L57 31 L65 20 L65 38 C65 52 35 52 35 38Z" {...o("#f49cb6")} />
-      <path d="M41 34 L41 41" {...ln(2.2, "#fff")} opacity="0.7" />
-    </g>
-  ),
-  flor_margarita: () => (
-    <g>
-      <Tallo d="M50 94 L50 40" />
-      <Leaf x={50} y={72} len={16} rot={-30} fill="#7cc47a" />
-      {Array.from({ length: 12 }, (_, i) => i * 30).map(a => (
-        <ellipse key={a} cx="50" cy="19" rx="4.5" ry="9" {...o("#fff", 2)} transform={`rotate(${a} 50 30)`} />
-      ))}
-      <circle cx="50" cy="30" r="7.5" {...o(G.gold, 2.2)} />
-    </g>
-  ),
-  flor_girasol: () => (
-    <g>
-      <Tallo d="M50 94 L50 44" w={4} />
-      <Leaf x={50} y={74} len={20} w={8} rot={-150} fill="#7cc47a" />
-      <Leaf x={50} y={66} len={20} w={8} rot={-25} fill="#7cc47a" />
-      {Array.from({ length: 14 }, (_, i) => i * (360 / 14)).map(a => (
-        <path key={a} d="M50 30 Q46 18 50 8 Q54 18 50 30Z" {...o(G.gold, 1.8)} transform={`rotate(${a} 50 30)`} />
-      ))}
-      <circle cx="50" cy="30" r="11" {...o("#a8703f", 2.2)} />
-      {[[-4, -4], [3, -5], [5, 2], [-2, 4], [-6, 1], [1, -1]].map(([x, y], i) => <circle key={i} cx={50 + x} cy={30 + y} r="1.2" fill={INK} opacity="0.6" />)}
-    </g>
-  ),
-  flor_rosa: () => (
-    <g>
-      <Tallo d="M50 94 L50 42" />
-      <Leaf x={50} y={74} len={16} w={7} rot={-150} fill="#7cc47a" />
-      <Leaf x={50} y={64} len={16} w={7} rot={-30} fill="#7cc47a" />
-      <circle cx="50" cy="30" r="15" {...o("#ef7b8e")} />
-      <path d="M50 30 C46 28 47 23 51 23 C57 23 58 31 53 34 C46 38 39 32 41 25 C43 18 52 16 57 19" {...ln(2.2)} />
-    </g>
-  ),
-  flor_lavanda: () => (
-    <g>
-      {[34, 42, 50, 58, 66].map((x, i) => (
-        <g key={x}>
-          <path d={`M50 86 L${x} ${18 + (i % 2) * 6}`} {...ln(2.2)} />
-          {[0, 1, 2, 3, 4, 5].map(k => {
-            const t = 0.08 + k * 0.08;
-            const cx = x + (50 - x) * t, cy = 18 + (i % 2) * 6 + (86 - 18) * t;
-            return <g key={k}><ellipse cx={cx - 2.4} cy={cy} rx="2.6" ry="3.2" {...o("#b49be0", 1.3)} /><ellipse cx={cx + 2.4} cy={cy} rx="2.6" ry="3.2" {...o("#c9b3ea", 1.3)} /></g>;
-          })}
-        </g>
-      ))}
-      <path d="M50 78 C42 70 38 78 50 80 M50 78 C58 70 62 78 50 80" {...o("#9a7fd9", 2)} />
-      <path d="M48 80 L44 90 M52 80 L56 90" {...ln(2, "#9a7fd9")} />
-    </g>
-  ),
-  flores_maceta: () => (
-    <g>
-      <path d="M50 68 L36 36 M50 68 L50 26 M50 68 L64 38" {...ln(3)} />
-      <Leaf x={46} y={56} len={12} rot={-150} fill="#7cc47a" s={1.8} />
-      <Leaf x={54} y={54} len={12} rot={-30} fill="#7cc47a" s={1.8} />
-      <Flor x={36} y={36} r={8} fill="#f49cb6" />
-      <Flor x={50} y={25} r={8} fill={G.gold} center="#f39a4a" />
-      <Flor x={64} y={38} r={8} fill="#c9b3ea" />
-      <Maceta fill="#f0a77c" />
-    </g>
-  ),
-  ramo_flores: () => (
-    <g>
-      {[[34, 34, "#f49cb6"], [50, 26, "#fff"], [66, 34, "#c9b3ea"], [42, 42, G.gold], [58, 42, "#f49cb6"], [50, 36, "#c9b3ea"]].map(([x, y, c], i) => <Flor key={i} x={x} y={y} r={7.5} fill={c} />)}
-      <path d="M28 46 L72 46 L53 94 L47 94Z" {...o("#fbe6c8")} />
-      <path d="M50 46 L48 92" {...ln(1.8)} opacity="0.5" />
-      <path d="M50 64 C40 54 34 64 50 66 M50 64 C60 54 66 64 50 66" {...o(G.pink, 2.2)} />
-      <circle cx="50" cy="65" r="3" {...o(G.pink, 2)} />
-    </g>
-  ),
-  pasto_con_flores: () => (
-    <g>
-      <rect x="6" y="74" width="88" height="16" rx="8" {...o("#6cbf68")} />
-      {[14, 26, 38, 50, 62, 74, 86].map((x, i) => <path key={x} d={`M${x - 4} 76 L${x} ${62 - (i % 2) * 6} L${x + 4} 76`} {...o("#6cbf68", 2)} />)}
-      {[[16, 60, "#f49cb6"], [34, 56, G.gold], [52, 60, "#fff"], [70, 56, "#c9b3ea"], [86, 60, "#f49cb6"]].map(([x, y, c], i) => (
-        <g key={i}><path d={`M${x} ${y + 4} L${x} 76`} {...ln(2)} /><Flor x={x} y={y} r={5.2} fill={c} s={1.5} /></g>
-      ))}
-    </g>
-  ),
-
-  // ── Cielo
-  nube_grande: () => <g><path d={NUBE} {...o(G.white)} /></g>,
-  nube_pequena: () => <g transform="translate(22 30) scale(0.56)"><path d={NUBE} {...o(G.white, 5)} /></g>,
-  nube_carita: () => <g><path d={NUBE} {...o(G.white)} /><Carita x={50} y={58} k={0.9} /></g>,
-  nube_lluvia: () => (
-    <g>
-      <g transform="translate(8 -16) scale(0.84)"><path d={NUBE} {...o("#dbe8f6", 3.5)} /></g>
-      <Carita x={50} y={36} k={0.8} dormida />
-      {[[36, 72], [50, 80], [62, 70], [44, 90], [58, 88]].map(([x, y], i) => <path key={i} d={`M${x} ${y - 5} C${x + 3} ${y} ${x + 3} ${y + 3} ${x} ${y + 3} C${x - 3} ${y + 3} ${x - 3} ${y} ${x} ${y - 5}Z`} {...o("#9cc7ee", 1.4)} />)}
-    </g>
-  ),
-  sol: () => (
-    <g>
-      {Array.from({ length: 10 }, (_, i) => i * 36).map(a => <rect key={a} x="46" y="6" width="8" height="12" rx="4" {...o(G.gold, 2.4)} transform={`rotate(${a} 50 50)`} />)}
-      <circle cx="50" cy="50" r="22" {...o("#f8d860")} />
-      <Carita x={50} y={52} k={1} />
-    </g>
-  ),
-  luna: () => (
-    <g>
-      <path d="M58 12 A38 38 0 1 0 88 72 A30 30 0 1 1 58 12Z" {...o("#fbe7a1")} />
-      <Carita x={38} y={62} k={0.85} dormida />
-      <path d={destello(80, 22, 6)} {...o(G.gold, 1.6)} />
-      <path d={destello(90, 40, 4)} {...o(G.gold, 1.4)} />
-    </g>
-  ),
-  estrella: () => {
-    const pts = Array.from({ length: 10 }, (_, i) => {
-      const r = i % 2 ? 18 : 40, a = (i * 36 - 90) * Math.PI / 180;
-      return `${50 + Math.cos(a) * r},${54 + Math.sin(a) * r}`;
-    }).join(" ");
-    return <g><polygon points={pts} {...o(G.gold)} /><Carita x={50} y={58} k={0.8} /></g>;
-  },
-  arcoiris: () => (
-    <g>
-      {["#f6b3c4", "#f8cfa0", "#f8e8a0", "#bfe3b4", "#b4d4f0", "#cbb8ec"].map((c, i) => (
-        <path key={c} d={`M${10 + i * 5} 74 A${40 - i * 5} ${40 - i * 5} 0 0 1 ${90 - i * 5} 74`} {...ln(5.2, c)} strokeLinecap="butt" />
-      ))}
-      <path d="M7.4 74 A42.6 42.6 0 0 1 92.6 74" {...ln(2.4)} />
-      <path d="M37.4 74 A12.6 12.6 0 0 1 62.6 74" {...ln(2.4)} />
-      <g transform="translate(-4 34) scale(0.36)"><path d={NUBE} {...o(G.white, 6)} /></g>
-      <g transform="translate(68 34) scale(0.36)"><path d={NUBE} {...o(G.white, 6)} /></g>
-    </g>
-  ),
-  pajarito: () => (
-    <g>
-      <path d="M30 52 L16 44 L18 58Z" {...o("#7fb0e0", 2.4)} />
-      <path d="M68 50 L80 54 L68 58Z" {...o("#f6a04e", 2.2)} />
-      <circle cx="50" cy="52" r="20" {...o(G.sky)} />
-      <ellipse cx="50" cy="60" rx="12" ry="8" fill="#e2effa" />
-      <path d="M36 50 C42 42 54 46 50 56 C46 58 40 56 36 50Z" {...o("#7fb0e0", 2)} />
-      <circle cx="60" cy="47" r="2.2" fill={INK} />
-      <ellipse cx="63" cy="55" rx="3" ry="1.8" fill="#f4a9b8" />
-      <path d="M44 72 L43 80 M54 72 L55 80" {...ln(2)} />
-    </g>
-  ),
-  mariposa: () => (
-    <g>
-      <path d="M44 30 C40 22 36 18 32 16 M56 30 C60 22 64 18 68 16" {...ln(2)} />
-      <circle cx="32" cy="16" r="2.4" fill={INK} /><circle cx="68" cy="16" r="2.4" fill={INK} />
-      <ellipse cx="34" cy="42" rx="16" ry="13" {...o(G.pinkL)} transform="rotate(-20 34 42)" />
-      <ellipse cx="66" cy="42" rx="16" ry="13" {...o(G.pinkL)} transform="rotate(20 66 42)" />
-      <ellipse cx="38" cy="64" rx="11" ry="10" {...o(G.lilac)} />
-      <ellipse cx="62" cy="64" rx="11" ry="10" {...o(G.lilac)} />
-      <circle cx="31" cy="40" r="4" fill="#fff" opacity="0.7" /><circle cx="69" cy="40" r="4" fill="#fff" opacity="0.7" />
-      <ellipse cx="50" cy="50" rx="5" ry="20" {...o("#6b4a3a")} />
-    </g>
-  ),
-  globo_aerostatico: () => (
-    <g>
-      <path d="M40 72 L43 82 M60 72 L57 82" {...ln(1.8)} />
-      <rect x="41" y="80" width="18" height="13" rx="2.5" {...o("#c08a55")} />
-      <path d="M41 85 L59 85" {...ln(1.6)} opacity="0.6" />
-      <path d="M50 6 C74 6 84 26 80 44 C76 60 60 68 56 74 L44 74 C40 68 24 60 20 44 C16 26 26 6 50 6Z" {...o(G.pinkL)} />
-      <path d="M50 6 C42 20 40 50 46 74 L54 74 C60 50 58 20 50 6Z" {...o("#fff", 2.4)} />
-      <ellipse cx="32" cy="28" rx="4" ry="7" fill="#fff" opacity="0.5" transform="rotate(20 32 28)" />
-    </g>
-  ),
-  papalote: () => (
-    <g>
-      <path d="M50 74 C44 80 58 84 50 90 C44 94 52 98 54 98" {...ln(1.8)} />
-      <path d="M48 82 L44 80 L44 85Z M52 82 L56 80 L56 85Z" {...o("#9a7fd9", 1.4)} />
-      <path d="M50 8 L50 40 L22 40Z" {...o(G.yellow, 2.6)} />
-      <path d="M50 8 L78 40 L50 40Z" {...o(G.pink, 2.6)} />
-      <path d="M22 40 L50 40 L50 74Z" {...o(G.pink, 2.6)} />
-      <path d="M78 40 L50 74 L50 40Z" {...o(G.yellow, 2.6)} />
-    </g>
-  ),
-  destellos: () => (
-    <g>
-      <path d={destello(36, 56, 18)} {...o(G.gold, 2.6)} />
-      <path d={destello(72, 30, 10)} {...o(G.gold, 2.2)} />
-      <path d={destello(74, 70, 11)} {...o(G.gold, 2.2)} />
-      <path d={destello(22, 86, 6)} {...o(G.gold, 1.8)} />
-    </g>
-  ),
-
   // ── Ropa (íconos)
   lazo_mono: (s = SW) => (
     <g>
@@ -567,15 +154,6 @@ export const ART = {
       <circle cx="40" cy="37" r="2.6" {...o(G.gold, s * 0.6)} /><circle cx="60" cy="37" r="2.6" {...o(G.gold, s * 0.6)} />
     </g>
   ),
-  vestido: (s = SW) => (
-    <g>
-      <path d="M38 16 L62 16 L60 40 L40 40Z" {...o(G.pinkL, s)} />
-      <path d="M40 40 L60 40 L80 86 C60 93 40 93 20 86Z" {...o(G.pinkL, s)} />
-      <path d="M42 16 C46 22 54 22 58 16" {...o("#fff", s * 0.8)} />
-      {[[36, 58], [50, 54], [64, 58], [30, 74], [44, 70], [58, 72], [70, 76], [50, 84]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.2" fill="#fff" />)}
-      <path d="M50 40 C44 34 40 42 50 42 C60 42 56 34 50 40Z" {...o("#e46a8f", s * 0.7)} />
-    </g>
-  ),
   impermeable: (s = SW) => (
     <g>
       <path d="M34 18 L44 15 L50 24 L56 15 L66 18 L84 34 L76 46 L70 40 L70 88 L30 88 L30 40 L24 46 L16 34Z" {...o(G.yellow, s)} />
@@ -604,71 +182,83 @@ export const ART = {
       <path d="M50 60 L50 73" {...ln(s * 0.6)} />
     </g>
   ),
+
+  // ── Trajes (íconos)
+  traje_sudadera: (s = SW) => (
+    <Camisa fill="#a8d8a0" puno="#8cc485" s={s}>
+      <path d="M36 62 L64 62 L68 76 L32 76Z" {...o("#8cc485", s * 0.8)} />
+      <path d="M40 22 C44 32 56 32 60 22" {...ln(s * 0.8)} />
+      <path d="M46 29 L45 44 M54 29 L55 44" {...ln(s * 0.6)} />
+      <circle cx="45" cy="45" r="2" {...o("#fff", s * 0.5)} /><circle cx="55" cy="45" r="2" {...o("#fff", s * 0.5)} />
+    </Camisa>
+  ),
+  traje_rayas: (s = SW) => (
+    <Camisa fill={G.cream} puno="#7b9fd6" s={s}>
+      {[30, 40, 50, 60, 70, 80].map(y => <rect key={y} x="0" y={y} width="100" height="4.5" fill="#7b9fd6" />)}
+      <path d="M42 20 C45 27 55 27 58 20" {...ln(s * 1.6, "#7b9fd6")} />
+    </Camisa>
+  ),
+  traje_happi: (s = SW) => (
+    <Camisa fill="#5f7fc4" puno={G.cream} s={s}>
+      {Array.from({ length: 9 }, (_, r) => Array.from({ length: 9 }, (_, c) => {
+        const x = 10 + c * 10 + (r % 2) * 5, y = 24 + r * 7;
+        return <path key={`${r}-${c}`} d={`M${x - 4} ${y} A4 4 0 0 1 ${x + 4} ${y}`} {...ln(1.1, "#a9c0ef")} />;
+      }))}
+      <path d="M40 20 L48 56 L52 56 L60 20 L54 20 L50 46 L46 20Z" {...o(G.cream, s * 0.7)} />
+      <rect x="20" y="54" width="60" height="9" {...o("#f49cb6", s * 0.7)} />
+      <circle cx="60" cy="58.5" r="2.6" {...o(G.gold, s * 0.5)} />
+    </Camisa>
+  ),
+  traje_china: (s = SW) => (
+    <Camisa fill="#e4646a" puno={G.gold} s={s}
+      encima={<rect x="40" y="16" width="20" height="8" rx="4" {...o(G.gold, s * 0.8)} />}>
+      <path d="M50 24 L50 82" {...ln(s * 0.7)} />
+      {[36, 48, 60].map(y => (
+        <g key={y}><path d={`M44 ${y} L56 ${y}`} {...ln(4)} /><path d={`M44 ${y} L56 ${y}`} {...ln(2, G.gold)} /><circle cx="50" cy={y} r="2.2" {...o(G.gold, 1.2)} /></g>
+      ))}
+    </Camisa>
+  ),
+  traje_abeja: (s = SW) => (
+    <Camisa fill={G.yellow} puno={G.brown} s={s}
+      detras={<>
+        <ellipse cx="20" cy="26" rx="14" ry="9" {...o("#e3f1fb", s * 0.8)} transform="rotate(-30 20 26)" />
+        <ellipse cx="80" cy="26" rx="14" ry="9" {...o("#e3f1fb", s * 0.8)} transform="rotate(30 80 26)" />
+      </>}>
+      {[40, 58, 76].map(y => <rect key={y} x="0" y={y} width="100" height="8" fill={G.brown} />)}
+    </Camisa>
+  ),
+  traje_abrigo: (s = SW) => (
+    <Camisa fill="#9fd0ef" puno="#fff" s={s}
+      encima={[38, 44, 50, 56, 62].map(x => <circle key={x} cx={x} cy={x === 38 || x === 62 ? 21 : 23} r="4" {...o("#fff", s * 0.6)} />)}>
+      {[40, 54, 68].map(y => <path key={y} d={`M0 ${y} Q50 ${y + 4} 100 ${y}`} {...ln(1.6, "#6fa9d2")} />)}
+      <path d="M50 26 L50 82" {...ln(s * 0.7)} />
+      <rect x="47.5" y="30" width="5" height="8" rx="1.5" {...o(G.gold, s * 0.5)} />
+    </Camisa>
+  ),
+  traje_calabaza: (s = SW) => (
+    <Camisa fill={G.orange} puno="#7cc47a" s={s}
+      encima={<><rect x="47" y="10" width="6" height="11" rx="2" {...o("#8a5a34", s * 0.7)} /><Leaf x={53} y={13} len={11} w={4} rot={-20} fill="#7cc47a" s={s * 0.6} /></>}>
+      {[38, 62].map(x => <path key={x} d={`M${x} 22 Q${x + (x - 50) * 0.5} 52 ${x} 82`} {...ln(1.6, "#e08a3a")} />)}
+      <path d="M36 50 L42 40 L48 50Z M52 50 L58 40 L64 50Z" {...o(G.brown, s * 0.5)} />
+      <path d="M34 58 Q50 76 66 58Z" {...o(G.brown, s * 0.5)} />
+      <path d="M43 59 L46 64 L49 60Z M51 60 L54 64 L57 59Z" fill={G.yellow} />
+    </Camisa>
+  ),
+  traje_santa: (s = SW) => (
+    <Camisa fill="#e4646a" puno="#fff" s={s}>
+      <rect x="44" y="0" width="12" height="100" {...o("#fff", s * 0.7)} />
+      {[32, 42].map(y => <circle key={y} cx="50" cy={y} r="1.8" fill={INK} />)}
+      <rect x="0" y="56" width="100" height="9" {...o(G.brown, s * 0.7)} />
+      <rect x="43" y="53" width="14" height="15" rx="2.5" {...o(G.gold, s * 0.7)} />
+      <rect x="47" y="57" width="6" height="7" rx="1" fill={G.brown} />
+    </Camisa>
+  ),
 };
 
 // ═══════════════════════════════════════════════
 // CATÁLOGO
-// slot: [x, y de la base, tamaño] dentro de la escena del jardín (390×290)
-// slots (ropa): partes del panda que ocupa; al ponerse algo se quita lo que choque
+// slots: partes del panda que ocupa; al ponerse algo se quita lo que choque
 // ═══════════════════════════════════════════════
-export const TIENDA_CATS = [
-  { id: "bambu", zona: "jardin", label: "Bambú", icon: "bambu_tallo" },
-  { id: "arboles", zona: "jardin", label: "Árboles", icon: "arbol_redondo" },
-  { id: "plantas", zona: "jardin", label: "Plantas", icon: "planta_monstera" },
-  { id: "flores", zona: "jardin", label: "Flores", icon: "flor_tulipan" },
-  { id: "cielo", zona: "jardin", label: "Cielo", icon: "nube_carita" },
-  { id: "ropa", zona: "pandas", label: "Ropa", icon: "lazo_mono" },
-  { id: "trajes", zona: "pandas", label: "Trajes", icon: "sueter" },
-];
-
-export const TIENDA_JARDIN = [
-  { id: "bambu_tallo", cat: "bambu", name: "Tallo de bambú", cost: 15, desc: "El primero de muchos", slot: [22, 240, 118] },
-  { id: "bambu_trio", cat: "bambu", name: "Trío de bambú", cost: 35, desc: "Crecen juntos", slot: [356, 244, 100] },
-  { id: "bambu_brote", cat: "bambu", name: "Brote de bambú", cost: 12, desc: "Algo nuevo está naciendo", slot: [112, 258, 36] },
-  { id: "bambu_ramita", cat: "bambu", name: "Ramita de bambú", cost: 18, desc: "Ligera y alegre", slot: [54, 238, 88] },
-  { id: "bambu_maceta", cat: "bambu", name: "Bambú en maceta", cost: 28, desc: "Para cuidarlo de cerca", slot: [306, 268, 50] },
-  { id: "bambu_snack", cat: "bambu", name: "Bambú para picar", cost: 22, desc: "Un antojo para los pandas", slot: [96, 290, 40] },
-
-  { id: "arbol_redondo", cat: "arboles", name: "Árbol redondo", cost: 45, desc: "Sombra para descansar", slot: [74, 232, 92] },
-  { id: "arbol_pino", cat: "arboles", name: "Pino", cost: 50, desc: "Siempre verde", slot: [236, 226, 100] },
-  { id: "arbol_cerezo", cat: "arboles", name: "Cerezo", cost: 80, desc: "Florece en primavera", slot: [282, 232, 100] },
-  { id: "arbol_manzano", cat: "arboles", name: "Manzano", cost: 65, desc: "Frutos de lo que siembran", slot: [128, 228, 80] },
-  { id: "arbol_otono", cat: "arboles", name: "Árbol de otoño", cost: 60, desc: "Los cambios también son bellos", slot: [176, 226, 80] },
-  { id: "arbol_palmera", cat: "arboles", name: "Palmera", cost: 70, desc: "Unas vacaciones juntos", slot: [380, 238, 90] },
-  { id: "arbusto", cat: "arboles", name: "Arbusto florido", cost: 30, desc: "Pequeño y lleno de vida", slot: [36, 258, 70] },
-
-  { id: "planta_monstera", cat: "plantas", name: "Monstera", cost: 32, desc: "Hojas para presumir", slot: [22, 290, 50] },
-  { id: "planta_cactus", cat: "plantas", name: "Cactus", cost: 22, desc: "Fuerte y con flor", slot: [370, 290, 48] },
-  { id: "planta_suculenta", cat: "plantas", name: "Suculenta", cost: 18, desc: "Pide poco, da mucho", slot: [282, 292, 34] },
-  { id: "planta_helecho", cat: "plantas", name: "Helecho", cost: 26, desc: "Fresco y frondoso", slot: [62, 292, 44] },
-  { id: "planta_colgante", cat: "plantas", name: "Planta colgante", cost: 38, desc: "Cae con gracia", slot: [366, 62, 66] },
-  { id: "planta_brote", cat: "plantas", name: "Brote en maceta", cost: 12, desc: "Recién plantado", slot: [278, 274, 30] },
-  { id: "hongos", cat: "plantas", name: "Hongos", cost: 20, desc: "Sorpresa en el pasto", slot: [116, 284, 34] },
-
-  { id: "flor_tulipan", cat: "flores", name: "Tulipán", cost: 18, desc: "Amor sincero", slot: [96, 262, 40] },
-  { id: "flor_margarita", cat: "flores", name: "Margarita", cost: 15, desc: "Me quiere, no me quiere…", slot: [296, 256, 40] },
-  { id: "flor_girasol", cat: "flores", name: "Girasol", cost: 25, desc: "Siempre mirando al sol", slot: [326, 250, 60] },
-  { id: "flor_rosa", cat: "flores", name: "Rosa", cost: 28, desc: "Clásica y romántica", slot: [274, 258, 40] },
-  { id: "flor_lavanda", cat: "flores", name: "Lavanda", cost: 22, desc: "Huele a calma", slot: [14, 262, 46] },
-  { id: "flores_maceta", cat: "flores", name: "Flores en maceta", cost: 30, desc: "Un trío de colores", slot: [338, 292, 44] },
-  { id: "ramo_flores", cat: "flores", name: "Ramo de flores", cost: 40, desc: "Un regalo para ti", slot: [306, 290, 38] },
-  { id: "pasto_con_flores", cat: "flores", name: "Pasto con flores", cost: 24, desc: "Un prado chiquito", slot: [195, 292, 80] },
-
-  { id: "nube_grande", cat: "cielo", name: "Nube grande", cost: 20, desc: "Para soñar despiertos", slot: [74, 78, 92] },
-  { id: "nube_pequena", cat: "cielo", name: "Nubecita", cost: 12, desc: "Pequeña y esponjosa", slot: [196, 66, 70] },
-  { id: "nube_carita", cat: "cielo", name: "Nube feliz", cost: 25, desc: "Sonríe con ustedes", slot: [250, 118, 60] },
-  { id: "nube_lluvia", cat: "cielo", name: "Nube de lluvia", cost: 22, desc: "Riega el jardín", slot: [146, 118, 56] },
-  { id: "sol", cat: "cielo", name: "Sol", cost: 35, desc: "Calienta el día", slot: [318, 92, 66] },
-  { id: "luna", cat: "cielo", name: "Luna", cost: 45, desc: "Para las noches juntos", slot: [30, 76, 54] },
-  { id: "estrella", cat: "cielo", name: "Estrella", cost: 30, desc: "Pide un deseo", slot: [246, 50, 36] },
-  { id: "arcoiris", cat: "cielo", name: "Arcoíris", cost: 90, desc: "Después de la tormenta", slot: [195, 196, 170] },
-  { id: "pajarito", cat: "cielo", name: "Pajarito", cost: 28, desc: "Canta por las mañanas", slot: [168, 152, 32] },
-  { id: "mariposa", cat: "cielo", name: "Mariposa", cost: 26, desc: "Revolotea feliz", slot: [104, 196, 28] },
-  { id: "globo_aerostatico", cat: "cielo", name: "Globo aerostático", cost: 75, desc: "Volar juntos", slot: [362, 170, 54] },
-  { id: "papalote", cat: "cielo", name: "Papalote", cost: 34, desc: "Hasta lo más alto", slot: [302, 168, 40] },
-  { id: "destellos", cat: "cielo", name: "Destellos", cost: 40, desc: "Un poco de magia", slot: [112, 58, 40] },
-];
-
 export const TIENDA_PANDAS = [
   { id: "lazo_mono", cat: "ropa", name: "Moño", cost: 20, desc: "Un detalle muy tierno", slots: ["cabeza"] },
   { id: "gorro_tejido", cat: "ropa", name: "Gorro tejido", cost: 30, desc: "Calientito y suave", slots: ["cabeza"] },
@@ -682,18 +272,17 @@ export const TIENDA_PANDAS = [
   { id: "panoleta", cat: "ropa", name: "Pañoleta", cost: 22, desc: "Aire de aventura", slots: ["cuello"] },
   { id: "sueter", cat: "ropa", name: "Suéter", cost: 38, desc: "Con un corazón al centro", slots: ["cuerpo"] },
   { id: "overol", cat: "ropa", name: "Overol", cost: 45, desc: "Listos para el jardín", slots: ["cuerpo"] },
-  { id: "vestido", cat: "ropa", name: "Vestido", cost: 48, desc: "Con lunares", slots: ["cuerpo"] },
   { id: "impermeable", cat: "ropa", name: "Impermeable", cost: 42, desc: "Para saltar en charcos", slots: ["cuerpo"] },
   { id: "delantal", cat: "ropa", name: "Delantal", cost: 30, desc: "Cocinar juntos", slots: ["cuerpo"] },
 
-  { id: "traje_sudadera", cat: "trajes", name: "Sudadera", cost: 55, desc: "Domingo de flojera", slots: ["cuerpo"] },
-  { id: "traje_rayas", cat: "trajes", name: "Suéter de rayas", cost: 55, desc: "Combinan sin querer", slots: ["cuerpo"] },
-  { id: "traje_happi", cat: "trajes", name: "Happi japonés", cost: 70, desc: "Listos para el festival", slots: ["cuerpo"] },
-  { id: "traje_china", cat: "trajes", name: "Chaqueta china", cost: 70, desc: "Con botones de nudo", slots: ["cuerpo"] },
-  { id: "traje_abeja", cat: "trajes", name: "Traje de abeja", cost: 80, desc: "Dulces como la miel", slots: ["cuerpo", "cabeza"] },
-  { id: "traje_abrigo", cat: "trajes", name: "Abrigo de invierno", cost: 75, desc: "Abrazos calientitos", slots: ["cuerpo", "cabeza"] },
-  { id: "traje_calabaza", cat: "trajes", name: "Calabaza", cost: 85, desc: "Noche de brujas", slots: ["cuerpo", "cabeza"] },
-  { id: "traje_santa", cat: "trajes", name: "Traje de Santa", cost: 95, desc: "Navidad juntos", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_sudadera", cat: "ropa", name: "Sudadera", cost: 55, desc: "Domingo de flojera", slots: ["cuerpo"] },
+  { id: "traje_rayas", cat: "ropa", name: "Suéter de rayas", cost: 55, desc: "Combinan sin querer", slots: ["cuerpo"] },
+  { id: "traje_happi", cat: "ropa", name: "Happi japonés", cost: 70, desc: "Listos para el festival", slots: ["cuerpo"] },
+  { id: "traje_china", cat: "ropa", name: "Chaqueta china", cost: 70, desc: "Con botones de nudo", slots: ["cuerpo"] },
+  { id: "traje_abeja", cat: "ropa", name: "Traje de abeja", cost: 80, desc: "Dulces como la miel", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_abrigo", cat: "ropa", name: "Abrigo de invierno", cost: 75, desc: "Abrazos calientitos", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_calabaza", cat: "ropa", name: "Calabaza", cost: 85, desc: "Noche de brujas", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_santa", cat: "ropa", name: "Traje de Santa", cost: 95, desc: "Navidad juntos", slots: ["cuerpo", "cabeza"] },
 ];
 
 // Accesorios de antes (ya no se venden, pero quien los tiene los sigue usando)
@@ -721,22 +310,6 @@ export function ArtIcon({ id, size = 56 }) {
   const draw = ART[id];
   if (!draw) return null;
   return <svg viewBox="0 0 100 100" width={size} height={size} style={{ display: "block", overflow: "visible" }}>{draw()}</svg>;
-}
-
-// Objetos comprados, colocados en la escena del jardín (en orden de profundidad)
-const PROFUNDIDAD = ["arcoiris", "cielo", "arboles", "bambu", "flores", "plantas", "vuelan"];
-const VUELAN = ["pajarito", "mariposa", "papalote", "globo_aerostatico"];
-const capa = i => PROFUNDIDAD.indexOf(i.id === "arcoiris" ? i.id : VUELAN.includes(i.id) ? "vuelan" : i.cat);
-export function TiendaJardinLayer({ garden }) {
-  const puestos = TIENDA_JARDIN.filter(i => garden?.[i.id] === true)
-    .sort((a, b) => capa(a) - capa(b) || a.slot[1] - b.slot[1]);
-  return (
-    <g>
-      {puestos.map(({ id, slot: [x, y, s] }) => (
-        <g key={id} transform={`translate(${x - s / 2} ${y - s * 0.95}) scale(${s / 100})`}>{ART[id]()}</g>
-      ))}
-    </g>
-  );
 }
 
 // ═══════════════════════════════════════════════
@@ -869,16 +442,6 @@ const CUERPO = {
       <circle cx={X - 18} cy="144" r="3" {...o(G.gold, 1.8)} /><circle cx={X + 18} cy="144" r="3" {...o(G.gold, 1.8)} />
       <path d={`M${X - 56} 168 L${X + 56} 168`} {...ln(1.4)} strokeDasharray="3 3" opacity="0.6" />
       <path d={`M${X} 172 L${X} 206`} {...ln(1.6)} opacity="0.5" />
-    </>),
-  },
-  vestido: {
-    manga: { fill: G.pinkL, puno: "#fff" },
-    draw: X => (<>
-      <rect x={X - 60} y="118" width="120" height="95" fill={G.pinkL} />
-      {Array.from({ length: 6 }, (_, r) => Array.from({ length: 7 }, (_, c) => <circle key={`${r}-${c}`} cx={X - 54 + c * 18 + (r % 2) * 9} cy={146 + r * 11} r="2.3" fill="#fff" />))}
-      <path d={`M${X - 24} 129 C${X - 16} 140 ${X + 16} 140 ${X + 24} 129`} {...o("#fff", 2.2)} />
-      <path d={`M${X - 60} 152 L${X + 60} 152`} {...ln(2)} opacity="0.5" />
-      <path d={`M${X} 152 C${X - 9} 143 ${X - 13} 157 ${X} 154 C${X + 13} 157 ${X + 9} 143 ${X} 152Z`} {...o("#e46a8f", 2)} />
     </>),
   },
   impermeable: {

@@ -1,4 +1,4 @@
-// Banco de 30 preguntas para la Semilla del Día
+// Banco de 40 preguntas para la Semilla del Día
 export const DAILY_SEED_QUESTIONS = [
   { id: "q_001", text: "¿Qué pequeño detalle de tu pareja te hizo feliz ayer?", category: "gratitud" },
   { id: "q_002", text: "¿Cuál es tu snack favorito de tu pareja?", category: "humor" },
@@ -30,6 +30,16 @@ export const DAILY_SEED_QUESTIONS = [
   { id: "q_028", text: "¿Qué te gustaría celebrar juntos pronto?", category: "deseos" },
   { id: "q_029", text: "¿Qué te hace sentir orgulloso/a de tu pareja?", category: "gratitud" },
   { id: "q_030", text: "¿Qué te gustaría que recordáramos siempre?", category: "recuerdos" },
+  { id: "q_031", text: "¿Qué comida te regresa a tu infancia en cuanto la pruebas?", category: "recuerdos" },
+  { id: "q_032", text: "¿Qué canción te sabes completita aunque te dé pena admitirlo?", category: "humor" },
+  { id: "q_033", text: "¿Cuál es la anécdota que siempre cuentas porque nunca falla?", category: "humor" },
+  { id: "q_034", text: "¿Qué te emociona muchísimo aunque a los demás les parezca aburrido?", category: "conexion" },
+  { id: "q_035", text: "¿Cuál fue lo último que te hizo reír tanto que te dolió la panza?", category: "humor" },
+  { id: "q_036", text: "Si pudieras dominar una habilidad de la noche a la mañana, ¿cuál sería?", category: "deseos" },
+  { id: "q_037", text: "¿Qué apodo has tenido y quién te lo puso?", category: "recuerdos" },
+  { id: "q_038", text: "¿Qué te dijeron de niño/a que creíste durante años y resultó ser falso?", category: "recuerdos" },
+  { id: "q_039", text: "¿Cuál es tu plan perfecto para un día de lluvia?", category: "deseos" },
+  { id: "q_040", text: "¿Qué haces cuando nadie te ve que te daría risa que alguien supiera?", category: "humor" },
 ];
 
 export const DAILY_SEED_BAMBOO_REWARD = 10;

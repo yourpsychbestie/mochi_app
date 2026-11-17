@@ -10,7 +10,7 @@ import {
   fbSaveTestAnswers, fbListenTest, fbResetTest,
   fbListenExSession, fbSendExMessage, fbStartExSession, fbCompleteExSession,
   fbListenBamboo, fbIncrementBamboo, fbSpendBamboo, fbGetBamboo,
-  fbSaveGardenState, fbListenGardenState, fbPurchaseGardenUpdate,
+  fbSaveGardenState, fbListenGardenState, fbPurchaseGardenUpdate, fbRevertirJardinMochi,
   fbAddGratitud, fbListenGratitud,
   fbAddMomento, fbListenMomentos,
   fbSaveConoce, fbListenConoce,
@@ -26,7 +26,8 @@ import DailySeedModal, { useDailySeed } from "./DailySeedModal";
 import { DAILY_SEED_BAMBOO_REWARD, getDateKeyLocal } from "./dailySeed";
 import LessonCardWizard from "./components/LessonCardWizard";
 import { MochiSVG } from "./components/MochiSVG";
-import { ART, ArtIcon, TIENDA_CATS, TIENDA_JARDIN, TIENDA_PANDAS, TiendaJardinLayer, PandaRopaLayer, ponerPrenda } from "./components/TiendaArt";
+import { ArtIcon, TIENDA_PANDAS, PandaRopaLayer, ponerPrenda } from "./components/TiendaArt";
+import { JM_PRECIOS_OBJETOS, JM_PRECIOS_ROPA, JM_REGALO_INICIAL } from "./constants/jardinMochiReversa";
 
 // Prevents the fbOnAuthChange listener from calling afterLogin while doReg/doJoin
 // is actively handling a fresh registration (avoids race conditions on new sign-ups).
@@ -567,6 +568,17 @@ const CHEST_ACCESSORIES = [
 GARDEN_ITEMS.push(...CHEST_GARDEN_ITEMS);
 PANDA_ACCESSORIES.push(...CHEST_ACCESSORIES);
 
+// Precios de esta tienda: con ellos se calculó el bambú devuelto al pasar al Jardín Mochi
+const PRECIOS_TIENDA_VIEJA = Object.fromEntries([...GARDEN_ITEMS, ...PANDA_ACCESSORIES, ...TIENDA_PANDAS].map(i => [i.id, i.cost || 0]));
+
+// Al deshacer el Jardín Mochi: se quita lo que se devolvió y se regresa lo gastado en esa tienda
+function ajusteRevertirJm(jm, garden, accessories) {
+  const suma = (obj, precios, sin = []) => Object.keys(obj || {}).reduce((t, id) => t + (obj[id] && !sin.includes(id) ? (precios[id] || 0) : 0), 0);
+  const devuelto = suma({ ...(garden || {}), ...(accessories || {}) }, PRECIOS_TIENDA_VIEJA);
+  const gastado = suma(jm?.owned, JM_PRECIOS_OBJETOS, JM_REGALO_INICIAL) + suma(jm?.ropaOwned, JM_PRECIOS_ROPA);
+  return gastado - devuelto;
+}
+
 const CONOCE_LEVELS = {
   1: { emoji: "🌱", label: "Semilla", sub: "Lo fácil y divertido", color: "#e4f0e0", ring: "#8bc48a" },
   2: { emoji: "🌿", label: "Brote", sub: "Lo emocional", color: "#eee2ff", ring: "#9a7fd9" },
@@ -576,17 +588,28 @@ const CONOCE_LEVELS = {
 const CONOCE_CATS = {
   infancia: {
     emoji: "🧸",
-    label: "Infancia",
+    label: "Tu historia",
     bg: "#f5edda",
     descripcion: "Conocer de dónde venimos nos ayuda a entender cómo amamos hoy. Avancemos poco a poco: desde lo sensorial hasta lo más emocional.",
-    levels: [2, 1, 2, 3, 1, 3],
+    levels: [2, 1, 2, 3, 1, 3, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3],
     preguntas: [
       "¿Cuál es tu recuerdo más feliz de cuando eras niño/a?",
       "¿Qué comida te recuerda a tu casa?",
       "¿Qué tradición familiar te gustaría tener con nosotros?",
       "¿Qué gesto de cariño de tu infancia te gustaría tener con nosotros?",
       "¿Qué hacías para divertirte cuando eras pequeño/a?",
-      "¿Qué cosa de tu infancia te gustaría recuperar?"
+      "¿Qué cosa de tu infancia te gustaría recuperar?",
+      "¿Cómo eras en la secundaria? ¿Qué usabas y con quién te juntabas?",
+      "¿Qué objeto o lugar de tu infancia te gustaría volver a ver?",
+      "¿Qué te daba miedo de niño/a que hoy te da ternura?",
+      "¿Qué viaje o salida te marcó más?",
+      "¿Quién te enseñó algo importante sin proponérselo?",
+      "¿Qué costumbre de tu familia o de tu gente te gustaría conservar?",
+      "¿Qué amistad cambió tu forma de ver las cosas?",
+      "¿Qué logro tuyo te enorgullece aunque casi nadie lo sepa?",
+      "¿Qué momento difícil superaste que te hizo sentir más fuerte?",
+      "¿Qué pensaría tu yo de hace cinco años si viera tu vida hoy?",
+      "¿Qué aprendiste en casa sobre el dinero que todavía notas en ti?"
     ]
   },
   cosasFavoritas: {
@@ -594,14 +617,19 @@ const CONOCE_CATS = {
     label: "Cosas Favoritas",
     bg: "#fff4e0",
     descripcion: "Las cosas que nos gustan dicen mucho de quiénes somos. Empecemos por lo simple y terminemos con lo que realmente nos conmueve.",
-    levels: [1, 1, 2, 2, 3, 3],
+    levels: [1, 1, 2, 2, 3, 3, 1, 1, 1, 1, 2],
     preguntas: [
       "¿Cuál es tu comida favorita?",
       "¿Qué película podrías ver mil veces?",
       "¿Qué música te pone de buen humor?",
       "¿Cuál es tu lugar favorito del mundo?",
       "¿Qué harías si tuvieras un día libre sin compromisos?",
-      "¿Qué regalo te ha hecho más ilusión?"
+      "¿Qué regalo te ha hecho más ilusión?",
+      "¿Qué detalle pequeño te mejora el día de golpe?",
+      "¿De qué podrías platicar horas sin cansarte?",
+      "¿Qué cumplido es el que más te llega?",
+      "¿Qué te recarga después de una semana intensa?",
+      "¿En qué momentos sientes que eres más tú?"
     ]
   },
   sueños: {
@@ -609,14 +637,20 @@ const CONOCE_CATS = {
     label: "Sueños",
     bg: "#f2ecd8",
     descripcion: "Compartir lo que soñamos nos acerca. Desde deseos personales hasta lo que queremos construir juntos.",
-    levels: [1, 2, 3, 1, 3, 2],
+    levels: [1, 2, 3, 1, 3, 2, 1, 3, 3, 3, 3, 3],
     preguntas: [
       "¿Qué te gustaría aprender a hacer este año?",
       "¿A dónde te gustaría viajar conmigo?",
       "¿Qué te gustaría que hiciéramos más juntos?",
       "¿Qué trabajo harías si el dinero no importara?",
       "¿Qué te gustaría lograr en los próximos 5 años?",
-      "¿Qué aventura te gustaría vivir?"
+      "¿Qué aventura te gustaría vivir?",
+      "¿Qué plan te gustaría que hiciéramos juntos este año?",
+      "¿Cómo te imaginas un martes cualquiera dentro de diez años?",
+      "¿Qué valor quieres que siempre se note en cómo vives?",
+      "¿Qué sueño tienes guardado que casi nadie conoce?",
+      "¿Qué te gustaría aprender de mí?",
+      "¿Qué tradición te gustaría inventar solo para nosotros?"
     ]
   },
   miedos: {
@@ -624,14 +658,41 @@ const CONOCE_CATS = {
     label: "Apoyo & Cuidado",
     bg: "#e4f0e0",
     descripcion: "Descubrir cómo cuidarnos mutuamente fortalece la confianza. Estas preguntas van desde lo cotidiano hasta lo más íntimo, siempre enfocadas en lo que nos hace sentir bien.",
-    levels: [1, 1, 2, 3, 2, 3],
+    levels: [1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
     preguntas: [
       "¿Qué actividad te ayuda a relajarte cuando el día estuvo pesado?",
       "¿Cómo puedo darte ánimos cuando estás bajito/a?",
       "¿Qué necesitas cuando tienes un día difícil?",
       "¿Qué necesitas de mí para sentirte seguro/a pidiendo apoyo?",
       "¿Qué te hace sentir más querido/a?",
-      "¿Qué pequeña acción me dice 'estoy aquí contigo' para ti?"
+      "¿Qué pequeña acción me dice 'estoy aquí contigo' para ti?",
+      "En un día pesado, ¿qué te ayuda más: que te abracen, que te escuchen o que te distraigan?",
+      "¿Cuál es tu señal de que algo te preocupa, aunque digas que todo bien?",
+      "¿Qué te pone de malas más rápido de lo que te gustaría?",
+      "¿Qué te cuesta pedir aunque lo necesites?",
+      "¿Qué te tiene ocupando la cabeza en esta temporada de tu vida?",
+      "Cuando estás en una racha pesada, ¿qué puedo hacer para que se sienta más ligera?",
+      "Después de una discusión, ¿qué te ayuda a sentirte cerca de mí otra vez?",
+      "¿Qué estás intentando mejorar de ti y cómo te gustaría que te apoyara?",
+      "¿Hay algo de tu historia que te gustaría que yo entendiera mejor? Solo si te nace contarlo.",
+      "¿Qué tiene que pasar para que te sientas en confianza con alguien?",
+      "¿Cómo sabes que alguien te quiere de verdad?"
+    ]
+  },
+  nosotros: {
+    emoji: "💞",
+    label: "Nosotros",
+    bg: "#fce4f4",
+    descripcion: "Lo que vemos el uno en el otro y lo que hemos construido juntos.",
+    levels: [1, 1, 1, 1, 2, 2, 3],
+    preguntas: [
+      "¿Qué pensaste de mí la primera vez que nos vimos?",
+      "¿Cuál es tu chiste interno favorito de los nuestros?",
+      "Adivina mi comida de consuelo… y cuéntame cuál es la tuya.",
+      "¿Qué momento juntos te gustaría volver a vivir tal cual?",
+      "¿Qué hago que te hace sentir en casa?",
+      "¿Qué cualidad mía admiras aunque no me lo digas seguido?",
+      "¿Qué es lo que más te gusta de quiénes somos cuando estamos juntos?"
     ]
   },
 };
@@ -711,10 +772,20 @@ const CONOCE_QUICK = {
   "sueños-3": ["Viajar por el mundo", "Algo con animales", "Arte o música", "Cocinar", "Enseñar", "Ayudar a otros"],
   "miedos-0": ["Escuchar música", "Caminar", "Ver una serie", "Bañarme", "Dormir", "Hacer ejercicio"],
   "miedos-1": ["Un abrazo", "Escucharme sin consejos", "Un mensajito", "Hacerme reír", "Traerme algo rico", "Darme espacio"],
+  "cosasFavoritas-6": ["Un café rico", "Un mensaje bonito", "Un día soleado", "Una canción", "Un abrazo", "Que me hagan reír"],
+  "cosasFavoritas-7": ["Series y pelis", "Música", "Comida", "Viajes", "Chismecito", "Videojuegos"],
+  "cosasFavoritas-8": ["Te ves increíble", "Qué inteligente eres", "Eres muy buena persona", "Me haces reír", "Qué orgullo verte", "Lo hiciste increíble"],
+  "cosasFavoritas-9": ["Dormir mucho", "Ver a mis amigos", "Quedarme en casa", "Salir a la naturaleza", "Hacer ejercicio", "Una buena comida"],
+  "sueños-6": ["Un viaje", "Un concierto", "Aprender algo juntos", "Acampar", "Cocinar algo nuevo", "Un fin de semana fuera"],
+  "sueños-8": ["Honestidad", "Generosidad", "Libertad", "Lealtad", "Alegría", "Respeto"],
+  "miedos-6": ["Que me abracen", "Que me escuchen", "Que me distraigan"],
+  "miedos-9": ["Ayuda", "Espacio", "Un abrazo", "Que me escuchen", "Tiempo juntos", "Perdón"],
+  "miedos-12": ["Un abrazo", "Hablarlo con calma", "Un ratito de espacio", "Que me pidas perdón", "Hacer algo juntos", "Reírnos"],
+  "miedos-14": ["Hoy prefiero no contarlo"],
 };
 
 // Íconos de línea del camino (sin emojis): mismo trazo y paleta que la app
-const CONOCE_CAT_ICON = { infancia: "bear", cosasFavoritas: "star", sueños: "moon", miedos: "umbrella" };
+const CONOCE_CAT_ICON = { infancia: "bear", cosasFavoritas: "star", sueños: "moon", miedos: "umbrella", nosotros: "heart" };
 const CONOCE_LEVEL_ICON = { 1: "seed", 2: "sprout", 3: "tulip" };
 const CONOCE_ICON_PATHS = {
   bear: <><path d="M5.4 9.4A2.8 2.8 0 1 1 9.2 5.7" /><path d="M14.8 5.7a2.8 2.8 0 1 1 3.8 3.7" /><circle cx="12" cy="13" r="7" /><circle cx="9.5" cy="12" r="0.9" fill="currentColor" stroke="none" /><circle cx="14.5" cy="12" r="0.9" fill="currentColor" stroke="none" /><path d="M10.5 15.4c.9.7 2.1.7 3 0" /></>,
@@ -2359,8 +2430,6 @@ function GardenScene({ garden, waterLevel }) {
         <path d="M150 190 C150 190 140 182 140 192 C140 200 150 210 150 210 C150 210 160 200 160 192 C160 182 150 190 150 190Z" fill="#e8607a"/>
       </g>}
 
-      <TiendaJardinLayer garden={garden}/>
-
       {/* Dryness crack overlay */}
       {dry && <g>
         <path d="M50 250 L60 265 L55 275" fill="none" stroke="#a08030" strokeWidth="1.5" opacity="0.5"/>
@@ -2392,167 +2461,12 @@ function InvitePartnerBox({ user, compact = false }) {
   );
 }
 
-// Los pandas con ropa puesta (para la tienda y el probador)
-function PandaConLook({ accessories, size = 160, happy = false }) {
-  return (
-    <div style={{ position: "relative", width: size, height: size * 0.846 }}>
-      <CouplePandaSVG happy={happy} size={size}/>
-      <PandaAccessoryLayer accessories={accessories} pandaSize={size}/>
-      <PandaRopaLayer accessories={accessories} pandaSize={size}/>
-    </div>
-  );
-}
-
-function TiendaIcono({ item, size = 60 }) {
-  if (ART[item.id]) return <ArtIcon id={item.id} size={size}/>;
-  if (item.cat === "trajes") return <PandaConLook accessories={{ [item.id]: true }} size={size * 1.5}/>;
-  if (item.tipo === "panda") return <div style={{ fontSize: size * 0.55, lineHeight: 1 }}>{item.emoji}</div>;
-  return <GardenItemIcon id={item.id} size={size * 0.8}/>;
-}
-
-function Tienda({ bamboo, garden, accessories, onBuy, onBuyAccessory }) {
-  const [zona, setZona] = useState("jardin");
-  const [cat, setCat] = useState("bambu");
-  const [abierto, setAbierto] = useState(null);
-
-  const estadoDe = item => {
-    const v = (item.tipo === "panda" ? accessories : garden)?.[item.id];
-    return v === true ? "puesto" : v === "owned" ? "guardado" : "nuevo";
-  };
-  const mios = [
-    ...[...TIENDA_JARDIN, ...GARDEN_ITEMS].map(i => ({ ...i, tipo: "jardin" })),
-    ...[...TIENDA_PANDAS, ...PANDA_ACCESSORIES].map(i => ({ ...i, tipo: "panda" })),
-  ].filter(i => estadoDe(i) !== "nuevo");
-  const items = zona === "tuyo" ? mios
-    : (zona === "jardin" ? TIENDA_JARDIN : TIENDA_PANDAS).filter(i => i.cat === cat).map(i => ({ ...i, tipo: zona === "jardin" ? "jardin" : "panda" }));
-
-  const cambiarZona = z => {
-    setZona(z);
-    const primera = TIENDA_CATS.find(c => c.zona === z);
-    if (primera) setCat(primera.id);
-  };
-
-  const accion = item => {
-    const estado = estadoDe(item);
-    if (item.tipo === "panda") return estado === "puesto" ? "Quitárselo" : estado === "guardado" ? "Ponérselo" : `Comprar y ponérselo · ${item.cost} 🌿`;
-    return estado === "puesto" ? "Quitar del jardín" : estado === "guardado" ? "Poner en el jardín" : `Comprar · ${item.cost} 🌿`;
-  };
-
-  const pill = (bg, color, txt, border = bg) => (
-    <span style={{ background: bg, color, border: `1.5px solid ${border}`, borderRadius: 50, padding: "2px 9px", fontSize: "0.64rem", fontWeight: 800, whiteSpace: "nowrap" }}>{txt}</span>
-  );
-
-  const sel = abierto && { ...abierto, estado: estadoDe(abierto) };
-  const falta = sel && sel.estado === "nuevo" ? Math.max(0, sel.cost - bamboo) : 0;
-
-  return (
-    <div style={{ background: C.sandL, borderRadius: "22px 22px 0 0", border: `1.5px solid ${C.border}`, boxShadow: `0 -3px 0 ${C.border}`, marginTop: 10, paddingBottom: 20 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 16px 10px" }}>
-        <div>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.25rem", color: C.dark, lineHeight: 1.1 }}>Tienda</div>
-          <div style={{ fontSize: "0.72rem", color: C.inkM, fontWeight: 700 }}>Decoren su jardín y vistan a sus pandas</div>
-        </div>
-        <div style={{ background: C.white, border: `1.5px solid ${C.border}`, borderRadius: 50, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.95rem", color: C.dark }}>🌿 {bamboo}</div>
-      </div>
-
-      {/* Zonas */}
-      <div style={{ display: "flex", gap: 4, margin: "0 14px", background: C.cream, borderRadius: 14, padding: 4 }}>
-        {[["jardin", "Jardín"], ["pandas", "Pandas"], ["tuyo", `Comprado${mios.length ? ` · ${mios.length}` : ""}`]].map(([id, label]) => (
-          <button key={id} onClick={() => cambiarZona(id)}
-            style={{ flex: 1, border: "none", borderRadius: 11, padding: "8px 4px", cursor: "pointer", fontFamily: "'Nunito',sans-serif", fontSize: "0.8rem", fontWeight: 800,
-              background: zona === id ? C.white : "transparent", color: zona === id ? C.dark : C.inkM,
-              boxShadow: zona === id ? `0 2px 0 ${C.border}` : "none", transition: "all 0.15s" }}>{label}</button>
-        ))}
-      </div>
-
-      {/* Categorías */}
-      {zona !== "tuyo" && (
-        <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "12px 14px 4px" }}>
-          {TIENDA_CATS.filter(c => c.zona === zona).map(c => (
-            <button key={c.id} onClick={() => setCat(c.id)}
-              style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0, cursor: "pointer", fontFamily: "'Nunito',sans-serif",
-                background: cat === c.id ? C.dark : C.white, color: cat === c.id ? C.cream2 : C.inkM,
-                border: `1.5px solid ${cat === c.id ? C.dark : C.border}`, borderRadius: 50, padding: "4px 12px 4px 5px", fontSize: "0.76rem", fontWeight: 800 }}>
-              <span style={{ background: C.white, borderRadius: "50%", width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <ArtIcon id={c.icon} size={22}/>
-              </span>
-              {c.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Artículos */}
-      {items.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "28px 24px", color: C.inkM, fontSize: "0.85rem", fontWeight: 700 }}>
-          Aún no tienen nada. Lo que compren aparecerá aquí para ponerlo o guardarlo cuando quieran.
-        </div>
-      ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, padding: "12px 14px 0" }}>
-          {items.map(item => {
-            const estado = estadoDe(item);
-            return (
-              <button key={`${item.tipo}-${item.id}`} onClick={() => setAbierto(item)}
-                style={{ position: "relative", background: C.white, border: `1.5px solid ${estado === "puesto" ? C.olive : C.border}`, borderRadius: 18,
-                  padding: "10px 6px 10px", display: "flex", flexDirection: "column", alignItems: "center", gap: 5, cursor: "pointer",
-                  fontFamily: "'Nunito',sans-serif", boxShadow: `0 3px 0 ${estado === "puesto" ? C.oliveL : C.line}` }}>
-                <div style={{ height: 80, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                  <TiendaIcono item={item} size={64}/>
-                </div>
-                <div style={{ fontSize: "0.7rem", fontWeight: 800, color: C.ink, lineHeight: 1.15, textAlign: "center", minHeight: "1.6rem", display: "flex", alignItems: "center" }}>{item.name}</div>
-                {estado === "puesto" ? pill(C.olive, C.cream2, item.tipo === "panda" ? "Puesto" : "En el jardín")
-                  : estado === "guardado" ? pill(C.white, C.inkM, "Guardado", C.border)
-                  : item.cost > 0 ? pill(bamboo >= item.cost ? C.dark : C.sand, bamboo >= item.cost ? C.cream2 : C.inkL, `${item.cost} 🌿`)
-                  : pill(C.sand, C.inkL, "Cofre")}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Detalle + probador */}
-      {sel && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(15,25,15,0.55)", zIndex: 5000, display: "flex", alignItems: "flex-end", justifyContent: "center" }}
-          onClick={e => { if (e.target === e.currentTarget) setAbierto(null); }}>
-          <div style={{ background: C.sandL, borderRadius: "22px 22px 0 0", width: "100%", maxWidth: 520, padding: "10px 18px calc(22px + env(safe-area-inset-bottom))", animation: "fadeIn 0.2s ease" }}>
-            <div style={{ width: 34, height: 5, background: C.border, borderRadius: 50, margin: "0 auto 12px" }}/>
-            {sel.tipo === "panda" ? (
-              <div style={{ position: "relative", borderRadius: 18, overflow: "hidden", height: 200, display: "flex", alignItems: "flex-end", justifyContent: "center",
-                background: "linear-gradient(#cfe9f2 0%, #e6f3ec 64%, #a8d68f 64%, #8cc56a 100%)", border: `1.5px solid ${C.border}` }}>
-                {sel.estado !== "puesto" && (
-                  <span style={{ position: "absolute", top: 10, left: 10, background: "rgba(255,255,255,0.85)", borderRadius: 50, padding: "3px 10px", fontSize: "0.68rem", fontWeight: 800, color: C.inkM }}>Así se verían</span>
-                )}
-                <div style={{ marginBottom: 6 }}><PandaConLook accessories={ponerPrenda(accessories || {}, sel.id)} size={220} happy/></div>
-              </div>
-            ) : (
-              <div style={{ background: C.white, borderRadius: 18, height: 180, display: "flex", alignItems: "center", justifyContent: "center", border: `1.5px solid ${C.border}` }}>
-                {ART[sel.id] ? <ArtIcon id={sel.id} size={150}/> : <GardenItemIcon id={sel.id} size={110}/>}
-              </div>
-            )}
-            <div style={{ textAlign: "center", margin: "14px 0 16px" }}>
-              <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.35rem", color: C.dark, lineHeight: 1.15 }}>{sel.name}</div>
-              <div style={{ fontSize: "0.85rem", color: C.inkM, fontWeight: 600, marginTop: 2 }}>{sel.desc}</div>
-            </div>
-            {falta > 0 ? (
-              <>
-                <Btn disabled style={{ width: "100%" }}>Te faltan {falta} 🌿</Btn>
-                <div style={{ textAlign: "center", fontSize: "0.75rem", color: C.inkL, fontWeight: 700, marginTop: 8 }}>Completen ejercicios y lecciones para ganar bambú</div>
-              </>
-            ) : sel.estado === "nuevo" && !(sel.cost > 0) ? (
-              <div style={{ textAlign: "center", fontSize: "0.8rem", color: C.inkM, fontWeight: 700 }}>Solo se consigue abriendo cofres</div>
-            ) : (
-              <Btn onClick={() => { (sel.tipo === "panda" ? onBuyAccessory : onBuy)(sel); setAbierto(null); }} style={{ width: "100%" }}>{accion(sel)}</Btn>
-            )}
-            <button onClick={() => setAbierto(null)}
-              style={{ display: "block", margin: "10px auto 0", background: "none", border: "none", color: C.inkM, fontWeight: 800, fontSize: "0.82rem", cursor: "pointer", fontFamily: "'Nunito',sans-serif" }}>Cerrar</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onWater, onBuyAccessory }) {
+  const [shopTab, setShopTab] = useState("plantas");
+  const cats = [{id:"plantas",label:"🌿 Plantas"},{id:"agua",label:"🐟 Agua"},{id:"cielo",label:"☁️ Cielo"},{id:"deco",label:"🏮 Deco"},{id:"especial",label:"✨ Especiales"},{id:"accesorios",label:"🐼 Pandas"}];
+  const shopItems = (shopTab === "accesorios"
+    ? TIENDA_PANDAS
+    : GARDEN_ITEMS.filter(i => i.cat === shopTab)).filter(i => i && i.id && typeof i.cost === "number" && i.cost > 0);
 
   const dry = water < 20;
   const withering = water < 40;
@@ -2631,7 +2545,68 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
           boxShadow: "0 3px 0 rgba(0,0,0,0.18)" }}>💧 Regar el jardín</button>
       </div>
 
-      <Tienda bamboo={bamboo} garden={garden} accessories={accessories} onBuy={onBuy} onBuyAccessory={onBuyAccessory}/>
+      {/* Shop */}
+      <div style={{ background:C.white, borderRadius:"22px 22px 0 0", border:`1.5px solid ${C.border}`, boxShadow:`0 -3px 0 ${C.border}`, marginTop:10 }}>
+        <div style={{ padding:"16px 16px 0" }}>
+          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", color:C.dark }}>Tienda del jardín</div>
+        </div>
+        {/* Category tabs */}
+        <div style={{ display:"flex", gap:6, overflowX:"auto", padding:"10px 14px 6px" }}>
+          {cats.map(c => (
+            <div key={c.id} onClick={() => setShopTab(c.id)}
+              style={{ background:shopTab===c.id?C.dark:C.sandL, color:shopTab===c.id?C.cream2:C.inkM,
+                borderRadius:10, padding:"6px 12px", fontSize:"0.72rem", fontWeight:800,
+                cursor:"pointer", whiteSpace:"nowrap", flexShrink:0, border:`1.5px solid ${shopTab===c.id?C.dark:C.border}`,
+                transition:"all 0.15s" }}>
+              {c.label}
+            </div>
+          ))}
+        </div>
+        {/* Items grid */}
+        <div style={{ display:"flex", gap:10, overflowX:"auto", padding:"8px 14px 20px" }}>
+          {shopItems.map(item => {
+            const owned = shopTab === "accesorios" ? accessories?.[item.id] : garden?.[item.id];
+            const POND_DEPS = ["koi1", "koi2", "lotus_pad"];
+            const pondReady = garden?.pond === true || garden?.pond === "owned";
+            const locked = shopTab !== "accesorios" && POND_DEPS.includes(item.id) && !pondReady && !owned;
+            return (
+              <div key={item.id} onClick={() => {
+                if (locked) return;
+                shopTab === "accesorios" ? onBuyAccessory(item) : onBuy(item);
+              }}
+                style={{ background:owned===true?"#d4e8c4":owned==="owned"?C.cream:locked?"#f0ede8":C.sandL,
+                  border:`2px solid ${owned===true?C.olive:owned==="owned"?"#c8b060":locked?C.sand:C.border}`,
+                  borderRadius:16, padding:"12px 10px", textAlign:"center", cursor:locked?"default":"pointer",
+                  minWidth:84, flexShrink:0, opacity:locked?0.6:1,
+                  boxShadow:owned?`0 3px 0 ${C.olive}50`:`0 2px 0 ${C.border}`,
+                  transition:"all 0.15s" }}>
+                <div style={{ display:"flex", justifyContent:"center", marginBottom:4 }}>
+                  {shopTab === "accesorios"
+                    ? <ArtIcon id={item.id} size={38}/>
+                    : <GardenItemIcon id={item.id} size={38}/>}
+                </div>
+                <div style={{ fontSize:"0.67rem", fontWeight:800, color:C.ink, marginBottom:2, lineHeight:1.2 }}>{item.name}</div>
+                <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>{locked ? "🔒 Requiere Estanque" : item.desc}</div>
+                {shopTab !== "accesorios" ? (
+                  owned === true
+                    ? <div style={{ background:C.olive, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>Quitar</div>
+                    : owned === "owned"
+                    ? <div style={{ background:C.dark, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>Poner</div>
+                    : locked
+                    ? <div style={{ background:C.sand, color:C.inkL, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>🔒</div>
+                    : <div style={{ background:C.dark, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>{item.cost} 🌿</div>
+                ) : (
+                  owned
+                    ? <div style={{ background:C.olive, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>✓</div>
+                    : locked
+                    ? <div style={{ background:C.sand, color:C.inkL, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>🔒</div>
+                    : <div style={{ background:C.dark, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>{item.cost} 🌿</div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -3480,7 +3455,7 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
           @keyframes rewardUp { 0% { opacity:0; transform: translate(-50%, 10px) scale(0.8); } 20% { opacity:1; transform: translate(-50%, 0) scale(1.1); } 80% { opacity:1; transform: translate(-50%, -18px) scale(1); } 100% { opacity:0; transform: translate(-50%, -30px); } }
         `}</style>
 
-        <div style={{ padding: "14px 16px 0" }}>
+        <div style={{ padding: "calc(env(safe-area-inset-top, 0px) + 14px) 16px 0" }}>
           <button onClick={() => setOpenQ(null)}
             style={{ border: "none", background: "rgba(255,255,255,0.85)", borderRadius: 12, padding: "7px 12px", fontSize: "0.75rem", fontWeight: 800, color: C.inkM, cursor: "pointer", fontFamily: "'Nunito',sans-serif" }}>
             ← Camino
@@ -4171,7 +4146,7 @@ function Burbuja({ step, onStepClose, onBack, burbuja, onSaveMine, onPropose, on
     const lv = BURBUJA_LEVELS[sec.level];
     const entry = burbuja[item.id] || {};
     return (
-      <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90, paddingTop: 16 }}>
+      <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90, paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}>
         <div style={{ display: "flex", margin: "0 14px 6px" }}>
           <Btn onClick={onStepClose} variant="ghost" style={{ padding: "8px 12px", fontSize: "0.8rem" }}>← Volver al camino</Btn>
         </div>
@@ -5633,20 +5608,6 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
           </div>
         ))}
       </div>
-      {/* ── ACUERDOS ── */}
-      <div onClick={() => setAcuerdosView(true)} style={{ margin:"0 14px 12px", background:C.white, borderRadius:16, padding:"14px 16px", border:`1.5px solid ${C.border}`, boxShadow:`0 2px 0 ${C.border}`, display:"flex", alignItems:"center", gap:12, cursor:"pointer" }}>
-        <div style={{ width:40, height:40, borderRadius:12, background:PATH_TYPES.acuerdo.light, display:"flex", alignItems:"center", justifyContent:"center" }}>
-          <ConoceIcon name="pact" size={22} color={PATH_TYPES.acuerdo.color} />
-        </div>
-        <div style={{ flex:1 }}>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", color:C.dark }}>Nuestros acuerdos</div>
-          <div style={{ fontSize:"0.76rem", color:C.inkL, fontWeight:700 }}>
-            {Object.values(burbuja || {}).filter(v => v?.status === "approved").length} firmados · negociaciones en curso
-          </div>
-        </div>
-        <div style={{ color:C.inkL, fontSize:"1.1rem" }}>›</div>
-      </div>
-
       {/* ── MOMENTOS ── */}
       <div style={{ margin:"0 14px 12px" }}>
         <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} />
@@ -5676,6 +5637,20 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
             ))
           )}
         </div>
+      </div>
+
+      {/* ── ACUERDOS ── */}
+      <div onClick={() => setAcuerdosView(true)} style={{ margin:"0 14px 12px", background:C.white, borderRadius:16, padding:"14px 16px", border:`1.5px solid ${C.border}`, boxShadow:`0 2px 0 ${C.border}`, display:"flex", alignItems:"center", gap:12, cursor:"pointer" }}>
+        <div style={{ width:40, height:40, borderRadius:12, background:PATH_TYPES.acuerdo.light, display:"flex", alignItems:"center", justifyContent:"center" }}>
+          <ConoceIcon name="pact" size={22} color={PATH_TYPES.acuerdo.color} />
+        </div>
+        <div style={{ flex:1 }}>
+          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", color:C.dark }}>Nuestros acuerdos</div>
+          <div style={{ fontSize:"0.76rem", color:C.inkL, fontWeight:700 }}>
+            {Object.values(burbuja || {}).filter(v => v?.status === "approved").length} firmados · negociaciones en curso
+          </div>
+        </div>
+        <div style={{ color:C.inkL, fontSize:"1.1rem" }}>›</div>
       </div>
 
       {/* ── GALERÍA DE LOGROS ── */}
@@ -8161,6 +8136,7 @@ export default function App() {
   const [water, setWater] = useState(40);
   const [garden, setGarden] = useState({});
   const [accessories, setAccessories] = useState({});
+  const [jm, setJm] = useState(null); // Jardín Mochi: { v, owned, slots, ropa, ropaOwned }
   const [exDone, setExDone] = useState({});
   const [exChestState, setExChestState] = useState({ opened: 0 });
   const [exStreak, setExStreak] = useState({ count: 0, lastDate: null });
@@ -8225,12 +8201,13 @@ export default function App() {
       ...s,
       streakInteractions: s?.streakInteractions ?? streakInteractions,
       streakData: s?.streakData ?? streakData,
+      jm: s?.jm ?? jm,
     };
     const k = saveKey(u || user);
     if (k) ls.set(k, payload); // keep local backup
     const uid = (u || user)?.uid;
     if (uid) fbSaveProgress(uid, payload).catch(() => {});
-  }, [streakData, streakInteractions, user]);
+  }, [streakData, streakInteractions, user, jm]);
 
   useEffect(() => {
     screenRef.current = screen;
@@ -8322,6 +8299,7 @@ export default function App() {
         if (s.water != null) setWater(s.water);
         if (s.garden) setGarden(s.garden);
         if (s.accessories) setAccessories(s.accessories);
+        if (s.jm) setJm(s.jm);
         if (s.exDone) setExDone(s.exDone);
         if (s.exChestState) setExChestState(s.exChestState);
         if (s.exStreak) setExStreak(s.exStreak);
@@ -8403,6 +8381,7 @@ export default function App() {
       if (!data) return;
       if (data.garden && typeof data.garden === "object") setGarden(data.garden);
       if (data.accessories && typeof data.accessories === "object") setAccessories(data.accessories);
+      if (data.jm && typeof data.jm === "object") setJm(data.jm);
       if (typeof data.water === "number") setWater(data.water);
       if (typeof data.happiness === "number") setHappiness(data.happiness);
     }));
@@ -8845,6 +8824,24 @@ export default function App() {
       toast("No se pudo comprar ese accesorio");
     }
   };
+
+  // Deshace el Jardín Mochi (estuvo publicado del 14 al 16 nov 2026) para quien llegó a abrirlo
+  const revirtiendoJm = useRef(false);
+  useEffect(() => {
+    if (!user || !jm?.v || jm.revertido || revirtiendoJm.current) return;
+    revirtiendoJm.current = true;
+    const aviso = () => toast("Volvimos al jardín de siempre 🐼 Ajustamos su bambú de la tienda de prueba");
+    if (user.code && !user.isGuest) {
+      fbRevertirJardinMochi(user.code, g => ajusteRevertirJm(g.jm, g.garden, g.accessories))
+        .then(r => { if (r) { setBamboo(r.total); setJm({ ...jm, revertido: true }); aviso(); } })
+        .catch(() => { revirtiendoJm.current = false; });
+      return;
+    }
+    const nb = Math.max(0, bamboo + ajusteRevertirJm(jm, garden, accessories)), nj = { ...jm, revertido: true };
+    setBamboo(nb); setJm(nj);
+    save(null, { bamboo: nb, happiness, water, garden, accessories, jm: nj, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos });
+    aviso();
+  }, [user, jm]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const waterGarden = () => {
     const nw = Math.min(100, water + 10), nh = Math.min(100, happiness + 2);
@@ -9390,7 +9387,7 @@ export default function App() {
     await fbLogout().catch(() => {});
     ls.set("mochi_last", null); setUser(null); setScreen("login");
     setBamboo(0); setHappiness(20); setWater(40); setGarden({});
-    setAccessories({}); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
+    setAccessories({}); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
     setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {}, longestStreak: 0 });
     setStreakInteractions([]);
     setStreakData({

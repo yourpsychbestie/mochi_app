@@ -329,6 +329,24 @@ export const fbPurchaseGardenUpdate = async (coupleCode, amount, data) => {
   });
 };
 
+// Deshace el paso al Jardín Mochi una sola vez por pareja: `ajuste(g)` recibe el documento
+// del jardín y dice cuánto bambú sumar (o restar). El saldo nunca queda negativo.
+export const fbRevertirJardinMochi = async (coupleCode, ajuste) => {
+  const bambooRef = doc(db, "bamboo", coupleCode);
+  const gardenRef = doc(db, "garden", coupleCode);
+  return runTransaction(db, async (tx) => {
+    const gardenSnap = await tx.get(gardenRef);
+    const bambooSnap = await tx.get(bambooRef);
+    const g = gardenSnap.exists() ? gardenSnap.data() : {};
+    if (!g.jm?.v || g.jm.revertido) return null;
+    const delta = ajuste(g);
+    const total = Math.max(0, (bambooSnap.exists() ? (bambooSnap.data().total || 0) : 0) + delta);
+    tx.set(bambooRef, { total, updatedAt: serverTimestamp() }, { merge: true });
+    tx.set(gardenRef, { jm: { ...g.jm, revertido: true }, updatedAt: serverTimestamp() }, { merge: true });
+    return { delta, total };
+  });
+};
+
 // ─── GRATITUD (synced entries) ─────────────────────────
 export const fbAddGratitud = (coupleCode, entry) =>
   addDoc(collection(db, "gratitud"), { ...entry, coupleCode, createdAt: serverTimestamp() });
