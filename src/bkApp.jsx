@@ -20,7 +20,10 @@ import {
   fbSaveStreakInteraction, fbListenStreakInteractions,
   fbSaveStreakProfile, fbListenStreakProfile,
   fbSaveDailyAnswer,
+  fbSaveRaicesNos, fbNotarRaiz, fbListenRaicesNos,
 } from "./firebase";
+import Raices from "./components/Raices";
+import { RAICES_VACIO, toggleRaiz, rutinaRaices, marcadosRaices } from "./logic/raices";
 import Cuestionarios, { QUIZZES } from "./Cuestionarios";
 import DailySeedModal, { useDailySeed } from "./DailySeedModal";
 import { DAILY_SEED_BAMBOO_REWARD, getDateKeyLocal } from "./dailySeed";
@@ -1605,7 +1608,7 @@ function InvitePartnerBox({ user, compact = false }) {
   );
 }
 
-function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onWater, onBuyAccessory }) {
+function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, raicesYo, raicesNos, onOpenRaices }) {
   const [shopTab, setShopTab] = useState("plantas");
   const cats = [{id:"plantas",label:"🌿 Plantas"},{id:"agua",label:"🐟 Agua"},{id:"cielo",label:"☁️ Cielo"},{id:"deco",label:"🏮 Deco"},{id:"especial",label:"✨ Especiales"},{id:"accesorios",label:"🐼 Pandas"}];
   const shopItems = (shopTab === "accesorios"
@@ -1638,8 +1641,8 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
             <span style={{ fontSize:"0.68rem", color:`${C.cream}88`, fontWeight:800, minWidth:28, textAlign:"right" }}>{b.v}%</span>
           </div>
         ))}
-        {dry && <div style={{ background:"#e86030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>⚠️ ¡El jardín se está secando! Riégalo pronto</div>}
-        {!dry && withering && <div style={{ background:"#e8a030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>🌱 El jardín necesita agua</div>}
+        {dry && <div style={{ background:"#e86030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>⚠️ ¡El jardín se está secando! Cuida tus raíces para regarlo</div>}
+        {!dry && withering && <div style={{ background:"#e8a030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>🌱 El jardín necesita agua: marca un hábito de hoy</div>}
       </div>
 
       {/* Garden scene */}
@@ -1682,11 +1685,24 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
         </SectionErrorBoundary>
       </div>
 
-      {/* Water button */}
-      <div style={{ textAlign: "center", padding: "22px 14px 6px" }}>
-        <button onClick={onWater} style={{ background: dry ? "#e86030" : C.sky, color: C.white, border: "none", borderRadius: 12,
-          padding: "10px 22px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.95rem", cursor: "pointer",
-          boxShadow: "0 3px 0 rgba(0,0,0,0.18)" }}>💧 Regar el jardín</button>
+      {/* Raíces: cuidar mis hábitos y los nuestros es lo que riega el jardín */}
+      <div style={{ display: "flex", gap: 10, padding: "22px 14px 6px" }}>
+        {[
+          { id: "yo", label: "Yo", img: "/raices/panda-asomado.webp", bg: C.olive, p: raicesYo },
+          { id: "nosotros", label: "Nosotros", img: "/raices/pandas-asomados.webp", bg: C.salmon, p: raicesNos },
+        ].map(b => {
+          const listo = b.p?.total > 0 && b.p.hechos >= b.p.total;
+          return (
+            <button key={b.id} onClick={() => onOpenRaices(b.id)} style={{ flex: 1, background: b.bg, color: C.white, border: "none", borderRadius: 18,
+              padding: "8px 10px 10px", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+              <img src={b.img} alt="" style={{ height: 34, objectFit: "contain" }}/>
+              <span style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", fontWeight: 700, lineHeight: 1.1 }}>{b.label}</span>
+              <span style={{ fontSize: "0.72rem", fontWeight: 800, opacity: 0.9 }}>
+                {!b.p?.total ? "Crear rutina 🌱" : listo ? "¡Listo hoy! 🌸" : `💧 ${b.p.hechos}/${b.p.total} hoy`}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Shop */}
@@ -6742,6 +6758,7 @@ const NAV = [
 
 // Lo que Mochi explica la primera vez que se abre cada pestaña
 const TAB_TIPS = {
+  jardin: "Ahora riegas el jardín cuidando tus raíces 🌱: toca Yo para tus hábitos y Nosotros para cuidar a tu pareja 💞.",
   camino: "Su camino juntos: preguntas, lecciones y acuerdos, de lo más ligero a lo más serio. Lo gris es lo que aún no hacen.",
   juntos: "Juegos y ejercicios para cuando estén en el mismo lugar. Elijan cuánto tiempo tienen y qué se les antoja.",
   perfil: "Sus acuerdos, momentos, gratitud, mensajes de amor y tu diario privado.",
@@ -6904,6 +6921,10 @@ export default function App() {
   const [momentos, setMomentos] = useState([]);
   const [diarioEntries, setDiarioEntries] = useState({});
   const [yo, setYo] = useState({ checkins: {}, longestStreak: 0 });
+  // Raíces: "yo" es privado (progress/{uid}); "nosotros" se comparte por pareja ({ owner, partner })
+  const [raicesYo, setRaicesYo] = useState(RAICES_VACIO);
+  const [raicesNos, setRaicesNos] = useState({});
+  const [raicesModo, setRaicesModo] = useState(null);
   const [streakInteractions, setStreakInteractions] = useState([]);
   const [streakData, setStreakData] = useState({
     currentStreak: 0,
@@ -7061,6 +7082,7 @@ export default function App() {
         if (s.gratitud) setGratitud(s.gratitud);
         if (s.momentos) setMomentos(s.momentos);
         if (s.diarioEntries) setDiarioEntries(s.diarioEntries);
+        if (s.raicesYo) setRaicesYo({ ...RAICES_VACIO, ...s.raicesYo });
         if (s.yo) setYo(prev => ({ ...prev, ...s.yo, checkins: { ...(prev.checkins || {}), ...(s.yo.checkins || {}) } }));
         if (s.streakInteractions) setStreakInteractions(s.streakInteractions);
         if (s.streakData) setStreakData(prev => ({ ...prev, ...s.streakData }));
@@ -7143,6 +7165,9 @@ export default function App() {
 
     // Conocete answers (real-time both ways)
     unsubs.push(fbListenConoce(code, map => setConoce(map)));
+
+    // Raíces "nosotros" (los hábitos "yo" nunca se comparten)
+    unsubs.push(fbListenRaicesNos(code, map => setRaicesNos(map)));
 
     // Burbuja agreements (real-time workflow)
     unsubs.push(fbListenBurbuja(code, map => setBurbuja(map)));
@@ -7356,6 +7381,7 @@ export default function App() {
     try {
       if (patch.diarioEntries) localStorage.setItem(`mochi_diario_privado_${yoKey}`, JSON.stringify(patch.diarioEntries));
       if (patch.yo) localStorage.setItem(`mochi_yo_${yoKey}`, JSON.stringify(patch.yo));
+      if (patch.raicesYo) localStorage.setItem(`mochi_raices_yo_${yoKey}`, JSON.stringify(patch.raicesYo));
     } catch (e) {}
     if (user?.uid && !user?.isGuest) fbSaveProgress(user.uid, patch).catch(() => {});
   }, [yoKey, user?.uid, user?.isGuest]);
@@ -7366,6 +7392,12 @@ export default function App() {
     try {
       const d = JSON.parse(localStorage.getItem(`mochi_diario_privado_${yoKey}`) || "null");
       if (d && typeof d === "object") setDiarioEntries(prev => ({ ...d, ...prev }));
+      const ry = JSON.parse(localStorage.getItem(`mochi_raices_yo_${yoKey}`) || "null");
+      if (ry && typeof ry === "object") setRaicesYo(prev => ((prev.seleccion || []).length ? prev : { ...RAICES_VACIO, ...ry }));
+      if (!user?.code || user?.isGuest) {
+        const rn = JSON.parse(localStorage.getItem(`mochi_raices_nos_${yoKey}`) || "null");
+        if (rn && typeof rn === "object") setRaicesNos({ [user?.isOwner !== false ? "owner" : "partner"]: rn });
+      }
       const y = JSON.parse(localStorage.getItem(`mochi_yo_${yoKey}`) || "null");
       if (y && typeof y === "object") {
         setYo(prev => ({
@@ -7592,15 +7624,92 @@ export default function App() {
     aviso();
   }, [user, jm]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const waterGarden = () => {
-    const nw = Math.min(100, water + 10), nh = Math.min(100, happiness + 2);
+  // ─── RAÍCES: hábitos diarios que riegan el jardín ───
+  const raicesRole = user?.isOwner !== false ? "owner" : "partner";
+  const raicesPartnerRole = raicesRole === "owner" ? "partner" : "owner";
+  const raicesMine = { ...RAICES_VACIO, ...(raicesNos[raicesRole] || {}) };
+  const raicesPartner = raicesNos[raicesPartnerRole] || null;
+
+  const persistRaicesNos = (data) => {
+    const { seleccion, custom, dias, premiados } = data;
+    if (user?.code && !user?.isGuest) fbSaveRaicesNos(user.code, raicesRole, { seleccion, custom, dias, premiados }).catch(() => {});
+    else { try { localStorage.setItem(`mochi_raices_nos_${yoKey}`, JSON.stringify(data)); } catch (e) {} }
+  };
+
+  // Cada hábito cumplido (primera vez del día) riega un poco
+  const regarPorRaiz = () => {
+    const nw = Math.min(100, water + 3), nh = Math.min(100, happiness + 1);
     const nv = new Date().toISOString();
     setWater(nw); setHappiness(nh); setLastVisit(nv); trigHappy();
-    if (user?.code && !user?.isGuest) {
-      fbSaveGardenState(user.code, { garden, accessories, water: nw, happiness: nh }).catch(() => {});
-    }
-    toast("Jardín regado 💧 ¡Gracias por volver!");
+    if (user?.code && !user?.isGuest) fbSaveGardenState(user.code, { garden, accessories, water: nw, happiness: nh }).catch(() => {});
     save(null, { bamboo, happiness:nh, water:nw, garden, accessories, exDone, messages, conoce, burbuja, coupleInfo, lastVisit:nv, testScores, lessonsDone, gratitud, momentos });
+  };
+
+  const toggleRaicesHabito = (modo, h) => {
+    const fecha = getDateKeyLocal();
+    const premiadosHoy = (raicesYo.premiados?.[fecha] || []).length + (raicesMine.premiados?.[fecha] || []).length;
+    if (modo === "yo") {
+      const res = toggleRaiz(raicesYo, h.id, fecha, premiadosHoy);
+      setRaicesYo(res.data);
+      persistYoPrivate({ raicesYo: res.data });
+      if (res.premio) regarPorRaiz();
+      return;
+    }
+    const yaAvisado = (raicesMine.premiados?.[fecha] || []).includes(h.id);
+    const res = toggleRaiz(raicesMine, h.id, fecha, premiadosHoy);
+    setRaicesNos(prev => ({ ...prev, [raicesRole]: { ...(prev[raicesRole] || {}), ...res.data } }));
+    persistRaicesNos(res.data);
+    if (res.premio) regarPorRaiz();
+    if (res.marcado && !yaAvisado && user?.code && !user?.isGuest && partnerConnected) {
+      const me = getMyName(user, "Tu pareja");
+      const msg = h.para === "juntos" ? `${me} marcó: ${h.texto} 🌱` : `${me} te dedicó: ${h.texto} 💌`;
+      fbSendNotif(user.code, { type: "raices", msg, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
+      const { nameA, nameB } = getCoupleNames(user);
+      toast(`💌 Le avisamos a ${raicesRole === "owner" ? nameB : nameA}`);
+    }
+  };
+
+  const guardarRutinaRaices = (modo, seleccion, custom) => {
+    if (modo === "yo") {
+      const next = { ...raicesYo, seleccion, custom };
+      setRaicesYo(next);
+      persistYoPrivate({ raicesYo: next });
+    } else {
+      const next = { ...raicesMine, seleccion, custom };
+      setRaicesNos(prev => ({ ...prev, [raicesRole]: next }));
+      persistRaicesNos(next);
+    }
+    toast("🌱 Rutina guardada");
+  };
+
+  const marcarRaicesIntro = () => {
+    const next = { ...raicesYo, introVisto: true };
+    setRaicesYo(next);
+    persistYoPrivate({ raicesYo: next });
+  };
+
+  // "Lo noté 💗": se guarda en el documento de quien hizo el detalle
+  const notarRaiz = async (h) => {
+    if (!user?.code || user?.isGuest) return;
+    const fecha = getDateKeyLocal();
+    setRaicesNos(prev => {
+      const p = prev[raicesPartnerRole] || {};
+      const hoy = p.notados?.[fecha] || [];
+      return { ...prev, [raicesPartnerRole]: { ...p, notados: { ...(p.notados || {}), [fecha]: [...hoy, h.id] } } };
+    });
+    fbNotarRaiz(user.code, raicesPartnerRole, fecha, h.id).catch(() => {});
+    const nb = await fbIncrementBamboo(user.code, 2).catch(() => bamboo + 2);
+    setBamboo(nb);
+    trigHappy();
+    fbSendNotif(user.code, { type: "raices", msg: `${getMyName(user, "Tu pareja")} notó tu detalle: ${h.texto} 💗`, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
+    toast("💗 Se lo hiciste saber (+2 🌿)");
+  };
+
+  const raicesProgreso = (modo) => {
+    const data = modo === "yo" ? raicesYo : raicesMine;
+    const rutina = rutinaRaices(modo, data);
+    const hechos = marcadosRaices(data, getDateKeyLocal());
+    return { total: rutina.length, hechos: rutina.filter(h => hechos.includes(h.id)).length };
   };
 
   const petMochi = () => {
@@ -8138,6 +8247,7 @@ export default function App() {
     setBamboo(0); setHappiness(20); setWater(40); setGarden({});
     setAccessories({}); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
     setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {}, longestStreak: 0 });
+    setRaicesYo(RAICES_VACIO); setRaicesNos({}); setRaicesModo(null);
     setStreakInteractions([]);
     setStreakData({
       currentStreak: 0,
@@ -8215,7 +8325,8 @@ export default function App() {
     <div style={{ fontFamily:"'Nunito',sans-serif", maxWidth:480, margin:"0 auto", minHeight:"100vh", background:C.sandL, position:"relative" }}>
       <style>{STYLES}</style>
       <div style={{ paddingBottom:72 }}>
-        {tab==="jardin" && <Jardin bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onWater={waterGarden} onBuyAccessory={buyAccessory}/>}
+        {tab==="jardin" && <Jardin bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
+          raicesYo={raicesProgreso("yo")} raicesNos={raicesProgreso("nosotros")} onOpenRaices={modo => { setRaicesModo(modo); notifs.filter(x => x.type === "raices" && !x.read && x.fromUid !== user?.uid).forEach(x => fbMarkNotifRead(x.id).catch(() => {})); }}/>}
         {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} onPractice={ex => { setJuntosEx(ex); setTab("juntos"); }} bamboo={bamboo} streakInfo={streakData} onDailySeedAnswer={submitDailySeed}
           renderStep={(step, close) =>
             step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user}/>
@@ -8235,7 +8346,7 @@ export default function App() {
             if (x.fromUid && user?.uid && x.fromUid === user.uid) return false;
             return x.forUid === user?.uid || x.forUid === myNotifRole || (x.forUid === "partner" && myNotifRole === "partner");
           };
-          const notifTypes = { "camino":["leccion","conoce"], "juntos":["ejercicio"], "perfil":["racha","mensaje","gratitud","momento","acuerdo"] };
+          const notifTypes = { "jardin":["raices"], "camino":["leccion","conoce"], "juntos":["ejercicio"], "perfil":["racha","mensaje","gratitud","momento","acuerdo"] };
           const nBadge = notifTypes[n.id] ? notifs.filter(x => isNotifForMe(x) && notifTypes[n.id].includes(x.type)).length : 0;
           const badge = nBadge > 0 ? nBadge : null;
           return (
@@ -8267,6 +8378,15 @@ export default function App() {
           </div>
         </div>
       )}
+      {raicesModo && (() => {
+        const { nameA, nameB } = getCoupleNames(user);
+        return <Raices modo={raicesModo} data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
+          partnerName={raicesRole === "owner" ? nameB : nameA} bamboo={bamboo} fecha={getDateKeyLocal()}
+          introVisto={!!raicesYo.introVisto} onIntroVisto={marcarRaicesIntro}
+          onGuardarRutina={(sel, custom) => guardarRutinaRaices(raicesModo, sel, custom)}
+          onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
+          onClose={() => setRaicesModo(null)} onToast={toast}/>;
+      })()}
       <Toast msg={toastMsg}/>
       {showDailyGratitude && (
         <DailyGratitudeModal

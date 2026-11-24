@@ -182,6 +182,13 @@ service cloud.firestore {
       allow update: if canAccessStoredCoupleScoped() && keepsCoupleCodeStable();
     }
 
+    // Raíces "nosotros": hábitos compartidos de la pareja (los de "yo" van en progress/{uid})
+    match /raices/{docId} {
+      allow create: if canCreateCoupleScoped();
+      allow read, delete: if canAccessStoredCoupleScoped();
+      allow update: if canAccessStoredCoupleScoped() && keepsCoupleCodeStable();
+    }
+
     match /exSessions/{docId} {
       allow create: if canCreateCoupleScoped();
       allow read, delete: if canAccessStoredCoupleScoped();

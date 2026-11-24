@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser, setPersistence, browserLocalPersistence } from "firebase/auth";
-import { getFirestore, doc, setDoc, updateDoc, getDoc, collection, addDoc, onSnapshot, query, where, serverTimestamp, orderBy, runTransaction, getDocs, writeBatch, deleteDoc, limit } from "firebase/firestore";
+import { getFirestore, doc, setDoc, updateDoc, getDoc, collection, addDoc, onSnapshot, query, where, serverTimestamp, orderBy, runTransaction, getDocs, writeBatch, deleteDoc, limit, arrayUnion } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBkKnVX0kStBOrujGMFA_mUCmQmt2P245g",
@@ -558,4 +558,25 @@ export const fbSaveDailyAnswer = async (coupleCode, dateKey, userId, role, text)
     },
     updatedAt: serverTimestamp(),
   });
+};
+
+// ─── RAÍCES "NOSOTROS" (hábitos compartidos; los de "yo" viven en progress/{uid}) ───
+export const fbSaveRaicesNos = (coupleCode, role, data) =>
+  setDoc(doc(db, "raices", `${coupleCode}_${role}`), {
+    ...data, coupleCode, role, updatedAt: serverTimestamp()
+  }, { merge: true });
+
+// La pareja marca "Lo noté" en mi documento
+export const fbNotarRaiz = (coupleCode, role, fecha, habitoId) =>
+  setDoc(doc(db, "raices", `${coupleCode}_${role}`), {
+    coupleCode, role, notados: { [fecha]: arrayUnion(habitoId) }, updatedAt: serverTimestamp()
+  }, { merge: true });
+
+export const fbListenRaicesNos = (coupleCode, cb) => {
+  const q = query(collection(db, "raices"), where("coupleCode", "==", coupleCode));
+  return onSnapshot(q, snap => {
+    const map = {};
+    snap.docs.forEach(d => { const data = d.data(); if (data?.role) map[data.role] = data; });
+    cb(map);
+  }, () => cb({}));
 };
