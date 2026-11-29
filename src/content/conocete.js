@@ -12,7 +12,7 @@ export const CONOCE_CATS = {
     label: "Tu historia",
     bg: "#f5edda",
     descripcion: "Conocer de dónde venimos nos ayuda a entender cómo amamos hoy. Avancemos poco a poco: desde lo sensorial hasta lo más emocional.",
-    levels: [2, 1, 2, 3, 1, 3, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3],
+    levels: [2, 1, 2, 3, 1, 3, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 1, 1, 1, 1, 2, 3, 3],
     preguntas: [
       "¿Cuál es tu recuerdo más feliz de cuando eras niño/a?",
       "¿Qué comida te recuerda a tu casa?",
@@ -30,7 +30,14 @@ export const CONOCE_CATS = {
       "¿Qué logro tuyo te enorgullece aunque casi nadie lo sepa?",
       "¿Qué momento difícil superaste que te hizo sentir más fuerte?",
       "¿Qué pensaría tu yo de hace cinco años si viera tu vida hoy?",
-      "¿Qué aprendiste en casa sobre el dinero que todavía notas en ti?"
+      "¿Qué aprendiste en casa sobre el dinero que todavía notas en ti?",
+      "¿Cómo era tu cuarto cuando eras adolescente?",
+      "¿Cuál es el mejor consejo que te ha dado alguien de tu familia?",
+      "¿Qué lugar de tu infancia te hubiera gustado enseñarme?",
+      "¿Cuál ha sido tu mejor cumpleaños?",
+      "¿Qué aprendiste de relaciones pasadas que te ayuda conmigo?",
+      "¿Hay algo de tu infancia que todavía te pese?",
+      "¿Qué te gustaría que tus papás hubieran hecho distinto?"
     ]
   },
   cosasFavoritas: {
@@ -38,7 +45,7 @@ export const CONOCE_CATS = {
     label: "Cosas Favoritas",
     bg: "#fff4e0",
     descripcion: "Las cosas que nos gustan dicen mucho de quiénes somos. Empecemos por lo simple y terminemos con lo que realmente nos conmueve.",
-    levels: [1, 1, 2, 2, 3, 3, 1, 1, 1, 1, 2],
+    levels: [1, 1, 2, 2, 3, 3, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1],
     preguntas: [
       "¿Cuál es tu comida favorita?",
       "¿Qué película podrías ver mil veces?",
@@ -50,7 +57,14 @@ export const CONOCE_CATS = {
       "¿De qué podrías platicar horas sin cansarte?",
       "¿Qué cumplido es el que más te llega?",
       "¿Qué te recarga después de una semana intensa?",
-      "¿En qué momentos sientes que eres más tú?"
+      "¿En qué momentos sientes que eres más tú?",
+      "Si fueras un personaje de caricatura, ¿cuál serías y por qué?",
+      "¿Qué canción elegirías en un karaoke?",
+      "Si pudieras tener un superpoder solo los domingos, ¿cuál sería?",
+      "¿Cuál es el peor regalo que te han dado?",
+      "¿Cuál es tu antojo más raro?",
+      "¿Qué es algo que te encanta y casi nadie sabe?",
+      "¿Qué te da más flojera de la vida adulta?"
     ]
   },
   sueños: {
@@ -58,7 +72,7 @@ export const CONOCE_CATS = {
     label: "Sueños",
     bg: "#f2ecd8",
     descripcion: "Compartir lo que soñamos nos acerca. Desde deseos personales hasta lo que queremos construir juntos.",
-    levels: [1, 2, 3, 1, 3, 2, 1, 3, 3, 3, 3, 3],
+    levels: [1, 2, 3, 1, 3, 2, 1, 3, 3, 3, 3, 3, 1, 2, 2, 3, 3, 3, 3],
     preguntas: [
       "¿Qué te gustaría aprender a hacer este año?",
       "¿A dónde te gustaría viajar conmigo?",
@@ -71,7 +85,14 @@ export const CONOCE_CATS = {
       "¿Qué valor quieres que siempre se note en cómo vives?",
       "¿Qué sueño tienes guardado que casi nadie conoce?",
       "¿Qué te gustaría aprender de mí?",
-      "¿Qué tradición te gustaría inventar solo para nosotros?"
+      "¿Qué tradición te gustaría inventar solo para nosotros?",
+      "Si ganáramos la lotería mañana, ¿qué sería lo primero que harías?",
+      "¿Qué cosa nueva te gustaría que aprendiéramos juntos?",
+      "¿Qué sueño tuyo te gustaría que yo apoyara más?",
+      "¿Qué tipo de persona quieres ser dentro de 20 años?",
+      "¿Qué legado te gustaría dejar?",
+      "¿Qué te da sentido en la vida?",
+      "¿Qué te gustaría que nuestra relación le enseñara a otros?"
     ]
   },
   miedos: {
@@ -79,7 +100,7 @@ export const CONOCE_CATS = {
     label: "Apoyo & Cuidado",
     bg: "#e4f0e0",
     descripcion: "Descubrir cómo cuidarnos mutuamente fortalece la confianza. Estas preguntas van desde lo cotidiano hasta lo más íntimo, siempre enfocadas en lo que nos hace sentir bien.",
-    levels: [1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3],
+    levels: [1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3],
     preguntas: [
       "¿Qué actividad te ayuda a relajarte cuando el día estuvo pesado?",
       "¿Cómo puedo darte ánimos cuando estás bajito/a?",
@@ -97,7 +118,18 @@ export const CONOCE_CATS = {
       "¿Qué estás intentando mejorar de ti y cómo te gustaría que te apoyara?",
       "¿Hay algo de tu historia que te gustaría que yo entendiera mejor? Solo si te nace contarlo.",
       "¿Qué tiene que pasar para que te sientas en confianza con alguien?",
-      "¿Cómo sabes que alguien te quiere de verdad?"
+      "¿Cómo sabes que alguien te quiere de verdad?",
+      "¿Qué haces cuando necesitas tiempo para ti?",
+      "¿Qué te gustaría que te preguntara más seguido?",
+      "¿Qué significa para ti sentirte en casa con alguien?",
+      "¿Qué es algo que te da miedo y casi no dices en voz alta?",
+      "¿Cuándo fue la última vez que lloraste y por qué?",
+      "¿Qué necesitas de mí cuando estás enojado/a?",
+      "¿Qué crítica te duele más escuchar?",
+      "¿Qué inseguridad tuya crees que aparece en nuestra relación?",
+      "¿Qué te gustaría perdonarte?",
+      "¿Qué versión de ti te gustaría que yo conociera mejor?",
+      "¿Qué miedo de la vida enfrentarías más fácil sabiendo que estoy contigo?"
     ]
   },
   nosotros: {
@@ -105,7 +137,7 @@ export const CONOCE_CATS = {
     label: "Nosotros",
     bg: "#fce4f4",
     descripcion: "Lo que vemos el uno en el otro y lo que hemos construido juntos.",
-    levels: [1, 1, 1, 1, 2, 2, 3],
+    levels: [1, 1, 1, 1, 2, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
     preguntas: [
       "¿Qué pensaste de mí la primera vez que nos vimos?",
       "¿Cuál es tu chiste interno favorito de los nuestros?",
@@ -113,7 +145,40 @@ export const CONOCE_CATS = {
       "¿Qué momento juntos te gustaría volver a vivir tal cual?",
       "¿Qué hago que te hace sentir en casa?",
       "¿Qué cualidad mía admiras aunque no me lo digas seguido?",
-      "¿Qué es lo que más te gusta de quiénes somos cuando estamos juntos?"
+      "¿Qué es lo que más te gusta de quiénes somos cuando estamos juntos?",
+      "¿Qué animal crees que sería yo y por qué?",
+      "¿Qué serie verías conmigo otra vez desde el principio?",
+      "¿Qué emoji te recuerda a mí?",
+      "¿En qué momento supiste que te gustaba?",
+      "¿Cuál es tu recuerdo favorito de nuestra primera cita?",
+      "¿Qué costumbre mía te pareció rara al principio y ahora te da ternura?",
+      "¿Qué canción te recuerda a mí?",
+      "¿Qué hábito mío te gustaría copiar?",
+      "¿Qué tres palabras usarías para describirnos como pareja?",
+      "¿Qué es algo que hago que te hace sentir bien sin que yo me dé cuenta?",
+      "¿Qué crees que hacemos bien como equipo?",
+      "¿En qué momento te has sentido más orgulloso/a de mí?",
+      "¿Qué detalle mío recuerdas aunque haya pasado hace mucho?",
+      "¿Qué parte de nuestra rutina es tu favorita?",
+      "¿Qué crees que la gente no sabe de nuestra relación?",
+      "¿Cuándo te has sentido más cerca de mí?",
+      "¿Hay algo que te gustaría que cambiáramos en cómo pasamos el tiempo?",
+      "¿Qué promesa pequeña te gustaría que nos hiciéramos?",
+      "¿En qué momento sentiste que no te entendí?",
+      "¿Hay algo que te haya dolido de mí y no me hayas dicho?",
+      "¿Cuál es tu mayor miedo sobre nosotros?",
+      "¿Qué haces cuando sientes que te alejas de mí?",
+      "¿Qué te gustaría que entendiera de tu forma de amar?",
+      "¿Cuándo te has sentido más vulnerable conmigo?",
+      "¿Qué significa para ti el amor, con tus propias palabras?",
+      "¿Qué crees que vinimos a aprender el uno del otro?",
+      "¿Qué te gustaría que nunca perdiéramos, pase lo que pase?",
+      "¿Qué te gustaría haberme dicho antes?",
+      "Si este fuera nuestro último día juntos, ¿qué querrías hacer?",
+      "¿Qué es lo que más valoras de quién soy, más allá de lo que hago por ti?",
+      "¿Qué herida tuya sientes que ha sanado un poco conmigo?",
+      "¿Qué querrías que recordara de ti si un día no estuvieras?",
+      "¿Qué me agradecerías hoy si supieras que es la última vez que me lo puedes decir?"
     ]
   },
 };
@@ -131,7 +196,6 @@ export const CONOCE_QUICK = {
   "cosasFavoritas-7": ["Series y pelis", "Música", "Comida", "Viajes", "Chismecito", "Videojuegos"],
   "cosasFavoritas-8": ["Te ves increíble", "Qué inteligente eres", "Eres muy buena persona", "Me haces reír", "Qué orgullo verte", "Lo hiciste increíble"],
   "cosasFavoritas-9": ["Dormir mucho", "Ver a mis amigos", "Quedarme en casa", "Salir a la naturaleza", "Hacer ejercicio", "Una buena comida"],
-  "sueños-6": ["Un viaje", "Un concierto", "Aprender algo juntos", "Acampar", "Cocinar algo nuevo", "Un fin de semana fuera"],
   "sueños-8": ["Honestidad", "Generosidad", "Libertad", "Lealtad", "Alegría", "Respeto"],
   "miedos-6": ["Que me abracen", "Que me escuchen", "Que me distraigan"],
   "miedos-9": ["Ayuda", "Espacio", "Un abrazo", "Que me escuchen", "Tiempo juntos", "Perdón"],
