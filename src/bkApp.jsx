@@ -1688,14 +1688,13 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
       {/* Raíces: cuidar mis hábitos y los nuestros es lo que riega el jardín */}
       <div style={{ display: "flex", gap: 10, padding: "22px 14px 6px" }}>
         {[
-          { id: "yo", label: "Yo", img: "/raices/panda-asomado.webp", bg: C.olive, p: raicesYo },
-          { id: "nosotros", label: "Nosotros", img: "/raices/pandas-asomados.webp", bg: C.salmon, p: raicesNos },
+          { id: "yo", label: "Yo", bg: C.olive, p: raicesYo },
+          { id: "nosotros", label: "Nosotros", bg: C.salmon, p: raicesNos },
         ].map(b => {
           const listo = b.p?.total > 0 && b.p.hechos >= b.p.total;
           return (
             <button key={b.id} onClick={() => onOpenRaices(b.id)} style={{ flex: 1, background: b.bg, color: C.white, border: "none", borderRadius: 18,
-              padding: "8px 10px 10px", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-              <img src={b.img} alt="" style={{ height: 34, objectFit: "contain" }}/>
+              padding: "12px 10px", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
               <span style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", fontWeight: 700, lineHeight: 1.1 }}>{b.label}</span>
               <span style={{ fontSize: "0.72rem", fontWeight: 800, opacity: 0.9 }}>
                 {!b.p?.total ? "Crear rutina 🌱" : listo ? "¡Listo hoy! 🌸" : `💧 ${b.p.hechos}/${b.p.total} hoy`}
