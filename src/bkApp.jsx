@@ -25,9 +25,18 @@ import {
 import Raices from "./components/Raices";
 import { RAICES_VACIO, toggleRaiz, rutinaRaices, marcadosRaices } from "./logic/raices";
 import Cuestionarios, { QUIZZES } from "./Cuestionarios";
-import DailySeedModal, { useDailySeed } from "./DailySeedModal";
-import { DAILY_SEED_BAMBOO_REWARD, getDateKeyLocal } from "./dailySeed";
+import { getDateKeyLocal } from "./dailySeed";
 import LessonCardWizard from "./components/LessonCardWizard";
+import LenguajesSerie from "./lessons/LenguajesSerie";
+import CheckinReto, { CheckinPlan } from "./lessons/CheckinReto";
+import InvitacionPlan from "./lessons/InvitacionPlan";
+import Frasquito from "./lessons/Frasquito";
+import { LECCION_PALABRAS } from "./lessons/leccion1.config";
+import { SEMILLA_TIEMPO } from "./lessons/semilla2.config";
+import { PlanCard } from "./lessons/ui";
+import { detallesPlan, estadoPlanTexto } from "./lessons/LessonFlow";
+import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder } from "./logic/leccionFlow";
+import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, cancelarNotif, escucharPlanes } from "./lessons/notificaciones";
 import { MochiSVG } from "./components/MochiSVG";
 import { ArtIcon, TIENDA_PANDAS, PandaRopaLayer, ponerPrenda } from "./components/TiendaArt";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
@@ -80,6 +89,7 @@ const ls = {
   get:(k)=>{ try{return JSON.parse(localStorage.getItem(k));}catch{return null;} },
   set:(k,v)=>{ try{localStorage.setItem(k,JSON.stringify(v));}catch{} },
 };
+const LENGUAJES_VACIO = { frasquito: [], lecciones: {}, progreso: {}, retos: [], planes: [] };
 
 const MAX_MESSAGE_LENGTH = 220;
 const BUBBLE_PREVIEW_LENGTH = 38;
@@ -2465,18 +2475,9 @@ function Ejercicios({ step, onStepClose, onComplete, user, lessonsDone, onComple
       {openLesson && (
         <div style={{ position:"fixed", inset:0, background:"rgba(15,25,15,0.65)", zIndex:5000, display:"flex", alignItems:"flex-end" }} onClick={e => { if(e.target===e.currentTarget) setOpenLesson(null); }}>
           <div style={{ background:C.sandL, borderRadius:"22px 22px 0 0", width:"100%", height:"92%", overflow:"hidden", border:`1.5px solid ${C.border}`, display:"flex", flexDirection:"column", position:"relative" }}>
-            {!openLesson.fullCardImages ? (
-              <div style={{ background:C.dark, padding:"18px 18px 16px", borderRadius:"22px 22px 0 0", position:"relative", textAlign:"center" }}>
-                <div style={{ width:34, height:5, background:"rgba(255,255,255,0.2)", borderRadius:50, margin:"0 auto 12px" }}/>
-                <div style={{ fontSize:"2rem", marginBottom:5 }}>{openLesson.emoji}</div>
-                <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.3rem", color:C.cream2, marginBottom:4 }}>{openLesson.title}</div>
-                <span style={{ background:C.olive, color:C.cream2, borderRadius:6, padding:"3px 10px", fontSize:"0.68rem", fontWeight:800 }}>{openLesson.tag}</span>
-              </div>
-            ) : (
-              <div style={{ position:"absolute", top:0, left:0, right:0, zIndex:10, display:"flex", justifyContent:"center", padding:"10px 0 8px", pointerEvents:"none" }}>
-                <div style={{ width:34, height:5, background:"rgba(255,255,255,0.35)", borderRadius:50 }}/>
-              </div>
-            )}
+            <div style={{ position:"absolute", top:0, left:0, right:0, zIndex:10, display:"flex", justifyContent:"center", padding:"10px 0 8px", pointerEvents:"none" }}>
+              <div style={{ width:34, height:5, background:"rgba(255,255,255,0.35)", borderRadius:50 }}/>
+            </div>
             <div style={{ flex:1, overflow:"hidden" }}>
               <LessonCardWizard
                 lesson={openLesson}
@@ -2782,12 +2783,10 @@ function getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole) {
   });
 }
 
-function Camino({ user, conoce, burbuja, lessonsDone, bamboo, streakInfo, onDailySeedAnswer, renderStep, onPractice }) {
+function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPractice }) {
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
   const [step, setStep] = useState(null);
-  const [showDailySeed, setShowDailySeed] = useState(false);
-  const { dailySeed, hasAnswered: dailySeedAnswered, loading: dailySeedLoading } = useDailySeed(user);
   const closeStep = useCallback(() => setStep(null), []);
   // Al terminar una lección, invitar a practicarla en Juntos
   const [pendingLesson, setPendingLesson] = useState(null);
@@ -2836,39 +2835,6 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, streakInfo, onDail
         <div style={{ background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
       </div>
 
-      {/* Semilla del día */}
-      <div style={{ padding: 14 }}>
-        <div onClick={() => setShowDailySeed(true)}
-          style={{ background: "linear-gradient(135deg, #fff9e8 0%, #f3ecfb 100%)", borderRadius: 20, padding: "16px 18px", border: "1.5px solid rgba(141,111,201,0.22)", boxShadow: "0 4px 0 rgba(141,111,201,0.12)", cursor: "pointer" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <div style={{ width: 32, height: 32, borderRadius: 10, background: "#e8f2e2", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <ConoceIcon name="seed" size={20} color="#6a9a5c" />
-              </div>
-              <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.dark }}>Semilla del día</div>
-            </div>
-            {streakInfo?.currentStreak > 0 && (
-              <div style={{ background: "#fdeee2", color: "#c0703a", borderRadius: 12, padding: "4px 10px", fontSize: "0.72rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 4 }}>
-                <ConoceIcon name="flame" size={13} stroke={2.2} /> {streakInfo.currentStreak}
-              </div>
-            )}
-          </div>
-          <div style={{ fontSize: "0.85rem", color: C.inkM, lineHeight: 1.45, marginBottom: 10, minHeight: 20 }}>
-            {dailySeedLoading ? "Cargando..." : (dailySeed?.questionText || "Pregunta de hoy")}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ fontSize: "0.75rem", fontWeight: 800, color: dailySeedAnswered ? "#3a7a2e" : C.olive, display: "flex", alignItems: "center", gap: 5 }}>
-              {dailySeedAnswered ? <><ConoceIcon name="check" size={14} stroke={2.8} /> Ya respondiste hoy</> : "Toca para responder"}
-            </div>
-            {!dailySeedAnswered && (
-              <div style={{ background: C.olive, color: C.cream2, borderRadius: 10, padding: "6px 12px", fontSize: "0.72rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 4 }}>
-                +10 <ConoceIcon name="leaf" size={13} stroke={2.2} />
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
       <CaminoMapa
         map={CAMINO_MAP}
         nodes={nodes}
@@ -2899,11 +2865,6 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, streakInfo, onDail
             <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Después, en Juntos</button>
           </div>
         </div>
-      )}
-      {showDailySeed && (
-        <DailySeedModal user={user} streakInfo={streakInfo}
-          onAnswer={({ dateKey }) => { setShowDailySeed(false); onDailySeedAnswer?.({ dateKey }); }}
-          onClose={() => setShowDailySeed(false)} />
       )}
     </div>
   );
@@ -3194,7 +3155,30 @@ function BurbujaInbox({ threads, myRole, myName, partnerName, onPropose, onAppro
 
 // BURBUJA
 // Sin step: biblioteca de acuerdos y negociación. Con step: una pregunta abierta desde el Camino
-function Burbuja({ step, onStepClose, onBack, burbuja, onSaveMine, onPropose, onApprove, user }) {
+// Planes de las semillas (p. ej. Tiempo de Calidad) en la Burbuja. Si toca responder, se puede abrir.
+function BurbujaPlanes({ planes, myRole, onAbrir }) {
+  const activos = planes.filter(p => p.estado !== "hecho");
+  if (!activos.length) return null;
+  const S2 = SEMILLA_TIEMPO;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 14px 12px" }}>
+      {activos.map(p => {
+        const responder = !!planPorResponder([p], myRole);
+        // A quien invitan no se le muestra "Esperando a tu pareja"
+        const estado = p.estado === "esperando_pareja" && p.creadoPor !== myRole ? null : estadoPlanTexto(S2, p);
+        const card = <PlanCard titulo={S2.pantallas.sembrada.planTitulo} texto={p.actividad} detalles={[...detallesPlan(S2, p), estado]} />;
+        return responder && onAbrir ? (
+          <button key={p.id} type="button" onClick={() => onAbrir(p.id)} aria-label={`${S2.invitacion.titulo} ${p.actividad}`}
+            style={{ display: "block", width: "100%", padding: 0, border: "none", background: "transparent", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}>
+            {card}
+          </button>
+        ) : <div key={p.id}>{card}</div>;
+      })}
+    </div>
+  );
+}
+
+function Burbuja({ step, onStepClose, onBack, burbuja, onSaveMine, onPropose, onApprove, user, planes = [], onAbrirPlan }) {
   const { nameA, nameB } = getCoupleNames(user);
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
@@ -3344,6 +3328,7 @@ function Burbuja({ step, onStepClose, onBack, burbuja, onSaveMine, onPropose, on
           <div style={{ fontSize: "0.76rem", fontWeight: 800, color: C.olive, whiteSpace: "nowrap" }}>{approvedCount} / {total}</div>
         </div>
       </div>
+      <BurbujaPlanes planes={planes} myRole={myRole} onAbrir={onAbrirPlan} />
       <div style={{ display: "flex", gap: 6, margin: "0 14px 10px" }}>
         {[ ["acuerdos", "Acuerdos"], ["inbox", "Negociación"] ].map(([id, label]) => (
           <button
@@ -4563,9 +4548,10 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
 }
 
 // PROFILE — Enhanced with more info fields
-function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, renderAcuerdos }) {
+function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, renderAcuerdos, renderFrasquito, tieneFrasquito }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
+  const [frasquitoView, setFrasquitoView] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [showLoveModal, setShowLoveModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -4661,6 +4647,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
   useEffect(() => () => clearTimeout(deleteCloseTimer.current), []);
 
   if (acuerdosView) return renderAcuerdos(() => setAcuerdosView(false));
+  if (frasquitoView && renderFrasquito) return renderFrasquito(() => setFrasquitoView(false));
 
   if (diarioView) {
     return (
@@ -4736,6 +4723,18 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         </div>
         <div style={{ color:C.inkL, fontSize:"1.1rem" }}>›</div>
       </div>
+
+      {/* ── MI FRASQUITO (privado) ── */}
+      {tieneFrasquito && (
+        <div onClick={() => setFrasquitoView(true)} role="button" aria-label="Mi frasquito" style={{ margin:"0 14px 12px", background:C.white, borderRadius:16, padding:"14px 16px", border:`1.5px solid ${C.border}`, boxShadow:`0 2px 0 ${C.border}`, display:"flex", alignItems:"center", gap:12, cursor:"pointer", minHeight:44 }}>
+          <div style={{ width:40, height:40, borderRadius:12, background:"#fde6ee", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"1.3rem" }}>🫙</div>
+          <div style={{ flex:1 }}>
+            <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", color:C.dark }}>Mi frasquito</div>
+            <div style={{ fontSize:"0.76rem", color:C.inkL, fontWeight:700 }}>🔒 Esto solo lo verás tú</div>
+          </div>
+          <div style={{ color:C.inkL, fontSize:"1.1rem" }}>›</div>
+        </div>
+      )}
 
       {/* ── GALERÍA DE LOGROS ── */}
       <div style={{ margin:"0 14px 12px" }}>
@@ -5467,7 +5466,7 @@ const JUNTOS_ITEMS = [
   }),
 ];
 
-function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, initialExercise }) {
+function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, initialExercise, onJuegoTerminado }) {
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
   const [time, setTime] = useState(null);
@@ -5481,7 +5480,7 @@ function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, in
 
   if (game) {
     const { Componente } = game;
-    return <Componente onBack={() => setGame(null)} user={user} />;
+    return <Componente onBack={() => setGame(null)} user={user} onTerminar={() => onJuegoTerminado?.(game.id)} />;
   }
 
   const isLocked = it => it.stage > stage;
@@ -5581,7 +5580,7 @@ function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, in
 // ═══════════════════════════════════════════════════════════════════════════════
 const EMOJIS_MEMORIA = ["❤️", "💋", "🌹", "💍", "🎁", "🍫", "🥂", "🌙"];
 
-function JuegoMemoria({ onBack, user }) {
+function JuegoMemoria({ onBack, user, onTerminar }) {
   const names = user?.names?.split("&") || ["Jugador 1", "Jugador 2"];
   const nameA = names[0]?.trim() || "Jugador 1";
   const nameB = names[1]?.trim() || "Jugador 2";
@@ -5639,6 +5638,7 @@ function JuegoMemoria({ onBack, user }) {
 
           if (matched.length + 2 === cards.length) {
             setGameOver(true);
+            onTerminar?.();
             // Actualizar historial
             const winner = newScores[0] > newScores[1] ? nameA : newScores[1] > newScores[0] ? nameB : null;
             if (winner) {
@@ -5842,7 +5842,7 @@ const DICCIONARIO_PALABRAS = [
 const VOCALES = ["A", "E", "I", "O", "U"];
 const CONSONANTES = ["B", "C", "D", "F", "G", "H", "J", "L", "M", "N", "Ñ", "P", "R", "S", "T", "V", "Y", "Z"];
 
-function JuegoScrabble({ onBack, user }) {
+function JuegoScrabble({ onBack, user, onTerminar }) {
   const names = user?.names?.split("&") || ["Jugador 1", "Jugador 2"];
   const nameA = names[0]?.trim() || "Jugador 1";
   const nameB = names[1]?.trim() || "Jugador 2";
@@ -5932,6 +5932,7 @@ function JuegoScrabble({ onBack, user }) {
     }
 
     setMensaje(`¡${palabra}! +${puntos} pts`);
+    onTerminar?.();
     setPalabraActual([]);
     
     // Reponer letras
@@ -6263,7 +6264,7 @@ const RONDAS_ESTO_AQUELLO = 10;
 const nuevasPreguntasEsto = () =>
   [...OPCIONES_ESTO_AQUELLO].sort(() => Math.random() - 0.5).slice(0, RONDAS_ESTO_AQUELLO);
 
-function JuegoEstoOAquello({ onBack, user }) {
+function JuegoEstoOAquello({ onBack, user, onTerminar }) {
   const nombres = nombresPareja(user);
   const storageKey = `mochi_estoaquello_${user?.email || "guest"}`;
 
@@ -6302,6 +6303,7 @@ function JuegoEstoOAquello({ onBack, user }) {
         ls.set(storageKey, { mejor: coincidencias });
       }
       setFase("fin");
+      onTerminar?.();
       return;
     }
     setRonda(ronda + 1);
@@ -6440,7 +6442,7 @@ const LINEAS_TRES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 
 const lineaGanadoraTres = (tablero) =>
   LINEAS_TRES.find(([a, b, c]) => tablero[a] !== null && tablero[a] === tablero[b] && tablero[a] === tablero[c]) || null;
 
-function JuegoTresEnRaya({ onBack, user }) {
+function JuegoTresEnRaya({ onBack, user, onTerminar }) {
   const nombres = nombresPareja(user);
   const storageKey = `mochi_tresenraya_${user?.email || "guest"}`;
 
@@ -6462,6 +6464,7 @@ function JuegoTresEnRaya({ onBack, user }) {
     nuevo[i] = turno;
     setTablero(nuevo);
     const ganadora = lineaGanadoraTres(nuevo);
+    if (ganadora || nuevo.every(c => c !== null)) onTerminar?.();
     if (ganadora) {
       setLinea(ganadora);
       setHistorial(prev => {
@@ -6592,7 +6595,7 @@ const celdasEntreSopa = (a, b) => {
   return Array.from({ length: largo + 1 }, (_, i) => (r1 + dr * i) * SOPA_N + c1 + dc * i);
 };
 
-function JuegoSopaLetras({ onBack, user }) {
+function JuegoSopaLetras({ onBack, user, onTerminar }) {
   const storageKey = `mochi_sopa_${user?.email || "guest"}`;
 
   const [showInstrucciones, setShowInstrucciones] = useState(true);
@@ -6611,6 +6614,11 @@ function JuegoSopaLetras({ onBack, user }) {
     const id = setInterval(() => setRestante(t => Math.max(0, t - 1)), 1000);
     return () => clearInterval(id);
   }, [showInstrucciones, terminado]);
+
+  useEffect(() => {
+    if (terminado) onTerminar?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [terminado]);
 
   useEffect(() => {
     if (!gano) return;
@@ -6924,6 +6932,11 @@ export default function App() {
   const [raicesYo, setRaicesYo] = useState(RAICES_VACIO);
   const [raicesNos, setRaicesNos] = useState({});
   const [raicesModo, setRaicesModo] = useState(null);
+  // Lenguajes del amor: frasquito, respuestas, avance y retos. Privado (progress/{uid}).
+  const [lenguajes, setLenguajes] = useState(LENGUAJES_VACIO);
+  const [checkinRetoId, setCheckinRetoId] = useState(null);
+  const [planAbiertoId, setPlanAbiertoId] = useState(null);   // invitación / propuesta de plan abierta
+  const [checkinPlanId, setCheckinPlanId] = useState(null);
   const [streakInteractions, setStreakInteractions] = useState([]);
   const [streakData, setStreakData] = useState({
     currentStreak: 0,
@@ -7082,6 +7095,7 @@ export default function App() {
         if (s.momentos) setMomentos(s.momentos);
         if (s.diarioEntries) setDiarioEntries(s.diarioEntries);
         if (s.raicesYo) setRaicesYo({ ...RAICES_VACIO, ...s.raicesYo });
+        if (s.lenguajes) setLenguajes({ ...LENGUAJES_VACIO, ...s.lenguajes });
         if (s.yo) setYo(prev => ({ ...prev, ...s.yo, checkins: { ...(prev.checkins || {}), ...(s.yo.checkins || {}) } }));
         if (s.streakInteractions) setStreakInteractions(s.streakInteractions);
         if (s.streakData) setStreakData(prev => ({ ...prev, ...s.streakData }));
@@ -7381,6 +7395,7 @@ export default function App() {
       if (patch.diarioEntries) localStorage.setItem(`mochi_diario_privado_${yoKey}`, JSON.stringify(patch.diarioEntries));
       if (patch.yo) localStorage.setItem(`mochi_yo_${yoKey}`, JSON.stringify(patch.yo));
       if (patch.raicesYo) localStorage.setItem(`mochi_raices_yo_${yoKey}`, JSON.stringify(patch.raicesYo));
+      if (patch.lenguajes) localStorage.setItem(`mochi_lenguajes_${yoKey}`, JSON.stringify(patch.lenguajes));
     } catch (e) {}
     if (user?.uid && !user?.isGuest) fbSaveProgress(user.uid, patch).catch(() => {});
   }, [yoKey, user?.uid, user?.isGuest]);
@@ -7393,6 +7408,9 @@ export default function App() {
       if (d && typeof d === "object") setDiarioEntries(prev => ({ ...d, ...prev }));
       const ry = JSON.parse(localStorage.getItem(`mochi_raices_yo_${yoKey}`) || "null");
       if (ry && typeof ry === "object") setRaicesYo(prev => ((prev.seleccion || []).length ? prev : { ...RAICES_VACIO, ...ry }));
+      const lg = JSON.parse(localStorage.getItem(`mochi_lenguajes_${yoKey}`) || "null");
+      // Lo remoto gana si ya llegó con datos; si no, lo del dispositivo
+      if (lg && typeof lg === "object") setLenguajes(prev => (prev.frasquito.length || prev.retos.length || Object.keys(prev.progreso).length ? prev : { ...LENGUAJES_VACIO, ...lg }));
       if (!user?.code || user?.isGuest) {
         const rn = JSON.parse(localStorage.getItem(`mochi_raices_nos_${yoKey}`) || "null");
         if (rn && typeof rn === "object") setRaicesNos({ [user?.isOwner !== false ? "owner" : "partner"]: rn });
@@ -7635,6 +7653,27 @@ export default function App() {
     else { try { localStorage.setItem(`mochi_raices_nos_${yoKey}`, JSON.stringify(data)); } catch (e) {} }
   };
 
+  // Toda actividad da bambú (mínimo 5)
+  const ganarBambu = async (n, msg) => {
+    trigHappy();
+    if (user?.code && !user?.isGuest) {
+      const nb = await fbIncrementBamboo(user.code, n).catch(() => null);
+      setBamboo(b => nb ?? b + n);
+    } else {
+      setBamboo(b => b + n);
+    }
+    if (msg) toast(msg);
+  };
+
+  // Juegos de Juntos: +5 la primera partida terminada de cada juego al día
+  const premiarJuego = (id) => {
+    const k = `mochi_juego_premio_${yoKey}_${id}`;
+    const hoy = getDateKeyLocal();
+    if (ls.get(k) === hoy) return;
+    ls.set(k, hoy);
+    ganarBambu(5, "🎲 ¡Buena partida! +5 bambú 🌿");
+  };
+
   // Cada hábito cumplido (primera vez del día) riega un poco
   const regarPorRaiz = () => {
     const nw = Math.min(100, water + 3), nh = Math.min(100, happiness + 1);
@@ -7651,20 +7690,20 @@ export default function App() {
       const res = toggleRaiz(raicesYo, h.id, fecha, premiadosHoy);
       setRaicesYo(res.data);
       persistYoPrivate({ raicesYo: res.data });
-      if (res.premio) regarPorRaiz();
+      if (res.premio) { regarPorRaiz(); ganarBambu(5, "🌱 Te cuidaste hoy +5 bambú 🌿"); }
       return;
     }
     const yaAvisado = (raicesMine.premiados?.[fecha] || []).includes(h.id);
     const res = toggleRaiz(raicesMine, h.id, fecha, premiadosHoy);
     setRaicesNos(prev => ({ ...prev, [raicesRole]: { ...(prev[raicesRole] || {}), ...res.data } }));
     persistRaicesNos(res.data);
-    if (res.premio) regarPorRaiz();
+    if (res.premio) { regarPorRaiz(); ganarBambu(5, "🌱 +5 bambú 🌿"); }
     if (res.marcado && !yaAvisado && user?.code && !user?.isGuest && partnerConnected) {
       const me = getMyName(user, "Tu pareja");
       const msg = h.para === "juntos" ? `${me} marcó: ${h.texto} 🌱` : `${me} te dedicó: ${h.texto} 💌`;
       fbSendNotif(user.code, { type: "raices", msg, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
       const { nameA, nameB } = getCoupleNames(user);
-      toast(`💌 Le avisamos a ${raicesRole === "owner" ? nameB : nameA}`);
+      toast(`💌 Le avisamos a ${raicesRole === "owner" ? nameB : nameA}${res.premio ? " · +5 bambú 🌿" : ""}`);
     }
   };
 
@@ -7697,11 +7736,8 @@ export default function App() {
       return { ...prev, [raicesPartnerRole]: { ...p, notados: { ...(p.notados || {}), [fecha]: [...hoy, h.id] } } };
     });
     fbNotarRaiz(user.code, raicesPartnerRole, fecha, h.id).catch(() => {});
-    const nb = await fbIncrementBamboo(user.code, 2).catch(() => bamboo + 2);
-    setBamboo(nb);
-    trigHappy();
     fbSendNotif(user.code, { type: "raices", msg: `${getMyName(user, "Tu pareja")} notó tu detalle: ${h.texto} 💗`, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
-    toast("💗 Se lo hiciste saber (+2 🌿)");
+    ganarBambu(5, "💗 Se lo hiciste saber +5 bambú 🌿");
   };
 
   const raicesProgreso = (modo) => {
@@ -7709,6 +7745,231 @@ export default function App() {
     const rutina = rutinaRaices(modo, data);
     const hechos = marcadosRaices(data, getDateKeyLocal());
     return { total: rutina.length, hechos: rutina.filter(h => hechos.includes(h.id)).length };
+  };
+
+  // ─── LENGUAJES DEL AMOR (frasquito, avance y retos: privados) ───
+  // El updater persiste el valor nuevo; es idempotente, así que StrictMode no estorba.
+  // Para "borrar" en Firestore (merge) se usa null, no undefined.
+  const actualizarLenguajes = (fn) => setLenguajes(prev => {
+    const next = { ...LENGUAJES_VACIO, ...fn(prev) };
+    persistYoPrivate({ lenguajes: next });
+    return next;
+  });
+  const cambiarReto = (id, fn) => actualizarLenguajes(l => ({ ...l, retos: l.retos.map(r => (r.id === id ? fn(r) : r)) }));
+  const CHK = LECCION_PALABRAS.checkin;
+  const notifReto = reto => programarCheckin(reto, { titulo: CHK.notifTitulo, cuerpo: CHK.notifCuerpo });
+
+  const guardarProgresoLeccion = (id, prog) => actualizarLenguajes(l => ({ ...l, progreso: { ...l.progreso, [id]: prog } }));
+  const guardarFrasquito = frases => actualizarLenguajes(l => ({ ...l, frasquito: fusionarFrasquito(l.frasquito, frases, LECCION_PALABRAS.id) }));
+  const crearRetoLenguajes = reto => {
+    actualizarLenguajes(l => ({ ...l, retos: [...l.retos.filter(r => r.id !== reto.id), reto] }));
+    notifReto(reto);
+  };
+  const terminarLeccionLenguajes = (id, resultado) => {
+    actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: resultado }, progreso: { ...l.progreso, [id]: null } }));
+    // TODO: cuando existan las 5 semillas, marcar "love_languages" solo al terminar la serie.
+    // (completeLesson no hace nada si ya estaba marcada)
+    completeLesson("love_languages");
+  };
+
+  const retoEnCheckin = lenguajes.retos.find(r => r.id === checkinRetoId) || null;
+  const checkinsDescartados = useRef(new Set());
+  const cerrarCheckin = () => { if (checkinRetoId) checkinsDescartados.current.add(checkinRetoId); setCheckinRetoId(null); };
+  const retoHecho = (reaccion, otra) => {
+    const reto = retoEnCheckin;
+    if (!reto) return;
+    const hechoEn = new Date().toISOString();
+    cambiarReto(reto.id, r => ({ ...r, estado: "hecho", hechoEn, reaccionPareja: reaccion, ...(otra ? { reaccionOtra: otra } : {}) }));
+    cancelarCheckin(reto);
+    setCheckinRetoId(null);
+    regarPorRaiz();
+    ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿");
+    // A la pareja solo le llega que pasó algo bonito; la frase sigue siendo privada
+    if (user?.code && !user?.isGuest && partnerConnected) {
+      fbSaveBurbuja(user.code, `reto_${reto.id}`, { tipo: "reto", subtipo: reto.tipo, estado: "hecho", por: raicesRole, hechoEn, notado: false }).catch(() => {});
+      fbSendNotif(user.code, { type: "reto", msg: CHK.avisoPareja, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
+    }
+  };
+  const retoPosponer = () => {
+    const reto = retoEnCheckin;
+    if (!reto) return;
+    const nuevo = posponerReto(reto, 7);
+    cambiarReto(reto.id, () => nuevo);
+    cancelarCheckin(reto).then(() => notifReto(nuevo));
+    setCheckinRetoId(null);
+  };
+  const retoCambiar = ({ frase, canal }) => {
+    const reto = retoEnCheckin;
+    if (!reto) return;
+    const nuevo = { ...posponerReto(reto, LECCION_PALABRAS.reto.diasCheckin), frase, canal };
+    cambiarReto(reto.id, () => nuevo);
+    cancelarCheckin(reto).then(() => notifReto(nuevo));
+    setCheckinRetoId(null);
+  };
+
+  // Abre el check-in cuando ya toca (al abrir la app o al volver a ella)
+  useEffect(() => {
+    if (!user || checkinRetoId) return;
+    const revisar = () => {
+      const due = retosParaCheckin(lenguajes.retos).find(r => !checkinsDescartados.current.has(r.id));
+      if (due) setCheckinRetoId(due.id);
+    };
+    revisar();
+    document.addEventListener("visibilitychange", revisar);
+    return () => document.removeEventListener("visibilitychange", revisar);
+  }, [user, lenguajes.retos, checkinRetoId]);
+  // Al tocar la notificación local
+  useEffect(() => escucharCheckin(id => { checkinsDescartados.current.delete(id); setCheckinRetoId(id); }), []);
+
+  // Del lado de la pareja: "Tu pareja te dijo algo bonito esta semana" → "Lo noté 💗"
+  const retoDeParejaSinNotar = Object.values(burbuja || {}).find(b => b?.tipo === "reto" && b.estado === "hecho" && b.por === raicesPartnerRole && !b.notado) || null;
+  const notarReto = async (b) => {
+    if (!user?.code || user?.isGuest) return;
+    const notadoEn = new Date().toISOString();
+    setBurbuja(prev => ({ ...prev, [b.key]: { ...b, notado: true, notadoEn } }));
+    fbSaveBurbuja(user.code, b.key, { notado: true, notadoEn }).catch(() => {});
+    ganarBambu(5, "💗 +5 bambú 🌿");
+    fbSendNotif(user.code, { type: "reto", msg: CHK.notadoAviso.replace("{nombre}", getMyName(user, "Tu pareja")), forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
+  };
+
+  // ─── SEMILLA no.2: planes de Tiempo de Calidad ───
+  // Las respuestas de la semilla son privadas; el plan se comparte en Burbuja (plan_<id>).
+  // Si la pareja no está vinculada, el plan queda guardado en la copia privada y se envía al vincularse.
+  const S2 = SEMILLA_TIEMPO;
+  const vinculada = !!(user?.code && !user?.isGuest && partnerConnected);
+  const keyPlan = id => `plan_${id}`;
+  const planes = useMemo(() => {
+    const mapa = new Map();
+    (lenguajes.planes || []).forEach(p => mapa.set(p.id, { ...p, key: keyPlan(p.id) }));
+    Object.values(burbuja || {}).forEach(b => { if (b?.tipo === S2.plan.tipo && b.id) mapa.set(b.id, b); });
+    return [...mapa.values()];
+  }, [lenguajes.planes, burbuja]);
+  const obtenerPlan = id => planes.find(p => p.id === id) || null;
+  const avisarPlan = msg => { if (vinculada) fbSendNotif(user.code, { type: "plan", msg, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {}); };
+
+  const enviarPlan = plan => {
+    const { pendienteEnvio, key, ...datos } = plan;
+    const k = keyPlan(plan.id);
+    setBurbuja(prev => ({ ...prev, [k]: { ...datos, key: k } }));
+    fbSaveBurbuja(user.code, k, datos).catch(() => {});
+    fbSendNotif(user.code, { type: "plan", msg: S2.invitacion.notifInvitacion, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
+  };
+  const crearPlanSemilla = datos => {
+    const plan = crearPlan({ tipo: S2.plan.tipo, ...datos, creadoPor: raicesRole });
+    const local = vinculada ? plan : { ...plan, pendienteEnvio: true };
+    actualizarLenguajes(l => ({ ...l, planes: [...(l.planes || []).filter(p => p.id !== plan.id), local] }));
+    if (vinculada) enviarPlan(plan);
+    return local;
+  };
+  useEffect(() => {
+    if (!vinculada) return;
+    const pendientes = (lenguajes.planes || []).filter(p => p.pendienteEnvio);
+    if (!pendientes.length) return;
+    pendientes.forEach(enviarPlan);
+    actualizarLenguajes(l => ({ ...l, planes: (l.planes || []).map(({ pendienteEnvio, ...p }) => p) }));
+  }, [vinculada, lenguajes.planes]);
+
+  // Cambia el plan compartido (y la copia privada, si existe)
+  const actualizarPlan = (plan, patch) => {
+    actualizarLenguajes(l => ((l.planes || []).some(p => p.id === plan.id)
+      ? { ...l, planes: l.planes.map(p => (p.id === plan.id ? { ...p, ...patch } : p)) } : l));
+    if (plan.pendienteEnvio || !vinculada) return;
+    const k = keyPlan(plan.id);
+    setBurbuja(prev => ({ ...prev, [k]: { ...(prev[k] || plan), ...patch } }));
+    fbSaveBurbuja(user.code, k, patch).catch(() => {});
+  };
+
+  // Invitación (pareja) o propuesta de otro día (quien invitó). Se abre sola una vez por estado.
+  const invitacionesVistas = useRef(new Set());
+  const planAbierto = planAbiertoId ? planPorResponder(planes.filter(p => p.id === planAbiertoId), raicesRole) : null;
+  const cerrarInvitacion = () => {
+    if (planAbierto) invitacionesVistas.current.add(`${planAbierto.id}_${planAbierto.estado}`);
+    setPlanAbiertoId(null);
+  };
+  useEffect(() => {
+    if (!user || planAbiertoId || checkinRetoId) return;
+    const p = planPorResponder(planes.filter(x => !invitacionesVistas.current.has(`${x.id}_${x.estado}`)), raicesRole);
+    if (p) setPlanAbiertoId(p.id);
+  }, [user, planes, planAbiertoId, checkinRetoId]);
+  const aceptarPlan = plan => {
+    const ahora = Date.now(), iso = new Date(ahora).toISOString();
+    actualizarPlan(plan, plan.estado === "reprogramado"
+      ? { estado: "aceptado", cuando: plan.propuestaCuando, propuestaCuando: null, aceptadoEn: iso, checkinEn: finPeriodo(plan.propuestaCuando, ahora) }
+      : { estado: "aceptado", aceptadoEn: iso });
+    avisarPlan(S2.invitacion.avisoAceptado);
+    setPlanAbiertoId(null);
+  };
+  const proponerPlan = (plan, cuando) => {
+    actualizarPlan(plan, { estado: "reprogramado", propuestaCuando: cuando, propuestaEn: new Date().toISOString() });
+    avisarPlan(S2.invitacion.avisoReprogramado);
+    setPlanAbiertoId(null);
+  };
+
+  // Aviso local cuando llega una invitación o una respuesta y la app no está a la vista.
+  // TODO: con la app cerrada hace falta push (FCM); hoy solo avisa si la app sigue viva en segundo plano.
+  useEffect(() => {
+    if (!user) return;
+    const KEY = `mochi_planes_avisados_${user.uid || user.code || "yo"}`;
+    let vistos;
+    try { vistos = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { vistos = new Set(); }
+    let cambio = false;
+    planes.forEach(p => {
+      if (p.pendienteEnvio) return;
+      const k = `${p.id}_${p.estado}`;
+      if (vistos.has(k)) return;
+      vistos.add(k); cambio = true;
+      const titulo = p.estado === "esperando_pareja" && p.creadoPor !== raicesRole ? S2.invitacion.notifInvitacion
+        : p.estado === "reprogramado" && p.creadoPor === raicesRole ? S2.invitacion.avisoReprogramado
+        : p.estado === "aceptado" && p.creadoPor === raicesRole ? S2.invitacion.avisoAceptado : null;
+      if (titulo && document.visibilityState !== "visible") programarNotif({ clave: `aviso_${k}`, at: Date.now(), titulo, cuerpo: p.actividad, extra: { planId: p.id } });
+    });
+    if (cambio) { try { localStorage.setItem(KEY, JSON.stringify([...vistos].slice(-300))); } catch {} }
+  }, [user, planes]);
+
+  // Check-in local para ambos al terminar el periodo del plan
+  const notifsPlan = useRef(new Map());
+  useEffect(() => {
+    planes.forEach(p => {
+      const clave = `checkin_plan_${p.id}`;
+      const toca = p.estado !== "hecho" && p.checkinEn && (p.creadoPor === raicesRole || p.estado === "aceptado");
+      const prev = notifsPlan.current.get(p.id);
+      if (!toca) {
+        if (prev !== "cancelada") { cancelarNotif(clave); notifsPlan.current.set(p.id, "cancelada"); }
+        return;
+      }
+      if (prev === p.checkinEn || new Date(p.checkinEn).getTime() <= Date.now()) return;
+      notifsPlan.current.set(p.id, p.checkinEn);
+      programarNotif({ clave, at: p.checkinEn, titulo: S2.checkin.notifTitulo, cuerpo: S2.checkin.notifCuerpo, extra: { planId: p.id, checkin: true } });
+    });
+  }, [planes, raicesRole]);
+
+  const checkinsPlanDescartados = useRef(new Set());
+  const planEnCheckin = checkinPlanId ? planesParaCheckin(planes.filter(p => p.id === checkinPlanId), raicesRole)[0] || null : null;
+  useEffect(() => {
+    if (!user || checkinPlanId || checkinRetoId || planAbiertoId) return;
+    const revisar = () => {
+      const due = planesParaCheckin(planes, raicesRole).find(p => !checkinsPlanDescartados.current.has(p.id));
+      if (due) setCheckinPlanId(due.id);
+    };
+    revisar();
+    document.addEventListener("visibilitychange", revisar);
+    return () => document.removeEventListener("visibilitychange", revisar);
+  }, [user, planes, checkinPlanId, checkinRetoId, planAbiertoId]);
+  useEffect(() => escucharPlanes((id, extra) => {
+    if (extra?.checkin) { checkinsPlanDescartados.current.delete(id); setCheckinPlanId(id); }
+    else { invitacionesVistas.current.clear(); setPlanAbiertoId(id); }
+  }), []);
+  const cerrarCheckinPlan = () => { if (checkinPlanId) checkinsPlanDescartados.current.add(checkinPlanId); setCheckinPlanId(null); };
+  const planHecho = plan => {
+    actualizarPlan(plan, { estado: "hecho", hechoEn: new Date().toISOString() });
+    cancelarNotif(`checkin_plan_${plan.id}`);
+    setCheckinPlanId(null);
+    regarPorRaiz();
+    ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿");
+  };
+  const planOtroDia = (plan, cuando) => {
+    actualizarPlan(plan, { cuando, checkinEn: finPeriodo(cuando) });
+    setCheckinPlanId(null);
   };
 
   const petMochi = () => {
@@ -8138,26 +8399,6 @@ export default function App() {
     ls.set(`mochi_gratitude_dismissed_${user?.email || user?.uid || "guest"}`, getDateKeyLocal());
   };
 
-  const submitDailySeed = async ({ dateKey }) => {
-    const coupleCode = user?.code;
-    const isGuest = !user?.uid || user?.isGuest;
-
-    if (!isGuest && coupleCode) {
-      const nb = await fbIncrementBamboo(coupleCode, DAILY_SEED_BAMBOO_REWARD).catch(() => bamboo + DAILY_SEED_BAMBOO_REWARD);
-      setBamboo(nb);
-    } else {
-      setBamboo(b => b + DAILY_SEED_BAMBOO_REWARD);
-    }
-
-    trackDailyInteraction("dailySeed");
-    toast("¡Gracias! ✅ +10 bambú 🌱");
-    trigHappy();
-
-    ls.set(`mochi_seed_dismissed_${user?.email || user?.uid || "guest"}`, dateKey);
-
-    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos });
-  };
-
   const addMomento = async (entry) => {
     const myName = getMyName(user, "Yo");
     const enriched = { ...entry, authorName: myName, authorUid: user?.uid, date: new Date().toLocaleDateString("es", {day:"numeric",month:"short",year:"numeric"}) };
@@ -8211,13 +8452,19 @@ export default function App() {
       visibleToPartner: false, // La pareja NUNCA puede ver esto
     };
 
+    // +5 bambú con la primera entrada nueva del día (editar no cuenta)
+    const premio = !diarioEntries?.[privateEntry.id]
+      && !Object.values(diarioEntries || {}).some(e => e?.dateKey === dateKey);
+
     const next = { ...(diarioEntries || {}), [privateEntry.id]: privateEntry };
     setDiarioEntries(next);
 
     // localStorage + progress/{uid} (documento privado del dueño, nunca el compartido)
     persistYoPrivate({ diarioEntries: next });
 
-    toast(isPositiveOnly ? "📓 Guardé solo tu conclusión 🔒" : "📓 Entrada guardada en tu diario privado 🔒");
+    const msg = isPositiveOnly ? "📓 Guardé solo tu conclusión 🔒" : "📓 Entrada guardada en tu diario privado 🔒";
+    if (premio) ganarBambu(5, `${msg} +5 bambú 🌿`);
+    else toast(msg);
   };
 
   const claimDailyTip = async () => {
@@ -8247,6 +8494,7 @@ export default function App() {
     setAccessories({}); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
     setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {}, longestStreak: 0 });
     setRaicesYo(RAICES_VACIO); setRaicesNos({}); setRaicesModo(null);
+    setLenguajes(LENGUAJES_VACIO); setCheckinRetoId(null); setPlanAbiertoId(null); setCheckinPlanId(null);
     setStreakInteractions([]);
     setStreakData({
       currentStreak: 0,
@@ -8303,6 +8551,7 @@ export default function App() {
     try {
       localStorage.removeItem(`mochi_diario_privado_${yoKey}`);
       localStorage.removeItem(`mochi_yo_${yoKey}`);
+      localStorage.removeItem(`mochi_lenguajes_${yoKey}`);
     } catch (e) {}
     toast("Cuenta eliminada correctamente");
     await logout();
@@ -8323,18 +8572,26 @@ export default function App() {
   return (
     <div style={{ fontFamily:"'Nunito',sans-serif", maxWidth:480, margin:"0 auto", minHeight:"100vh", background:C.sandL, position:"relative" }}>
       <style>{STYLES}</style>
+      {/* Franja sólida bajo la barra de estado del iPhone: evita el difuminado claro de iOS arriba */}
+      <div aria-hidden style={{ position:"fixed", top:0, left:0, right:0, height:"env(safe-area-inset-top, 0px)", background:C.dark, zIndex:999, pointerEvents:"none" }}/>
       <div style={{ paddingBottom:72 }}>
         {tab==="jardin" && <Jardin bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
           raicesYo={raicesProgreso("yo")} raicesNos={raicesProgreso("nosotros")} onOpenRaices={modo => { setRaicesModo(modo); notifs.filter(x => x.type === "raices" && !x.read && x.fromUid !== user?.uid).forEach(x => fbMarkNotifRead(x.id).catch(() => {})); }}/>}
-        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} onPractice={ex => { setJuntosEx(ex); setTab("juntos"); }} bamboo={bamboo} streakInfo={streakData} onDailySeedAnswer={submitDailySeed}
+        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} onPractice={ex => { setJuntosEx(ex); setTab("juntos"); }} bamboo={bamboo}
           renderStep={(step, close) =>
-            step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user}/>
-            : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} onSaveMine={saveBurbujaMine} onPropose={proposeBurbuja} onApprove={approveBurbuja} user={user}/>
+            step.kind === "leccion" && step.lesson?.id === "love_languages" ? <LenguajesSerie datos={lenguajes}
+                onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
+                onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
+                onTerminarLeccion={terminarLeccionLenguajes} onCerrar={close}/>
+            : step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user}/>
+            : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} onSaveMine={saveBurbujaMine} onPropose={proposeBurbuja} onApprove={approveBurbuja} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
-        {tab==="juntos" && <Juntos user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
+        {tab==="juntos" && <Juntos onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
           renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry}
-          renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} onSaveMine={saveBurbujaMine} onPropose={proposeBurbuja} onApprove={approveBurbuja} user={user}/>}/>} 
+          renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} onSaveMine={saveBurbujaMine} onPropose={proposeBurbuja} onApprove={approveBurbuja} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
+          tieneFrasquito={lenguajes.frasquito.length > 0}
+          renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}/>}
       </div>
       <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, background:C.white, borderTop:`1.5px solid ${C.border}`, display:"flex", zIndex:1000, boxShadow:`0 -3px 0 ${C.line}` }}>
         {NAV.map(n => {
@@ -8386,6 +8643,28 @@ export default function App() {
           onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
           onClose={() => setRaicesModo(null)} onToast={toast}/>;
       })()}
+      {tab === "jardin" && retoDeParejaSinNotar && !retoEnCheckin && (
+        <div style={{ position:"fixed", left:"50%", transform:"translateX(-50%)", bottom:84, width:"calc(100% - 28px)", maxWidth:452, zIndex:1500,
+          background:C.white, border:`1.5px solid ${C.border}`, borderRadius:18, padding:"12px 12px 12px 16px", display:"flex", alignItems:"center", gap:12, boxShadow:"0 6px 20px rgba(58,42,82,0.12)" }}>
+          <div style={{ flex:1, fontSize:"0.9rem", fontWeight:800, color:C.ink, lineHeight:1.35 }}>{LECCION_PALABRAS.checkin.avisoPareja}</div>
+          <button type="button" onClick={() => notarReto(retoDeParejaSinNotar)} aria-label={LECCION_PALABRAS.checkin.loNote}
+            style={{ minHeight:44, padding:"0 16px", borderRadius:999, border:"none", background:"#F28DA8", color:"#fff", fontWeight:800, fontSize:"0.88rem", cursor:"pointer", fontFamily:"inherit", whiteSpace:"nowrap" }}>
+            {LECCION_PALABRAS.checkin.loNote}
+          </button>
+        </div>
+      )}
+      {planAbierto && (
+        <InvitacionPlan key={`${planAbierto.id}_${planAbierto.estado}`} config={S2} plan={planAbierto} miRol={raicesRole}
+          onAceptar={() => aceptarPlan(planAbierto)} onProponer={c => proponerPlan(planAbierto, c)} onCerrar={cerrarInvitacion}/>
+      )}
+      {planEnCheckin && !retoEnCheckin && !planAbierto && (
+        <CheckinPlan key={planEnCheckin.id} config={S2} plan={planEnCheckin}
+          onHecho={() => planHecho(planEnCheckin)} onOtroDia={c => planOtroDia(planEnCheckin, c)} onCerrar={cerrarCheckinPlan}/>
+      )}
+      {retoEnCheckin && (
+        <CheckinReto config={LECCION_PALABRAS} reto={retoEnCheckin} frasquito={lenguajes.frasquito}
+          onHecho={retoHecho} onPosponer={retoPosponer} onCambiar={retoCambiar} onCerrar={cerrarCheckin}/>
+      )}
       <Toast msg={toastMsg}/>
       {showDailyGratitude && (
         <DailyGratitudeModal

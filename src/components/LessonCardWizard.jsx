@@ -34,14 +34,12 @@ const buildSlides = (lesson) => [
   },
 ];
 
-export default function LessonCardWizard(props) {
-  return props.lesson.fullCardImages ? <FullCardCarousel {...props} /> : <ClassicWizard {...props} />;
-}
-
-// ─── FULL CARD MODE (diseños de la usuaria) ─────────────────────────
-// Carrusel horizontal. Si las tarjetas traen sus propios puntitos (cardsHaveDots), no se dibujan aquí.
-function FullCardCarousel({ lesson, onComplete, onClose, completed }) {
+// Todas las lecciones se deslizan en un carrusel horizontal.
+// Con fullCardImages cada tarjeta es una imagen; sin ellas, cada tarjeta es texto.
+// Si las tarjetas traen sus propios puntitos (cardsHaveDots), no se dibujan aquí.
+export default function LessonCardWizard({ lesson, onComplete, onClose, completed, partnerStatus, nameA = "Persona A", nameB = "Persona B" }) {
   const slides = buildSlides(lesson);
+  const conImagenes = !!lesson.fullCardImages;
   const [idx, setIdx] = useState(0);
   const [failed, setFailed] = useState({});
   const containerRef = useRef(null);
@@ -69,7 +67,7 @@ function FullCardCarousel({ lesson, onComplete, onClose, completed }) {
       <div ref={containerRef} style={fullStyles.scroller} onScroll={handleScroll}>
         {slides.map((slide, i) => (
           <div key={i} style={fullStyles.slide}>
-            {slide.image && !failed[i] ? (
+            {conImagenes && slide.image && !failed[i] ? (
               <img
                 src={slide.image}
                 alt={slide.title}
@@ -79,16 +77,32 @@ function FullCardCarousel({ lesson, onComplete, onClose, completed }) {
               />
             ) : (
               <div style={fullStyles.fallbackCard}>
+                {i === 0 && (
+                  <>
+                    <div style={fullStyles.lessonTitle}>{lesson.title}</div>
+                    {lesson.tag && <div style={fullStyles.lessonTag}>{lesson.tag}</div>}
+                  </>
+                )}
                 <div style={fullStyles.fallbackEmoji}>{slide.emoji}</div>
-                <div style={fullStyles.fallbackTitle}>{slide.title}</div>
+                <div style={fullStyles.fallbackTitle}>{slide.title.replace(slide.emoji, "").trim()}</div>
                 <div style={fullStyles.fallbackBody}>{slide.body}</div>
+                {i === slides.length - 1 && partnerStatus && (
+                  <div style={fullStyles.partnerRow}>
+                    <span style={{ ...fullStyles.partnerBadge, color: partnerStatus.owner ? C.olive : C.inkL }}>
+                      🐼 {nameA} {partnerStatus.owner ? "✓" : "pendiente"}
+                    </span>
+                    <span style={{ ...fullStyles.partnerBadge, color: partnerStatus.partner ? C.teal : C.inkL }}>
+                      🐾 {nameB} {partnerStatus.partner ? "✓" : "pendiente"}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
           </div>
         ))}
       </div>
 
-      {!lesson.cardsHaveDots && (
+      {!(conImagenes && lesson.cardsHaveDots) && (
         <div style={fullStyles.dotsRow}>
           {slides.map((_, i) => (
             <button
@@ -128,167 +142,6 @@ function FullCardCarousel({ lesson, onComplete, onClose, completed }) {
           </button>
         )}
       </div>
-    </div>
-  );
-}
-
-// ─── CLASSIC CARD MODE (placeholders / ilustraciones normales) ──────
-function ClassicWizard({
-  lesson,
-  onComplete,
-  onClose,
-  completed,
-  partnerStatus,
-  nameA = "Persona A",
-  nameB = "Persona B",
-}) {
-  const slides = buildSlides(lesson);
-
-  const [idx, setIdx] = useState(0);
-  const [imgError, setImgError] = useState(false);
-
-  const isFirst = idx === 0;
-  const isLast = idx === slides.length - 1;
-
-  useEffect(() => {
-    setImgError(false);
-  }, [idx, lesson.id]);
-
-  const [direction, setDirection] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const touchStartX = useRef(null);
-  const touchEndX = useRef(null);
-
-  const current = slides[idx];
-  const showPlaceholder = imgError || !current.image;
-
-  const goClassic = (delta) => {
-    if (isAnimating) return;
-    const next = idx + delta;
-    if (next < 0 || next >= slides.length) return;
-    setDirection(delta);
-    setIsAnimating(true);
-    setTimeout(() => {
-      setIdx(next);
-      setIsAnimating(false);
-    }, 180);
-  };
-
-  const handleTouchStartX = (e) => {
-    touchStartX.current = e.targetTouches[0].clientX;
-    touchEndX.current = null;
-  };
-
-  const handleTouchMoveX = (e) => {
-    touchEndX.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchEndX = () => {
-    if (touchStartX.current == null || touchEndX.current == null) return;
-    const diff = touchStartX.current - touchEndX.current;
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) goClassic(1);
-      else goClassic(-1);
-    }
-    touchStartX.current = null;
-    touchEndX.current = null;
-  };
-
-  return (
-    <div style={styles.container}>
-      <div style={styles.topBar}>
-        <div style={styles.counter}>{idx + 1} de {slides.length}</div>
-        <button onClick={onClose} style={styles.closeBtn}>✕</button>
-      </div>
-
-      <div style={styles.dotsRow}>
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goClassic(i - idx)}
-            style={{
-              ...styles.dot,
-              background: i === idx ? C.olive : C.sand,
-              transform: i === idx ? "scale(1.25)" : "scale(1)",
-            }}
-            aria-label={`Ir a tarjeta ${i + 1}`}
-          />
-        ))}
-      </div>
-
-      <div
-        style={styles.cardWrapper}
-        onTouchStart={handleTouchStartX}
-        onTouchMove={handleTouchMoveX}
-        onTouchEnd={handleTouchEndX}
-      >
-        <div
-          style={{
-            ...styles.card,
-            transform: isAnimating
-              ? `translateX(${direction * -30}px)`
-              : "translateX(0)",
-            opacity: isAnimating ? 0.7 : 1,
-          }}
-        >
-          <div style={styles.imageArea}>
-            {!showPlaceholder && (
-              <img
-                src={current.image}
-                alt={current.title}
-                style={styles.image}
-                onError={() => setImgError(true)}
-              />
-            )}
-            {showPlaceholder && (
-              <div style={styles.placeholder}>
-                <div style={styles.placeholderEmoji}>{current.emoji}</div>
-                <div style={styles.placeholderLabel}>Ilustración pendiente 🎨</div>
-              </div>
-            )}
-          </div>
-
-          <div style={styles.textArea}>
-            <div style={styles.title}>{current.title}</div>
-            <div style={styles.body}>{current.body}</div>
-          </div>
-        </div>
-      </div>
-
-      <div style={styles.nav}>
-        <button
-          onClick={() => goClassic(-1)}
-          disabled={isFirst}
-          style={isFirst ? { ...styles.btn, ...styles.btnDisabled } : { ...styles.btn, ...styles.btnSecondary }}
-        >
-          ← Anterior
-        </button>
-
-        {isLast ? (
-          completed ? (
-            <div style={styles.completedBadge}>✓ Ya completaste esta lección</div>
-          ) : (
-            <button onClick={onComplete} style={{ ...styles.btn, ...styles.btnPrimary }}>
-              ✓ Completar · +10 🌿
-            </button>
-          )
-        ) : (
-          <button onClick={() => goClassic(1)} style={{ ...styles.btn, ...styles.btnPrimary }}>
-            Siguiente →
-          </button>
-        )}
-      </div>
-
-      {isLast && partnerStatus && (
-        <div style={styles.partnerRow}>
-          <span style={{ ...styles.partnerBadge, color: partnerStatus.owner ? C.olive : C.inkL }}>
-            🐼 {nameA} {partnerStatus.owner ? "✓" : "pendiente"}
-          </span>
-          <span style={{ ...styles.partnerBadge, color: partnerStatus.partner ? C.teal : C.inkL }}>
-            🐾 {nameB} {partnerStatus.partner ? "✓" : "pendiente"}
-          </span>
-        </div>
-      )}
     </div>
   );
 }
@@ -353,9 +206,12 @@ const fullStyles = {
   fallbackCard: {
     width: "100%",
     maxWidth: 420,
+    maxHeight: "100%",
+    overflowY: "auto",
+    boxSizing: "border-box",
     background: C.white,
     borderRadius: 24,
-    padding: "28px 22px",
+    padding: "56px 22px 28px",
     textAlign: "center",
     boxShadow: "0 8px 24px rgba(58,42,82,0.10)",
   },
@@ -364,13 +220,47 @@ const fullStyles = {
     fontFamily: "'Baloo 2', sans-serif",
     fontSize: "1.1rem",
     color: C.dark,
-    fontWeight: 700,
+    fontWeight: 800,
     marginBottom: 8,
   },
   fallbackBody: {
-    fontSize: "0.95rem",
+    fontSize: "1rem",
     color: C.inkM,
-    lineHeight: 1.55,
+    lineHeight: 1.6,
+    whiteSpace: "pre-line",
+  },
+  lessonTitle: {
+    fontFamily: "'Baloo 2', sans-serif",
+    fontSize: "1.35rem",
+    fontWeight: 800,
+    color: C.dark,
+    lineHeight: 1.2,
+  },
+  lessonTag: {
+    display: "inline-block",
+    marginTop: 8,
+    marginBottom: 18,
+    background: C.olive,
+    color: C.cream2,
+    borderRadius: 6,
+    padding: "3px 10px",
+    fontSize: "0.68rem",
+    fontWeight: 800,
+  },
+  partnerRow: {
+    display: "flex",
+    justifyContent: "center",
+    flexWrap: "wrap",
+    gap: 10,
+    marginTop: 22,
+  },
+  partnerBadge: {
+    fontSize: "0.78rem",
+    fontWeight: 800,
+    background: C.cream2,
+    padding: "6px 12px",
+    borderRadius: 999,
+    border: `1.5px solid ${C.border}`,
   },
   dotsRow: {
     display: "flex",
@@ -430,182 +320,3 @@ const fullStyles = {
   },
 };
 
-const styles = {
-  container: {
-    display: "flex",
-    flexDirection: "column",
-    height: "100%",
-    minHeight: 420,
-    maxHeight: "70vh",
-  },
-  topBar: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: "10px 16px 4px",
-  },
-  counter: {
-    fontFamily: "'Baloo 2', sans-serif",
-    fontSize: "0.85rem",
-    color: C.inkM,
-    fontWeight: 700,
-  },
-  closeBtn: {
-    background: C.sandL,
-    border: `1.5px solid ${C.border}`,
-    borderRadius: 9,
-    width: 32,
-    height: 32,
-    fontSize: "0.9rem",
-    cursor: "pointer",
-    color: C.inkM,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dotsRow: {
-    display: "flex",
-    justifyContent: "center",
-    gap: 7,
-    padding: "6px 0 12px",
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    border: "none",
-    padding: 0,
-    transition: "all 0.2s ease",
-    cursor: "pointer",
-  },
-  cardWrapper: {
-    flex: 1,
-    overflow: "hidden",
-    padding: "0 16px",
-    touchAction: "pan-y",
-  },
-  card: {
-    background: C.white,
-    borderRadius: 20,
-    border: `1.5px solid ${C.border}`,
-    boxShadow: "0 6px 18px rgba(58,42,82,0.08)",
-    height: "100%",
-    display: "flex",
-    flexDirection: "column",
-    transition: "transform 0.18s ease, opacity 0.18s ease",
-    overflow: "hidden",
-  },
-  imageArea: {
-    height: 200,
-    minHeight: 180,
-    background: C.sandL,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-    position: "relative",
-  },
-  image: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-  },
-  placeholder: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    textAlign: "center",
-    gap: 8,
-  },
-  placeholderEmoji: {
-    fontSize: "4.5rem",
-    lineHeight: 1,
-  },
-  placeholderLabel: {
-    fontFamily: "'Baloo 2', sans-serif",
-    fontSize: "0.75rem",
-    color: C.inkL,
-    fontWeight: 700,
-    letterSpacing: "0.4px",
-  },
-  textArea: {
-    padding: "18px 18px 10px",
-    flex: 1,
-    overflowY: "auto",
-    display: "flex",
-    flexDirection: "column",
-    gap: 10,
-  },
-  title: {
-    fontFamily: "'Baloo 2', sans-serif",
-    fontSize: "1.05rem",
-    color: C.dark,
-    fontWeight: 700,
-    lineHeight: 1.25,
-  },
-  body: {
-    fontSize: "0.9rem",
-    color: C.inkM,
-    lineHeight: 1.65,
-  },
-  nav: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    padding: "14px 16px 18px",
-  },
-  btn: {
-    flex: 1,
-    border: "none",
-    borderRadius: 14,
-    padding: "14px 10px",
-    fontFamily: "'Baloo 2', sans-serif",
-    fontSize: "0.95rem",
-    fontWeight: 700,
-    cursor: "pointer",
-    transition: "transform 0.1s ease, opacity 0.15s ease",
-  },
-  btnPrimary: {
-    background: C.olive,
-    color: C.cream2,
-    boxShadow: "0 4px 0 rgba(63,47,90,0.25)",
-  },
-  btnSecondary: {
-    background: C.sandL,
-    color: C.ink,
-    border: `1.5px solid ${C.border}`,
-  },
-  btnDisabled: {
-    background: C.line,
-    color: C.inkL,
-    cursor: "not-allowed",
-    opacity: 0.7,
-  },
-  completedBadge: {
-    flex: 1,
-    textAlign: "center",
-    background: C.mint,
-    color: C.dark,
-    borderRadius: 14,
-    padding: "14px 10px",
-    fontFamily: "'Baloo 2', sans-serif",
-    fontSize: "0.95rem",
-    fontWeight: 700,
-  },
-  partnerRow: {
-    display: "flex",
-    justifyContent: "center",
-    gap: 16,
-    padding: "0 16px 16px",
-  },
-  partnerBadge: {
-    fontSize: "0.78rem",
-    fontWeight: 800,
-    background: C.cream2,
-    padding: "6px 12px",
-    borderRadius: 999,
-    border: `1.5px solid ${C.border}`,
-  },
-};
