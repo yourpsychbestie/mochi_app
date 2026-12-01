@@ -297,6 +297,7 @@ const CONOCE_ICON_PATHS = {
   gift: <><rect x="4.5" y="10.5" width="15" height="9.5" rx="2" /><rect x="3.5" y="7.5" width="17" height="3.5" rx="1.5" /><path d="M12 7.5V20" /><path d="M12 7.5C10.8 4.5 7 4.3 7.3 6.5c.2 1.2 2.6 1 4.7 1zM12 7.5c1.2-3 5-3.2 4.7-1-.2 1.2-2.6 1-4.7 1z" /></>,
   trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 5.5H5.5a2.6 2.6 0 0 0 2.8 3.8M16 5.5h2.5a2.6 2.6 0 0 1-2.8 3.8" /><path d="M12 13v3.5M9 20h6M9.8 20l.4-3.5h3.6l.4 3.5" /></>,
   check: <path d="M6 12.5l4 4 8-9" />,
+  pencil: <><path d="M15.5 5.5l3 3L9 18l-4 1 1-4z" /><path d="M13.5 7.5l3 3" /></>,
   question: <><path d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4z" /><path d="M10.1 8.1a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.7.5-.7 1v.4" /><circle cx="12" cy="13.6" r="0.95" fill="currentColor" stroke="none" /></>,
   pact: <><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z" /><path d="M14 3.5v4h4" /><path d="M8.5 11h7M8.5 14h4" /><path d="M8.5 17.6c.9-1.1 1.5-1.1 2 0s1.1 1.1 2 0 1.5-1.1 2.2 0" /></>,
   hourglass: <><path d="M8 3.5h8M8 20.5h8" /><path d="M8.7 3.5c0 5 6.6 4 6.6 8.5s-6.6 3.5-6.6 8.5M15.3 3.5c0 5-6.6 4-6.6 8.5s6.6 3.5 6.6 8.5" /></>,
@@ -452,13 +453,22 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
             {n.halves ? (
               <div onClick={() => n.tappable && onTap(n)}
                 style={{
-                  cursor: n.tappable ? "pointer" : "default", opacity: n.status === "locked" ? 0.6 : 1,
+                  cursor: n.tappable ? "pointer" : "default", opacity: n.status === "locked" ? 0.6 : 1, position: "relative",
                   filter: "drop-shadow(0 4px 0 rgba(61,42,85,0.18))",
-                  animation: n.status === "current" && isFocus ? "mochiGlow 2s ease-in-out infinite, bounceSoft 2.2s ease-in-out infinite" : "none",
+                  animation: (n.status === "current" || n.status === "negotiate") && isFocus ? "mochiGlow 2s ease-in-out infinite, bounceSoft 2.2s ease-in-out infinite"
+                    : n.bounce ? "bounceSoft 2.2s ease-in-out infinite" : "none",
                   WebkitTapHighlightColor: "transparent",
                 }}>
-                <MochiSVG left={n.halves[0]} right={n.halves[1]} color={MOCHI_STAGE_COLOR[n.stage]} size={80} weight={8}
-                  title={n.status === "done" ? "Pregunta respondida por los dos" : n.halves[0] ? "Esperando a tu pareja" : n.halves[1] ? "Tu pareja ya respondió" : "Pregunta sin responder"} />
+                {/* Acuerdos: siempre mochis rosas. Preguntas: color de su etapa */}
+                <MochiSVG left={n.halves[0]} right={n.halves[1]} color={n.kind === "acuerdo" ? "rosa" : MOCHI_STAGE_COLOR[n.stage]} size={80} weight={8}
+                  title={n.kind === "acuerdo"
+                    ? (n.status === "done" ? "Acuerdo aprobado" : n.status === "negotiate" ? "Acuerdo en negociación" : n.halves[0] ? "Esperando la parte de tu pareja" : n.halves[1] ? "Tu pareja ya escribió su parte" : "Acuerdo sin empezar")
+                    : (n.status === "done" ? "Pregunta respondida por los dos" : n.halves[0] ? "Esperando a tu pareja" : n.halves[1] ? "Tu pareja ya respondió" : "Pregunta sin responder")} />
+                {n.status === "negotiate" && (
+                  <span style={{ position: "absolute", right: 2, bottom: 2, background: "#fff", borderRadius: 10, width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 3px rgba(0,0,0,0.15)" }}>
+                    <ConoceIcon name="letter" size={14} color="#7c5fd0" stroke={2.4} />
+                  </span>
+                )}
               </div>
             ) : (
             <div onClick={() => n.tappable && onTap(n)}
@@ -2555,6 +2565,7 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
 
   const [openQ, setOpenQ] = useState(step.q || null);
   const [myAnswer, setMyAnswer] = useState(startAns);
+  const [savedAnswer, setSavedAnswer] = useState(startAns); // lo último que guardé (para cancelar una edición)
   const [editing, setEditing] = useState(!startAns);
   const [justSaved, setJustSaved] = useState(null); // { isNew } al guardar, para celebrar
   const [openQuizId, setOpenQuizId] = useState(step.quizId || null);
@@ -2567,9 +2578,12 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
     const isNewMine = !conoce[`${openQ.cat}-${openQ.idx}`]?.[myRole];
     onSave(openQ.cat, openQ.idx, clean, openQ.level, isNewMine);
     setMyAnswer(clean);
+    setSavedAnswer(clean);
     setEditing(false);
     setJustSaved({ isNew: isNewMine });
   };
+  const startEdit = () => { setEditing(true); setJustSaved(null); };
+  const cancelEdit = () => { setMyAnswer(savedAnswer); setEditing(false); };
 
   // ─── Pregunta: cada quien pone su mitad del mochi; cuando están las dos se juntan y se abren
   if (openQ) {
@@ -2577,7 +2591,7 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
     const qKey = `${openQ.cat}-${openQ.idx}`;
     const partnerAns = conoce[qKey]?.[partnerRole];
     const levelQs = CAMINO_STEPS.filter(st => st.kind === "conoce" && st.q && st.stage === openQ.level).map(st => st.q);
-    const isMine = (q) => !!conoce[`${q.cat}-${q.idx}`]?.[myRole] || (`${q.cat}-${q.idx}` === qKey && !editing);
+    const isMine = (q) => !!conoce[`${q.cat}-${q.idx}`]?.[myRole] || (`${q.cat}-${q.idx}` === qKey && !!savedAnswer);
     const pos = levelQs.findIndex(q => `${q.cat}-${q.idx}` === qKey);
     const nextQ = levelQs.slice(pos + 1).find(q => !isMine(q)) || levelQs.find(q => !isMine(q));
     const quick = CONOCE_QUICK[qKey];
@@ -2586,7 +2600,8 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
     const addQuick = (txt) => setMyAnswer(a => (a.trim() ? `${a.trim()}, ${txt}` : txt));
 
     // El mochi: mi mitad a la izquierda, la de mi pareja a la derecha; se junta cuando respondemos los dos
-    const mineIn = !editing && !!myAnswer;
+    // (al editar una respuesta ya guardada, mi mitad se queda puesta)
+    const mineIn = !!savedAnswer;
     const both = mineIn && !!partnerAns;
     const answeredCount = levelQs.filter(isMine).length;
     const namePill = (name, done) => (
@@ -2595,11 +2610,19 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
         {name}{done ? <ConoceIcon name="check" size={14} stroke={2.8} /> : " · aún no"}
       </span>
     );
-    const answerCard = (side, name, text, delay) => (
+    const editBtn = (
+      <button onClick={startEdit} aria-label="Editar mi respuesta"
+        style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 4, border: `1.5px solid ${C.border}`, background: C.white, color: C.inkM,
+          borderRadius: 14, padding: "5px 10px", fontSize: "0.72rem", fontWeight: 800, cursor: "pointer", fontFamily: "'Nunito',sans-serif", flexShrink: 0 }}>
+        <ConoceIcon name="pencil" size={13} stroke={2.4} /> Editar
+      </button>
+    );
+    const answerCard = (side, name, text, delay, canEdit) => (
       <div style={{ animation: `cardIn 0.5s cubic-bezier(0.22,1,0.36,1) ${delay}s both`, background: C.white, borderRadius: 20, padding: "12px 16px", marginBottom: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
           <MochiSVG left={side === "left"} right={side === "right"} showMissing={false} color={MOCHI_STAGE_COLOR[openQ.level]} size={30} weight={9} />
           <span style={{ fontSize: "0.75rem", fontWeight: 800, color: C.inkL }}>{name}</span>
+          {canEdit && editBtn}
         </div>
         <div style={{ fontSize: "1rem", fontWeight: 800, color: C.ink, lineHeight: 1.4 }}>{text}</div>
       </div>
@@ -2678,15 +2701,21 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
                 )}
                 <TA value={myAnswer} onChange={setMyAnswer} placeholder={quick ? "O escríbela tú…" : "Escribe tu respuesta…"} rows={quick ? 2 : 4}
                   style={{ marginBottom: 14, borderRadius: 18, borderColor: C.border, background: C.white }} />
-                <Btn onClick={saveQ} disabled={!myAnswer.trim()} style={{ width: "100%", fontSize: "1.05rem", borderRadius: 26, padding: "15px 24px" }}>
-                  Poner mi mitad
+                <Btn onClick={saveQ} disabled={!myAnswer.trim() || (!!savedAnswer && myAnswer.trim() === savedAnswer)} style={{ width: "100%", fontSize: "1.05rem", borderRadius: 26, padding: "15px 24px" }}>
+                  {savedAnswer ? "Guardar cambios" : "Poner mi mitad"}
                 </Btn>
+                {savedAnswer && (
+                  <div onClick={cancelEdit}
+                    style={{ fontSize: "0.8rem", fontWeight: 800, color: C.inkL, textAlign: "center", cursor: "pointer", margin: "12px 0 4px" }}>
+                    Cancelar
+                  </div>
+                )}
               </>
             ) : (
               <>
                 {both ? (
                   <>
-                    {answerCard("left", myLabel, myAnswer, 0.35)}
+                    {answerCard("left", myLabel, myAnswer, 0.35, true)}
                     {answerCard("right", partnerLabel, partnerAns, justSaved ? 0.5 : 0.35)}
                   </>
                 ) : (
@@ -2694,10 +2723,11 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
                     <div style={{ width: 42, height: 42, borderRadius: "50%", background: lv.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                       <ConoceIcon name={CONOCE_CAT_ICON[openQ.cat]} size={22} color={C.dark} stroke={2} />
                     </div>
-                    <div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: "0.75rem", fontWeight: 800, color: C.inkL }}>Tu respuesta</div>
                       <div style={{ fontSize: "1rem", fontWeight: 800, color: C.ink, lineHeight: 1.4 }}>{myAnswer}</div>
                     </div>
+                    {editBtn}
                   </div>
                 )}
                 {matched && (
@@ -2705,10 +2735,7 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
                     <ConoceIcon name="heart" size={16} color="#e46b9c" fill="#f7a8c8" /> ¡Coincidieron!
                   </div>
                 )}
-                <div onClick={() => { setEditing(true); setJustSaved(null); }}
-                  style={{ fontSize: "0.72rem", fontWeight: 800, color: C.inkL, textAlign: "center", cursor: "pointer", margin: "4px 0 14px" }}>
-                  Editar mi respuesta
-                </div>
+                <div style={{ height: 6 }} />
                 {!nextQ && (
                   <div style={{ textAlign: "center", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.dark, marginBottom: 8 }}>
                     ¡Terminaste tus preguntas de {lv.label}!
@@ -2763,9 +2790,10 @@ function getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole) {
     } else if (n.kind === "acuerdo") {
       const e = burbuja[n.item.id] || {};
       mine = !!e[myRole]; partnerDone = !!e[partnerRole]; done = e.status === "approved";
+      extra = { halves: [mine, partnerDone] };
       if (mine && partnerDone && !done) {
         const myTurn = !(e.status === "pending" && e.proposalText) || e.proposalBy !== myRole;
-        return { ...n, status: "negotiate", tappable: true, bounce: myTurn, bubble: myTurn ? "¡A negociar!" : null };
+        return { ...n, ...extra, status: "negotiate", tappable: true, bounce: myTurn, bubble: myTurn ? "¡A negociar!" : null };
       }
     } else {
       const reward = CONOCE_JOURNEY[n.stage - 1].rewardBamboo;
@@ -4065,7 +4093,6 @@ function ConsejoDelDiaSection({ user, onClaimReward, openRef }) {
 // TEST STATS SECTION — Muestra estadísticas del test en el perfil
 // ═══════════════════════════════════════════════════════
 function TestStatsSection({ testScores, onRetakeTest, lastTestDate, streakInfo }) {
-  const [expanded, setExpanded] = useState(false);
 
   // Calcular cuándo se puede repetir el test
   const now = new Date();
@@ -4077,7 +4104,6 @@ function TestStatsSection({ testScores, onRetakeTest, lastTestDate, streakInfo }
 
   const diagnosis = buildTestDiagnosis(testScores || {});
   if (!diagnosis) return null;
-  const { prognosis, progColor, progEmoji } = diagnosis;
 
   return (
     <div style={{ background: C.white, borderRadius: 18, padding: 16, border: `1.5px solid ${C.border}`, boxShadow: `0 3px 0 ${C.border}` }}>
@@ -4085,27 +4111,17 @@ function TestStatsSection({ testScores, onRetakeTest, lastTestDate, streakInfo }
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "0.95rem", color: C.dark }}>
           📊 Estadísticas del test
         </div>
-        <button 
-          onClick={() => setExpanded(!expanded)}
-          style={{ background: "none", border: "none", color: C.olive, fontSize: "0.8rem", cursor: "pointer", fontWeight: 700 }}
-        >
-          {expanded ? "Ocultar ▲" : "Ver detalles ▼"}
-        </button>
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-        <div style={{ fontSize: "2.2rem" }}>{progEmoji}</div>
+        <div style={{ fontSize: "2.2rem" }}>{diagnosis.emoji}</div>
         <div style={{ flex: 1 }}>
-          <div style={{ display: "inline-block", width: 36, height: 5, borderRadius: 50, background: progColor, marginBottom: 6 }} />
-          <div style={{ fontSize: "0.78rem", color: C.inkM, lineHeight: 1.5 }}>{prognosis}</div>
+          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1rem", color: diagnosis.color, marginBottom: 2 }}>{diagnosis.label}</div>
+          <div style={{ fontSize: "0.78rem", color: C.inkM, lineHeight: 1.5 }}>{diagnosis.prognosis}</div>
         </div>
       </div>
 
-      {expanded && (
-        <div style={{ marginTop: 14 }}>
-          <TestDiagnosisCards diagnosis={diagnosis} compact />
-        </div>
-      )}
+      <TestDiagnosisCards diagnosis={diagnosis} compact />
 
       <button 
         onClick={onRetakeTest}
@@ -4561,6 +4577,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
   const [loveText, setLoveText] = useState("");
   const [quickLove, setQuickLove] = useState(null);
   const [diarioView, setDiarioView] = useState(false);
+  const [seccion, setSeccion] = useState(null);
   const [nameInput, setNameInput] = useState(user?.names || "");
   const deleteCloseTimer = useRef(null);
   const [form, setForm] = useState({
@@ -4648,6 +4665,74 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
 
   if (acuerdosView) return renderAcuerdos(() => setAcuerdosView(false));
   if (frasquitoView && renderFrasquito) return renderFrasquito(() => setFrasquitoView(false));
+
+  // ── Categorías de Nosotros: tarjetas ilustradas que abren su propia vista ──
+  const numMomentos = Array.isArray(momentos) ? momentos.length : 0;
+  const numGratitud = Array.isArray(gratitud) ? gratitud.length : 0;
+  const numAcuerdos = Object.values(burbuja || {}).filter(v => v?.status === "approved").length;
+  const diagnostico = testScores && Object.keys(testScores).length > 0 ? buildTestDiagnosis(testScores) : null;
+  const abrir = (id) => {
+    if (id === "acuerdos") setAcuerdosView(true);
+    else if (id === "frasquito") setFrasquitoView(true);
+    else if (id === "diario") setDiarioView(true);
+    else setSeccion(id);
+    window.scrollTo(0, 0);
+  };
+  const NOS_CATS = [
+    { id: "momentos", label: "Momentos", sub: numMomentos ? `${numMomentos} guardado${numMomentos === 1 ? "" : "s"}` : "Guarden el primero", bg: "#fdebd3", ink: "#a0622a" },
+    { id: "gratitud", label: "Gratitud", sub: numGratitud ? `${numGratitud} gracias` : "Den las gracias", bg: "#fde0ea", ink: "#b0406a" },
+    { id: "acuerdos", label: "Acuerdos", sub: `${numAcuerdos} firmado${numAcuerdos === 1 ? "" : "s"}`, bg: "#dcefe2", ink: "#3f7a58" },
+    ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", sub: "🔒 Solo tú", bg: "#f5e1f5", ink: "#9a4a96" }] : []),
+    { id: "logros", label: "Logros", sub: "Sus habilidades", bg: "#fff1c4", ink: "#9a7418" },
+    { id: "diario", label: "Mi diario", sub: "🔒 Solo tú", bg: "#e2e6fb", ink: "#4f5aa0" },
+    ...(diagnostico ? [{ id: "test", label: "Diagnóstico", sub: diagnostico.label || "Su test", bg: "#e3f3e0", ink: "#4a7a40" }] : []),
+  ];
+  const catActual = seccion === "mensajes"
+    ? { id: "mensajes", label: "Mensajes de amor", bg: "#ece2fb", ink: "#6a4aa8" }
+    : NOS_CATS.find(c => c.id === seccion);
+
+  if (catActual) {
+    return (
+      <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
+        <div style={{ background: catActual.bg, padding: "16px 18px 22px", borderRadius: "0 0 28px 28px", position: "relative" }}>
+          <button onClick={() => setSeccion(null)} style={{ background: "rgba(255,255,255,0.7)", border: "none", borderRadius: 50, padding: "7px 14px", color: catActual.ink, fontSize: "0.85rem", fontWeight: 800, cursor: "pointer", minHeight: 36 }}>← Nosotros</button>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
+            <img src={`/nosotros/${catActual.id === "test" ? "diagnostico" : catActual.id}.webp`} alt="" style={{ width: 72, height: 72, objectFit: "contain" }} />
+            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.dark, lineHeight: 1.1 }}>{catActual.label}</div>
+          </div>
+        </div>
+        <div style={{ padding: "14px 14px 0", animation: "fadeIn 0.25s ease" }}>
+          {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} />}
+          {seccion === "gratitud" && <GratitudSection user={user} gratitud={gratitud} onAddGratitud={onAddGratitud} gratitudeStreak={gratitudeStreak} />}
+          {seccion === "logros" && <LogrosSection exDone={exDone} />}
+          {seccion === "test" && <TestStatsSection testScores={testScores} onRetakeTest={onRetakeTest} lastTestDate={user?.lastTestDate} streakInfo={streakInfo} />}
+          {seccion === "mensajes" && (
+            <div style={{ background:C.white, borderRadius:18, padding:16, boxShadow:`0 3px 0 ${C.border}`, border:`1.5px solid ${C.border}` }}>
+              <button onClick={() => setShowLoveModal(true)} style={{ width:"100%", background:"#c05068", color:C.cream2, border:"none", borderRadius:12, padding:"12px 16px", fontFamily:"'Baloo 2',sans-serif", fontSize:"1rem", cursor:"pointer", boxShadow:"0 3px 0 rgba(0,0,0,0.18)" }}>
+                Manda un mensaje de amor
+              </button>
+              <div style={{ marginTop:12, background:C.cream, borderRadius:12, padding:12, border:`1px solid ${C.border}` }}>
+                <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.88rem", color:C.dark, marginBottom:6 }}>💌 Mensajes de tu pareja</div>
+                {!partnerMsgs.length ? (
+                  <div style={{ fontSize:"0.8rem", color:C.inkL, lineHeight:1.6 }}>Aquí aparecerán los mensajes que te envíe. Solo tú los ves; los tuyos son privados para él/ella.</div>
+                ) : (
+                  partnerMsgs.slice(0, 20).map((msg, i, arr) => (
+                    <div key={msg.id || i} style={{ background:C.white, borderRadius:10, padding:"9px 10px", border:`1px solid ${C.border}`, marginBottom:i === arr.length - 1 ? 0 : 8 }}>
+                      <div style={{ fontSize:"0.86rem", color:C.ink, lineHeight:1.65, fontWeight:700 }}>{msg.text}</div>
+                      <div style={{ fontSize:"0.7rem", color:C.inkL, fontWeight:700, marginTop:5 }}>
+                        De {msg.sender} · {new Date(msg.time).toLocaleDateString("es", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+        {showLoveModal && loveModal}
+      </div>
+    );
+  }
 
   if (diarioView) {
     return (
@@ -4946,32 +5031,40 @@ select { appearance: none; }
 // RELATIONSHIP TEST DATA — 5 areas, 2 questions each
 // ═══════════════════════════════════════════════
 
-// Diagnóstico general sin números: nunca mostramos promedios por área
+// Diagnóstico general: solo una categoría para la pareja.
+// No se muestra nada por área (ni números ni "lo que va bien / mejorar" por área)
 // porque, sabiendo tu propia respuesta, se podría deducir la del otro.
-// Solo se usa el orden relativo de las áreas y un pronóstico general.
+const TEST_CATEGORIES = [
+  { min: 4.2, label: "Raíces fuertes", emoji: "🌳", color: "#4a9a40",
+    prognosis: "Su relación tiene bases muy sólidas. Mochi los acompañará a crecer aún más.",
+    goingWell: "Se sienten cerca, seguros y en el mismo equipo. Eso es un gran refugio para los dos.",
+    toGrow: "Sigan cuidando lo que ya funciona: pequeños rituales diarios y momentos nuevos juntos." },
+  { min: 3.2, label: "Jardín en flor", emoji: "🌸", color: "#7ab848",
+    prognosis: "Tienen mucho amor y algunas cosas para trabajar juntos. ¡Están en el lugar correcto!",
+    goingWell: "Hay cariño y ganas de estar bien. Tienen una base desde donde crecer.",
+    toGrow: "Dedicar un rato cada semana a hablar de cómo se sienten puede hacer una gran diferencia." },
+  { min: 2.2, label: "Brote con potencial", emoji: "🌱", color: "#e8a030",
+    prognosis: "Su relación tiene potencial real. Las herramientas de Mochi pueden hacer una gran diferencia.",
+    goingWell: "Están aquí, buscando cuidar su relación. Ese ya es un paso muy valioso.",
+    toGrow: "Empiecen con lo pequeño: escucharse sin interrumpir y reconocer lo que el otro hace bien." },
+  { min: 0, label: "Semilla valiente", emoji: "💪", color: "#e86040",
+    prognosis: "Se necesita valentía para ser honestos. Mochi está aquí para acompañarlos paso a paso.",
+    goingWell: "Ser honestos sobre cómo están es el primer paso para estar mejor.",
+    toGrow: "Vayan poco a poco con las lecciones de Mochi y, si lo sienten necesario, consideren apoyo de un profesional." },
+];
+
 function buildTestDiagnosis(scoresByArea) {
   const areas = TEST_AREAS.map(a => {
     const s = scoresByArea[a.id];
     if (!s) return null;
     const sA = s.a || s.A || 0;
     const sB = s.b || s.B || 0;
-    return { ...a, combined: sA + sB };
-  }).filter(Boolean);
+    return (sA + sB) / 2;
+  }).filter(v => v != null);
   if (areas.length === 0) return null;
 
-  const sorted = [...areas].sort((x, y) => y.combined - x.combined);
-  const half = Math.max(1, Math.floor(sorted.length / 2));
-  const goingWell = sorted.slice(0, Math.min(2, half));
-  const toGrow = sorted.slice(-Math.min(2, half)).reverse();
-
-  const total = areas.reduce((acc, a) => acc + a.combined / 2, 0) / areas.length;
-  let prognosis, progColor, progEmoji;
-  if (total >= 4.2) { prognosis = "Su relación tiene bases muy sólidas. Mochi los acompañará a crecer aún más."; progColor = "#4a9a40"; progEmoji = "🌟"; }
-  else if (total >= 3.2) { prognosis = "Tienen mucho amor y algunas áreas para trabajar juntos. ¡Están en el lugar correcto!"; progColor = "#7ab848"; progEmoji = "🌿"; }
-  else if (total >= 2.2) { prognosis = "Su relación tiene potencial real. Las herramientas de Mochi pueden hacer una gran diferencia."; progColor = "#e8a030"; progEmoji = "🌱"; }
-  else { prognosis = "Se necesita valentía para ser honestos. Mochi está aquí para acompañarlos paso a paso."; progColor = "#e86040"; progEmoji = "💪"; }
-
-  return { goingWell, toGrow, prognosis, progColor, progEmoji };
+  const total = areas.reduce((acc, v) => acc + v, 0) / areas.length;
+  return TEST_CATEGORIES.find(c => total >= c.min);
 }
 
 function TestDiagnosisCards({ diagnosis, compact }) {
@@ -4980,19 +5073,11 @@ function TestDiagnosisCards({ diagnosis, compact }) {
     <>
       <div style={{ background:C.white, borderRadius:compact ? 12 : 16, padding:compact ? 12 : 14, marginBottom:12, border:`1.5px solid ${C.border}` }}>
         <div style={{ fontSize:"0.7rem", fontWeight:800, color:"#4a9a40", letterSpacing:"0.6px", marginBottom:6 }}>🌟 LO QUE VA BIEN</div>
-        {diagnosis.goingWell.map(a => (
-          <div key={a.id} style={{ fontSize:fs, color:C.inkM, marginBottom:4 }}>
-            → {a.emoji} <strong>{a.label}</strong> — una fortaleza de los dos
-          </div>
-        ))}
+        <div style={{ fontSize:fs, color:C.inkM, lineHeight:1.5 }}>{diagnosis.goingWell}</div>
       </div>
       <div style={{ background:"#e8f4e8", borderRadius:compact ? 12 : 16, padding:compact ? 12 : 14, marginBottom:compact ? 12 : 20, border:`1px solid ${C.olive}30` }}>
         <div style={{ fontSize:"0.7rem", fontWeight:800, color:C.olive, letterSpacing:"0.6px", marginBottom:6 }}>💡 LO QUE PUEDEN MEJORAR</div>
-        {diagnosis.toGrow.map(a => (
-          <div key={a.id} style={{ fontSize:fs, color:C.inkM, marginBottom:4 }}>
-            → {a.emoji} <strong>{a.label}</strong> — pueden crecer aquí con los ejercicios de Mochi
-          </div>
-        ))}
+        <div style={{ fontSize:fs, color:C.inkM, lineHeight:1.5 }}>{diagnosis.toGrow}</div>
       </div>
       <div style={{ fontSize:"0.7rem", color:C.inkL, textAlign:"center", lineHeight:1.5, marginBottom:compact ? 4 : 16 }}>
         🔒 Las respuestas de cada quien son privadas. Solo ven el diagnóstico en conjunto.
@@ -5130,15 +5215,16 @@ function RelTest({ user, onDone, onLater }) {
     TEST_AREAS.forEach(a => { combinedScores[a.id] = { a: ownerScores[a.id] || 3, b: partnerScores[a.id] || 3 }; });
 
     const diagnosis = buildTestDiagnosis(combinedScores);
-    const { prognosis, progColor, progEmoji } = diagnosis;
 
     return (
       <div style={{ minHeight:"100vh", background:C.sandL, padding:"32px 20px 80px", fontFamily:"'Nunito',sans-serif" }}>
         <div style={{ textAlign:"center", marginBottom:24 }}>
-          <div style={{ fontSize:"3rem", marginBottom:8 }}>{progEmoji}</div>
+          <div style={{ fontSize:"3rem", marginBottom:8 }}>{diagnosis.emoji}</div>
           <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.7rem", color:C.dark, marginBottom:6 }}>Su diagnóstico inicial</div>
-          <div style={{ width:48, height:6, borderRadius:50, background:progColor, margin:"0 auto 12px" }} />
-          <div style={{ fontSize:"0.9rem", color:C.inkM, lineHeight:1.6, maxWidth:320, margin:"0 auto" }}>{prognosis}</div>
+          <div style={{ background:diagnosis.color, color:"white", borderRadius:50, padding:"6px 20px", display:"inline-block", fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", marginBottom:12 }}>
+            {diagnosis.label}
+          </div>
+          <div style={{ fontSize:"0.9rem", color:C.inkM, lineHeight:1.6, maxWidth:320, margin:"0 auto" }}>{diagnosis.prognosis}</div>
         </div>
         <TestDiagnosisCards diagnosis={diagnosis} />
         <button onClick={() => onDone(combinedScores)} style={{ width:"100%", background:C.dark, color:C.cream2, border:"none", borderRadius:14, padding:16, fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", cursor:"pointer", boxShadow:"0 4px 0 rgba(0,0,0,0.2)" }}>
