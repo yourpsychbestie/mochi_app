@@ -1765,7 +1765,8 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
                     : <GardenItemIcon id={item.id} size={38}/>}
                 </div>
                 <div style={{ fontSize:"0.67rem", fontWeight:800, color:C.ink, marginBottom:2, lineHeight:1.2 }}>{item.name}</div>
-                <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>{locked ? "🔒 Requiere Estanque" : item.desc}</div>
+                {locked && <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>🔒 Requiere Estanque</div>}
+                {!locked && <div style={{ marginBottom:3 }}/>}
                 {shopTab !== "accesorios" ? (
                   owned === true
                     ? <div style={{ background:C.olive, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>Quitar</div>

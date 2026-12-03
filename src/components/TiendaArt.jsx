@@ -283,7 +283,27 @@ export const TIENDA_PANDAS = [
   { id: "traje_abrigo", cat: "ropa", name: "Abrigo de invierno", cost: 75, desc: "Abrazos calientitos", slots: ["cuerpo", "cabeza"] },
   { id: "traje_calabaza", cat: "ropa", name: "Calabaza", cost: 85, desc: "Noche de brujas", slots: ["cuerpo", "cabeza"] },
   { id: "traje_santa", cat: "ropa", name: "Traje de Santa", cost: 95, desc: "Navidad juntos", slots: ["cuerpo", "cabeza"] },
+
+  // Outfits ilustrados (imagen en public/ropa/, ver ROPA_IMAGEN)
+  { id: "traje_pijama_luna", cat: "ropa", name: "Pijama de luna", cost: 60, desc: "Buenas noches, amor", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_pijama_nube", cat: "ropa", name: "Pijama de nube", cost: 60, desc: "Dormir abrazados", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_chef", cat: "ropa", name: "Chef", cost: 65, desc: "Cocinan con amor", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_granjero", cat: "ropa", name: "Granjero", cost: 65, desc: "Cosechan lo que siembran", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_explorador", cat: "ropa", name: "Explorador", cost: 70, desc: "Aventura juntos", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_apicultor", cat: "ropa", name: "Apicultor", cost: 75, desc: "Cuidan su colmena", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_bombero", cat: "ropa", name: "Bombero", cost: 75, desc: "Apagan peleas, no la chispa", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_vaquero", cat: "ropa", name: "Vaquero", cost: 75, desc: "Juntos al atardecer", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_pirata", cat: "ropa", name: "Pirata", cost: 80, desc: "Su tesoro es el otro", slots: ["cuerpo", "cabeza"] },
+  { id: "traje_astronauta", cat: "ropa", name: "Astronauta", cost: 90, desc: "Te quiero hasta la luna", slots: ["cuerpo", "cabeza"] },
 ];
+
+// Outfits que son imagen: `puesto` lleva a los dos pandas, `mini` es la miniatura de la tienda
+const ROPA_IMAGEN = Object.fromEntries(
+  ["pijama_luna", "pijama_nube", "chef", "granjero", "explorador", "apicultor", "bombero", "vaquero", "pirata", "astronauta"]
+    .map(n => [`traje_${n}`, { puesto: `/ropa/traje_${n}.png`, mini: `/ropa/mini_${n}.png` }])
+);
+// Las imágenes se dibujaron sobre pandas algo más grandes: 85% y desplazadas (medido sobre CouplePandaSVG)
+const ROPA_IMAGEN_CAJA = { x: 17.3, y: 12.15, width: 221, height: 199.3 };
 
 // Accesorios de antes (ya no se venden, pero quien los tiene los sigue usando)
 const SLOTS_ANTES = {
@@ -307,6 +327,7 @@ export function ponerPrenda(accessories, id) {
 }
 
 export function ArtIcon({ id, size = 56 }) {
+  if (ROPA_IMAGEN[id]) return <img src={ROPA_IMAGEN[id].mini} alt="" style={{ width: size, height: size, objectFit: "contain", display: "block" }} />;
   const draw = ART[id];
   if (!draw) return null;
   return <svg viewBox="0 0 100 100" width={size} height={size} style={{ display: "block", overflow: "visible" }}>{draw()}</svg>;
@@ -566,11 +587,13 @@ export function PandaRopaLayer({ accessories, pandaSize = 160 }) {
   const prenda = cuerpoId && CUERPO[cuerpoId];
   const cuellos = Object.keys(CUELLO).filter(puesto);
   const cabezas = ["lentes", ...Object.keys(CABEZA).filter(k => k !== "lentes")].filter(puesto);
-  if (!prenda && !cuellos.length && !cabezas.length) return null;
+  const conImagen = Object.keys(ROPA_IMAGEN).find(puesto);
+  if (!prenda && !conImagen && !cuellos.length && !cabezas.length) return null;
 
   return (
     <svg viewBox="0 0 260 220" width={pandaSize} height={pandaSize * 0.846}
-      style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}>
+      style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none", overflow: "visible" }}>
+      {conImagen && <image href={ROPA_IMAGEN[conImagen].puesto} {...ROPA_IMAGEN_CAJA} preserveAspectRatio="none" />}
       {prenda && (<>
         {prenda.alas && [[24, 136, -30, 1], [236, 136, 30, -1]].map(([x, y, r, f]) => (
           <g key={x}>
