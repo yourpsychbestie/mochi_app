@@ -1,0 +1,196 @@
+// Semilla no.5 de la serie "Los 5 Lenguajes del Amor": Contacto Físico.
+// Todo el contenido y los caminos viven aquí; el motor (LessonFlow) es el mismo de las anteriores.
+//
+// Textos: copiados EXACTOS de los diseños de la Semilla no.5 (imágenes 01–08).
+// TODO_TEXTO = texto que falta escribir. Una ReasonCard con TODO_TEXTO se salta.
+//
+// Enfoque: preferencias y consentimiento. Ninguna respuesta es "mejor" que otra;
+// el reto siempre es ofrecer o preguntar. Sin contadores, rachas ni metas de "más contacto".
+//
+// Caminos según "¿Cómo te sientes con el contacto que tienen hoy?":
+//   Me gusta así                  → elige → sembrada
+//   Quisiera más / Quisiera menos → ReasonCard → elige → sembrada
+//   Es complicado                 → cierre sin reto → fin (no se crea reto)
+import { TODO_TEXTO, IMG, CUANDO } from "./textos";
+import { SERIE_LENGUAJES } from "./leccion1.config";
+import { textoListo } from "../logic/leccionFlow";
+
+const caminoSegun = r =>
+  r.comoSeSiente === "es_complicado" ? "complicado"
+    : r.comoSeSiente === "me_gusta_asi" ? "elige"
+      : "razones";
+
+export const SEMILLA_CONTACTO = {
+  id: "semilla5",
+  serie: SERIE_LENGUAJES.id,
+  totalPasos: 5,
+  inicio: "contacto",
+
+  // Campos que se comparten con la pareja (mecánica del mochi: se ven cuando los dos terminan).
+  // comoSeSiente, el camino y el reto son PRIVADOS y nunca van aquí.
+  compartir: ["contactoFavorito", "momentosDisfruta", "momentosEspacio", "espacioOtro"],
+
+  portada: {
+    etiqueta: "Semilla no.5",
+    titulo: "Contacto Físico",
+    texto: "A veces el cuerpo dice lo que las palabras no alcanzan. Más allá de los besos y las caricias, esto también significa tomarse de la mano, abrazarse...",
+    imagen: IMG.abrazo,
+    boton: "Empezar",
+    botonArriba: true,
+  },
+
+  pantallas: {
+    // 02
+    contacto: {
+      tipo: "opciones",
+      modo: "checkbox",
+      max: 5,
+      paso: 1,
+      titulo: "¿Qué contacto te llena más?",
+      subtitulo: "Elige hasta 5",
+      campo: "contactoFavorito",
+      opciones: [
+        { id: "abrazos", label: "Abrazos" },
+        { id: "mano", label: "Tomarnos de la mano" },
+        { id: "besos", label: "Besos" },
+        { id: "pelo", label: "Caricias en el pelo" },
+        { id: "masajes", label: "Masajes" },
+        { id: "acurrucarnos", label: "Acurrucarnos" },
+        { id: "cerca", label: "Sentarnos cerca" },
+        // Excluyente: al marcarla se desmarcan las demás, y al marcar otra se desmarca ella
+        { id: "poco_contacto", label: "Prefiero poco contacto", excluyente: true },
+      ],
+      boton: "Continuar",
+      siguiente: "disfrutas",
+    },
+
+    // 03
+    disfrutas: {
+      tipo: "opciones",
+      modo: "checkbox",
+      paso: 2,
+      titulo: "¿Cuándo lo disfrutas más?",
+      subtitulo: "Puedes elegir varias",
+      campo: "momentosDisfruta",
+      opciones: [
+        { id: "despertar", label: "Al despertar" },
+        { id: "despedirnos", label: "Al despedirnos" },
+        { id: "reencontrarnos", label: "Al reencontrarnos" },
+        { id: "triste", label: "Cuando estoy triste" },
+        { id: "viendo_algo", label: "Viendo algo juntos" },
+        { id: "antes_dormir", label: "Antes de dormir" },
+      ],
+      boton: "Continuar",
+      siguiente: "espacio",
+    },
+
+    // 04
+    espacio: {
+      tipo: "opciones",
+      modo: "checkbox",
+      paso: 3,
+      titulo: "¿Cuándo prefieres espacio?",
+      subtitulo: "Puedes elegir varias",
+      campo: "momentosEspacio",
+      campoOtro: "espacioOtro",
+      opciones: [
+        { id: "enojo", label: "Cuando me enojo" },
+        { id: "dia_pesado", label: "Después de un día pesado" },
+        { id: "publico", label: "En público" },
+        { id: "abruma", label: "Cuando algo me abruma" },
+        { id: "otro", label: "Otro", abreCampo: true },
+      ],
+      boton: "Continuar",
+      siguiente: "como_te_sientes",
+    },
+
+    // 05 · Privada: nunca se le muestra a la pareja
+    como_te_sientes: {
+      tipo: "opcion_grande",
+      paso: 4,
+      imagen: IMG.corazon,
+      titulo: "¿Cómo te sientes con el contacto que tienen hoy?",
+      campo: "comoSeSiente",
+      opciones: [
+        { id: "me_gusta_asi", label: "Me gusta así" },
+        { id: "quisiera_mas", label: "Quisiera más" },
+        { id: "quisiera_menos", label: "Quisiera menos" },
+        { id: "es_complicado", label: "Es complicado" },
+      ],
+      siguiente: caminoSegun,
+    },
+
+    // ReasonCard (camino "Quisiera más" / "Quisiera menos"). Sin texto, se salta.
+    razones: {
+      tipo: "razones",
+      paso: 4,
+      ids: r => (r.comoSeSiente ? [`contacto_${r.comoSeSiente}`] : []),
+      boton: "Continuar",
+      siguiente: "elige",
+    },
+
+    // 06 · Es complicado: cierre sin reto, no se agrega nada a la rutina
+    complicado: {
+      tipo: "cierre_sin_reto",
+      paso: 4,
+      imagen: IMG.te,
+      titulo: TODO_TEXTO,
+      // Contenido de la tarjeta; cada elemento es un párrafo
+      parrafos: [TODO_TEXTO],
+      boton: "Terminar",
+      siguiente: null,
+    },
+
+    // 07
+    elige: {
+      tipo: "elegir_plan",
+      paso: 5,
+      titulo: "Elige algo para esta semana",
+      campo: "accion",
+      // Lista fija: siempre ofrecer o preguntar, nunca imponer
+      opciones: [
+        { id: "preguntar_abrazo", label: "Preguntarle cómo le gusta que le abrace" },
+        { id: "mano_caminar", label: "Ofrecerle la mano al caminar" },
+        { id: "respetar_espacio", label: "Respetar su momento de espacio" },
+      ],
+      grupos: [{ campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO }],
+      boton: "Agregar a mi rutina",
+      siguiente: "sembrada",
+    },
+
+    // 08
+    sembrada: {
+      tipo: "sembrada",
+      paso: 5,
+      imagen: IMG.abrazo,
+      titulo: "¡Semilla sembrada!",
+      planTitulo: "Reto de la semana",
+      boton: "Terminar",
+      siguiente: null,
+    },
+  },
+
+  // Textos de las ReasonCards, por respuesta de la pantalla 05. Los escribe la autora.
+  razones: {
+    contacto_quisiera_mas: TODO_TEXTO,
+    contacto_quisiera_menos: TODO_TEXTO,
+  },
+
+  // Reto personal: se agrega a la rutina privada (actos que hace por su pareja cada día). No va a Burbuja.
+  reto: { rutina: true, tipo: "contacto_fisico", campoTexto: "accion" },
+
+  // Check-in en la rutina cuando pasa la fecha (sin notificaciones)
+  checkinRutina: { titulo: TODO_TEXTO, si: TODO_TEXTO, no: TODO_TEXTO },
+
+  resultado: r => {
+    const out = {
+      contactoFavorito: r.contactoFavorito || [],
+      momentosDisfruta: r.momentosDisfruta || [],
+      momentosEspacio: r.momentosEspacio || [],
+      comoSeSiente: r.comoSeSiente,
+      completadaEn: new Date().toISOString(),
+    };
+    if (out.momentosEspacio.includes("otro") && textoListo(r.espacioOtro)) out.espacioOtro = r.espacioOtro.trim();
+    return out;
+  },
+};

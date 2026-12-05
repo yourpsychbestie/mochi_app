@@ -189,3 +189,148 @@ describe("planes", () => {
     expect(planesParaCheckin([{ ...base, estado: "hecho" }], "owner", despues)).toHaveLength(0);
   });
 });
+
+// ── Semillas no.3 y no.4 ──
+import { SEMILLA_REGALOS as S3 } from "../lessons/semilla3.config";
+import { SEMILLA_SERVICIO as S4 } from "../lessons/semilla4.config";
+import { crearRetoRutina, retosEnRutina, textoReto } from "./leccionFlow";
+
+describe("caminos de la Semilla no.3", () => {
+  const con = (cfg, ids) => ({ ...cfg, razones: { ...cfg.razones, ...Object.fromEntries(ids.map(i => [i, "Texto"])) } });
+  it("02 → libreta → ¿última vez?", () => {
+    expect(siguientePantalla(S3, "detalles", {})).toBe("libreta");
+    expect(siguientePantalla(S3, "libreta", {})).toBe("ultima_vez");
+  });
+  it("reciente → reacción; 'No dijo mucho' muestra su ReasonCard si tiene texto", () => {
+    expect(siguientePantalla(S3, "ultima_vez", { ultimaVez: "este_mes" })).toBe("reaccion");
+    const r = { ultimaVez: "este_mes", reaccion: ["no_dijo_mucho"] };
+    expect(siguientePantalla(S3, "reaccion", r)).toBe("elige");
+    expect(siguientePantalla(con(S3, ["regalo_reaccion_poca"]), "reaccion", r)).toBe("razones");
+    expect(siguientePantalla(con(S3, ["regalo_reaccion_poca"]), "reaccion", { ...r, reaccion: ["feliz"] })).toBe("elige");
+  });
+  it("hace meses → ¿qué te lo impide? → ReasonCards → elige", () => {
+    expect(siguientePantalla(S3, "ultima_vez", { ultimaVez: "no_recuerdo" })).toBe("impide");
+    const r = { ultimaVez: "no_recuerdo", impide: ["regalo_dinero", "regalo_miedo"] };
+    expect(razonesVisibles(con(S3, ["regalo_miedo"]), r)).toEqual(["regalo_miedo"]);
+    expect(siguientePantalla(con(S3, ["regalo_miedo"]), "razones", r)).toBe("elige");
+  });
+  it("presupuesto es opcional; idea y cuándo no", () => {
+    expect(puedeContinuar(S3.pantallas.elige, { eleccion: { idea: "x" } })).toBe(false);
+    expect(puedeContinuar(S3.pantallas.elige, { eleccion: { idea: "x", cuando: "hoy" } })).toBe(true);
+  });
+});
+
+describe("caminos de la Semilla no.4", () => {
+  it("Sí → ¿qué les funciona? → elige", () => {
+    expect(siguientePantalla(S4, "reparto", { reparto: "si" })).toBe("funciona");
+    expect(siguientePantalla(S4, "funciona", { reparto: "si" })).toBe("elige");
+  });
+  it("Más o menos / No → ¿qué pasa? → (ReasonCard) → acuerdo → elige", () => {
+    for (const reparto of ["mas_o_menos", "no"]) expect(siguientePantalla(S4, "reparto", { reparto })).toBe("que_pasa");
+    const r = { reparto: "no", quePasa: ["servicio_horarios"] };
+    expect(siguientePantalla(S4, "que_pasa", r)).toBe("acuerdo");
+    const conTexto = { ...S4, razones: { ...S4.razones, servicio_horarios: "Texto" } };
+    expect(siguientePantalla(conTexto, "que_pasa", r)).toBe("razones");
+    expect(siguientePantalla(S4, "acuerdo", r)).toBe("elige");
+  });
+  it("el resultado guarda solo el camino elegido", () => {
+    const a = S4.resultado({ ayudaFavorita: ["cocine"], reparto: "si", funciona: ["turnamos"], quePasa: ["x"] });
+    expect(a.funciona).toEqual(["turnamos"]);
+    expect(a.quePasa).toBeUndefined();
+    const b = S4.resultado({ ayudaFavorita: [], reparto: "no", quePasa: ["servicio_yo_mas"], acuerdoAgregado: true });
+    expect(b).toMatchObject({ quePasa: ["servicio_yo_mas"], acuerdoAgregado: true });
+  });
+});
+
+describe("retos en la rutina", () => {
+  const lunes = new Date(2026, 11, 7, 10, 0).getTime();
+  it("crea el reto con el campo de su semilla", () => {
+    const r = crearRetoRutina({ tipo: "regalos", campoTexto: "idea", texto: "Su café favorito", cuando: "hoy", presupuesto: "pequeno", ahora: lunes });
+    expect(r).toMatchObject({ tipo: "regalos", idea: "Su café favorito", presupuesto: "pequeno", estado: "pendiente" });
+    expect(textoReto(r)).toBe("Su café favorito");
+    const s = crearRetoRutina({ tipo: "actos_servicio", campoTexto: "accion", texto: "Lavar los platos", cuando: "este_fin", ahora: lunes });
+    expect(s.presupuesto).toBeUndefined();
+    expect(textoReto(s)).toBe("Lavar los platos");
+  });
+  it("pendiente → fila; vencido → check-in; hecho hoy se queda; no pude desaparece", () => {
+    const r = crearRetoRutina({ tipo: "regalos", campoTexto: "idea", texto: "x", cuando: "hoy", ahora: lunes });
+    expect(retosEnRutina([r], "2026-12-07", lunes)[0].vencido).toBe(false);
+    expect(retosEnRutina([r], "2026-12-07", lunes + 12 * 3600000)[0].vencido).toBe(true);
+    expect(retosEnRutina([{ ...r, estado: "hecho", hechoFecha: "2026-12-07" }], "2026-12-07")).toHaveLength(1);
+    expect(retosEnRutina([{ ...r, estado: "hecho", hechoFecha: "2026-12-07" }], "2026-12-08")).toHaveLength(0);
+    expect(retosEnRutina([{ ...r, estado: "no_pude" }], "2026-12-07")).toHaveLength(0);
+  });
+});
+
+import { SEMILLA_CONTACTO as S5 } from "../lessons/semilla5.config";
+import { opcionDesactivada } from "./leccionFlow";
+
+describe("Semilla no.5: opciones de contacto", () => {
+  const p = S5.pantallas.contacto;
+  it("'Prefiero poco contacto' es excluyente en los dos sentidos", () => {
+    expect(alternarOpcion(p, ["abrazos", "besos"], "poco_contacto")).toEqual(["poco_contacto"]);
+    expect(alternarOpcion(p, ["poco_contacto"], "mano")).toEqual(["mano"]);
+    expect(alternarOpcion(p, ["poco_contacto"], "poco_contacto")).toEqual([]);
+  });
+  it("máximo 5; al llegar, las demás se desactivan hasta quitar una", () => {
+    const cinco = ["abrazos", "mano", "besos", "pelo", "masajes"];
+    expect(alternarOpcion(p, cinco, "cerca")).toEqual(cinco);
+    expect(opcionDesactivada(p, cinco, "cerca")).toBe(true);
+    expect(opcionDesactivada(p, cinco, "abrazos")).toBe(false);
+    expect(opcionDesactivada(p, cinco.slice(0, 4), "cerca")).toBe(false);
+  });
+  it("Continuar necesita al menos una opción en 02, 03 y 04", () => {
+    for (const id of ["contacto", "disfrutas", "espacio"]) {
+      const q = S5.pantallas[id];
+      expect(puedeContinuar(q, { respuestas: {} })).toBe(false);
+      expect(puedeContinuar(q, { respuestas: { [q.campo]: [q.opciones[0].id] } })).toBe(true);
+    }
+  });
+});
+
+describe("caminos de la Semilla no.5", () => {
+  const conTextos = { ...S5, razones: { contacto_quisiera_mas: "Más", contacto_quisiera_menos: "Menos" } };
+  it("02 → 03 → 04 → 05", () => {
+    expect(siguientePantalla(S5, "contacto", {})).toBe("disfrutas");
+    expect(siguientePantalla(S5, "disfrutas", {})).toBe("espacio");
+    expect(siguientePantalla(S5, "espacio", {})).toBe("como_te_sientes");
+  });
+  it("Me gusta así → elige → sembrada", () => {
+    const r = { comoSeSiente: "me_gusta_asi" };
+    expect(siguientePantalla(conTextos, "como_te_sientes", r)).toBe("elige");
+    expect(siguientePantalla(S5, "elige", r)).toBe("sembrada");
+  });
+  it("Quisiera más / menos → ReasonCard (si tiene texto) → elige", () => {
+    for (const comoSeSiente of ["quisiera_mas", "quisiera_menos"]) {
+      const r = { comoSeSiente };
+      expect(siguientePantalla(S5, "como_te_sientes", r)).toBe("elige");
+      expect(siguientePantalla(conTextos, "como_te_sientes", r)).toBe("razones");
+      expect(razonesVisibles(conTextos, r)).toEqual([`contacto_${comoSeSiente}`]);
+      expect(siguientePantalla(conTextos, "razones", r)).toBe("elige");
+    }
+  });
+  it("Es complicado → cierre sin reto → fin (nunca pasa por elige)", () => {
+    const r = { comoSeSiente: "es_complicado" };
+    expect(siguientePantalla(conTextos, "como_te_sientes", r)).toBe("complicado");
+    expect(S5.pantallas.complicado.tipo).toBe("cierre_sin_reto");
+    expect(siguientePantalla(S5, "complicado", r)).toBeNull();
+  });
+  it("elige: lista fija, y necesita acción y cuándo", () => {
+    expect(S5.pantallas.elige.opciones.map(o => o.label)).toEqual([
+      "Preguntarle cómo le gusta que le abrace", "Ofrecerle la mano al caminar", "Respetar su momento de espacio",
+    ]);
+    expect(puedeContinuar(S5.pantallas.elige, { eleccion: { accion: "mano_caminar" } })).toBe(false);
+    expect(puedeContinuar(S5.pantallas.elige, { eleccion: { accion: "mano_caminar", cuando: "esta_semana" } })).toBe(true);
+  });
+  it("resultado: datos de la semilla; 'Otro' solo con texto; comoSeSiente no se comparte", () => {
+    const res = S5.resultado({ contactoFavorito: ["abrazos"], momentosDisfruta: ["despertar"], momentosEspacio: ["otro"], espacioOtro: "  Al manejar ", comoSeSiente: "es_complicado" });
+    expect(res).toMatchObject({ contactoFavorito: ["abrazos"], momentosDisfruta: ["despertar"], momentosEspacio: ["otro"], espacioOtro: "Al manejar", comoSeSiente: "es_complicado" });
+    expect(res.completadaEn).toBeTruthy();
+    expect(S5.resultado({ momentosEspacio: ["otro"], espacioOtro: "  " }).espacioOtro).toBeUndefined();
+    expect(S5.compartir).not.toContain("comoSeSiente");
+  });
+  it("el reto va a la rutina como contacto_fisico con 'accion'", () => {
+    const r = crearRetoRutina({ tipo: S5.reto.tipo, campoTexto: S5.reto.campoTexto, texto: "Ofrecerle la mano al caminar", cuando: "esta_semana" });
+    expect(r).toMatchObject({ tipo: "contacto_fisico", accion: "Ofrecerle la mano al caminar", cuando: "esta_semana", estado: "pendiente" });
+  });
+});

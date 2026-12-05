@@ -5,10 +5,18 @@ import { T, titleStyle, PrimaryButton, PandaArt, LessonScreen } from "./ui";
 import LessonFlow from "./LessonFlow";
 import { SERIE_LENGUAJES, LECCION_PALABRAS } from "./leccion1.config";
 import { SEMILLA_TIEMPO } from "./semilla2.config";
+import { SEMILLA_REGALOS } from "./semilla3.config";
+import { SEMILLA_SERVICIO } from "./semilla4.config";
+import { SEMILLA_CONTACTO } from "./semilla5.config";
 
-export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO];
+export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO, SEMILLA_REGALOS, SEMILLA_SERVICIO, SEMILLA_CONTACTO];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
+
+// Cada semilla es su propia parada en el Camino. La no.1 conserva el id viejo
+// ("love_languages") para no perder lo que ya estaba marcado como leído.
+export const leccionCaminoId = s => (s.id === SEMILLAS[0].id ? "love_languages" : `love_languages_${s.id}`);
+export const semillaDeLeccion = lessonId => SEMILLAS.find(s => leccionCaminoId(s) === lessonId) || null;
 
 export function PortadaSemilla({ p, onEmpezar, onCerrar }) {
   const encabezado = (
@@ -36,9 +44,12 @@ export function PortadaSemilla({ p, onEmpezar, onCerrar }) {
   );
 }
 
-export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFrasquito, onCrearReto, onCrearPlan, obtenerPlan, onTerminarLeccion, onCerrar, vistaInicial = "serie" }) {
-  const [vista, setVista] = useState(vistaInicial);
-  const leccion = semillaActual(datos);
+export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminarLeccion, onCerrar, semillaId, vistaInicial }) {
+  // Con semillaId se abre esa semilla (desde su parada del Camino); sin él, la primera pendiente
+  const fija = semillaId ? SEMILLAS.find(s => s.id === semillaId) : null;
+  const leccion = fija || semillaActual(datos);
+  // La portada de la serie solo va antes de la Semilla no.1
+  const [vista, setVista] = useState(vistaInicial || (leccion.id === SEMILLAS[0].id ? "serie" : "portada"));
 
   if (vista === "serie") {
     const s = SERIE_LENGUAJES;
@@ -60,13 +71,17 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
       key={leccion.id}
       config={leccion}
       guardado={datos?.progreso?.[leccion.id]}
+      frasesIniciales={leccion.libreta ? datos?.[leccion.libreta] : undefined}
       onGuardarProgreso={prog => onGuardarProgreso(leccion.id, prog)}
       onGuardarFrasquito={onGuardarFrasquito}
       onCrearReto={onCrearReto}
       onCrearPlan={onCrearPlan}
       obtenerPlan={obtenerPlan}
-      // "Terminar" vuelve al inicio de las semillas
-      onTerminar={res => { onTerminarLeccion(leccion.id, res); setVista("serie"); }}
+      onGuardarLibreta={onGuardarLibreta}
+      onCrearRetoRutina={onCrearRetoRutina}
+      onCrearAcuerdo={onCrearAcuerdo}
+      // "Terminar" regresa al Camino si la semilla se abrió desde su parada; si no, al inicio de la serie
+      onTerminar={res => { onTerminarLeccion(leccion.id, res); if (fija) onCerrar(); else setVista("serie"); }}
       onCerrar={onCerrar}
     />
   );

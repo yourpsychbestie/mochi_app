@@ -1,6 +1,9 @@
 import React, { useMemo, useRef, useState } from "react";
 import AdviceCard from "./components/AdviceCard";
+import { MINI_IPIP, ECR_RS, IPIP_VIA, STRENGTHS, BIGFIVE_LABELS, ESCALA_ME_DESCRIBE, ESCALA_ACUERDO, disponible } from "./content/tests";
+import { calcularBigFive, calcularApego, calcularFortalezas } from "./logic/tests";
 
+const SCALE_COLORS = ["#f3ecff", "#eee2ff", "#e6d7ff", "#dccbff", "#d2bfff"];
 const SCALE_OPTIONS = [
   { id: "1", label: "Casi nunca", color: "#f3ecff" },
   { id: "2", label: "A veces", color: "#eee2ff" },
@@ -10,39 +13,6 @@ const SCALE_OPTIONS = [
 ];
 
 // ─── PERSONALITY TESTS DATA ───────────────────────────────────────────
-
-const BIGFIVE_QUESTIONS = [
-  // Extraversion (E) — directo
-  { text: "Soy alguien que disfruta estar rodeado/a de gente.", domain: "E", key: "direct" },
-  { text: "En reuniones sociales suelo ser el alma de la fiesta.", domain: "E", key: "direct" },
-  { text: "Me cuesta iniciar conversaciones con desconocidos.", domain: "E", key: "reverse" },
-  { text: "Prefiero actividades tranquilas en casa a eventos grandes.", domain: "E", key: "reverse" },
-  { text: "Me siento con energía después de pasar tiempo con otros.", domain: "E", key: "direct" },
-  // Agreeableness (A) — directo
-  { text: "Me preocupo por los sentimientos de los demás.", domain: "A", key: "direct" },
-  { text: "Tengo empatía cuando alguien me cuenta un problema.", domain: "A", key: "direct" },
-  { text: "A veces me cuesta confiar en las intenciones de otros.", domain: "A", key: "reverse" },
-  { text: "Me gusta cooperar más que competir.", domain: "A", key: "direct" },
-  { text: "Suelo ser directo/a aunque eso moleste a alguien.", domain: "A", key: "reverse" },
-  // Conscientiousness (C) — directo
-  { text: "Me gusta tener las cosas ordenadas y planificadas.", domain: "C", key: "direct" },
-  { text: "Cumplo con mis compromisos aunque cueste.", domain: "C", key: "direct" },
-  { text: "A veces dejo tareas para después sin querer.", domain: "C", key: "reverse" },
-  { text: "Presto atención a los detalles.", domain: "C", key: "direct" },
-  { text: "Sigo una rutina que me ayuda a sentirme estable.", domain: "C", key: "direct" },
-  // Neuroticism (N) — directo
-  { text: "Me estreso con facilidad cuando hay mucho en juego.", domain: "N", key: "direct" },
-  { text: "A veces mi mente se queda dando vueltas por preocupaciones.", domain: "N", key: "direct" },
-  { text: "Suelo mantener la calma bajo presión.", domain: "N", key: "reverse" },
-  { text: "Me afectan más las críticas de lo que me gustaría.", domain: "N", key: "direct" },
-  { text: "Tiendo a ver primero lo que podría salir mal.", domain: "N", key: "direct" },
-  // Openness (O) — directo
-  { text: "Me gusta probar cosas nuevas y diferentes.", domain: "O", key: "direct" },
-  { text: "Disfruto reflexionar sobre ideas abstractas o creativas.", domain: "O", key: "direct" },
-  { text: "Prefiero lo práctico y concreto a lo imaginativo.", domain: "O", key: "reverse" },
-  { text: "Me interesa explorar nuevas formas de ver el mundo.", domain: "O", key: "direct" },
-  { text: "La rutina me da más seguridad que la novedad.", domain: "O", key: "reverse" },
-];
 
 const LOVE_STYLES_QUESTIONS = [
   // Eros (pasión romántica)
@@ -77,21 +47,6 @@ const LOVE_STYLES_QUESTIONS = [
   { text: "Creo que el amor verdadero es dar, no solo recibir.", style: "agape" },
 ];
 
-const ATTACHMENT_QUESTIONS = [
-  // Ansiedad
-  { text: "Me preocupa que mi pareja deje de quererme.", dim: "anxiety", key: "direct" },
-  { text: "Necesito mucha seguridad de que todo está bien en la relación.", dim: "anxiety", key: "direct" },
-  { text: "Si mi pareja está distante, siento que hice algo mal.", dim: "anxiety", key: "direct" },
-  { text: "Me siento tranquilo/a cuando sé que mi pareja está ahí para mí.", dim: "anxiety", key: "reverse" },
-  { text: "Me cuesta sentirme realmente querido/a aunque me lo digan.", dim: "anxiety", key: "direct" },
-  // Evitación
-  { text: "Prefiero no depender emocionalmente de mi pareja.", dim: "avoidance", key: "direct" },
-  { text: "Me incomoda hablar mucho de mis sentimientos íntimos.", dim: "avoidance", key: "direct" },
-  { text: "Necesito mi espacio personal para sentirme bien en la relación.", dim: "avoidance", key: "direct" },
-  { text: "Me gusta poder contar con mi pareja cuando lo necesito.", dim: "avoidance", key: "reverse" },
-  { text: "Suelo procesar mis emociones solo/a antes de compartirlas.", dim: "avoidance", key: "direct" },
-];
-
 // Aventurero u hogareño — preguntas propias, inspiradas en la investigación sobre búsqueda de sensaciones (Zuckerman)
 const ADVENTURE_QUESTIONS = [
   { text: "Me encantaría explorar lugares a los que nunca he ido.", key: "direct" },
@@ -114,57 +69,6 @@ const ADVENTURE_DATES = {
   "aventura-aventura": ["Elijan un pueblo cercano al azar y vayan sin plan", "Prueben juntos una actividad que les dé un poquito de miedo", "Una noche: cada quien sorprende con un lugar nuevo"],
   "hogar-hogar": ["Noche de cocina: una receta que nunca han hecho", "Fuerte de cobijas y maratón de su saga favorita", "Armen un rompecabezas mientras platican"],
   mixto: ["Alternen: un plan nuevo y luego uno en casa", "Picnic en un parque que no conozcan", "Clase en línea de algo nuevo, desde el sillón"],
-};
-
-// Fortalezas de carácter — preguntas propias, inspiradas en el modelo de Peterson y Seligman
-const STRENGTHS = {
-  humor: { label: "Humor", desc: "Haces reír y le quitas peso a los días difíciles." },
-  gratitud: { label: "Gratitud", desc: "Notas lo bueno y lo agradeces." },
-  curiosidad: { label: "Curiosidad", desc: "Siempre quieres saber más del mundo y de las personas." },
-  amor: { label: "Amor", desc: "Te sale natural dar y recibir cariño." },
-  bondad: { label: "Bondad", desc: "Te nace ayudar sin esperar nada a cambio." },
-  perdon: { label: "Perdón", desc: "Sabes soltar y dar otra oportunidad." },
-  valentia: { label: "Valentía", desc: "Dices lo que importa aunque te dé nervio." },
-  constancia: { label: "Constancia", desc: "No sueltas lo que te importa aunque cueste." },
-  honestidad: { label: "Honestidad", desc: "Te muestras tal como eres y dices la verdad con cariño." },
-  optimismo: { label: "Optimismo", desc: "Confías en que lo que viene puede ser mejor." },
-  prudencia: { label: "Prudencia", desc: "Piensas antes de actuar, sobre todo cuando hay emociones." },
-  empatia: { label: "Inteligencia social", desc: "Captas cómo se sienten los demás aunque no lo digan." },
-};
-
-const STRENGTHS_QUESTIONS = [
-  { text: "Encuentro el lado divertido incluso en días pesados.", strength: "humor" },
-  { text: "Me gusta hacer reír a las personas que quiero.", strength: "humor" },
-  { text: "Noto las cosas buenas que otros hacen por mí.", strength: "gratitud" },
-  { text: "Doy las gracias por detalles pequeños.", strength: "gratitud" },
-  { text: "Me encanta descubrir cosas nuevas sobre la gente.", strength: "curiosidad" },
-  { text: "Hago preguntas porque de verdad quiero saber.", strength: "curiosidad" },
-  { text: "Me sale natural expresar cariño.", strength: "amor" },
-  { text: "Cuido mucho mis relaciones cercanas.", strength: "amor" },
-  { text: "Ayudo aunque nadie me lo pida.", strength: "bondad" },
-  { text: "Disfruto hacer cosas buenas por otros sin esperar nada.", strength: "bondad" },
-  { text: "Puedo soltar un enojo y dar otra oportunidad.", strength: "perdon" },
-  { text: "No me gusta guardar rencores.", strength: "perdon" },
-  { text: "Digo lo que pienso aunque me dé nervio.", strength: "valentia" },
-  { text: "Enfrento las conversaciones difíciles en vez de evitarlas.", strength: "valentia" },
-  { text: "Termino lo que empiezo aunque se ponga difícil.", strength: "constancia" },
-  { text: "No me rindo fácil cuando algo me importa.", strength: "constancia" },
-  { text: "Prefiero decir la verdad aunque sea incómoda.", strength: "honestidad" },
-  { text: "Me muestro tal como soy, sin aparentar.", strength: "honestidad" },
-  { text: "Confío en que lo que viene puede ser mejor.", strength: "optimismo" },
-  { text: "Cuando algo sale mal, pienso en cómo mejorarlo.", strength: "optimismo" },
-  { text: "Pienso antes de hablar cuando estoy molesto/a.", strength: "prudencia" },
-  { text: "Evito decisiones impulsivas de las que me arrepentiría.", strength: "prudencia" },
-  { text: "Me doy cuenta de cómo se siente alguien aunque no lo diga.", strength: "empatia" },
-  { text: "Sé qué decir para que otros se sientan cómodos.", strength: "empatia" },
-];
-
-const BIGFIVE_LABELS = {
-  E: "Extraversión",
-  A: "Amabilidad",
-  C: "Responsabilidad",
-  N: "Neuroticismo",
-  O: "Apertura",
 };
 
 const LOVE_STYLE_LABELS = {
@@ -203,15 +107,18 @@ const ATTACHMENT_STYLES = [
   },
 ];
 
-export const QUIZZES = [
+const TODOS_LOS_QUIZZES = [
   {
     id: "bigfive",
-    catKey: "quizBigFive",
     title: "Big Five",
     emoji: "🌊",
-    subtitle: "Tus 5 dimensiones de personalidad",
+    subtitle: "Tus 5 rasgos de personalidad",
     type: "scale",
-    questions: BIGFIVE_QUESTIONS,
+    // catKey nuevo: las respuestas de la versión anterior (preguntas propias) no se mezclan
+    catKey: "quizMiniIPIP",
+    scale: ESCALA_ME_DESCRIBE,
+    questions: MINI_IPIP,
+    disclaimer: "Mini-IPIP (Donnellan y colegas, 2006), un test validado de dominio público. ¿Qué tanto te describe cada frase?",
   },
   {
     id: "lovestyles",
@@ -224,13 +131,14 @@ export const QUIZZES = [
   },
   {
     id: "attachment",
-    catKey: "quizAttachment",
+    catKey: "quizECRRS",
     title: "Apego en pareja",
     emoji: "🫂",
     subtitle: "Cómo vives la cercanía",
     type: "scale",
-    questions: ATTACHMENT_QUESTIONS,
-    disclaimer: "Inspirado en la teoría del apego adulto (Bowlby, Ainsworth, Hazan & Shaver). No es el ECR-R ni un instrumento clínico.",
+    scale: ESCALA_ACUERDO,
+    questions: ECR_RS,
+    disclaimer: "ECR-RS (Fraley y colegas, 2011). Mide dos cosas: cuánto te preocupa la relación y cuánto te cuesta la cercanía. No es un diagnóstico.",
   },
   {
     id: "adventure",
@@ -244,42 +152,26 @@ export const QUIZZES = [
   },
   {
     id: "strengths",
-    catKey: "quizStrengths",
+    catKey: "quizIPIPVIA",
     title: "Fortalezas de carácter",
     emoji: "🛡️",
     subtitle: "Lo mejor de ti",
     type: "scale",
-    questions: STRENGTHS_QUESTIONS,
-    disclaimer: "Preguntas de Mochi inspiradas en el modelo de fortalezas de carácter (Peterson y Seligman). No es un instrumento oficial.",
+    scale: ESCALA_ME_DESCRIBE,
+    questions: IPIP_VIA,
+    disclaimer: "Versión corta de Mochi del IPIP-VIA, de dominio público (modelo de Peterson y Seligman). ¿Qué tanto te describe cada frase?",
   },
 ];
+
+// Solo los que no esperan permiso de sus autores
+export const QUIZZES = TODOS_LOS_QUIZZES.filter((q) => disponible(q.id));
 
 function parseScale(v) {
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 }
 
-function calculateBigFive(respuestas) {
-  const sums = { E: 0, A: 0, C: 0, N: 0, O: 0 };
-  const counts = { E: 0, A: 0, C: 0, N: 0, O: 0 };
-  QUIZZES.find((q) => q.id === "bigfive").questions.forEach((q, idx) => {
-    const raw = parseScale(respuestas[idx]);
-    if (raw == null) return;
-    const val = q.key === "reverse" ? 6 - raw : raw; // 1->5, 5->1
-    sums[q.domain] += val;
-    counts[q.domain] += 1;
-  });
-  const scores = {};
-  Object.keys(sums).forEach((k) => {
-    const raw = counts[k] ? sums[k] / counts[k] : 0; // 1-5
-    scores[k] = {
-      score: Math.round(((raw - 1) / 4) * 100),
-      level: raw >= 3.6 ? "alto" : raw <= 2.4 ? "bajo" : "medio",
-      raw,
-    };
-  });
-  return scores;
-}
+const calculateBigFive = calcularBigFive;
 
 function calculateLoveStyles(respuestas) {
   const sums = { eros: 0, ludus: 0, storge: 0, pragma: 0, mania: 0, agape: 0 };
@@ -298,23 +190,7 @@ function calculateLoveStyles(respuestas) {
   return { styles, primary, secondary };
 }
 
-function calculateAttachment(respuestas) {
-  const dims = { anxiety: { sum: 0, count: 0 }, avoidance: { sum: 0, count: 0 } };
-  QUIZZES.find((q) => q.id === "attachment").questions.forEach((q, idx) => {
-    const raw = parseScale(respuestas[idx]);
-    if (raw == null) return;
-    const val = q.key === "reverse" ? 6 - raw : raw;
-    dims[q.dim].sum += val;
-    dims[q.dim].count += 1;
-  });
-  const anxiety = dims.anxiety.count ? dims.anxiety.sum / dims.anxiety.count : 0;
-  const avoidance = dims.avoidance.count ? dims.avoidance.sum / dims.avoidance.count : 0;
-  let style = "secure";
-  if (anxiety >= 3.6 && avoidance < 3.6) style = "anxious";
-  else if (anxiety < 3.6 && avoidance >= 3.6) style = "avoidant";
-  else if (anxiety >= 3.6 && avoidance >= 3.6) style = "fearful";
-  return { anxiety: Math.round(((anxiety - 1) / 4) * 100), avoidance: Math.round(((avoidance - 1) / 4) * 100), style };
-}
+const calculateAttachment = calcularApego;
 
 function calculateAdventure(respuestas) {
   let sum = 0;
@@ -330,16 +206,7 @@ function calculateAdventure(respuestas) {
   return { score, profile };
 }
 
-function calculateStrengths(respuestas) {
-  const sums = {};
-  STRENGTHS_QUESTIONS.forEach((q, idx) => {
-    const raw = parseScale(respuestas[idx]);
-    if (raw == null) return;
-    sums[q.strength] = (sums[q.strength] || 0) + raw;
-  });
-  const ranked = Object.keys(STRENGTHS).sort((a, b) => (sums[b] || 0) - (sums[a] || 0));
-  return { top: ranked.slice(0, 3), ranked };
-}
+const calculateStrengths = calcularFortalezas;
 
 // Resultados de un test suelto (no depende de que se completen los demás)
 function getSingleQuizResult(conoce, role, quizId) {
@@ -425,6 +292,7 @@ function generateComparison(me, partner) {
   }
 
   // Attachment tips
+  if (!disponible("attachment")) return tips.slice(0, 5);
   const atMe = calculateAttachment(me.attachment || {});
   const atPartner = calculateAttachment(partner.attachment || {});
   if (atMe.style === "secure" && atPartner.style !== "secure") {
@@ -447,13 +315,14 @@ function generateComparison(me, partner) {
 
 export function getQuizResultsFromConoce(conoce, role) {
   const { bigfive, lovestyles, attachment } = getQuizRoleAnswers(conoce || {}, role);
-  const bigfiveComplete = Object.keys(bigfive).length === BIGFIVE_QUESTIONS.length;
+  const bigfiveComplete = Object.keys(bigfive).length === MINI_IPIP.length;
   const lovestylesComplete = Object.keys(lovestyles).length === LOVE_STYLES_QUESTIONS.length;
-  const attachmentComplete = Object.keys(attachment).length === ATTACHMENT_QUESTIONS.length;
+  const conApego = disponible("attachment");
+  const attachmentComplete = !conApego || Object.keys(attachment).length === ECR_RS.length;
   const complete = bigfiveComplete && lovestylesComplete && attachmentComplete;
   const progress = {
-    answered: Object.keys(bigfive).length + Object.keys(lovestyles).length + Object.keys(attachment).length,
-    total: BIGFIVE_QUESTIONS.length + LOVE_STYLES_QUESTIONS.length + ATTACHMENT_QUESTIONS.length,
+    answered: Object.keys(bigfive).length + Object.keys(lovestyles).length + (conApego ? Object.keys(attachment).length : 0),
+    total: MINI_IPIP.length + LOVE_STYLES_QUESTIONS.length + (conApego ? ECR_RS.length : 0),
   };
   if (!complete) return { complete, progress };
   return {
@@ -461,7 +330,7 @@ export function getQuizResultsFromConoce(conoce, role) {
     progress,
     bigfive: calculateBigFive(bigfive),
     lovestyles: calculateLoveStyles(lovestyles),
-    attachment: calculateAttachment(attachment),
+    attachment: conApego ? calculateAttachment(attachment) : null,
   };
 }
 
@@ -478,7 +347,7 @@ export function getCoupleComparison(conoce) {
   };
 }
 
-export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset, user, initialQuiz }) {
+export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset, user, initialQuiz, onTestCompleto }) {
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
   const nameParts = String(user?.names || "").split("&").map((s) => s.trim()).filter(Boolean);
@@ -515,6 +384,12 @@ export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset,
 
     const nextAnswered = answeredBefore + (alreadyAnswered ? 0 : 1);
     const completedNow = answeredBefore < quiz.questions.length && nextAnswered === quiz.questions.length;
+    if (completedNow && onTestCompleto) {
+      // conoce todavía no trae la respuesta recién tocada: se arma aquí
+      const respuestas = Object.fromEntries(quiz.questions.map((_, i) => [i, conoce?.[`${quiz.catKey}-${i}`]?.[myRole]]));
+      respuestas[idx] = String(value);
+      onTestCompleto(quiz.id, respuestas);
+    }
     if (completedNow && !rewardedByQuizRef.current[quiz.id]) {
       rewardedByQuizRef.current[quiz.id] = true;
       setQuizNoticeById((prev) => ({ ...prev, [quiz.id]: `✅ ${quiz.title} completado. +15 bambú.` }));
@@ -525,7 +400,7 @@ export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset,
   return (
     <div style={{ background: "#ffffff", borderRadius: 18, padding: 14, border: "1.5px solid rgba(63,47,99,0.16)", marginTop: 12 }}>
       <div style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1rem", color: "#3f2f63", marginBottom: 4 }}>
-        5 tests para conocerse mejor
+        {QUIZZES.length} tests para conocerse mejor
       </div>
       <div style={{ fontSize: "0.78rem", color: "#5f4d7f", marginBottom: 10, lineHeight: 1.55 }}>
         Respondan individualmente y luego comparen resultados. Mochi les sugiere consejos personalizados cuando ambos terminen.
@@ -581,13 +456,13 @@ export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset,
                         {idx + 1}. {q.text}
                       </div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-                        {SCALE_OPTIONS.map((opt) => (
+                        {(quiz.scale || SCALE_OPTIONS).map((opt, oi) => (
                           <button
                             key={opt.id}
                             onClick={() => saveResponse(quiz, idx, opt.id, alreadyAnswered, answeredBefore)}
                             style={{
                               border: selected === opt.id ? "2px solid #6f56b8" : "1px solid rgba(63,47,99,0.15)",
-                              background: opt.color,
+                              background: opt.color || SCALE_COLORS[oi],
                               borderRadius: 9,
                               padding: "7px 8px",
                               fontSize: "0.72rem",
@@ -655,11 +530,13 @@ export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset,
                   <strong>Amor:</strong>{" "}
                   {LOVE_STYLE_LABELS[p.results.lovestyles.primary]} y {LOVE_STYLE_LABELS[p.results.lovestyles.secondary]}
                 </div>
-                <div>
-                  <strong>Apego:</strong>{" "}
-                  {ATTACHMENT_STYLES.find((s) => s.key === p.results.attachment.style)?.emoji}{" "}
-                  {ATTACHMENT_STYLES.find((s) => s.key === p.results.attachment.style)?.label}
-                </div>
+                {p.results.attachment && (
+                  <div>
+                    <strong>Apego:</strong>{" "}
+                    {ATTACHMENT_STYLES.find((s) => s.key === p.results.attachment.style)?.emoji}{" "}
+                    {ATTACHMENT_STYLES.find((s) => s.key === p.results.attachment.style)?.label}
+                  </div>
+                )}
               </div>
             ) : (
               <div style={{ fontSize: "0.74rem", color: "#5f4d7f", lineHeight: 1.6 }}>

@@ -5,7 +5,7 @@ import {
   fbCleanupBeforeAccountDelete,
   fbSaveUser, fbGetUser,
   fbGetCode, fbListenCode, fbCreateCodeOwner, fbClaimPartnerCode, fbFindCodeByUid,
-  fbSaveProgress, fbGetProgress,
+  fbSaveProgress, fbGetProgress, fbDonarInvestigacion,
   fbSendMessage, fbListenMessages,
   fbSaveTestAnswers, fbListenTest, fbResetTest,
   fbListenExSession, fbSendExMessage, fbStartExSession, fbCompleteExSession,
@@ -25,6 +25,9 @@ import {
 import Raices from "./components/Raices";
 import { RAICES_VACIO, toggleRaiz, rutinaRaices, marcadosRaices } from "./logic/raices";
 import Cuestionarios, { QUIZZES } from "./Cuestionarios";
+import TestsPrivados, { TESTS_PRIVADOS_VACIO } from "./TestsPrivados";
+import { armarDonacion, INVESTIGACION_ACTIVA } from "./logic/investigacion";
+import { disponible } from "./content/tests";
 import { getDateKeyLocal } from "./dailySeed";
 import LessonCardWizard from "./components/LessonCardWizard";
 import LenguajesSerie from "./lessons/LenguajesSerie";
@@ -33,9 +36,12 @@ import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
 import { LECCION_PALABRAS } from "./lessons/leccion1.config";
 import { SEMILLA_TIEMPO } from "./lessons/semilla2.config";
+import { SEMILLAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
+import Libreta from "./lessons/Libreta";
+import CheckinCard from "./lessons/CheckinCard";
 import { PlanCard } from "./lessons/ui";
 import { detallesPlan, estadoPlanTexto } from "./lessons/LessonFlow";
-import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder } from "./logic/leccionFlow";
+import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, retosEnRutina, textoReto } from "./logic/leccionFlow";
 import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, cancelarNotif, escucharPlanes } from "./lessons/notificaciones";
 import { MochiSVG } from "./components/MochiSVG";
 import { ArtIcon, TIENDA_PANDAS, PandaRopaLayer, ponerPrenda } from "./components/TiendaArt";
@@ -89,7 +95,7 @@ const ls = {
   get:(k)=>{ try{return JSON.parse(localStorage.getItem(k));}catch{return null;} },
   set:(k,v)=>{ try{localStorage.setItem(k,JSON.stringify(v));}catch{} },
 };
-const LENGUAJES_VACIO = { frasquito: [], lecciones: {}, progreso: {}, retos: [], planes: [] };
+const LENGUAJES_VACIO = { frasquito: [], lecciones: {}, progreso: {}, retos: [], planes: [], retosRutina: [], libretaPistas: [], libretaServicio: [] };
 
 const MAX_MESSAGE_LENGTH = 220;
 const BUBBLE_PREVIEW_LENGTH = 38;
@@ -256,7 +262,9 @@ function isJourneyLevelCompletedByBoth(level, conoce, myRole, partnerRole) {
 // ═══════════════════════════════════════════════
 const CONOCE_MAP_TOP_H = 1778;  // /conoce/paisaje.webp (1080×1920, con pandas)
 const CONOCE_MAP_TILE_H = 750;  // /conoce/paisaje-tile.webp (1080×810, se repite hacia abajo)
-const CONOCE_LEVEL_QUIZZES = { 1: ["adventure", "bigfive"], 2: ["strengths", "lovestyles"], 3: ["attachment"] };
+// Los tests que esperan permiso de sus autores no aparecen en el camino
+const CONOCE_LEVEL_QUIZZES = Object.fromEntries(Object.entries({ 1: ["adventure", "bigfive"], 2: ["strengths", "lovestyles"], 3: ["attachment"] })
+  .map(([nivel, ids]) => [nivel, ids.filter(disponible)]));
 
 // Alterna categorías para que el camino no tenga dos preguntas seguidas del mismo tema
 function interleaveByCat(questions) {
@@ -367,8 +375,8 @@ const PATH_STATUS_BADGE = {
   locked: ["lock", "#fff", "#a8a8b3"],
 };
 // Las preguntas de pareja son mochis: mi mitad a la izquierda, la de mi pareja a la derecha.
-// Mismo color que el tinte de su etapa.
-const MOCHI_STAGE_COLOR = { 1: "verde", 2: "lavanda", 3: "rosa" };
+// Color por tipo: preguntas verdes, acuerdos rosas (las semillas son paradas amarillas).
+const MOCHI_KIND_COLOR = { conoce: "verde", acuerdo: "rosa" };
 // Tinte por etapa (en orden de aparición): verde → lila → rosa
 const PATH_TINTS = ["rgba(255,255,255,0)", "rgba(176,140,240,0.55)", "rgba(245,140,195,0.5)"];
 
@@ -459,8 +467,7 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
                     : n.bounce ? "bounceSoft 2.2s ease-in-out infinite" : "none",
                   WebkitTapHighlightColor: "transparent",
                 }}>
-                {/* Acuerdos: siempre mochis rosas. Preguntas: color de su etapa */}
-                <MochiSVG left={n.halves[0]} right={n.halves[1]} color={n.kind === "acuerdo" ? "rosa" : MOCHI_STAGE_COLOR[n.stage]} size={80} weight={8}
+                <MochiSVG left={n.halves[0]} right={n.halves[1]} color={MOCHI_KIND_COLOR[n.kind] || "verde"} size={80} weight={8}
                   title={n.kind === "acuerdo"
                     ? (n.status === "done" ? "Acuerdo aprobado" : n.status === "negotiate" ? "Acuerdo en negociación" : n.halves[0] ? "Esperando la parte de tu pareja" : n.halves[1] ? "Tu pareja ya escribió su parte" : "Acuerdo sin empezar")
                     : (n.status === "done" ? "Pregunta respondida por los dos" : n.halves[0] ? "Esperando a tu pareja" : n.halves[1] ? "Tu pareja ya respondió" : "Pregunta sin responder")} />
@@ -1277,7 +1284,31 @@ function PandaAccessoryLayer({ accessories, pandaSize = 160 }) {
 // ═══════════════════════════════════════════════
 // NEW GARDEN SCENE — koi/lotus watercolor aesthetic
 // ═══════════════════════════════════════════════
-function GardenScene({ garden, waterLevel }) {
+// Night mode: follows the real clock (8pm–6am) unless the user forces día/noche
+const GARDEN_SKY_KEY = "mochi_garden_sky";
+const isNightHour = (d = new Date()) => d.getHours() >= 20 || d.getHours() < 6;
+
+function useGardenNight() {
+  const [mode, setMode] = useState(() => {
+    try { return localStorage.getItem(GARDEN_SKY_KEY) || "auto"; } catch { return "auto"; }
+  });
+  const [clockNight, setClockNight] = useState(isNightHour);
+  useEffect(() => {
+    const t = setInterval(() => setClockNight(isNightHour()), 60000);
+    return () => clearInterval(t);
+  }, []);
+  const cycle = () => {
+    const next = mode === "auto" ? (clockNight ? "dia" : "noche") : "auto";
+    setMode(next);
+    try { localStorage.setItem(GARDEN_SKY_KEY, next); } catch {}
+  };
+  const night = mode === "noche" || (mode === "auto" && clockNight);
+  return { night, mode, cycle };
+}
+
+const STARS = [[24,22],[58,60],[96,18],[132,44],[170,14],[214,36],[248,62],[262,16],[300,30],[352,18],[372,72],[40,96],[150,84],[228,96],[318,104],[110,120],[196,70],[284,84]];
+
+function GardenScene({ garden, waterLevel, night = false }) {
   const g = Object.fromEntries(
     Object.entries(garden || {}).map(([k, v]) => [k, v === true])
   );
@@ -1309,9 +1340,13 @@ function GardenScene({ garden, waterLevel }) {
     <svg viewBox="0 0 390 290" style={{ width:"100%", display:"block", borderRadius: "0 0 20px 20px" }}>
       <defs>
         <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={SKY[lvl]}/>
-          <stop offset="100%" stopColor={SKY2[lvl]}/>
+          <stop offset="0%" stopColor={night ? "#1c1838" : SKY[lvl]}/>
+          <stop offset="100%" stopColor={night ? "#3e3a6e" : SKY2[lvl]}/>
         </linearGradient>
+        <radialGradient id="nightGlow">
+          <stop offset="0%" stopColor="#ffd870" stopOpacity="0.55"/>
+          <stop offset="100%" stopColor="#ffd870" stopOpacity="0"/>
+        </radialGradient>
         <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={GROUND1[lvl]}/>
           <stop offset="100%" stopColor={GROUND2[lvl]}/>
@@ -1326,6 +1361,11 @@ function GardenScene({ garden, waterLevel }) {
         </filter>
       </defs>
       <rect width="390" height="290" fill="url(#skyGrad)"/>
+
+      {/* Stars */}
+      {night && STARS.map(([x,y],i)=>(
+        <circle key={i} cx={x} cy={y} r={i%3===0?1.6:1} fill="#fff8e0" opacity={0.5+(i%4)*0.12}/>
+      ))}
 
       {/* Level indicator — subtle watercolor wash */}
       {lvl >= 3 && <ellipse cx="195" cy="260" rx="195" ry="50" fill={MIST[lvl]} opacity="0.15" filter="url(#watercolor)"/>}
@@ -1343,8 +1383,8 @@ function GardenScene({ garden, waterLevel }) {
         <ellipse cx="280" cy="42" rx="20" ry="9" fill="white" opacity="0.4"/>
       </g>}
 
-      {/* Sun / Moon */}
-      {g.sun ? <>
+      {/* Sun / Moon — at night the moon is drawn above the night overlay */}
+      {night ? null : g.sun ? <>
         <circle cx="330" cy="55" r="28" fill="#f0b030" opacity="0.95"/>
         {[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>(
           <line key={a} x1={330+Math.cos(a*Math.PI/180)*32} y1={55+Math.sin(a*Math.PI/180)*32}
@@ -1605,6 +1645,38 @@ function GardenScene({ garden, waterLevel }) {
         <path d="M180 255 L170 268 L178 278" fill="none" stroke="#a08030" strokeWidth="1.5" opacity="0.4"/>
         <path d="M300 248 L308 260 L302 270" fill="none" stroke="#a08030" strokeWidth="1.5" opacity="0.5"/>
       </g>}
+
+      {/* Night: darken the scene, then redraw the lights on top so they glow */}
+      {night && <g>
+        <rect y="110" width="390" height="180" fill="#1c1838" opacity="0.42"/>
+        <circle cx="330" cy="55" r={g.moongate ? 24 : 18} fill="#fff4cc" opacity="0.95"/>
+        {!g.moongate && <circle cx="338" cy="50" r="15" fill="#2a2650"/>}
+        <circle cx="330" cy="55" r="40" fill="url(#nightGlow)" opacity="0.5"/>
+        {g.lantern && <>
+          <circle cx="25" cy="239" r="26" fill="url(#nightGlow)"/>
+          <circle cx="25" cy="239" r="6" fill="#ffe680"/>
+        </>}
+        {g.lantern2 && [30,55,80].map(x=>(
+          <g key={x}>
+            <circle cx={x} cy="199" r="18" fill="url(#nightGlow)"/>
+            <circle cx={x} cy="199" r="4.5" fill="#ffe680"/>
+          </g>
+        ))}
+        {g.pagoda && <>
+          <circle cx="328" cy="206" r="22" fill="url(#nightGlow)"/>
+          <rect x="324" y="203" width="8" height="8" rx="1.5" fill="#ffe680" opacity="0.9"/>
+        </>}
+        {g.firefly && [[45,190],[380,140],[200,185],[350,200],[80,160],[170,170],[310,185],[240,195],[130,180]].map(([x,y],i)=>(
+          <g key={i}>
+            <circle cx={x} cy={y} r="9" fill="url(#nightGlow)"/>
+            <circle cx={x} cy={y} r="2.5" fill="#fff070"/>
+          </g>
+        ))}
+        {g.moongate && <circle cx="195" cy="160" r="50" fill="none" stroke="#fff0b8" strokeWidth="6" opacity="0.75"/>}
+        {g.wishing_tree && [[274,189],[281,193],[288,189],[277,199],[285,199]].map(([x,y],i)=>(
+          <circle key={i} cx={x} cy={y} r="2" fill="#ffe680"/>
+        ))}
+      </g>}
     </svg>
   );
 }
@@ -1637,6 +1709,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
 
   const dry = water < 20;
   const withering = water < 40;
+  const sky = useGardenNight();
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
@@ -1649,7 +1722,14 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
               {water < 20 ? "🏜️ JARDÍN SECO" : water < 40 ? "🌱 SEDIENTO" : water < 60 ? "🌿 SANO" : water < 80 ? "🌸 FLORECIENDO" : "🌺 RADIANTE"}
             </div>
           </div>
-          <div style={{ background: C.olive, borderRadius: 10, padding: "8px 16px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.cream2, boxShadow: "0 3px 0 rgba(0,0,0,0.2)" }}>🌿 {bamboo}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div onClick={sky.cycle} title={sky.mode === "auto" ? "Automático según la hora" : "Toca para volver a automático"}
+              style={{ background: "rgba(255,255,255,0.14)", borderRadius: 10, padding: "6px 10px", cursor: "pointer", textAlign: "center", lineHeight: 1.1 }}>
+              <div style={{ fontSize: "1.05rem" }}>{sky.night ? "🌙" : "☀️"}</div>
+              <div style={{ fontSize: "0.55rem", color: `${C.cream}aa`, fontWeight: 800, letterSpacing: "0.5px" }}>{sky.mode === "auto" ? "AUTO" : sky.night ? "NOCHE" : "DÍA"}</div>
+            </div>
+            <div style={{ background: C.olive, borderRadius: 10, padding: "8px 16px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.cream2, boxShadow: "0 3px 0 rgba(0,0,0,0.2)" }}>🌿 {bamboo}</div>
+          </div>
         </div>
         {/* Bars - solo AGUA */}
         {[{l:"💧 AGUA",v:water,c:dry?"#e86030":withering?"#e8a030":C.sky}].map(b => (
@@ -1668,7 +1748,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
       {/* Garden scene */}
       <div style={{ position:"relative" }}>
         <SectionErrorBoundary fallback={<div style={{ background:C.white, border:`1.5px solid ${C.border}`, borderRadius:16, margin:12, padding:12, textAlign:"center", color:C.inkM, fontWeight:700 }}>No se pudo cargar esta vista del jardín. Cambia de pestaña y vuelve a intentar.</div>}>
-          <GardenScene garden={garden} waterLevel={water}/>
+          <GardenScene garden={garden} waterLevel={water} night={sky.night}/>
           <div onClick={onPet} style={{ position:"absolute", bottom:-5, left:"50%", transform:"translateX(-50%)", cursor:"pointer",
             animation: mochiHappy ? "floatHappy 1.6s ease-in-out infinite" : "float 3s ease-in-out infinite" }}>
             <div style={{ position:"relative", display:"inline-block" }}>
@@ -2556,7 +2636,7 @@ function ConozcanseBanner({ subtitle }) {
 }
 
 // Pregunta o test de Conócete abierto desde el Camino; al cerrarlo se vuelve al camino
-function Conocete({ step, onStepClose, conoce, onSave, user }) {
+function Conocete({ step, onStepClose, conoce, onSave, user, onTestCompleto }) {
   const { nameA, nameB } = getCoupleNames(user);
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
@@ -2621,7 +2701,7 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
     const answerCard = (side, name, text, delay, canEdit) => (
       <div style={{ animation: `cardIn 0.5s cubic-bezier(0.22,1,0.36,1) ${delay}s both`, background: C.white, borderRadius: 20, padding: "12px 16px", marginBottom: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
-          <MochiSVG left={side === "left"} right={side === "right"} showMissing={false} color={MOCHI_STAGE_COLOR[openQ.level]} size={30} weight={9} />
+          <MochiSVG left={side === "left"} right={side === "right"} showMissing={false} color={MOCHI_KIND_COLOR.conoce} size={30} weight={9} />
           <span style={{ fontSize: "0.75rem", fontWeight: 800, color: C.inkL }}>{name}</span>
           {canEdit && editBtn}
         </div>
@@ -2656,7 +2736,7 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.55rem", color: C.dark, lineHeight: 1.2, margin: "18px 0 20px" }}>{openQ.text}</div>
 
           <div style={{ position: "relative", width: 200, margin: "0 auto" }}>
-            <MochiSVG left={mineIn} right={!!partnerAns} color={MOCHI_STAGE_COLOR[openQ.level]} expression={both ? "feliz" : "contento"} size={200}
+            <MochiSVG left={mineIn} right={!!partnerAns} color={MOCHI_KIND_COLOR.conoce} expression={both ? "feliz" : "contento"} size={200}
               title={both ? "Mochi completo" : mineIn ? `Esperando a ${partnerLabel}` : partnerAns ? `${partnerLabel} ya puso su mitad` : "Mochi vacío"} />
             {both && [[-22, 4, 12, "#A8CF8E"], [8, -14, 8, C.dark], [96, 2, 13, "#C9B6EE"], [104, 40, 8, C.dark], [-24, 52, 8, "#C9B6EE"], [-6, 92, 7, "#F4A9B8"], [90, 90, 10, "#A8CF8E"]]
               .map(([x, y, r, c], i) => (
@@ -2758,7 +2838,7 @@ function Conocete({ step, onStepClose, conoce, onSave, user }) {
         <ConozcanseBanner subtitle="Tests de personalidad" />
         <div style={{ padding: "12px 14px 0" }}>
           <Btn onClick={() => setOpenQuizId(null)} variant="ghost" style={{ padding: "8px 12px", fontSize: "0.8rem" }}>← Volver al camino</Btn>
-          <Cuestionarios conoce={conoce} onSave={onSave} user={user} initialQuiz={openQuizId} />
+          <Cuestionarios conoce={conoce} onSave={onSave} user={user} initialQuiz={openQuizId} onTestCompleto={onTestCompleto} />
         </div>
       </div>
     );
@@ -2924,10 +3004,20 @@ const fmtTimeLeft = (ms) => {
   return `${h}h ${m}m`;
 };
 
+// Preguntas de acuerdo creadas desde una semilla (doc de Burbuja con custom: true).
+// Usan la mecánica normal: cada quien responde su mitad y luego negocian.
+const seccionSemillas = (burbuja) => {
+  const entradas = Object.values(burbuja || {}).filter(e => e?.custom && e.q && e.key);
+  if (!entradas.length) return [];
+  return [{ id: "semillas", level: 1, icon: "🌱", title: entradas[0].section || "", sub: "", itemBg: "#fde6ee",
+    items: entradas.map(e => ({ id: e.key, q: e.q, phA: "", phB: "" })) }];
+};
+const seccionesBurbuja = (burbuja) => [...BURBUJA_SECTIONS, ...seccionSemillas(burbuja)];
+
 // Construye los hilos de Negociación: cada item con actividad (respuestas, propuesta, contraoferta o acuerdo),
 // ordenados por prioridad: tu turno → listos para proponer → esperando → sin propuesta → acordados.
 function buildBurbujaThreads(burbuja, myRole) {
-  const threads = BURBUJA_SECTIONS.flatMap(sec =>
+  const threads = seccionesBurbuja(burbuja).flatMap(sec =>
     sec.items
       .filter(item => {
         const e = burbuja[item.id] || {};
@@ -3223,7 +3313,7 @@ function Burbuja({ step, onStepClose, onBack, burbuja, onSaveMine, onPropose, on
 
   const total = CAMINO_STEPS.filter(st => st.kind === "acuerdo").length;
 
-  const approvedItems = BURBUJA_SECTIONS.flatMap(sec =>
+  const approvedItems = seccionesBurbuja(burbuja).flatMap(sec =>
     sec.items
       .filter(item => burbuja[item.id]?.status === "approved")
       .map(item => ({ item, entry: burbuja[item.id] || {} }))
@@ -3358,6 +3448,10 @@ function Burbuja({ step, onStepClose, onBack, burbuja, onSaveMine, onPropose, on
         </div>
       </div>
       <BurbujaPlanes planes={planes} myRole={myRole} onAbrir={onAbrirPlan} />
+      {/* Preguntas de semillas que aún falta que ambos respondan */}
+      {seccionSemillas(burbuja).flatMap(sec => sec.items).filter(it => !(burbuja[it.id]?.owner && burbuja[it.id]?.partner)).map(it => (
+        <div key={it.id} style={{ margin: "0 14px 4px" }}>{renderItem(it)}</div>
+      ))}
       <div style={{ display: "flex", gap: 6, margin: "0 14px 10px" }}>
         {[ ["acuerdos", "Acuerdos"], ["inbox", "Negociación"] ].map(([id, label]) => (
           <button
@@ -4565,10 +4659,12 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
 }
 
 // PROFILE — Enhanced with more info fields
-function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, renderAcuerdos, renderFrasquito, tieneFrasquito }) {
+function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
   const [frasquitoView, setFrasquitoView] = useState(false);
+  const [libretaView, setLibretaView] = useState(null); // id de la libreta abierta
+  const [privadosView, setPrivadosView] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [showLoveModal, setShowLoveModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -4666,6 +4762,9 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
 
   if (acuerdosView) return renderAcuerdos(() => setAcuerdosView(false));
   if (frasquitoView && renderFrasquito) return renderFrasquito(() => setFrasquitoView(false));
+  const libretaAbierta = libretas.find(l => l.id === libretaView);
+  if (libretaAbierta) return libretaAbierta.render(() => setLibretaView(null));
+  if (privadosView && renderTestsPrivados) return renderTestsPrivados(() => setPrivadosView(false));
 
   // ── Categorías de Nosotros: tarjetas ilustradas que abren su propia vista ──
   const numMomentos = Array.isArray(momentos) ? momentos.length : 0;
@@ -4675,6 +4774,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
   const abrir = (id) => {
     if (id === "acuerdos") setAcuerdosView(true);
     else if (id === "frasquito") setFrasquitoView(true);
+    else if (libretas.some(l => l.id === id)) setLibretaView(id);
     else if (id === "diario") setDiarioView(true);
     else setSeccion(id);
     window.scrollTo(0, 0);
@@ -4817,6 +4917,30 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
           <div style={{ flex:1 }}>
             <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", color:C.dark }}>Mi frasquito</div>
             <div style={{ fontSize:"0.76rem", color:C.inkL, fontWeight:700 }}>🔒 Esto solo lo verás tú</div>
+          </div>
+          <div style={{ color:C.inkL, fontSize:"1.1rem" }}>›</div>
+        </div>
+      )}
+
+      {/* ── LIBRETAS DE LAS SEMILLAS (privadas) ── */}
+      {libretas.map(l => (
+        <div key={l.id} onClick={() => setLibretaView(l.id)} role="button" aria-label={l.label} style={{ margin:"0 14px 12px", background:C.white, borderRadius:16, padding:"14px 16px", border:`1.5px solid ${C.border}`, boxShadow:`0 2px 0 ${C.border}`, display:"flex", alignItems:"center", gap:12, cursor:"pointer", minHeight:44 }}>
+          <div style={{ width:40, height:40, borderRadius:12, background:"#fde6ee", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"1.3rem" }}>📓</div>
+          <div style={{ flex:1 }}>
+            <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", color:C.dark }}>{l.label}</div>
+            <div style={{ fontSize:"0.76rem", color:C.inkL, fontWeight:700 }}>🔒 Esto solo lo verás tú</div>
+          </div>
+          <div style={{ color:C.inkL, fontSize:"1.1rem" }}>›</div>
+        </div>
+      ))}
+
+      {/* ── SOLO PARA TI: tests privados ── */}
+      {renderTestsPrivados && (
+        <div onClick={() => { setPrivadosView(true); window.scrollTo(0, 0); }} role="button" aria-label="Solo para ti" style={{ margin:"0 14px 12px", background:C.white, borderRadius:16, padding:"14px 16px", border:`1.5px solid ${C.border}`, boxShadow:`0 2px 0 ${C.border}`, display:"flex", alignItems:"center", gap:12, cursor:"pointer", minHeight:44 }}>
+          <div style={{ width:40, height:40, borderRadius:12, background:"#efe6ff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"1.3rem" }}>🪞</div>
+          <div style={{ flex:1 }}>
+            <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", color:C.dark }}>Solo para ti</div>
+            <div style={{ fontSize:"0.76rem", color:C.inkL, fontWeight:700 }}>🔒 Cómo te tratas · ¿Cómo estamos?</div>
           </div>
           <div style={{ color:C.inkL, fontSize:"1.1rem" }}>›</div>
         </div>
@@ -5110,21 +5234,38 @@ const CAMINO_LESSON_PRACTICE = {
 const spreadRounds = (list, n) => Array.from({ length: n }, (_, r) =>
   list.slice(Math.round((r * list.length) / n), Math.round(((r + 1) * list.length) / n)));
 
+// Serie "Los 5 Lenguajes del Amor": cada semilla es su propia parada, con 2 preguntas de Conócete entre una y otra
+const PREGUNTAS_ENTRE_SEMILLAS = 2;
+const LECCION_LENGUAJES = DAILY_LESSONS.find(l => l.id === "love_languages");
+const SEMILLAS_CAMINO = SEMILLAS.map(s => ({ ...LECCION_LENGUAJES, id: leccionCaminoId(s), title: s.portada.titulo, semillaId: s.id }));
+
 // Cada ronda: Lección → preguntas de Conócete → Acuerdos (+ test opcional); cofre al final de la etapa.
 // Los ejercicios presenciales viven en Juntos.
 const CAMINO_STEPS = [1, 2, 3].flatMap(stage => {
   const lessons = CAMINO_LESSONS[stage].map(id => DAILY_LESSONS.find(l => l.id === id));
   // Primero las de respuesta rápida (tocar > escribir), sin repetir tema seguido
-  const questions = interleaveByCat(CONOCE_JOURNEY[stage - 1].questions)
+  const allQuestions = interleaveByCat(CONOCE_JOURNEY[stage - 1].questions)
     .sort((a, b) => !CONOCE_QUICK[`${a.cat}-${a.idx}`] - !CONOCE_QUICK[`${b.cat}-${b.idx}`]);
+  // Las preguntas que van entre semillas se apartan antes de repartir el resto por rondas
+  const nEntre = lessons.some(l => l.id === "love_languages") ? (SEMILLAS_CAMINO.length - 1) * PREGUNTAS_ENTRE_SEMILLAS : 0;
+  const entreSemillas = allQuestions.slice(0, nEntre);
+  const questions = allQuestions.slice(nEntre);
   const agreements = BURBUJA_SECTIONS.filter(sec => sec.level === stage)
     .flatMap(sec => sec.items.filter(item => !item.legacy).map(item => ({ item, sec })));
   const rounds = lessons.length;
   const [Q, A, T] = [questions, agreements, CONOCE_LEVEL_QUIZZES[stage]].map(l => spreadRounds(l, rounds));
+  const pregunta = q => ({ kind: "conoce", key: `q-${q.cat}-${q.idx}`, q });
+  const pasosLeccion = lesson => lesson.id !== "love_languages"
+    ? [{ kind: "leccion", key: `l-${lesson.id}`, lesson, caption: lesson.title }]
+    : SEMILLAS_CAMINO.flatMap((sem, i) => [
+        { kind: "leccion", key: `l-${sem.id}`, lesson: sem, caption: sem.title },
+        ...(i < SEMILLAS_CAMINO.length - 1
+          ? entreSemillas.slice(i * PREGUNTAS_ENTRE_SEMILLAS, (i + 1) * PREGUNTAS_ENTRE_SEMILLAS).map(pregunta) : []),
+      ]);
   return [
     ...lessons.flatMap((lesson, r) => [
-      { kind: "leccion", key: `l-${lesson.id}`, lesson, caption: lesson.title },
-      ...Q[r].map(q => ({ kind: "conoce", key: `q-${q.cat}-${q.idx}`, q })),
+      ...pasosLeccion(lesson),
+      ...Q[r].map(pregunta),
       ...A[r].map(({ item, sec }) => ({ kind: "acuerdo", key: `a-${item.id}`, item, sec, caption: sec.title })),
       ...T[r].map(quizId => ({ kind: "conoce", key: `t-${quizId}`, quizId, quiz: QUIZZES.find(z => z.id === quizId), size: 62 })),
     ]),
@@ -7021,6 +7162,8 @@ export default function App() {
   const [raicesModo, setRaicesModo] = useState(null);
   // Lenguajes del amor: frasquito, respuestas, avance y retos. Privado (progress/{uid}).
   const [lenguajes, setLenguajes] = useState(LENGUAJES_VACIO);
+  // Tests "Solo para ti" (autocompasión + check-in mensual CSI-4). Privado (progress/{uid}).
+  const [testsPrivados, setTestsPrivados] = useState(TESTS_PRIVADOS_VACIO);
   const [checkinRetoId, setCheckinRetoId] = useState(null);
   const [planAbiertoId, setPlanAbiertoId] = useState(null);   // invitación / propuesta de plan abierta
   const [checkinPlanId, setCheckinPlanId] = useState(null);
@@ -7183,6 +7326,7 @@ export default function App() {
         if (s.diarioEntries) setDiarioEntries(s.diarioEntries);
         if (s.raicesYo) setRaicesYo({ ...RAICES_VACIO, ...s.raicesYo });
         if (s.lenguajes) setLenguajes({ ...LENGUAJES_VACIO, ...s.lenguajes });
+        if (s.testsPrivados) setTestsPrivados({ ...TESTS_PRIVADOS_VACIO, ...s.testsPrivados });
         if (s.yo) setYo(prev => ({ ...prev, ...s.yo, checkins: { ...(prev.checkins || {}), ...(s.yo.checkins || {}) } }));
         if (s.streakInteractions) setStreakInteractions(s.streakInteractions);
         if (s.streakData) setStreakData(prev => ({ ...prev, ...s.streakData }));
@@ -7483,6 +7627,7 @@ export default function App() {
       if (patch.yo) localStorage.setItem(`mochi_yo_${yoKey}`, JSON.stringify(patch.yo));
       if (patch.raicesYo) localStorage.setItem(`mochi_raices_yo_${yoKey}`, JSON.stringify(patch.raicesYo));
       if (patch.lenguajes) localStorage.setItem(`mochi_lenguajes_${yoKey}`, JSON.stringify(patch.lenguajes));
+      if (patch.testsPrivados) localStorage.setItem(`mochi_tests_privados_${yoKey}`, JSON.stringify(patch.testsPrivados));
     } catch (e) {}
     if (user?.uid && !user?.isGuest) fbSaveProgress(user.uid, patch).catch(() => {});
   }, [yoKey, user?.uid, user?.isGuest]);
@@ -7497,6 +7642,8 @@ export default function App() {
       if (ry && typeof ry === "object") setRaicesYo(prev => ((prev.seleccion || []).length ? prev : { ...RAICES_VACIO, ...ry }));
       const lg = JSON.parse(localStorage.getItem(`mochi_lenguajes_${yoKey}`) || "null");
       // Lo remoto gana si ya llegó con datos; si no, lo del dispositivo
+      const tp = JSON.parse(localStorage.getItem(`mochi_tests_privados_${yoKey}`) || "null");
+      if (tp && typeof tp === "object") setTestsPrivados(prev => (Object.keys(prev.autocompasion).length || prev.csi.length ? prev : { ...TESTS_PRIVADOS_VACIO, ...tp }));
       if (lg && typeof lg === "object") setLenguajes(prev => (prev.frasquito.length || prev.retos.length || Object.keys(prev.progreso).length ? prev : { ...LENGUAJES_VACIO, ...lg }));
       if (!user?.code || user?.isGuest) {
         const rn = JSON.parse(localStorage.getItem(`mochi_raices_nos_${yoKey}`) || "null");
@@ -7834,6 +7981,13 @@ export default function App() {
     return { total: rutina.length, hechos: rutina.filter(h => hechos.includes(h.id)).length };
   };
 
+  // ─── INVESTIGACIÓN: dona respuestas anónimas solo si la persona aceptó ese test ───
+  const donarInvestigacion = (testId, respuestas) => {
+    if (!INVESTIGACION_ACTIVA || !user?.uid || user?.isGuest) return;
+    const doc = armarDonacion({ testId, respuestas, consentimiento: testsPrivados.investigacion, fecha: new Date().toISOString().slice(0, 10) });
+    if (doc) fbDonarInvestigacion(doc).catch(() => {});
+  };
+
   // ─── LENGUAJES DEL AMOR (frasquito, avance y retos: privados) ───
   // El updater persiste el valor nuevo; es idempotente, así que StrictMode no estorba.
   // Para "borrar" en Firestore (merge) se usa null, no undefined.
@@ -7854,9 +8008,9 @@ export default function App() {
   };
   const terminarLeccionLenguajes = (id, resultado) => {
     actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: resultado }, progreso: { ...l.progreso, [id]: null } }));
-    // TODO: cuando existan las 5 semillas, marcar "love_languages" solo al terminar la serie.
-    // (completeLesson no hace nada si ya estaba marcada)
-    completeLesson("love_languages");
+    // Cada semilla marca su propia parada del Camino (completeLesson no hace nada si ya estaba marcada)
+    const sem = SEMILLAS.find(s => s.id === id);
+    if (sem) completeLesson(leccionCaminoId(sem));
   };
 
   const retoEnCheckin = lenguajes.retos.find(r => r.id === checkinRetoId) || null;
@@ -8058,6 +8212,50 @@ export default function App() {
     actualizarPlan(plan, { cuando, checkinEn: finPeriodo(cuando) });
     setCheckinPlanId(null);
   };
+
+  // ─── SEMILLAS no.3 y no.4: libretas privadas, retos en la rutina y acuerdo para Burbuja ───
+  const guardarLibreta = (nombre, frases) => actualizarLenguajes(l => ({ ...l,
+    [nombre]: frases.map(f => ({ id: f.id, texto: f.texto.trim(), creadoEn: f.creadoEn || new Date().toISOString() })) }));
+
+  // El reto va a los datos privados (lenguajes.retosRutina); se ve en "Nuestra rutina de hoy" solo en este teléfono
+  const crearRetoRutinaSemilla = (config, { texto, cuando, presupuesto }) => {
+    const reto = crearRetoRutina({ tipo: config.reto.tipo, campoTexto: config.reto.campoTexto, texto, cuando, presupuesto });
+    actualizarLenguajes(l => ({ ...l, retosRutina: [...(l.retosRutina || []).filter(r => r.id !== reto.id), reto] }));
+    return reto;
+  };
+  const configDeReto = r => SEMILLAS.find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
+  const marcarRetoRutina = (id, estado) => {
+    const ahora = new Date();
+    actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(r => (r.id === id
+      ? { ...r, estado, [estado === "hecho" ? "hechoEn" : "noPudeEn"]: ahora.toISOString(), ...(estado === "hecho" ? { hechoFecha: getDateKeyLocal() } : {}) }
+      : r)) }));
+    if (estado === "hecho") { regarPorRaiz(); ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿"); }
+  };
+  const retosRutinaHoy = retosEnRutina(lenguajes.retosRutina || [], getDateKeyLocal()).map(r => {
+    const cfg = configDeReto(r);
+    return { ...r, texto: textoReto(r), detalles: cfg ? detallesPlan(cfg, r) : [], titulo: cfg?.pantallas?.sembrada?.planTitulo };
+  });
+  const renderCheckinRutina = r => {
+    const c = configDeReto(r)?.checkinRutina || {};
+    return <CheckinCard titulo={c.titulo} texto={r.texto} detalles={r.detalles} si={c.si} no={c.no}
+      onSi={() => marcarRetoRutina(r.id, "hecho")} onNo={() => marcarRetoRutina(r.id, "no_pude")} />;
+  };
+
+  // Pregunta de acuerdo en Burbuja (compartida). Si ya existe, no se pisan las respuestas.
+  const crearAcuerdoSemilla = acuerdo => {
+    if (!acuerdo?.id) return;
+    const datos = { custom: true, q: acuerdo.q, question: acuerdo.q, section: acuerdo.seccion, creadoPor: raicesRole, creadoEn: new Date().toISOString() };
+    setBurbuja(prev => ({ ...prev, [acuerdo.id]: { ...datos, ...(prev[acuerdo.id] || {}), key: acuerdo.id } }));
+    if (user?.code && !user?.isGuest) {
+      if (!burbuja[acuerdo.id]) fbSaveBurbuja(user.code, acuerdo.id, datos).catch(() => {});
+      if (partnerConnected) fbSendNotif(user.code, { type: "acuerdo", msg: acuerdo.aviso, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
+    }
+  };
+  const libretasPerfil = SEMILLAS.filter(s => s.libreta && (lenguajes[s.libreta] || []).length > 0).map(s => ({
+    id: s.libreta,
+    label: s.libretaTitulo,
+    render: back => <Libreta p={s.pantallas.libreta} frases={lenguajes[s.libreta]} onGuardar={f => guardarLibreta(s.libreta, f)} onBack={back}/>,
+  }));
 
   const petMochi = () => {
     trigHappy();
@@ -8311,8 +8509,8 @@ export default function App() {
     const clean = (myText || "").trim();
     if (!clean) return;
     const myRole = user?.isOwner !== false ? "owner" : "partner";
-    const meta = BURBUJA_ITEM_MAP[id] || {};
     const prev = burbuja[id] || {};
+    const meta = BURBUJA_ITEM_MAP[id] || (prev.custom ? { question: prev.q, section: prev.section } : {});
     const next = { ...prev, key:id, question:meta.question || "", section:meta.section || "", [myRole]: clean };
     const map = { ...burbuja, [id]: next };
     setBurbuja(map);
@@ -8581,7 +8779,7 @@ export default function App() {
     setAccessories({}); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
     setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {}, longestStreak: 0 });
     setRaicesYo(RAICES_VACIO); setRaicesNos({}); setRaicesModo(null);
-    setLenguajes(LENGUAJES_VACIO); setCheckinRetoId(null); setPlanAbiertoId(null); setCheckinPlanId(null);
+    setLenguajes(LENGUAJES_VACIO); setTestsPrivados(TESTS_PRIVADOS_VACIO); setCheckinRetoId(null); setPlanAbiertoId(null); setCheckinPlanId(null);
     setStreakInteractions([]);
     setStreakData({
       currentStreak: 0,
@@ -8666,11 +8864,12 @@ export default function App() {
           raicesYo={raicesProgreso("yo")} raicesNos={raicesProgreso("nosotros")} onOpenRaices={modo => { setRaicesModo(modo); notifs.filter(x => x.type === "raices" && !x.read && x.fromUid !== user?.uid).forEach(x => fbMarkNotifRead(x.id).catch(() => {})); }}/>}
         {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} onPractice={ex => { setJuntosEx(ex); setTab("juntos"); }} bamboo={bamboo}
           renderStep={(step, close) =>
-            step.kind === "leccion" && step.lesson?.id === "love_languages" ? <LenguajesSerie datos={lenguajes}
+            step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes}
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
+                onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}
                 onTerminarLeccion={terminarLeccionLenguajes} onCerrar={close}/>
-            : step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user}/>
+            : step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user} onTestCompleto={donarInvestigacion}/>
             : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} onSaveMine={saveBurbujaMine} onPropose={proposeBurbuja} onApprove={approveBurbuja} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="juntos" && <Juntos onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
@@ -8678,7 +8877,10 @@ export default function App() {
         {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} onSaveMine={saveBurbujaMine} onPropose={proposeBurbuja} onApprove={approveBurbuja} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
           tieneFrasquito={lenguajes.frasquito.length > 0}
-          renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}/>}
+          renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}
+          libretas={libretasPerfil}
+          renderTestsPrivados={back => <TestsPrivados datos={testsPrivados} onBack={back} onDonar={donarInvestigacion}
+            onCambiar={next => { setTestsPrivados(next); persistYoPrivate({ testsPrivados: next }); }}/>}/>}
       </div>
       <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, background:C.white, borderTop:`1.5px solid ${C.border}`, display:"flex", zIndex:1000, boxShadow:`0 -3px 0 ${C.line}` }}>
         {NAV.map(n => {
@@ -8728,6 +8930,7 @@ export default function App() {
           introVisto={!!raicesYo.introVisto} onIntroVisto={marcarRaicesIntro}
           onGuardarRutina={(sel, custom) => guardarRutinaRaices(raicesModo, sel, custom)}
           onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
+          retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={marcarRetoRutina} renderCheckin={renderCheckinRutina}
           onClose={() => setRaicesModo(null)} onToast={toast}/>;
       })()}
       {tab === "jardin" && retoDeParejaSinNotar && !retoEnCheckin && (

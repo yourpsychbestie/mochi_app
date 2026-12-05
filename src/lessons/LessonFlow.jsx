@@ -2,12 +2,14 @@
 // (leccion1.config.js, semilla2.config.js…) y guarda el avance para retomar donde se quedó.
 import React, { useEffect, useRef, useState } from "react";
 import { T, titleStyle, LockIcon, PrimaryButton, Chip, OptionRow, PhraseCard, ReasonCarousel, PandaArt, LessonScreen, ToggleCard, PlanCard } from "./ui";
-import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto } from "../logic/leccionFlow";
+import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto } from "../logic/leccionFlow";
+import { AcuerdoContenido, AcuerdoBotones } from "./AcuerdoOpcional";
+import CierreSinReto from "./CierreSinReto";
 
 const Titulo = ({ children, size = 25 }) => <h1 style={{ ...titleStyle, fontSize: size }}>{children}</h1>;
 
-// Lista de frases (pantalla 03)
-function ListaFrases({ p, frases, setFrases }) {
+// Lista de frases / libreta (Semilla no.1 pantalla 03, libretas de las no.3 y no.4)
+export function ListaFrases({ p, frases, setFrases }) {
   const [texto, setTexto] = useState("");
   const [pista, setPista] = useState(null);
   const agregar = () => {
@@ -148,27 +150,32 @@ export function RetoCard({ titulo, frase, canal }) {
   );
 }
 
-// Opciones del radio de "elegir_plan": salen de lo que eligió en otra pantalla de casillas
-export function opcionesDePlan(config, p, respuestas) {
+// Opciones del radio de "elegir_plan": lo que eligió en otra pantalla de casillas,
+// o lo que escribió en la libreta (opcionesDe: "libreta")
+export function opcionesDePlan(config, p, respuestas, frases = []) {
+  if (Array.isArray(p.opciones)) return p.opciones; // lista fija en la config (Semilla no.5)
+  if (p.opcionesDe === "libreta") return frases.filter(f => textoListo(f.texto)).map(f => ({ id: f.id, label: f.texto.trim() }));
   const origen = config.pantallas[p.opcionesDe];
   return origen ? opcionesElegidas(origen, respuestas) : [];
 }
 
-// Detalles de la PlanCard: cuándo, interruptor (si está encendido) y estado
+// Detalles de la PlanCard: las etiquetas de cada grupo de chips (cuándo, presupuesto…)
+// y el interruptor si está encendido
 export function detallesPlan(config, plan) {
   if (!plan) return [];
   const p = Object.values(config.pantallas).find(x => x.tipo === "elegir_plan");
-  const cuando = p?.grupos?.find(g => g.campo === "cuando")?.opciones.find(o => o.id === plan.cuando)?.label;
+  const grupos = (p?.grupos || []).map(g => g.opciones.find(o => o.id === plan[g.campo])?.label);
   const toggle = p?.toggle && plan[p.toggle.campo] ? p.toggle.label : null;
-  return [cuando, toggle];
+  return [...grupos, toggle];
 }
 export const estadoPlanTexto = (config, plan) =>
   !plan ? null : plan.pendienteEnvio ? config.sinPareja : config.estados?.[plan.estado] ?? null;
 
-export default function LessonFlow({ config, guardado, onGuardarProgreso, onGuardarFrasquito, onCrearReto, onCrearPlan, obtenerPlan, onTerminar, onCerrar }) {
+export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar }) {
   const [pantalla, setPantalla] = useState(guardado?.pantalla && config.pantallas[guardado.pantalla] ? guardado.pantalla : config.inicio);
   const [respuestas, setRespuestas] = useState(guardado?.respuestas || {});
-  const [frases, setFrases] = useState(guardado?.frases || []);
+  // La libreta empieza con lo que ya tenía guardado (se puede releer y editar)
+  const [frases, setFrases] = useState(guardado?.frases || frasesIniciales || []);
   const [eleccion, setEleccion] = useState(guardado?.eleccion || {});
   const [reto, setReto] = useState(guardado?.reto || null);
   const [plan, setPlan] = useState(guardado?.plan || null);
@@ -194,7 +201,11 @@ export default function LessonFlow({ config, guardado, onGuardarProgreso, onGuar
 
   const continuar = () => {
     if (!habilitado || avanzando.current) return;
-    if (p.tipo === "lista_frases") onGuardarFrasquito(frases.filter(f => textoListo(f.texto)));
+    if (p.tipo === "lista_frases") {
+      const validas = frases.filter(f => textoListo(f.texto));
+      if (config.libreta) onGuardarLibreta(config.libreta, validas);
+      else onGuardarFrasquito(validas);
+    }
     if (p.tipo === "elegir_frase") {
       const f = frases.find(x => x.id === eleccion.fraseId);
       const nuevo = crearReto({ tipo: config.reto.tipo, frase: f.texto, canal: eleccion.canal, dias: config.reto.diasCheckin });
@@ -202,12 +213,18 @@ export default function LessonFlow({ config, guardado, onGuardarProgreso, onGuar
       onCrearReto(nuevo);
     }
     if (p.tipo === "elegir_plan") {
-      const op = opcionesDePlan(config, p, respuestas).find(o => o.id === eleccion[p.campo]);
+      const op = opcionesDePlan(config, p, respuestas, frases).find(o => o.id === eleccion[p.campo]);
       if (!op) return;
-      const nuevo = onCrearPlan({ actividad: op.label, cuando: eleccion.cuando, sinCelulares: !!valorToggle(p, eleccion) });
-      setPlan(nuevo);
+      if (config.reto?.rutina) {
+        // Reto personal: va a la rutina privada de quien hizo la semilla
+        const extras = Object.fromEntries((p.grupos || []).map(g => [g.campo, eleccion[g.campo] || undefined]));
+        setReto(onCrearRetoRutina(config, { texto: op.label, ...extras }));
+      } else {
+        setPlan(onCrearPlan({ actividad: op.label, cuando: eleccion.cuando, sinCelulares: !!valorToggle(p, eleccion) }));
+      }
     }
-    if (p.tipo === "listo" || p.tipo === "sembrada") {
+    // "cierre_sin_reto": termina la semilla sin crear reto ni tocar la rutina
+    if (p.tipo === "listo" || p.tipo === "sembrada" || p.tipo === "cierre_sin_reto") {
       onTerminar(config.resultado(respuestas));
       return;
     }
@@ -272,20 +289,39 @@ export default function LessonFlow({ config, guardado, onGuardarProgreso, onGuar
       );
       break;
     case "elegir_plan":
-      contenido = <ElegirPlan p={p} opciones={opcionesDePlan(config, p, respuestas)} eleccion={eleccion} setEleccion={setEleccion} />;
+      contenido = <ElegirPlan p={p} opciones={opcionesDePlan(config, p, respuestas, frases)} eleccion={eleccion} setEleccion={setEleccion} />;
       break;
-    case "sembrada":
+    case "acuerdo": {
+      const seguir = agregado => {
+        if (avanzando.current) return;
+        avanzando.current = true;
+        if (agregado) onCrearAcuerdo(config.acuerdo);
+        const r = { ...respuestas, [p.campo]: agregado };
+        setRespuestas(r);
+        ir(r);
+      };
+      contenido = <AcuerdoContenido p={p} />;
+      boton = <AcuerdoBotones p={p} onAgregar={() => seguir(true)} onAhoraNo={() => seguir(false)} />;
+      break;
+    }
+    case "sembrada": {
+      const item = planVivo || reto;
       contenido = (
         <>
           <div style={{ marginTop: 12 }}><PandaArt img={p.imagen} /></div>
           <div style={{ marginTop: 22 }}><Titulo size={34}>{p.titulo}</Titulo></div>
-          {planVivo && (
+          {item && (
             <div style={{ marginTop: 56 }} aria-live="polite">
-              <PlanCard titulo={p.planTitulo} texto={planVivo.actividad} detalles={[...detallesPlan(config, planVivo), estadoPlanTexto(config, planVivo)]} />
+              <PlanCard titulo={p.planTitulo} texto={item.actividad ?? textoReto(item)}
+                detalles={[...detallesPlan(config, item), planVivo ? estadoPlanTexto(config, planVivo) : null]} />
             </div>
           )}
         </>
       );
+      break;
+    }
+    case "cierre_sin_reto":
+      contenido = <CierreSinReto imagen={p.imagen} titulo={p.titulo} parrafos={p.parrafos} />;
       break;
     default:
       contenido = null;

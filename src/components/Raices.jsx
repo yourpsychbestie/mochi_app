@@ -201,7 +201,27 @@ function CrearRutina({ modo, data, onGuardar, onBack, onToast }) {
 }
 
 // ─── RUTINA DE HOY ────────────────────────────────────
-function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onToggle, onNotar, onEditar, onClose }) {
+// Retos de las semillas en la rutina: solo en el teléfono de quien los creó (datos privados).
+// Van con el rosa de las semillas para distinguirlos de los hábitos.
+const ROSA_SEMILLA = { fuerte: "#F28DA8", suave: "#FDEFF3" };
+function FilaRetoSemilla({ r, onHecho }) {
+  const on = r.estado === "hecho";
+  const linea = (r.detalles || []).filter(Boolean).join(" · ");
+  return (
+    <button onClick={() => !on && onHecho(r)} disabled={on} aria-label={`${r.titulo ? r.titulo + ": " : ""}${r.texto}${linea ? ". " + linea : ""}`} aria-pressed={on}
+      style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 66, padding: "8px 12px 8px 14px", borderRadius: 999, cursor: on ? "default" : "pointer", textAlign: "left",
+        background: ROSA_SEMILLA.suave, border: `1.5px solid ${ROSA_SEMILLA.fuerte}`, transition: "background 0.15s" }}>
+      <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: "50%", flexShrink: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.35rem" }}>🌱</span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: "block", fontFamily: FONT, fontSize: "1.08rem", fontWeight: 700, color: C.ink, lineHeight: 1.15 }}>{r.texto}</span>
+        {linea && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.88rem", fontWeight: 600, color: C.inkM, marginTop: 2 }}>{linea}</span>}
+      </span>
+      <span key={on ? "on" : "off"} style={{ width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: on ? ROSA_SEMILLA.fuerte : "#fff", border: on ? "none" : `2px solid ${ROSA_SEMILLA.fuerte}`, color: "#fff", fontSize: "1.15rem", fontWeight: 800, animation: on ? "raizPop 0.35s ease" : "none" }}>{on ? "✓" : ""}</span>
+    </button>
+  );
+}
+
+function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onToggle, onNotar, onEditar, onClose, retosSemilla = [], onRetoSemilla, renderCheckin }) {
   const [gotas, setGotas] = useState({}); // id → timestamp de la animación "+💧"
   const ac = ACENTO[modo];
   const rutina = rutinaRaices(modo, data);
@@ -248,6 +268,9 @@ function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onTogg
         <div style={{ fontFamily: FONT, fontSize: "1.08rem", fontWeight: 700, color: C.dark, textAlign: "center", margin: "10px 0 14px" }}>{mensajeRaices(hechosEnRutina, rutina.length)}</div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {retosSemilla.map(r => (r.vencido && renderCheckin
+            ? <div key={r.id}>{renderCheckin(r)}</div>
+            : <FilaRetoSemilla key={r.id} r={r} onHecho={x => onRetoSemilla?.(x.id, "hecho")} />))}
           {rutina.map(h => {
             const on = hechos.includes(h.id);
             const notado = notadosPorPareja.includes(h.id);
@@ -283,13 +306,17 @@ function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onTogg
 
         <button onClick={onEditar} style={{ display: "block", margin: "16px auto 2px", background: "none", border: "none", fontFamily: FONT, fontSize: "1.08rem", fontWeight: 700, color: C.oliveL, cursor: "pointer" }}>✏️ Cambiar mi rutina</button>
       </Tarjeta>
+      <div style={{ marginTop: 18, position: "relative", zIndex: 1 }}>
+        <BotonGrande onClick={onClose}>← Volver</BotonGrande>
+      </div>
     </div>
   );
 }
 
 // ─── CONTENEDOR ───────────────────────────────────────
-export default function Raices({ modo, data, partnerData, partnerName, bamboo, fecha, introVisto, onIntroVisto, onGuardarRutina, onToggle, onNotar, onClose, onToast }) {
-  const tieneRutina = (data?.seleccion || []).length > 0;
+export default function Raices({ modo, data, partnerData, partnerName, bamboo, fecha, introVisto, onIntroVisto, onGuardarRutina, onToggle, onNotar, onClose, onToast, retosSemilla = [], onRetoSemilla, renderCheckin }) {
+  // Con un reto de semilla pendiente, la rutina de hoy se muestra aunque aún no haya hábitos elegidos
+  const tieneRutina = (data?.seleccion || []).length > 0 || retosSemilla.length > 0;
   const [vista, setVista] = useState(!introVisto ? "intro" : tieneRutina ? "hoy" : "crear");
   const scrollRef = useRef(null);
   useEffect(() => { scrollRef.current?.scrollTo(0, 0); }, [vista]);
@@ -303,7 +330,8 @@ export default function Raices({ modo, data, partnerData, partnerName, bamboo, f
           onBack={() => (tieneRutina ? setVista("hoy") : onClose())}
           onGuardar={(sel, custom) => { onGuardarRutina(sel, custom); setVista("hoy"); }} />}
         {vista === "hoy" && <RutinaHoy modo={modo} data={data} partnerData={partnerData} partnerName={partnerName} bamboo={bamboo} fecha={fecha}
-          onToggle={onToggle} onNotar={onNotar} onEditar={() => setVista("crear")} onClose={onClose} />}
+          onToggle={onToggle} onNotar={onNotar} onEditar={() => setVista("crear")} onClose={onClose}
+          retosSemilla={retosSemilla} onRetoSemilla={onRetoSemilla} renderCheckin={renderCheckin} />}
       </div>
     </div>
   );

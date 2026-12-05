@@ -56,13 +56,17 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
   }
 }
 
-// Marca o desmarca una opción (radio reemplaza, checkbox alterna y respeta el máximo)
+// Marca o desmarca una opción (radio reemplaza, checkbox alterna y respeta el máximo).
+// Una opción con `excluyente: true` (p. ej. "Prefiero poco contacto") desmarca las demás
+// al marcarse, y se desmarca sola cuando se marca otra.
 export function alternarOpcion(pantalla, actual, id) {
   if (pantalla.modo === "checkbox") {
     const lista = Array.isArray(actual) ? actual : [];
     if (lista.includes(id)) return lista.filter(x => x !== id);
     if (pantalla.max && lista.length >= pantalla.max) return lista;
-    return [...lista, id];
+    const excluyentes = (pantalla.opciones || []).filter(o => o.excluyente).map(o => o.id);
+    if (excluyentes.includes(id)) return [id];
+    return [...lista.filter(x => !excluyentes.includes(x)), id];
   }
   return id;
 }
@@ -167,3 +171,30 @@ export const planesParaCheckin = (planes = [], miRol, ahora = Date.now()) =>
 // la pareja responde "esperando_pareja"; quien invitó responde una reprogramación.
 export const planPorResponder = (planes = [], miRol) =>
   planes.find(p => p && ((p.estado === "esperando_pareja" && p.creadoPor !== miRol) || (p.estado === "reprogramado" && p.creadoPor === miRol))) || null;
+
+// ── Retos personales en la rutina (Semillas no.3 y no.4) ──
+// Viven en los datos privados de quien hizo la semilla; la pareja nunca los ve.
+export function crearRetoRutina({ tipo, campoTexto = "texto", texto, cuando, presupuesto, ahora = Date.now() }) {
+  return {
+    id: nuevoId(ahora),
+    tipo,
+    [campoTexto]: texto,
+    cuando,
+    ...(presupuesto ? { presupuesto } : {}),
+    creadoEn: new Date(ahora).toISOString(),
+    fechaLimite: finPeriodo(cuando, ahora),
+    estado: "pendiente",
+  };
+}
+
+export const textoReto = r => r?.idea ?? r?.accion ?? r?.texto ?? "";
+
+// Qué retos se ven en la rutina de hoy:
+//  - pendiente antes de la fecha → fila para marcar como hecho
+//  - pendiente después de la fecha → check-in (hecho / no pude)
+//  - hecho hoy (fecha local) → fila marcada, para que no desaparezca de golpe
+export function retosEnRutina(retos = [], fecha, ahora = Date.now()) {
+  return retos
+    .filter(r => r.estado === "pendiente" || (r.estado === "hecho" && r.hechoFecha === fecha))
+    .map(r => ({ ...r, vencido: r.estado === "pendiente" && new Date(r.fechaLimite).getTime() <= ahora }));
+}

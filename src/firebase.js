@@ -580,3 +580,9 @@ export const fbListenRaicesNos = (coupleCode, cb) => {
     cb(map);
   }, () => cb({}));
 };
+
+// ─── INVESTIGACIÓN (anónima) ──────────────────────────
+// Documento con id al azar y sin uid, email ni código de pareja. Solo escritura:
+// las reglas impiden leerlo desde la app. Ver src/logic/investigacion.js.
+export const fbDonarInvestigacion = (donacion) =>
+  addDoc(collection(db, "investigacion"), donacion);
