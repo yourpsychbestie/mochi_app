@@ -1347,6 +1347,11 @@ function GardenScene({ garden, waterLevel, night = false }) {
           <stop offset="0%" stopColor="#ffd870" stopOpacity="0.55"/>
           <stop offset="100%" stopColor="#ffd870" stopOpacity="0"/>
         </radialGradient>
+        {/* Night shade fades in smoothly so there is no hard edge across the sky */}
+        <linearGradient id="nightShade" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="170">
+          <stop offset="0%" stopColor="#1c1838" stopOpacity="0"/>
+          <stop offset="100%" stopColor="#1c1838" stopOpacity="0.42"/>
+        </linearGradient>
         <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={GROUND1[lvl]}/>
           <stop offset="100%" stopColor={GROUND2[lvl]}/>
@@ -1648,7 +1653,7 @@ function GardenScene({ garden, waterLevel, night = false }) {
 
       {/* Night: darken the scene, then redraw the lights on top so they glow */}
       {night && <g>
-        <rect y="110" width="390" height="180" fill="#1c1838" opacity="0.42"/>
+        <rect width="390" height="290" fill="url(#nightShade)"/>
         <circle cx="330" cy="55" r={g.moongate ? 24 : 18} fill="#fff4cc" opacity="0.95"/>
         {!g.moongate && <circle cx="338" cy="50" r="15" fill="#2a2650"/>}
         <circle cx="330" cy="55" r="40" fill="url(#nightGlow)" opacity="0.5"/>
