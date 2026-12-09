@@ -202,6 +202,20 @@ service cloud.firestore {
       allow update: if isSignedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid;
     }
 
+    // ── investigación (ANÓNIMA) ─────────────────────────────────────────────
+    // Solo crear, con consentimiento en la app. Sin uid ni datos personales;
+    // nadie puede leer, editar ni borrar desde la app (solo la consola de Firebase).
+    match /investigacion/{docId} {
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(["test", "consentimiento", "mes", "respuestas", "puntaje", "demo"])
+        && request.resource.data.test in ["mini-ipip", "ecr-rs-pareja", "ipip-via-corto", "scs-sf", "csi-4"]
+        && request.resource.data.mes is string && request.resource.data.mes.size() == 7
+        && request.resource.data.respuestas is list && request.resource.data.respuestas.size() <= 30
+        && request.resource.data.demo is map
+        && request.resource.data.demo.keys().hasOnly(["edad", "tiempo", "genero", "convivencia"]);
+      allow read, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -408,6 +408,12 @@ export const fbSaveLessonRead = (coupleCode, lessonId, who) =>
   setDoc(doc(db, "lessons", `${coupleCode}_${lessonId}`), {
     coupleCode, lessonId, [who]: true, updatedAt: serverTimestamp()
   }, { merge: true });
+// Respuestas compartibles de una semilla (mitad del mochi). Mismo documento que el "leído",
+// así que no hacen falta reglas nuevas; merge conserva la mitad de la pareja.
+export const fbSaveLessonRespuestas = (coupleCode, lessonId, who, respuestas) =>
+  setDoc(doc(db, "lessons", `${coupleCode}_${lessonId}`), {
+    coupleCode, lessonId, respuestas: { [who]: respuestas }, updatedAt: serverTimestamp()
+  }, { merge: true });
 export const fbListenLessons = (coupleCode, cb) => {
   const q = query(collection(db, "lessons"), where("coupleCode", "==", coupleCode));
   return onSnapshot(q, snap => {

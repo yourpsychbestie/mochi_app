@@ -198,3 +198,20 @@ export function retosEnRutina(retos = [], fecha, ahora = Date.now()) {
     .filter(r => r.estado === "pendiente" || (r.estado === "hecho" && r.hechoFecha === fecha))
     .map(r => ({ ...r, vencido: r.estado === "pendiente" && new Date(r.fechaLimite).getTime() <= ahora }));
 }
+
+// ── Respuestas compartidas con la pareja (mecánica del mochi) ──
+// Solo los campos que la semilla marca en `compartir`; lo demás (p. ej. comoSeSiente) nunca sale del teléfono.
+export function respuestasCompartibles(config, resultado = {}) {
+  return Object.fromEntries((config.compartir || [])
+    .filter(c => resultado[c] !== undefined)
+    .map(c => [c, resultado[c]]));
+}
+
+// Estado del mochi de una semilla a partir de su documento compartido (lessons/{pareja}_{semilla}):
+// cada mitad está puesta cuando esa persona terminó la semilla y guardó sus respuestas.
+export function mochiSemilla(doc = {}, miRol, rolPareja) {
+  const mitad = rol => (doc?.[rol] === true && doc?.respuestas?.[rol] ? doc.respuestas[rol] : null);
+  const mia = mitad(miRol);
+  const suya = mitad(rolPareja);
+  return { mia, suya, abierto: !!(mia && suya) };
+}

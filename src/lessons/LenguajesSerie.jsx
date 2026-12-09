@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { T, titleStyle, PrimaryButton, PandaArt, LessonScreen } from "./ui";
 import LessonFlow from "./LessonFlow";
+import MochiRespuestas from "./MochiRespuestas";
+import { mochiSemilla } from "../logic/leccionFlow";
 import { SERIE_LENGUAJES, LECCION_PALABRAS } from "./leccion1.config";
 import { SEMILLA_TIEMPO } from "./semilla2.config";
 import { SEMILLA_REGALOS } from "./semilla3.config";
@@ -44,12 +46,20 @@ export function PortadaSemilla({ p, onEmpezar, onCerrar }) {
   );
 }
 
-export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminarLeccion, onCerrar, semillaId, vistaInicial }) {
+export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminarLeccion, onCerrar, semillaId, vistaInicial,
+  lessonsDone, miRol, rolPareja, nombreYo, nombrePareja }) {
   // Con semillaId se abre esa semilla (desde su parada del Camino); sin él, la primera pendiente
   const fija = semillaId ? SEMILLAS.find(s => s.id === semillaId) : null;
   const leccion = fija || semillaActual(datos);
+  // Semilla con respuestas compartidas ya terminada, abierta desde el Camino → su mochi
+  const verMochi = !!(fija && leccion.mochi && datos?.lecciones?.[leccion.id]);
   // La portada de la serie solo va antes de la Semilla no.1
-  const [vista, setVista] = useState(vistaInicial || (leccion.id === SEMILLAS[0].id ? "serie" : "portada"));
+  const [vista, setVista] = useState(vistaInicial || (verMochi ? "mochi" : leccion.id === SEMILLAS[0].id ? "serie" : "portada"));
+
+  if (vista === "mochi") {
+    return <MochiRespuestas config={leccion} mochi={mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja)}
+      nombreYo={nombreYo} nombrePareja={nombrePareja} onCerrar={onCerrar} />;
+  }
 
   if (vista === "serie") {
     const s = SERIE_LENGUAJES;

@@ -30,6 +30,16 @@ export const SEMILLA_CONTACTO = {
   // comoSeSiente, el camino y el reto son PRIVADOS y nunca van aquí.
   compartir: ["contactoFavorito", "momentosDisfruta", "momentosEspacio", "espacioOtro"],
 
+  // Vista del mochi al abrir la semilla ya terminada desde el Camino (MochiRespuestas).
+  // Textos adaptados de la pantalla de mochi de Conócete; {pareja} = nombre de la pareja.
+  mochi: {
+    esperando: "Tu mitad está lista. Se abre cuando {pareja} termine la semilla.",
+    parejaLista: "{pareja} ya puso su mitad. Termina la semilla para abrirlas.",
+    abierto: "",
+    vacio: "",
+    boton: "Seguir el camino",
+  },
+
   portada: {
     etiqueta: "Semilla no.5",
     titulo: "Contacto Físico",

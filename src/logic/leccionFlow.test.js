@@ -334,3 +334,23 @@ describe("caminos de la Semilla no.5", () => {
     expect(r).toMatchObject({ tipo: "contacto_fisico", accion: "Ofrecerle la mano al caminar", cuando: "esta_semana", estado: "pendiente" });
   });
 });
+
+import { respuestasCompartibles, mochiSemilla } from "./leccionFlow";
+
+describe("Semilla no.5: mochi de respuestas compartidas", () => {
+  const res = S5.resultado({ contactoFavorito: ["abrazos"], momentosDisfruta: ["despertar"], momentosEspacio: ["otro"], espacioOtro: "Al manejar", comoSeSiente: "quisiera_menos" });
+  it("solo se comparten 02, 03 y 04; comoSeSiente y la fecha no", () => {
+    const c = respuestasCompartibles(S5, res);
+    expect(c).toEqual({ contactoFavorito: ["abrazos"], momentosDisfruta: ["despertar"], momentosEspacio: ["otro"], espacioOtro: "Al manejar" });
+    expect(c.comoSeSiente).toBeUndefined();
+    expect(c.completadaEn).toBeUndefined();
+  });
+  it("cada mitad necesita semilla terminada + respuestas; se abre con las dos", () => {
+    const yo = { a: 1 }, ella = { b: 2 };
+    expect(mochiSemilla(undefined, "owner", "partner")).toEqual({ mia: null, suya: null, abierto: false });
+    expect(mochiSemilla({ owner: true, respuestas: { owner: yo } }, "owner", "partner")).toEqual({ mia: yo, suya: null, abierto: false });
+    // la pareja guardó respuestas pero no ha terminado: su mitad no cuenta
+    expect(mochiSemilla({ owner: true, respuestas: { owner: yo, partner: ella } }, "owner", "partner").abierto).toBe(false);
+    expect(mochiSemilla({ owner: true, partner: true, respuestas: { owner: yo, partner: ella } }, "owner", "partner")).toEqual({ mia: yo, suya: ella, abierto: true });
+  });
+});

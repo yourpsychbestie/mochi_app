@@ -14,7 +14,7 @@ import {
   fbAddGratitud, fbListenGratitud,
   fbAddMomento, fbListenMomentos,
   fbSaveConoce, fbListenConoce,
-  fbSaveLessonRead, fbListenLessons,
+  fbSaveLessonRead, fbListenLessons, fbSaveLessonRespuestas,
   fbSaveBurbuja, fbListenBurbuja,
   fbSendNotif, fbListenNotifs, fbMarkNotifRead,
   fbSaveStreakInteraction, fbListenStreakInteractions,
@@ -41,9 +41,10 @@ import Libreta from "./lessons/Libreta";
 import CheckinCard from "./lessons/CheckinCard";
 import { PlanCard } from "./lessons/ui";
 import { detallesPlan, estadoPlanTexto } from "./lessons/LessonFlow";
-import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, retosEnRutina, textoReto } from "./logic/leccionFlow";
+import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, retosEnRutina, textoReto, respuestasCompartibles } from "./logic/leccionFlow";
 import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, cancelarNotif, escucharPlanes } from "./lessons/notificaciones";
 import { MochiSVG } from "./components/MochiSVG";
+import { SemillaSVG } from "./components/SemillaSVG";
 import { ArtIcon, TIENDA_PANDAS, PandaRopaLayer, ponerPrenda } from "./components/TiendaArt";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
 import { calcularAjusteJm } from "./logic/bambu";
@@ -398,6 +399,7 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
         @keyframes nodeGlow { 0%,100% { box-shadow: 0 5px 0 var(--edge), 0 0 0 6px rgba(255,214,232,0.55), 0 0 26px rgba(255,190,220,0.8); } 50% { box-shadow: 0 5px 0 var(--edge), 0 0 0 12px rgba(255,214,232,0.35), 0 0 36px rgba(255,190,220,0.95); } }
         @keyframes raysBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
         @keyframes mochiGlow { 0%,100% { filter: drop-shadow(0 4px 0 rgba(61,42,85,0.18)) drop-shadow(0 0 10px rgba(255,190,220,0.85)); } 50% { filter: drop-shadow(0 4px 0 rgba(61,42,85,0.18)) drop-shadow(0 0 20px rgba(255,190,220,1)); } }
+        @keyframes semillaTwinkle { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
       `}</style>
       <img src="/conoce/paisaje.webp" alt="" draggable={false}
         style={{ position: "absolute", left: 0, top: 0, width: "100%", height: pctY(CONOCE_MAP_TOP_H + 2), display: "block" }} />
@@ -458,7 +460,27 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
                 </div>
               </>
             )}
-            {n.halves ? (
+            {n.kind === "leccion" ? (
+              // Las semillas (lecciones) son mochis amarillos con brote: punteadas si faltan, con carita si ya se hicieron
+              <div onClick={() => n.tappable && onTap(n)}
+                style={{
+                  cursor: n.tappable ? "pointer" : "default", opacity: n.status === "locked" ? 0.6 : 1, position: "relative",
+                  filter: n.status === "done" || n.status === "waiting" ? "drop-shadow(0 4px 0 rgba(61,42,85,0.18))" : "none",
+                  animation: n.status === "current" && isFocus ? "mochiGlow 2s ease-in-out infinite, bounceSoft 2.2s ease-in-out infinite"
+                    : n.bounce ? "bounceSoft 2.2s ease-in-out infinite" : "none",
+                  WebkitTapHighlightColor: "transparent",
+                }}>
+                <SemillaSVG size={86}
+                  estado={n.status === "done" || n.status === "waiting" ? (n.justDone ? "recien" : "completada") : "pendiente"}
+                  title={n.status === "done" ? "Semilla cultivada por los dos" : n.status === "waiting" ? "Semilla cultivada; esperando a tu pareja"
+                    : n.status === "current" ? "Semilla que sigue" : "Semilla pendiente"} />
+                {n.status === "waiting" && (
+                  <span style={{ position: "absolute", right: 4, bottom: 2, background: "#fff", borderRadius: 10, width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 3px rgba(0,0,0,0.15)" }}>
+                    <ConoceIcon name="hourglass" size={14} color="#8d6fc9" stroke={2.4} />
+                  </span>
+                )}
+              </div>
+            ) : n.halves ? (
               <div onClick={() => n.tappable && onTap(n)}
                 style={{
                   cursor: n.tappable ? "pointer" : "default", opacity: n.status === "locked" ? 0.6 : 1, position: "relative",
@@ -2905,20 +2927,24 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
   // Al terminar una lección, invitar a practicarla en Juntos
   const [pendingLesson, setPendingLesson] = useState(null);
   const [practice, setPractice] = useState(null);
+  // Semilla recién terminada: lleva destellos mientras sigan en el Camino
+  const [justDone, setJustDone] = useState(null);
   const openStep = st => {
     setPendingLesson(st.kind === "leccion" && !lessonsDone?.[st.lesson.id]?.[myRole] ? st.lesson.id : null);
     setStep(st);
   };
   useEffect(() => {
     if (step || !pendingLesson || !lessonsDone?.[pendingLesson]?.[myRole]) return;
+    setJustDone(pendingLesson);
     // Después del aviso de "Lección completada" para no taparlo
     const ex = EXERCISES.find(e => e.id === CAMINO_LESSON_PRACTICE[pendingLesson]) || null;
     const t = setTimeout(() => { setPendingLesson(null); setPractice(ex); }, 2200);
     return () => clearTimeout(t);
   }, [step, pendingLesson, lessonsDone, myRole]);
 
-  const nodes = useMemo(() => getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole),
-    [conoce, burbuja, lessonsDone, myRole, partnerRole]);
+  const nodes = useMemo(() => getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole)
+    .map(n => (n.kind === "leccion" && justDone && n.lesson?.id === justDone ? { ...n, justDone: true } : n)),
+    [conoce, burbuja, lessonsDone, myRole, partnerRole, justDone]);
 
   const focusIdx = useMemo(() => {
     const i = nodes.findIndex(n => n.status === "current");
@@ -8015,7 +8041,17 @@ export default function App() {
     actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: resultado }, progreso: { ...l.progreso, [id]: null } }));
     // Cada semilla marca su propia parada del Camino (completeLesson no hace nada si ya estaba marcada)
     const sem = SEMILLAS.find(s => s.id === id);
-    if (sem) completeLesson(leccionCaminoId(sem));
+    if (!sem) return;
+    const lessonId = leccionCaminoId(sem);
+    completeLesson(lessonId);
+    // Mitad del mochi: solo los campos de `compartir` (lo privado, como comoSeSiente, no sale de aquí).
+    // Va después de completeLesson para no pisar su actualización local (modo invitado).
+    if (sem.compartir) {
+      const mias = respuestasCompartibles(sem, resultado);
+      const rol = user?.isOwner !== false ? "owner" : "partner";
+      setLessonsDone(prev => ({ ...prev, [lessonId]: { ...(prev[lessonId] || {}), respuestas: { ...(prev[lessonId]?.respuestas || {}), [rol]: mias } } }));
+      if (user?.code && !user?.isGuest) fbSaveLessonRespuestas(user.code, lessonId, rol, mias).catch(() => {});
+    }
   };
 
   const retoEnCheckin = lenguajes.retos.find(r => r.id === checkinRetoId) || null;
@@ -8873,7 +8909,10 @@ export default function App() {
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
                 onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}
-                onTerminarLeccion={terminarLeccionLenguajes} onCerrar={close}/>
+                onTerminarLeccion={terminarLeccionLenguajes} onCerrar={close}
+                lessonsDone={lessonsDone} miRol={raicesRole} rolPareja={raicesPartnerRole}
+                nombreYo={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
+                nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/>
             : step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user} onTestCompleto={donarInvestigacion}/>
             : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} onSaveMine={saveBurbujaMine} onPropose={proposeBurbuja} onApprove={approveBurbuja} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
