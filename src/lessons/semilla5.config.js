@@ -37,7 +37,7 @@ export const SEMILLA_CONTACTO = {
     parejaLista: "{pareja} ya puso su mitad. Termina la semilla para abrirlas.",
     abierto: "",
     vacio: "",
-    boton: "Seguir el camino",
+    boton: "Volver a mis semillas",
   },
 
   portada: {
@@ -144,9 +144,14 @@ export const SEMILLA_CONTACTO = {
       tipo: "cierre_sin_reto",
       paso: 4,
       imagen: IMG.te,
-      titulo: TODO_TEXTO,
+      titulo: "Está bien que sea complicado",
       // Contenido de la tarjeta; cada elemento es un párrafo
-      parrafos: [TODO_TEXTO],
+      // El tercer párrafo deja a propósito un camino hacia la terapia.
+      parrafos: [
+        "El contacto físico puede traer muchas cosas: el cansancio, el estrés, cómo te sientes con tu cuerpo o experiencias que dejaron huella.",
+        "Puedes ir a tu ritmo. Decir qué te gusta y qué no también es una forma de cuidarse.",
+        "Si el contacto te trae recuerdos difíciles o te hace sentir mal, hablarlo con una psicóloga o un psicólogo puede ayudarte mucho.",
+      ],
       boton: "Terminar",
       siguiente: null,
     },
@@ -182,15 +187,21 @@ export const SEMILLA_CONTACTO = {
 
   // Textos de las ReasonCards, por respuesta de la pantalla 05. Los escribe la autora.
   razones: {
-    contacto_quisiera_mas: TODO_TEXTO,
-    contacto_quisiera_menos: TODO_TEXTO,
+    contacto_quisiera_mas: "Pedir más contacto es válido. Ayuda decir qué te gustaría en concreto: “¿Me abrazas un ratito cuando llegues?” es más fácil de cumplir que “Ya nunca me abrazas”. Si tu pareja dice “ahorita no”, puede ser cansancio o su momento del día. Intenten en otro rato.",
+    contacto_quisiera_menos: "También es válido querer menos contacto. Ayuda decirlo con cariño y proponer otra forma de estar juntos: “Hoy no tengo ganas de abrazos, ¿vemos una peli juntos?”. Así tu pareja sabe que la quieres cerca.",
   },
 
   // Reto personal: se agrega a la rutina privada (actos que hace por su pareja cada día). No va a Burbuja.
   reto: { rutina: true, tipo: "contacto_fisico", campoTexto: "accion" },
 
   // Check-in en la rutina cuando pasa la fecha (sin notificaciones)
-  checkinRutina: { titulo: TODO_TEXTO, si: TODO_TEXTO, no: TODO_TEXTO },
+  // noPude = mensaje amable al tocar "No pude".
+  checkinRutina: {
+    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    si: "Sí, lo hice",
+    no: "No pude",
+    noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",
+  },
 
   resultado: r => {
     const out = {

@@ -303,7 +303,9 @@ describe("caminos de la Semilla no.5", () => {
   it("Quisiera más / menos → ReasonCard (si tiene texto) → elige", () => {
     for (const comoSeSiente of ["quisiera_mas", "quisiera_menos"]) {
       const r = { comoSeSiente };
-      expect(siguientePantalla(S5, "como_te_sientes", r)).toBe("elige");
+      const sinTextos = { ...S5, razones: { contacto_quisiera_mas: "TODO_TEXTO", contacto_quisiera_menos: "TODO_TEXTO" } };
+      expect(siguientePantalla(sinTextos, "como_te_sientes", r)).toBe("elige");
+      expect(siguientePantalla(S5, "como_te_sientes", r)).toBe("razones");
       expect(siguientePantalla(conTextos, "como_te_sientes", r)).toBe("razones");
       expect(razonesVisibles(conTextos, r)).toEqual([`contacto_${comoSeSiente}`]);
       expect(siguientePantalla(conTextos, "razones", r)).toBe("elige");

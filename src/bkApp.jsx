@@ -8278,7 +8278,7 @@ export default function App() {
   });
   const renderCheckinRutina = r => {
     const c = configDeReto(r)?.checkinRutina || {};
-    return <CheckinCard titulo={c.titulo} texto={r.texto} detalles={r.detalles} si={c.si} no={c.no}
+    return <CheckinCard titulo={c.titulo} texto={r.texto} detalles={r.detalles} si={c.si} no={c.no} noPude={c.noPude}
       onSi={() => marcarRetoRutina(r.id, "hecho")} onNo={() => marcarRetoRutina(r.id, "no_pude")} />;
   };
 
