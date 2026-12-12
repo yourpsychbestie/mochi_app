@@ -2,11 +2,33 @@
 // (leccion1.config.js, semilla2.config.js…) y guarda el avance para retomar donde se quedó.
 import React, { useEffect, useRef, useState } from "react";
 import { T, titleStyle, LockIcon, PrimaryButton, Chip, OptionRow, PhraseCard, ReasonCarousel, PandaArt, LessonScreen, ToggleCard, PlanCard } from "./ui";
-import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto } from "../logic/leccionFlow";
+import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales } from "../logic/leccionFlow";
 import { AcuerdoContenido, AcuerdoBotones } from "./AcuerdoOpcional";
 import CierreSinReto from "./CierreSinReto";
+import TestLikert from "./TestLikert";
+import { primeraPendiente } from "../logic/apego";
+import { PantallaHerramienta, PantallaOrden, PantallaRespiracion, PantallaValidar, PantallaQuiz, PantallaFrase, PantallaReflexion } from "./PantallasDBT";
+import { PantallaTriangulo, PantallaGafas, PantallaPensamiento, PantallaDetective, PantallaAlternativas, PantallaCuidado, PantallaJuntos, PantallaListoReto } from "./PantallasTCC";
 
 const Titulo = ({ children, size = 25 }) => <h1 style={{ ...titleStyle, fontSize: size }}>{children}</h1>;
+const parrafo = { textAlign: "center", color: T.text, fontSize: 17, fontWeight: 600, lineHeight: 1.5, margin: "16px 0 0" };
+
+// Tarjeta de cuidado (borde rosa) con un recurso de ayuda: si es "tel:…" o "http…", se puede tocar
+const enlaceValido = h => typeof h === "string" && /^(tel:|https?:\/\/)/.test(h);
+export function TarjetaCuidado({ cuidado }) {
+  if (!cuidado) return null;
+  const r = cuidado.recurso || {};
+  return (
+    <div role="note" style={{ background: T.white, border: `1.5px solid ${T.pink}`, borderRadius: 20, padding: "22px 20px", textAlign: "center",
+      color: T.text2, fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
+      <div>{cuidado.texto}</div>
+      {r.label && (enlaceValido(r.href)
+        ? <a href={r.href} target={r.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
+            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 6, color: T.purple, fontWeight: 800 }}>{r.label}</a>
+        : <div style={{ marginTop: 6, fontWeight: 800 }}>{r.label}</div>)}
+    </div>
+  );
+}
 
 // Lista de frases / libreta (Semilla no.1 pantalla 03, libretas de las no.3 y no.4)
 export function ListaFrases({ p, frases, setFrases }) {
@@ -75,6 +97,7 @@ function Opciones({ p, respuestas, setResp }) {
           </React.Fragment>
         ))}
       </div>
+      {p.nota && <p style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 600, margin: "28px 0 0" }}>{p.nota}</p>}
     </>
   );
 }
@@ -116,14 +139,16 @@ export function ChipGroup({ titulo, opciones, valor: actual, onChange, opcional 
 
 // Elegir un plan / detalle: radio entre opciones, grupos de chips y un interruptor opcional.
 // Lo usan la Semilla no.2 (plan) y las siguientes (detalle, etc.).
-export function ElegirPlan({ p, opciones, eleccion, setEleccion }) {
+// `sugerido`: id de la opción con la etiqueta p.etiquetaSugerido (no se preselecciona)
+export function ElegirPlan({ p, opciones, eleccion, setEleccion, sugerido = null }) {
   const set = patch => setEleccion({ ...eleccion, ...patch });
   return (
     <>
       <h1 style={{ ...titleStyle, fontSize: 26 }}>{p.titulo}</h1>
       <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 28 }}>
         {opciones.map(o => (
-          <OptionRow key={o.id} label={o.label} modo="radio" selected={eleccion[p.campo] === o.id} onClick={() => set({ [p.campo]: o.id })} />
+          <OptionRow key={o.id} label={o.label} detalle={o.detalle} etiqueta={o.id === sugerido ? p.etiquetaSugerido : undefined}
+            modo="radio" selected={eleccion[p.campo] === o.id} onClick={() => set({ [p.campo]: o.id })} />
         ))}
       </div>
       {(p.grupos || []).map(g => (
@@ -171,7 +196,7 @@ export function detallesPlan(config, plan) {
 export const estadoPlanTexto = (config, plan) =>
   !plan ? null : plan.pendienteEnvio ? config.sinPareja : config.estados?.[plan.estado] ?? null;
 
-export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar }) {
+export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar, onAtrasInicio }) {
   const [pantalla, setPantalla] = useState(guardado?.pantalla && config.pantallas[guardado.pantalla] ? guardado.pantalla : config.inicio);
   const [respuestas, setRespuestas] = useState(guardado?.respuestas || {});
   // La libreta empieza con lo que ya tenía guardado (se puede releer y editar)
@@ -179,13 +204,17 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   const [eleccion, setEleccion] = useState(guardado?.eleccion || {});
   const [reto, setReto] = useState(guardado?.reto || null);
   const [plan, setPlan] = useState(guardado?.plan || null);
+  // Pantallas por las que pasó, para la flecha "atrás" (semillas con config.atras)
+  const [historial, setHistorial] = useState(Array.isArray(guardado?.historial) ? guardado.historial : []);
   const avanzando = useRef(false);
 
   // Guarda el avance (pantalla, camino y borradores) para retomar si cierran la app
   useEffect(() => {
-    const t = setTimeout(() => onGuardarProgreso({ pantalla, respuestas, frases, eleccion, reto, plan }), 300);
+    // Los campos de config.soloLocal (p. ej. el juego o el medidor de la semilla DBT) nunca se guardan
+    const guardables = config.soloLocal ? sinCamposLocales(respuestas, config.soloLocal) : respuestas;
+    const t = setTimeout(() => onGuardarProgreso({ pantalla, respuestas: guardables, frases, eleccion, reto, plan, historial }), 300);
     return () => clearTimeout(t);
-  }, [pantalla, respuestas, frases, eleccion, reto, plan]);
+  }, [pantalla, respuestas, frases, eleccion, reto, plan, historial]);
 
   const p = config.pantallas[pantalla];
   const setResp = patch => setRespuestas(r => ({ ...r, ...patch }));
@@ -195,12 +224,44 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
 
   const ir = (r = respuestas) => {
     const sig = siguientePantalla(config, pantalla, r);
-    if (sig) setPantalla(sig);
+    if (sig) {
+      if (config.atras) setHistorial(h => [...h, pantalla]);
+      setPantalla(sig);
+    }
     avanzando.current = false;
+  };
+
+  // Flecha "atrás": a la pantalla anterior; desde la primera, a la portada
+  const atras = () => {
+    if (historial.length) {
+      setPantalla(historial[historial.length - 1]);
+      setHistorial(historial.slice(0, -1));
+    } else onAtrasInicio?.();
   };
 
   const continuar = () => {
     if (!habilitado || avanzando.current) return;
+    // Medidor 0–10 que no se movió: se guarda con su valor por defecto
+    if (p.medidor) {
+      const r = conMedidor(p, respuestas);
+      setRespuestas(r);
+      ir(r);
+      return;
+    }
+    // "Juntar mochi": termina la semilla (comparte lo elegido, bambú y reto) y sigue a "¡Listo!"
+    if (p.completa) {
+      avanzando.current = true;
+      const r = p.porDefecto && !respuestas[p.campo] ? { ...respuestas, [p.campo]: p.porDefecto } : respuestas;
+      onTerminar(config.resultado(r), { seguir: true });
+      setRespuestas(r);
+      ir(r);
+      return;
+    }
+    // "¡Listo!" después de terminar: solo cierra
+    if (p.tipo === "listo_reto") {
+      onCerrar();
+      return;
+    }
     if (p.tipo === "lista_frases") {
       const validas = frases.filter(f => textoListo(f.texto));
       if (config.libreta) onGuardarLibreta(config.libreta, validas);
@@ -218,14 +279,15 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       if (config.reto?.rutina) {
         // Reto personal: va a la rutina privada de quien hizo la semilla
         const extras = Object.fromEntries((p.grupos || []).map(g => [g.campo, eleccion[g.campo] || undefined]));
-        setReto(onCrearRetoRutina(config, { texto: op.label, ...extras }));
+        setReto(onCrearRetoRutina(config, { texto: op.label, gesto: op.id, ...extras }));
       } else {
         setPlan(onCrearPlan({ actividad: op.label, cuando: eleccion.cuando, sinCelulares: !!valorToggle(p, eleccion) }));
       }
     }
     // "cierre_sin_reto": termina la semilla sin crear reto ni tocar la rutina
-    if (p.tipo === "listo" || p.tipo === "sembrada" || p.tipo === "cierre_sin_reto") {
-      onTerminar(config.resultado(respuestas));
+    // `fin`: última pantalla en el modo "repetir test" (Semilla no.6)
+    if (p.fin || p.tipo === "listo" || p.tipo === "sembrada" || p.tipo === "cierre_sin_reto") {
+      onTerminar(config.resultado(respuestas, { eleccion }), reto);
       return;
     }
     ir();
@@ -251,11 +313,21 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       boton = null;
       contenido = (
         <>
-          <div style={{ marginTop: 8 }}><PandaArt img={p.imagen} /></div>
-          <div style={{ marginTop: 28 }}><Titulo size={28}>{p.titulo}</Titulo></div>
+          {p.imagenDespuesDelTitulo ? (
+            <>
+              <Titulo size={28}>{p.titulo}</Titulo>
+              <div style={{ marginTop: 22 }}><PandaArt img={p.imagen} /></div>
+            </>
+          ) : (
+            <>
+              <div style={{ marginTop: 8 }}><PandaArt img={p.imagen} /></div>
+              <div style={{ marginTop: 28 }}><Titulo size={28}>{p.titulo}</Titulo></div>
+            </>
+          )}
           <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 30 }}>
             {p.opciones.map(o => <OptionRow key={o.id} label={o.label} modo="grande" selected={respuestas[p.campo] === o.id} onClick={() => elegirGrande(o.id)} />)}
           </div>
+          {p.nota && <p style={{ textAlign: "center", color: T.text2, fontSize: 13.5, fontWeight: 600, lineHeight: 1.45, margin: "20px 0 0" }}>{p.nota}</p>}
         </>
       );
       break;
@@ -289,7 +361,8 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       );
       break;
     case "elegir_plan":
-      contenido = <ElegirPlan p={p} opciones={opcionesDePlan(config, p, respuestas, frases)} eleccion={eleccion} setEleccion={setEleccion} />;
+      contenido = <ElegirPlan p={p} opciones={opcionesDePlan(config, p, respuestas, frases)} eleccion={eleccion} setEleccion={setEleccion}
+        sugerido={valor(p.sugerido, respuestas) || null} />;
       break;
     case "acuerdo": {
       const seguir = agregado => {
@@ -323,12 +396,152 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     case "cierre_sin_reto":
       contenido = <CierreSinReto imagen={p.imagen} titulo={p.titulo} parrafos={p.parrafos} />;
       break;
+    // Título + texto + pandas (abajo, o arriba con imagenArriba) y nota opcional en bold
+    case "texto":
+      contenido = (
+        <>
+          {p.imagenArriba && <PandaArt img={p.imagen} maxH={170} />}
+          <div style={{ marginTop: p.imagenArriba ? 22 : 24 }}><Titulo size={p.imagenArriba ? 26 : 30}>{p.titulo}</Titulo></div>
+          <p style={parrafo}>{p.texto}</p>
+          {p.nota && <p style={{ textAlign: "center", color: T.text2, fontSize: 15, fontWeight: 800, lineHeight: 1.45, margin: "22px 0 0" }}>{p.nota}</p>}
+          {!p.imagenArriba && <div style={{ marginTop: 40 }}><PandaArt img={p.imagen} /></div>}
+        </>
+      );
+      break;
+    case "test":
+      return (
+        <TestLikert test={p.test} imagen={p.imagen} respuestas={respuestas[p.campo] || {}}
+          idxInicial={respuestas.testIdx ?? primeraPendiente(p.test, respuestas[p.campo])}
+          onResponder={(id, v) => setRespuestas(r => ({ ...r, [p.campo]: { ...(r[p.campo] || {}), [id]: v } }))}
+          onIdx={i => setResp({ testIdx: i })}
+          onAtras={p.anterior && config.pantallas[p.anterior] ? () => setPantalla(p.anterior) : undefined}
+          onFin={() => { setResp({ testIdx: null }); ir(); }}
+          onCerrar={onCerrar} />
+      );
+    // Resultado privado del test: sin números ni botón de compartir. La tarjeta de cuidado siempre se ve.
+    case "resultado": {
+      const res = config.resultados?.[config.resultado(respuestas).resultado] || {};
+      contenido = (
+        <>
+          <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800 }}>{p.etiqueta}</div>
+          <div style={{ marginTop: 6 }}><Titulo size={34}>{res.titulo}</Titulo></div>
+          <p style={parrafo}>{res.texto}</p>
+          <p style={{ textAlign: "center", color: T.text2, fontSize: 15, fontWeight: 800, lineHeight: 1.4, margin: "14px 0 0" }}>{p.nota}</p>
+          <div style={{ marginTop: 10 }}><PandaArt img={p.imagen} maxH={140} /></div>
+          <div style={{ marginTop: 28 }}><TarjetaCuidado cuidado={config.cuidado} /></div>
+        </>
+      );
+      break;
+    }
+    // Texto libre privado (opcional): candado + campo multilínea
+    case "texto_libre":
+      contenido = (
+        <>
+          <Titulo size={26}>{p.titulo}</Titulo>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 30, color: T.text2, fontSize: 13, fontWeight: 700 }}>
+            <LockIcon /> {p.privado}
+          </div>
+          <textarea value={respuestas[p.campo] || ""} onChange={e => setResp({ [p.campo]: e.target.value })}
+            placeholder={p.placeholder} aria-label={p.titulo}
+            style={{ marginTop: 26, minHeight: 240, padding: 16, borderRadius: 28, border: `1.5px solid ${T.purple}`, background: T.white,
+              color: T.text, fontSize: 15, fontWeight: 600, fontFamily: T.font, lineHeight: 1.45, outline: "none", resize: "none", boxSizing: "border-box", width: "100%" }} />
+        </>
+      );
+      break;
+    // ── Semilla de Reestructuración Cognitiva ──
+    case "triangulo":
+      contenido = <PantallaTriangulo p={p} respuestas={respuestas} />;
+      break;
+    case "gafas": {
+      // Comprobar → marca la correcta (sin penalizar) → Continuar a la siguiente frase → al final, a la pantalla 5
+      const g = estadoGafas(p, respuestas);
+      const accion = !g.comprobada
+        ? () => g.elegida && setResp({ gafasComprobadas: [...(respuestas.gafasComprobadas || []), g.frase.id] })
+        : !g.ultima ? () => setResp({ gafasRonda: g.ronda + 1 }) : continuar;
+      contenido = <PantallaGafas p={p} respuestas={respuestas} setResp={setResp} />;
+      boton = <PrimaryButton onClick={accion} disabled={!g.comprobada && !g.elegida}>{g.comprobada ? p.botonSiguiente : p.boton}</PrimaryButton>;
+      break;
+    }
+    case "pensamiento":
+      contenido = <PantallaPensamiento p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "detective":
+      contenido = <PantallaDetective p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "alternativas":
+      contenido = <PantallaAlternativas p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "cuidado":
+      contenido = <PantallaCuidado p={p} />;
+      break;
+    case "juntos":
+      contenido = <PantallaJuntos p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "listo_reto":
+      contenido = <PantallaListoReto p={p} />;
+      break;
+    // ── Semilla de Regulación Emocional (DBT) ──
+    case "herramienta":
+      contenido = <PantallaHerramienta p={p} respuestas={respuestas} />;
+      break;
+    case "orden": {
+      // Comprobar → acierto: filas en verde y mochi feliz, luego Continuar. Error: las filas mal puestas tiemblan
+      // y se quitan (se quedan las que iban bien desde el principio). Sin límite de intentos.
+      const orden = respuestas[p.campo] || [];
+      const comprobar = () => {
+        const c = comprobarOrden(orden, p.correcto);
+        if (c.ok) { setResp({ [p.campoOk]: true, [p.campoMal]: [] }); return; }
+        setResp({ [p.campoMal]: c.mal });
+        setTimeout(() => setRespuestas(r => (r[p.campoOk] ? r : { ...r, [p.campo]: c.conservar, [p.campoMal]: [] })), 650);
+      };
+      contenido = <PantallaOrden p={p} respuestas={respuestas} setResp={setResp} />;
+      boton = respuestas[p.campoOk]
+        ? <PrimaryButton onClick={continuar}>{p.botonSiguiente}</PrimaryButton>
+        : <PrimaryButton onClick={comprobar} disabled={orden.length !== p.correcto.length || (respuestas[p.campoMal] || []).length > 0}>{p.boton}</PrimaryButton>;
+      break;
+    }
+    case "respiracion":
+      contenido = <PantallaRespiracion p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "validar":
+      contenido = <PantallaValidar p={p} />;
+      break;
+    case "quiz":
+      // El botón aparece cuando elige la respuesta que valida
+      contenido = <PantallaQuiz p={p} respuestas={respuestas} setResp={setResp} />;
+      if (!habilitado) boton = null;
+      break;
+    case "frase": {
+      // Guardar: la frase va a la caja de emergencia (privada). "Ahora no": sigue sin guardar.
+      const guardar = () => {
+        if (!habilitado || avanzando.current) return;
+        const nuevas = agregarFraseCaja(frases, respuestas[p.campo]);
+        setFrases(nuevas);
+        onGuardarLibreta?.(config.libreta, nuevas);
+        ir();
+      };
+      contenido = <PantallaFrase p={p} respuestas={respuestas} setResp={setResp} />;
+      boton = (
+        <>
+          <PrimaryButton onClick={guardar} disabled={!habilitado}>{p.boton}</PrimaryButton>
+          <button type="button" onClick={() => ir()}
+            style={{ display: "block", width: "100%", minHeight: 44, marginTop: 6, border: "none", background: "transparent", color: T.text2, fontSize: 15, fontWeight: 800, cursor: "pointer" }}>
+            {p.omitir}
+          </button>
+        </>
+      );
+      break;
+    }
+    case "reflexion":
+      contenido = <PantallaReflexion p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
     default:
       contenido = null;
   }
 
   return (
-    <LessonScreen paso={p.paso} total={config.totalPasos} onCerrar={onCerrar} boton={boton} centrado={centrado}>
+    <LessonScreen paso={p.paso} total={config.totalPasos} onCerrar={onCerrar} boton={boton} centrado={centrado}
+      onAtras={config.atras && !p.sinAtras ? atras : undefined}>
       <div key={pantalla} style={{ animation: `mlIn ${T.anim}` }}>{contenido}</div>
     </LessonScreen>
   );

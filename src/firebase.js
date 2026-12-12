@@ -489,35 +489,6 @@ export const fbListenStreakProfile = (coupleCode, cb) =>
     cb(snap.exists() ? snap.data() : null);
   }, () => cb(null));
 
-// ─── DIARIO PERSONAL ─────────────────────────────────
-export const fbSendDiaryEntry = (coupleCode, uid, entry) =>
-  addDoc(collection(db, "diario"), { 
-    ...entry, 
-    coupleCode, 
-    uid,
-    createdAt: serverTimestamp() 
-  });
-
-export const fbListenDiaryEntries = (coupleCode, cb) => {
-  const q = query(
-    collection(db, "diario"), 
-    where("coupleCode", "==", coupleCode),
-    orderBy("createdAt", "desc")
-  );
-  return onSnapshot(q, snap => {
-    const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    cb(items);
-  }, () => {
-    cb([]);
-  });
-};
-
-export const fbDeleteDiaryEntry = (entryId) =>
-  deleteDoc(doc(db, "diario", entryId));
-
-export const fbGetDiaryAnalysis = async (entryId, analysis) =>
-  setDoc(doc(db, "diario", entryId), { analysis }, { merge: true });
-
 // ─── DAILY SEED (Semilla del día) ─────────────────────
 const dailyQuestionRef = (coupleCode, dateKey) =>
   doc(db, "dailyQuestions", `${coupleCode}_${dateKey}`);

@@ -43,7 +43,7 @@ export const SEMILLA_CONTACTO = {
   portada: {
     etiqueta: "Semilla no.5",
     titulo: "Contacto Físico",
-    texto: "A veces el cuerpo dice lo que las palabras no alcanzan. Más allá de los besos y las caricias, esto también significa tomarse de la mano, abrazarse...",
+    texto: "A veces el cuerpo dice lo que las palabras no alcanzan. Más allá de los besos y las caricias, esto también significa tomarse de la mano, abrazarse, sentarse cerca.", // PROPUESTO: revisar (antes terminaba en "abrazarse...")
     imagen: IMG.abrazo,
     boton: "Empezar",
     botonArriba: true,

@@ -12,6 +12,13 @@ export const T = {
   track: "#E6DCF4",
   placeholder: "#A99BC2",
   white: "#FFFFFF",
+  // Juego de las gafas (semilla TCC): respuesta correcta en verde, la elegida por error en rosa suave
+  ok: "#5FB98A",
+  okBg: "#E6F5EC",
+  pinkBg: "#FDEFF3",
+  // Rosa para TEXTO con contraste AA (5.3:1 sobre blanco, 4.6:1 sobre el fondo). T.pink queda para fondos y adornos.
+  pinkTexto: "#B8406A",
+  okTexto: "#2F7D55",
   font: "'Nunito', system-ui, -apple-system, sans-serif",
   // Todas las semillas usan la misma letra en los títulos: la más gruesa de la app
   fontTitle: "'Baloo 2', 'Nunito', system-ui, sans-serif",
@@ -27,6 +34,10 @@ export const LESSON_CSS = `
 .mochi-lesson .ml-press:active:not(:disabled) { transform: scale(0.98); }
 .mochi-lesson .ml-snap::-webkit-scrollbar { display: none; }
 @keyframes mlIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mlTiembla { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mochi-lesson *, .mochi-lesson *::before, .mochi-lesson *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
 `;
 
 export const titleStyle = { fontFamily: T.fontTitle, fontWeight: 800, fontStyle: "normal", color: T.text, textAlign: "center", margin: 0, lineHeight: 1.2 };
@@ -93,7 +104,11 @@ export function Chip({ label, selected, onClick, ariaLabel, role = "button", est
 }
 
 // ── OptionRow ── modo "checkbox" | "radio" | "grande" (botón centrado, pantalla 04)
-export function OptionRow({ label, modo = "radio", selected, onClick, disabled = false }) {
+// `detalle`: ejemplo en letra pequeña debajo del texto · `etiqueta`: píldora rosa arriba a la derecha ("Sugerido para ti")
+// `tono` ("ok" | "suave"): colorea la opción al comprobar una respuesta (juego de las gafas de la semilla TCC)
+export function OptionRow({ label, modo = "radio", selected, onClick, disabled = false, detalle, etiqueta, tono }) {
+  const borde = tono === "ok" ? T.ok : tono === "suave" ? T.pink : selected ? T.purple : T.border;
+  const fondo = tono === "ok" ? T.okBg : tono === "suave" ? T.pinkBg : selected ? T.selBg : T.white;
   const grande = modo === "grande";
   const role = modo === "checkbox" ? "checkbox" : modo === "radio" ? "radio" : "button";
   const mark = modo === "checkbox" ? (
@@ -109,14 +124,22 @@ export function OptionRow({ label, modo = "radio", selected, onClick, disabled =
   ) : null;
   return (
     <button type="button" className="ml-press" onClick={disabled ? undefined : onClick} role={role} disabled={disabled} aria-disabled={disabled || undefined}
-      {...(role !== "button" ? { "aria-checked": !!selected } : {})} aria-label={label}
-      style={{ width: "100%", minHeight: grande ? 58 : 54, padding: grande ? "0 18px" : "12px 16px", borderRadius: T.radius,
-        border: `1.5px solid ${selected ? T.purple : T.border}`, background: selected ? T.selBg : T.white,
-        display: "flex", alignItems: "center", justifyContent: grande ? "center" : "flex-start", gap: 14,
-        color: T.text, fontSize: grande ? 17 : 15, fontWeight: selected || grande ? 800 : 600, textAlign: "left",
+      {...(role !== "button" ? { "aria-checked": !!selected } : {})}
+      aria-label={[etiqueta, label, detalle].filter(Boolean).join(". ")}
+      style={{ position: "relative", width: "100%", minHeight: grande ? 58 : 54, padding: grande ? "0 18px" : detalle ? "16px 16px" : "12px 16px", borderRadius: T.radius,
+        border: `1.5px solid ${borde}`, background: fondo,
+        display: "flex", alignItems: detalle ? "flex-start" : "center", justifyContent: grande ? "center" : "flex-start", gap: 14,
+        color: T.text, fontSize: grande ? 17 : 15, fontWeight: selected || grande || detalle ? 800 : 600, textAlign: "left",
         cursor: "pointer", opacity: disabled ? 0.45 : 1, transition: `background ${T.anim}, border-color ${T.anim}, opacity ${T.anim}, transform ${T.anim}` }}>
+      {etiqueta && (
+        <span aria-hidden="true" style={{ position: "absolute", top: -11, right: 12, padding: "3px 14px", borderRadius: 999, background: T.pink,
+          color: T.white, fontSize: 12, fontWeight: 800, lineHeight: 1.3 }}>{etiqueta}</span>
+      )}
       {mark}
-      <span style={{ flex: grande ? "0 1 auto" : 1, lineHeight: 1.3 }}>{label}</span>
+      <span style={{ flex: grande ? "0 1 auto" : 1, lineHeight: 1.3 }}>
+        {label}
+        {detalle && <span style={{ display: "block", marginTop: 4, color: T.text2, fontSize: 13, fontWeight: 600, lineHeight: 1.35 }}>{detalle}</span>}
+      </span>
     </button>
   );
 }
@@ -248,7 +271,8 @@ export function PandaArt({ img, maxH }) {
 }
 
 // ── LessonScreen ── fondo, safe areas reales, márgenes de 32 px y botón fijo abajo
-export function LessonScreen({ paso, total, onCerrar, boton, children, centrado = false }) {
+// `onAtras`: flecha para regresar (solo el test de la Semilla no.6)
+export function LessonScreen({ paso, total, onCerrar, onAtras, boton, children, centrado = false }) {
   const scrollRef = useRef(null);
   useEffect(() => { scrollRef.current?.scrollTo?.(0, 0); }, [children?.key]);
   return (
@@ -262,6 +286,12 @@ export function LessonScreen({ paso, total, onCerrar, boton, children, centrado 
               ×
             </button>
           ) : <span style={{ width: 44 }} />}
+          {onAtras && (
+            <button type="button" onClick={onAtras} aria-label="Regresar a la pregunta anterior"
+              style={{ width: 44, height: 44, flexShrink: 0, border: "none", background: "transparent", color: T.text2, fontSize: 28, lineHeight: 1, cursor: "pointer" }}>
+              ‹
+            </button>
+          )}
           {paso ? <ProgressBar paso={paso} total={total} /> : <span style={{ flex: 1 }} />}
         </div>
         <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: `20px ${T.side}px 16px`, display: "flex", flexDirection: "column", justifyContent: centrado ? "center" : "flex-start" }}>

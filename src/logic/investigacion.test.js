@@ -2,16 +2,17 @@ import { describe, it, expect } from "vitest";
 import { armarDonacion, puedeDonar, limpiarDemo, CONSENTIMIENTO_VERSION, NO_DECIR, TESTS_INVESTIGACION } from "./investigacion";
 import { MINI_IPIP, ESPERAN_PERMISO } from "../content/tests";
 
-const conTodo = { version: CONSENTIMIENTO_VERSION, tests: { bigfive: true, csi: true }, demo: { edad: "25–29", genero: "Mujer" } };
+// Consentimiento único al instalar (aviso + casilla de investigación)
+const conTodo = { version: CONSENTIMIENTO_VERSION, aviso: true, investigacion: true, demo: { edad: "25–29", genero: "Mujer" } };
 const bigfive = Object.fromEntries(MINI_IPIP.map((_, i) => [i, "3"]));
 
 describe("consentimiento", () => {
   it("sin consentimiento, o de otra versión, no se dona", () => {
-    expect(puedeDonar(null, "bigfive")).toBe(false);
-    expect(puedeDonar({ version: CONSENTIMIENTO_VERSION, tests: {} }, "bigfive")).toBe(false);
-    expect(puedeDonar({ ...conTodo, version: 0 }, "bigfive")).toBe(false);
-    expect(puedeDonar(conTodo, "attachment")).toBe(false);
-    expect(puedeDonar(conTodo, "bigfive")).toBe(true);
+    expect(puedeDonar(null)).toBe(false);
+    expect(puedeDonar({ ...conTodo, investigacion: false })).toBe(false); // aceptó el aviso pero no la investigación
+    expect(puedeDonar({ ...conTodo, aviso: false })).toBe(false);
+    expect(puedeDonar({ ...conTodo, version: 0 })).toBe(false);
+    expect(puedeDonar(conTodo)).toBe(true);
   });
   it("armarDonacion devuelve null sin permiso o con test incompleto", () => {
     expect(armarDonacion({ testId: "attachment", respuestas: {}, consentimiento: conTodo, fecha: "2026-12-03" })).toBeNull();

@@ -10,17 +10,25 @@ import { SEMILLA_TIEMPO } from "./semilla2.config";
 import { SEMILLA_REGALOS } from "./semilla3.config";
 import { SEMILLA_SERVICIO } from "./semilla4.config";
 import { SEMILLA_CONTACTO } from "./semilla5.config";
+import { SEMILLA_COGNITIVA } from "./semillaCognitiva.config";
+import { SEMILLA_DBT } from "./semillaDbt.config";
 
+// Serie "Los 5 Lenguajes del Amor" (en orden)
 export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO, SEMILLA_REGALOS, SEMILLA_SERVICIO, SEMILLA_CONTACTO];
+// Semillas que no son de la serie: cada una ocupa una parada vieja del Camino (`caminoId`)
+export const SEMILLAS_SUELTAS = [SEMILLA_COGNITIVA, SEMILLA_DBT];
+export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
 
 // Cada semilla es su propia parada en el Camino. La no.1 conserva el id viejo
 // ("love_languages") para no perder lo que ya estaba marcado como leído.
-export const leccionCaminoId = s => (s.id === SEMILLAS[0].id ? "love_languages" : `love_languages_${s.id}`);
-export const semillaDeLeccion = lessonId => SEMILLAS.find(s => leccionCaminoId(s) === lessonId) || null;
+export const leccionCaminoId = s => s.caminoId || (s.id === SEMILLAS[0].id ? "love_languages" : `love_languages_${s.id}`);
+export const semillaDeLeccion = lessonId => TODAS_SEMILLAS.find(s => leccionCaminoId(s) === lessonId) || null;
 
-export function PortadaSemilla({ p, onEmpezar, onCerrar }) {
+// `total`: con `p.paso`, la portada muestra la barra de progreso (semilla TCC: 1 de 11)
+export function PortadaSemilla({ p, total, onEmpezar, onCerrar }) {
+  const barra = p.paso && total ? { paso: p.paso, total } : {};
   const encabezado = (
     <>
       <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 28 }}>{p.etiqueta}</div>
@@ -31,7 +39,7 @@ export function PortadaSemilla({ p, onEmpezar, onCerrar }) {
   // Diseño de la Semilla no.2 en adelante: botón debajo del texto y pandas abajo
   if (p.botonArriba) {
     return (
-      <LessonScreen onCerrar={onCerrar}>
+      <LessonScreen onCerrar={onCerrar} {...barra}>
         {encabezado}
         <div style={{ marginTop: 44 }}><PrimaryButton onClick={onEmpezar}>{p.boton}</PrimaryButton></div>
         <div style={{ marginTop: 36 }}><PandaArt img={p.imagen} /></div>
@@ -39,7 +47,7 @@ export function PortadaSemilla({ p, onEmpezar, onCerrar }) {
     );
   }
   return (
-    <LessonScreen onCerrar={onCerrar} boton={<PrimaryButton onClick={onEmpezar}>{p.boton}</PrimaryButton>}>
+    <LessonScreen onCerrar={onCerrar} {...barra} boton={<PrimaryButton onClick={onEmpezar}>{p.boton}</PrimaryButton>}>
       {encabezado}
       <div style={{ marginTop: 40 }}><PandaArt img={p.imagen} /></div>
     </LessonScreen>
@@ -49,7 +57,7 @@ export function PortadaSemilla({ p, onEmpezar, onCerrar }) {
 export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminarLeccion, onCerrar, semillaId, vistaInicial,
   lessonsDone, miRol, rolPareja, nombreYo, nombrePareja }) {
   // Con semillaId se abre esa semilla (desde su parada del Camino); sin él, la primera pendiente
-  const fija = semillaId ? SEMILLAS.find(s => s.id === semillaId) : null;
+  const fija = semillaId ? TODAS_SEMILLAS.find(s => s.id === semillaId) : null;
   const leccion = fija || semillaActual(datos);
   // Semilla con respuestas compartidas ya terminada, abierta desde el Camino → su mochi
   const verMochi = !!(fija && leccion.mochi && datos?.lecciones?.[leccion.id]);
@@ -73,7 +81,7 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   }
 
   if (vista === "portada") {
-    return <PortadaSemilla p={leccion.portada} onEmpezar={() => setVista("flujo")} onCerrar={onCerrar} />;
+    return <PortadaSemilla p={leccion.portada} total={leccion.totalPasos} onEmpezar={() => setVista("flujo")} onCerrar={onCerrar} />;
   }
 
   return (
@@ -91,8 +99,11 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
       onCrearRetoRutina={onCrearRetoRutina}
       onCrearAcuerdo={onCrearAcuerdo}
       // "Terminar" regresa al Camino si la semilla se abrió desde su parada; si no, al inicio de la serie
-      onTerminar={res => { onTerminarLeccion(leccion.id, res); if (fija) onCerrar(); else setVista("serie"); }}
+      // Con { seguir: true } (semilla TCC: "Juntar mochi") la semilla queda terminada pero sigue a su pantalla final
+      onTerminar={(res, opts) => { onTerminarLeccion(leccion.id, res); if (opts?.seguir) return; if (fija) onCerrar(); else setVista("serie"); }}
       onCerrar={onCerrar}
+      // Flecha "atrás" en la primera pantalla (semilla DBT): regresa a la portada
+      onAtrasInicio={() => setVista("portada")}
     />
   );
 }

@@ -36,14 +36,19 @@ import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
 import { LECCION_PALABRAS } from "./lessons/leccion1.config";
 import { SEMILLA_TIEMPO } from "./lessons/semilla2.config";
-import { SEMILLAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
+import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
+import RetoDiarioTCC, { ResumenRetoDiario } from "./lessons/RetoDiarioTCC";
 import Libreta from "./lessons/Libreta";
+import { CajaEmergencia } from "./lessons/PantallasDBT";
+import { SEMILLA_DBT } from "./lessons/semillaDbt.config";
 import CheckinCard from "./lessons/CheckinCard";
 import { PlanCard } from "./lessons/ui";
 import { detallesPlan, estadoPlanTexto } from "./lessons/LessonFlow";
-import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, retosEnRutina, textoReto, respuestasCompartibles } from "./logic/leccionFlow";
+import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, retosEnRutina, textoReto, respuestasCompartibles, crearRetoDiario, registrarDiario } from "./logic/leccionFlow";
 import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, cancelarNotif, escucharPlanes } from "./lessons/notificaciones";
 import { MochiSVG } from "./components/MochiSVG";
+import Acuerdos from "./acuerdos/Acuerdos";
+import { firmar as firmarAcuerdoDoc, aceptar as aceptarAcuerdoDoc, cerrar as cerrarAcuerdoDoc } from "./acuerdos/estado";
 import { SemillaSVG } from "./components/SemillaSVG";
 import { ArtIcon, TIENDA_PANDAS, PandaRopaLayer, ponerPrenda } from "./components/TiendaArt";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
@@ -2900,7 +2905,8 @@ function getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole) {
       mine = !!e[myRole]; partnerDone = !!e[partnerRole]; done = e.status === "approved";
       extra = { halves: [mine, partnerDone] };
       if (mine && partnerDone && !done) {
-        const myTurn = !(e.status === "pending" && e.proposalText) || e.proposalBy !== myRole;
+        const myTurn = e.status === "firmar" ? !e.firmas?.[myRole]
+          : !(e.status === "pending" && e.proposalText) || e.proposalBy !== myRole;
         return { ...n, ...extra, status: "negotiate", tappable: true, bounce: myTurn, bubble: myTurn ? "¡A negociar!" : null };
       }
     } else {
@@ -3010,29 +3016,15 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
   );
 }
 
-// BURBUJA — INBOX DE NEGOCIACIÓN
-// Hilo tipo chat por pregunta: propuesta → contraoferta → ... → acuerdo.
-// Ambos teléfonos ven el mismo hilo en vivo vía fbListenBurbuja.
+// BURBUJA — ACUERDOS Y NEGOCIACIÓN
+// Las pantallas viven en src/acuerdos/Acuerdos.jsx; el estado de cada acuerdo en src/acuerdos/estado.js.
+// Ambos teléfonos ven lo mismo en vivo vía fbListenBurbuja. Firman los dos.
 const BURBUJA_EVENT_META = {
   proposal:    { label: "envió una propuesta ✉️",     dot: C.sky,   toast: "Propuesta enviada ✉️",     notif: me => `${me} te envió una propuesta de acuerdo ✉️` },
   counter:     { label: "propuso un ajuste 🌿",       dot: C.gold,  toast: "Ajuste propuesto 🌿",       notif: me => `${me} propuso un ajuste para un acuerdo 🌿` },
   renegotiate: { label: "abrió una re-negociación ↺", dot: C.rose,  toast: "Re-negociación enviada ↺", notif: me => `${me} quiere re-negociar un acuerdo ↺` },
   approved:    { label: "aprobó el acuerdo ✅",       dot: C.olive, toast: "Acuerdo aprobado ✓",       notif: me => `${me} aprobó su acuerdo ✅` },
   pause:       { label: "pidió una pausa 🕊️",         dot: C.inkL,  toast: "Pausa de 24h activada 🕊️",  notif: me => `${me} pidió pausar la negociación 24h 🕊️` },
-};
-
-const fmtBurbujaTs = (at) => {
-  const d = toJsDate(at);
-  if (!d) return "";
-  return d.toLocaleDateString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-};
-
-const MS_24H = 24 * 60 * 60 * 1000;
-const fmtTimeLeft = (ms) => {
-  if (ms <= 0) return "0s";
-  const h = Math.floor(ms / 3600000);
-  const m = Math.floor((ms % 3600000) / 60000);
-  return `${h}h ${m}m`;
 };
 
 // Preguntas de acuerdo creadas desde una semilla (doc de Burbuja con custom: true).
@@ -3045,266 +3037,6 @@ const seccionSemillas = (burbuja) => {
 };
 const seccionesBurbuja = (burbuja) => [...BURBUJA_SECTIONS, ...seccionSemillas(burbuja)];
 
-// Construye los hilos de Negociación: cada item con actividad (respuestas, propuesta, contraoferta o acuerdo),
-// ordenados por prioridad: tu turno → listos para proponer → esperando → sin propuesta → acordados.
-function buildBurbujaThreads(burbuja, myRole) {
-  const threads = seccionesBurbuja(burbuja).flatMap(sec =>
-    sec.items
-      .filter(item => {
-        const e = burbuja[item.id] || {};
-        const bothAnswered = !!e.owner && !!e.partner;
-        return !!(e.history?.length || e.proposalText || e.status === "approved" || bothAnswered);
-      })
-      .map(item => {
-        const entry = burbuja[item.id] || {};
-        const history = (entry.history || []).slice().sort((a, b) => new Date(a.at || 0) - new Date(b.at || 0));
-        const last = history[history.length - 1];
-        const isPending = entry.status === "pending" && !!entry.proposalText;
-        const bothAnswered = !!entry.owner && !!entry.partner;
-        const readyToPropose = bothAnswered && !isPending && entry.status !== "approved" && history.length === 0;
-        const pausedUntil = entry.pausedUntil ? new Date(entry.pausedUntil).getTime() : 0;
-        const isPaused = pausedUntil > Date.now();
-        return {
-          item,
-          section: sec,
-          entry,
-          history,
-          lastTs: last?.at || entry.approvedAt || null,
-          isApproved: entry.status === "approved",
-          myTurn: isPending && entry.proposalBy !== myRole && !isPaused,
-          waiting: isPending && entry.proposalBy === myRole && !isPaused,
-          readyToPropose: readyToPropose && !isPaused,
-          isPaused,
-          pausedUntil,
-        };
-      })
-  );
-  const rank = t => (t.myTurn ? 0 : t.readyToPropose ? 1 : t.waiting ? 2 : t.isPaused ? 3 : t.isApproved ? 5 : 4);
-  return threads.sort((a, b) => rank(a) - rank(b) || new Date(b.lastTs || 0) - new Date(a.lastTs || 0));
-}
-
-function BurbujaThread({ thread, myRole, myName, partnerName, isOpen, onToggle, onPropose, onApprove }) {
-  const { item, section, entry, history, isApproved, myTurn, waiting, readyToPropose } = thread;
-  const [draft, setDraft] = useState("");
-  const [renegOpen, setRenegOpen] = useState(false);
-  const agreementText = entry.approvedText || "";
-  const previous = entry.previousAgreement || "";
-
-  const status = isApproved
-    ? { text: "Acordado ✅", color: C.olive, bg: `${C.olive}1a` }
-    : myTurn
-      ? { text: "Te propusieron algo ↔", color: C.rose, bg: `${C.rose}1a` }
-      : waiting
-        ? { text: `Esperando a ${partnerName}`, color: C.gold, bg: `${C.gold}1a` }
-        : readyToPropose
-          ? { text: "Listos para proponer ✍️", color: C.sky, bg: `${C.sky}1a` }
-          : { text: "Sin propuesta", color: C.inkL, bg: C.sandL };
-
-  const send = (mode) => {
-    const clean = draft.trim();
-    if (!clean) return;
-    onPropose(item.id, clean, mode);
-    setDraft("");
-    setRenegOpen(false);
-  };
-
-  return (
-    <div style={{ background: C.white, borderRadius: 16, padding: 14, marginBottom: 10, border: `1.5px solid ${myTurn ? C.rose : C.border}`, boxShadow: `0 2px 0 ${C.border}` }}>
-      <div onClick={onToggle} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
-        <div style={{ width: 36, height: 36, borderRadius: 10, background: section?.itemBg || status.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.05rem", flexShrink: 0 }}>{section?.icon || "🫧"}</div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {section?.title && <div style={{ fontSize: "0.62rem", fontWeight: 800, color: C.inkL, letterSpacing: "0.3px", marginBottom: 1 }}>{section.title.toUpperCase()}</div>}
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "0.9rem", color: C.dark, lineHeight: 1.35 }}>{item.q}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
-            <span style={{ fontSize: "0.68rem", fontWeight: 800, color: status.color }}>{status.text}</span>
-            <span style={{ fontSize: "0.62rem", color: C.inkL, fontWeight: 700 }}>· {history.length} {history.length === 1 ? "mensaje" : "mensajes"}</span>
-          </div>
-        </div>
-        <div style={{ color: C.inkL, fontSize: "0.8rem", flexShrink: 0, transition: "transform 0.25s", transform: isOpen ? "rotate(180deg)" : "none" }}>▼</div>
-      </div>
-
-      {isApproved && agreementText && (
-        <div style={{ background: `${C.mint}66`, borderRadius: 10, padding: "10px 12px", marginTop: 10, border: `1px solid ${C.olive}40` }}>
-          <div style={{ fontSize: "0.64rem", fontWeight: 800, color: C.teal, marginBottom: 3, letterSpacing: "0.4px" }}>ACUERDO FINAL</div>
-          <div style={{ fontSize: "0.85rem", color: C.ink, fontWeight: 700, lineHeight: 1.55 }}>{agreementText}</div>
-          {entry.approvedAt && <div style={{ fontSize: "0.62rem", color: C.inkL, marginTop: 4, fontWeight: 700 }}>{fmtBurbujaTs(entry.approvedAt)}</div>}
-        </div>
-      )}
-
-      {isApproved && (
-        <div style={{ marginTop: 10 }}>
-          {!renegOpen ? (
-            <Btn onClick={() => { setRenegOpen(true); setDraft(agreementText); }} variant="sand" style={{ width: "100%", fontSize: "0.84rem", padding: "10px 14px" }}>Re-negociar este acuerdo ↺</Btn>
-          ) : (
-            <>
-              <div style={{ fontSize: "0.72rem", color: C.inkM, fontWeight: 700, marginBottom: 6 }}>
-                Al enviar, el acuerdo vuelve a negociación y {partnerName} deberá aprobar la nueva versión.
-              </div>
-              <TA value={draft} onChange={setDraft} placeholder="Escribe la nueva versión del acuerdo..." rows={3} />
-              <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 6 }}>
-                <Btn onClick={() => { setRenegOpen(false); setDraft(""); }} variant="ghost" style={{ padding: "9px 12px", fontSize: "0.82rem" }}>Cancelar</Btn>
-                <Btn onClick={() => send("renegotiate")} variant="olive" style={{ padding: "9px 12px", fontSize: "0.82rem" }}>Enviar re-negociación ↺</Btn>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {isOpen && (
-        <div style={{ marginTop: 12 }}>
-          {!isApproved && previous && (
-            <div style={{ background: C.sandL, borderRadius: 10, padding: "9px 11px", marginBottom: 10, border: `1px dashed ${C.border}` }}>
-              <div style={{ fontSize: "0.62rem", fontWeight: 800, color: C.inkL, letterSpacing: "0.4px", marginBottom: 3 }}>ACUERDO ANTERIOR (EN RE-NEGOCIACIÓN)</div>
-              <div style={{ fontSize: "0.8rem", color: C.inkM, lineHeight: 1.5 }}>{previous}</div>
-            </div>
-          )}
-
-          {history.length === 0 ? (
-            <div style={{ fontSize: "0.78rem", color: C.inkL, fontWeight: 700, marginBottom: 10 }}>
-              Todavía no hay propuestas en este tema. Envía la primera abajo.
-            </div>
-          ) : history.map((h, i) => {
-            const meta = BURBUJA_EVENT_META[h.type] || BURBUJA_EVENT_META.proposal;
-            const mine = h.by === myRole;
-            const who = mine ? myName : partnerName;
-            return (
-              <div key={h.id || i} style={{ display: "flex", justifyContent: mine ? "flex-end" : "flex-start", marginBottom: 9 }}>
-                <div style={{ maxWidth: "88%" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 3, justifyContent: mine ? "flex-end" : "flex-start" }}>
-                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: meta.dot, display: "inline-block" }} />
-                    <span style={{ fontSize: "0.66rem", fontWeight: 800, color: C.inkL }}>{who} {meta.label}</span>
-                  </div>
-                  <div style={{ background: mine ? C.cream : C.sandL, borderRadius: 12, padding: "9px 11px", border: `1px solid ${C.border}`, borderBottomRightRadius: mine ? 4 : 12, borderBottomLeftRadius: mine ? 12 : 4 }}>
-                    <div style={{ fontSize: "0.84rem", color: C.ink, fontWeight: 700, lineHeight: 1.55 }}>{h.text}</div>
-                    <div style={{ fontSize: "0.6rem", color: C.inkL, marginTop: 4, fontWeight: 700, textAlign: mine ? "right" : "left" }}>{fmtBurbujaTs(h.at)}</div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-
-          {myTurn && (
-            <div style={{ marginTop: 12 }}>
-              <Btn onClick={() => onApprove(item.id)} variant="olive" style={{ width: "100%", fontSize: "0.86rem", padding: "11px 14px" }}>Aceptar acuerdo ✅</Btn>
-              <div style={{ marginTop: 9 }}>
-                <TA value={draft} onChange={setDraft} placeholder={`O responde a ${partnerName} con tu contraoferta...`} rows={2} />
-                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 6 }}>
-                  <Btn onClick={() => send("counter")} variant="sand" style={{ padding: "9px 12px", fontSize: "0.82rem" }}>Negociar de nuevo ↺</Btn>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {waiting && (
-            <div style={{ marginTop: 12 }}>
-              <div style={{ background: C.sandL, borderRadius: 10, padding: "9px 11px", fontSize: "0.76rem", color: C.inkM, fontWeight: 700, border: `1px solid ${C.border}` }}>
-                Ya enviaste tu propuesta. Esperando que {partnerName} la acepte o te responda ↔
-              </div>
-              <div style={{ marginTop: 9 }}>
-                <TA value={draft} onChange={setDraft} placeholder="¿Quieres ajustar tu propuesta antes de que responda?" rows={2} />
-                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 6 }}>
-                  <Btn onClick={() => send("proposal")} variant="ghost" style={{ padding: "9px 12px", fontSize: "0.82rem" }}>Reemplazar propuesta</Btn>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {!isApproved && !myTurn && !waiting && (
-            <div style={{ marginTop: 12 }}>
-              <TA value={draft} onChange={setDraft} placeholder="Propón el acuerdo final para enviarlo a tu pareja..." rows={2} />
-              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 6 }}>
-                <Btn onClick={() => send("proposal")} variant="olive" style={{ padding: "9px 12px", fontSize: "0.82rem" }}>Enviar propuesta ✉️</Btn>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function BurbujaInbox({ threads, myRole, myName, partnerName, onPropose, onApprove }) {
-  const [openMap, setOpenMap] = useState({});
-  const [filter, setFilter] = useState("todos");
-
-  const counts = {
-    todos: threads.length,
-    turno: threads.filter(t => t.myTurn).length,
-    listos: threads.filter(t => t.readyToPropose).length,
-    esperando: threads.filter(t => t.waiting).length,
-    acordados: threads.filter(t => t.isApproved).length,
-  };
-
-  const visible = threads.filter(t => {
-    if (filter === "turno") return t.myTurn;
-    if (filter === "listos") return t.readyToPropose;
-    if (filter === "esperando") return t.waiting;
-    if (filter === "acordados") return t.isApproved;
-    return true;
-  });
-
-  return (
-    <div style={{ margin: "0 14px 10px" }}>
-      <div style={{ background: C.cream, borderRadius: 14, padding: "11px 13px", marginBottom: 10, border: `1.5px solid ${C.border}` }}>
-        <div style={{ fontSize: "0.78rem", color: C.inkM, fontWeight: 700, lineHeight: 1.6 }}>
-          Acá negocian hasta llegar a un acuerdo. Cada propuesta puede recibir una contraoferta. Cuando uno acepta, el acuerdo queda guardado.
-        </div>
-      </div>
-
-      <div style={{ display: "flex", gap: 6, marginBottom: 10, overflowX: "auto", paddingBottom: 2 }}>
-        {[["todos", "Todos"], ["turno", "Te propusieron"], ["listos", "Listos"], ["esperando", "Esperando"], ["acordados", "Acordados"]].map(([id, label]) => (
-          <button
-            key={id}
-            onClick={() => setFilter(id)}
-            style={{
-              borderRadius: 999,
-              padding: "7px 12px",
-              whiteSpace: "nowrap",
-              border: `1.5px solid ${filter === id ? C.dark : C.border}`,
-              background: filter === id ? C.dark : C.white,
-              color: filter === id ? C.cream2 : C.inkM,
-              fontFamily: "'Nunito',sans-serif",
-              fontWeight: 800,
-              fontSize: "0.74rem",
-              cursor: "pointer",
-            }}
-          >
-            {label} {counts[id]}
-          </button>
-        ))}
-      </div>
-
-      {visible.length === 0 ? (
-        <div style={{ background: C.white, borderRadius: 16, padding: 18, border: `1.5px solid ${C.border}`, textAlign: "center" }}>
-          <div style={{ fontSize: "1.8rem", marginBottom: 8 }}>🫧</div>
-          <div style={{ fontWeight: 800, color: C.ink, fontSize: "0.88rem", marginBottom: 4 }}>
-            {threads.length === 0 ? "Aún no hay negociaciones" : "Nada en este filtro"}
-          </div>
-          <div style={{ fontSize: "0.8rem", color: C.inkM, lineHeight: 1.6 }}>
-            {threads.length === 0
-              ? "Ve a Preguntas, responde un acuerdo y envía la propuesta. El ida y vuelta aparecerá acá."
-              : "Cambia de filtro para ver los otros hilos."}
-          </div>
-        </div>
-      ) : visible.map(thread => (
-        <BurbujaThread
-          key={thread.item.id}
-          thread={thread}
-          myRole={myRole}
-          myName={myName}
-          partnerName={partnerName}
-          isOpen={openMap[thread.item.id] ?? thread.myTurn}
-          onToggle={() => setOpenMap(p => ({ ...p, [thread.item.id]: !(p[thread.item.id] ?? thread.myTurn) }))}
-          onPropose={onPropose}
-          onApprove={onApprove}
-        />
-      ))}
-    </div>
-  );
-}
-
-// BURBUJA
-// Sin step: biblioteca de acuerdos y negociación. Con step: una pregunta abierta desde el Camino
 // Planes de las semillas (p. ej. Tiempo de Calidad) en la Burbuja. Si toca responder, se puede abrir.
 function BurbujaPlanes({ planes, myRole, onAbrir }) {
   const activos = planes.filter(p => p.estado !== "hecho");
@@ -3328,268 +3060,16 @@ function BurbujaPlanes({ planes, myRole, onAbrir }) {
   );
 }
 
-function Burbuja({ step, onStepClose, onBack, burbuja, onSaveMine, onPropose, onApprove, user, planes = [], onAbrirPlan }) {
+function Burbuja({ step, onStepClose, onBack, burbuja, user, planes = [], onAbrirPlan, acciones }) {
   const { nameA, nameB } = getCoupleNames(user);
   const myRole = user?.isOwner !== false ? "owner" : "partner";
-  const partnerRole = myRole === "owner" ? "partner" : "owner";
-  const myName = myRole === "owner" ? nameA : nameB;
-  const partnerName = myRole === "owner" ? nameB : nameA;
-  const [tmp, setTmp] = useState({});
-  const [editingApproved, setEditingApproved] = useState({});
-  const [burbujaTab, setBurbujaTab] = useState("acuerdos");
-
-  const get = (id, f) => tmp[id]?.[f] ?? burbuja[id]?.[f] ?? "";
-  const set_ = (id, f, v) => setTmp(p => ({ ...p, [id]: { ...p[id], [f]: v } }));
-  const approvedCount = Object.values(burbuja).filter(v => v?.status === "approved").length;
-
   const total = CAMINO_STEPS.filter(st => st.kind === "acuerdo").length;
-
-  const approvedItems = seccionesBurbuja(burbuja).flatMap(sec =>
-    sec.items
-      .filter(item => burbuja[item.id]?.status === "approved")
-      .map(item => ({ item, entry: burbuja[item.id] || {} }))
-  );
-
-  const threads = buildBurbujaThreads(burbuja, myRole);
-  const myTurnCount = threads.filter(t => t.myTurn || t.readyToPropose).length;
-
-  const renderItem = (item) => {
-    const entry = burbuja[item.id] || {};
-    const myText = get(item.id, myRole);
-    const partnerText = entry[partnerRole] || "";
-    const proposalText = get(item.id, "proposalText");
-    const bothDone = !!entry.owner && !!entry.partner;
-    const isApproved = entry.status === "approved";
-    const hasPending = entry.status === "pending" && !!entry.proposalText;
-    const pendingByMe = hasPending && entry.proposalBy === myRole;
-
-    return <div key={item.id} style={{ background: isApproved ? C.cream : C.sandL, borderRadius: 13, padding: 13, marginBottom: 9, borderLeft: `3px solid ${isApproved ? C.olive : C.border}` }}>
-      <div style={{ fontSize: "0.88rem", fontWeight: 700, color: C.ink, marginBottom: 10 }}>{item.q}</div>
-      {item.note && <div style={{ background: C.white, borderRadius: 9, padding: "9px 11px", marginBottom: 10, fontSize: "0.78rem", color: C.inkM, lineHeight: 1.6, border: `1px solid ${C.border}` }}>{item.note}</div>}
-
-      <div style={{ marginBottom: 8 }}>
-        <PBadge who={myRole === "owner" ? "A" : "B"} name={myName} />
-        <TA value={myText} onChange={v => set_(item.id, myRole, v)} placeholder={myRole === "owner" ? item.phA : item.phB} rows={2} />
-        <div style={{ display:"flex", justifyContent:"flex-end", marginTop:6 }}>
-          <Btn onClick={() => onSaveMine(item.id, myText)} variant="sand" style={{ padding:"8px 12px", fontSize:"0.8rem" }}>Guardar mi parte</Btn>
-        </div>
-      </div>
-
-      {partnerText && (
-        <div style={{ marginBottom: 8, background:C.white, borderRadius:10, padding:10, border:`1px solid ${C.border}` }}>
-          <PBadge who={myRole === "owner" ? "B" : "A"} name={partnerName} />
-          <div style={{ fontSize:"0.84rem", color:C.inkM, marginTop:6, lineHeight:1.6 }}>{partnerText}</div>
-        </div>
-      )}
-
-      {!bothDone && (
-        <div style={{ fontSize:"0.74rem", fontWeight:700, color:C.inkL }}>Esperando que ambos escriban su parte para abrir negociación del acuerdo final.</div>
-      )}
-
-      {bothDone && !isApproved && !hasPending && (
-        <div style={{ marginTop: 8 }}>
-          <TA value={proposalText} onChange={v => set_(item.id, "proposalText", v)} placeholder="Propón el acuerdo final para enviarlo a tu pareja..." rows={2} />
-          <div style={{ display:"flex", justifyContent:"flex-end", marginTop:6 }}>
-            <Btn onClick={() => onPropose(item.id, proposalText, "proposal")} variant="olive" style={{ padding:"9px 12px", fontSize:"0.82rem" }}>Enviar propuesta</Btn>
-          </div>
-        </div>
-      )}
-
-      {bothDone && hasPending && (
-        <div style={{ marginTop: 8, background:C.white, borderRadius:10, padding:10, border:`1.5px solid ${C.border}` }}>
-          <div style={{ fontSize:"0.68rem", fontWeight:800, color:C.inkL, marginBottom:4, letterSpacing:"0.4px" }}>
-            {pendingByMe ? "PROPUESTA ENVIADA" : "PROPUESTA RECIBIDA"}
-          </div>
-          <div style={{ fontSize:"0.88rem", color:C.ink, fontWeight:700, lineHeight:1.6 }}>{entry.proposalText}</div>
-
-          {pendingByMe ? (
-            <div style={{ marginTop:8, fontSize:"0.74rem", color:C.inkL, fontWeight:700 }}>Esperando respuesta de {partnerName}...</div>
-          ) : (
-            <>
-              <div style={{ display:"flex", gap:8, marginTop:10 }}>
-                <Btn onClick={() => onApprove(item.id)} variant="olive" style={{ flex:1, fontSize:"0.82rem", padding:"10px 12px" }}>Aceptar acuerdo ✅</Btn>
-              </div>
-              <div style={{ marginTop:8 }}>
-                <TA value={proposalText} onChange={v => set_(item.id, "proposalText", v)} placeholder="Si no te convence, propone ajuste para negociar..." rows={2} />
-                <div style={{ display:"flex", justifyContent:"flex-end", marginTop:6 }}>
-                  <Btn onClick={() => onPropose(item.id, proposalText, "counter")} variant="sand" style={{ padding:"9px 12px", fontSize:"0.82rem" }}>Negociar de nuevo ↺</Btn>
-                </div>
-              </div>
-              <div style={{ marginTop:8, fontSize:"0.72rem", color:C.inkL, fontWeight:700 }}>El ida y vuelta completo queda en Negociación.</div>
-            </>
-          )}
-        </div>
-      )}
-
-    </div>;
-  };
-
-  if (step) {
-    const { item, sec } = step;
-    const lv = BURBUJA_LEVELS[sec.level];
-    const entry = burbuja[item.id] || {};
-    return (
-      <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90, paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}>
-        <div style={{ display: "flex", margin: "0 14px 6px" }}>
-          <Btn onClick={onStepClose} variant="ghost" style={{ padding: "8px 12px", fontSize: "0.8rem" }}>← Volver al camino</Btn>
-        </div>
-        <div style={{ background: C.white, borderRadius: 18, margin: "0 14px 10px", padding: 16, border: `1.5px solid ${C.border}`, boxShadow: `0 3px 0 ${C.border}` }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-            <div style={{ width: 44, height: 44, background: PATH_TYPES.acuerdo.light, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <ConoceIcon name={PATH_TYPES.acuerdo.icon} size={24} color={PATH_TYPES.acuerdo.color} stroke={2.1} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.dark }}>{sec.title}</div>
-              <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 700 }}>Acuerdo · {sec.sub}</div>
-            </div>
-            <span style={{ fontSize: "0.65rem", fontWeight: 800, color: C.inkM, background: lv.color, borderRadius: 8, padding: "3px 9px", whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 4 }}>
-              <ConoceIcon name={CONOCE_LEVEL_ICON[sec.level]} size={12} color={lv.ring} stroke={2.4} /> {lv.label}
-            </span>
-          </div>
-          {entry.status === "approved" ? (
-            <div style={{ background: C.cream, borderRadius: 13, padding: 13, borderLeft: `3px solid ${C.olive}` }}>
-              <div style={{ fontSize: "0.88rem", fontWeight: 700, color: C.ink, marginBottom: 8 }}>{item.q}</div>
-              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: C.olive, marginBottom: 3, letterSpacing: "0.3px" }}>ACUERDO</div>
-              <div style={{ fontSize: "0.85rem", fontWeight: 700, color: C.ink, lineHeight: 1.6 }}>{entry.approvedText || entry.proposalText}</div>
-              <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 700, marginTop: 8 }}>Para re-negociarlo, búsquenlo en Nosotros → Acuerdos.</div>
-            </div>
-          ) : renderItem(item)}
-        </div>
-      </div>
-    );
-  }
-
+  const secciones = useMemo(() => seccionesBurbuja(burbuja), [burbuja]);
+  const hayPlanes = !step && planes.some(p => p.estado !== "hecho");
   return (
-    <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ background: C.olive, padding: "48px 20px 24px", textAlign: "center", position: "relative" }}>
-        {onBack && <button onClick={onBack} style={{ position: "absolute", left: 14, top: 14, background: "none", border: "none", color: C.cream2, fontSize: "0.9rem", fontWeight: 800, cursor: "pointer" }}>← Nosotros</button>}
-        <h1 style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.9rem", color: C.cream2, margin: 0 }}>Acuerdos 🫧</h1>
-        <p style={{ color: `${C.cream}88`, fontSize: "0.86rem", fontWeight: 600, margin: "4px 0 0" }}>Sus reglas, acuerdos y mundo compartido · +10 bambú c/u</p>
-      </div>
-      <div style={{ background: C.cream, borderRadius: 18, margin: "14px 14px 8px", padding: 16, border: `1.5px solid ${C.border}`, boxShadow: `0 3px 0 ${C.border}` }}>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.dark, marginBottom: 5 }}>🫧 ¿Qué es la Burbuja?</div>
-        <div style={{ fontSize: "0.85rem", color: C.inkM, lineHeight: 1.7 }}>
-          Las preguntas de acuerdos aparecen en su <strong>Camino</strong>, de lo más ligero a lo más serio. Aquí queda todo lo que firmaron.
-          En <strong>Acuerdos</strong>: lo acordado, con opción de <strong>re-negociar</strong> cuando quieran.
-          En <strong>Negociación</strong>: el ida y vuelta de propuestas hasta que uno acepte.
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
-          <ProgBar value={approvedCount} max={total} color={C.olive} height={7} style={{ flex: 1 }} />
-          <div style={{ fontSize: "0.76rem", fontWeight: 800, color: C.olive, whiteSpace: "nowrap" }}>{approvedCount} / {total}</div>
-        </div>
-      </div>
-      <BurbujaPlanes planes={planes} myRole={myRole} onAbrir={onAbrirPlan} />
-      {/* Preguntas de semillas que aún falta que ambos respondan */}
-      {seccionSemillas(burbuja).flatMap(sec => sec.items).filter(it => !(burbuja[it.id]?.owner && burbuja[it.id]?.partner)).map(it => (
-        <div key={it.id} style={{ margin: "0 14px 4px" }}>{renderItem(it)}</div>
-      ))}
-      <div style={{ display: "flex", gap: 6, margin: "0 14px 10px" }}>
-        {[ ["acuerdos", "Acuerdos"], ["inbox", "Negociación"] ].map(([id, label]) => (
-          <button
-            key={id}
-            onClick={() => setBurbujaTab(id)}
-            style={{
-              flex: 1,
-              position: "relative",
-              borderRadius: 12,
-              padding: "10px 8px",
-              border: `1.5px solid ${burbujaTab === id ? C.dark : C.border}`,
-              background: burbujaTab === id ? C.dark : C.white,
-              color: burbujaTab === id ? C.cream2 : C.ink,
-              fontFamily: "'Baloo 2',sans-serif",
-              fontSize: "0.78rem",
-              cursor: "pointer",
-              boxShadow: burbujaTab === id ? "0 2px 0 rgba(0,0,0,0.18)" : `0 2px 0 ${C.border}`,
-            }}
-          >
-            {label}
-            {id === "inbox" && myTurnCount > 0 && (
-              <span style={{ position: "absolute", top: -5, right: -4, background: "#c05068", color: C.white, borderRadius: 8, minWidth: 17, height: 17, padding: "0 4px", fontSize: "0.62rem", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>{myTurnCount}</span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {burbujaTab === "inbox" && (
-        <BurbujaInbox
-          threads={threads}
-          myRole={myRole}
-          myName={myName}
-          partnerName={partnerName}
-          onPropose={onPropose}
-          onApprove={onApprove}
-        />
-      )}
-
-      {burbujaTab === "acuerdos" && (
-        <div style={{ margin: "0 14px 10px" }}>
-          {!approvedItems.length ? (
-            <div style={{ background: C.white, borderRadius: 16, padding: 14, border: `1.5px solid ${C.border}` }}>
-              <div style={{ fontSize: "0.82rem", color: C.inkM, fontWeight: 700, lineHeight: 1.6 }}>
-                Aún no tienen acuerdos aprobados. Cuando aprueben uno en el Camino, aparecerá aquí.
-              </div>
-            </div>
-          ) : approvedItems.map(({ item, entry }) => {
-            const proposalText = get(item.id, "proposalText");
-            const approvedText = entry.approvedText || entry.proposalText || "";
-            return (
-              <div key={item.id} style={{ background: C.white, borderRadius: 13, padding: 13, marginBottom: 9, borderLeft: `3px solid ${C.olive}`, border: `1.5px solid ${C.border}` }}>
-                <div style={{ fontSize: "0.72rem", fontWeight: 800, color: C.inkL, marginBottom: 5, letterSpacing: "0.3px" }}>PROMPT</div>
-                <div style={{ fontSize: "0.82rem", fontWeight: 800, color: C.rose, marginBottom: 7 }}>{item.q}</div>
-                <div style={{ fontSize: "0.72rem", fontWeight: 800, color: C.olive, marginBottom: 3, letterSpacing: "0.3px" }}>ACUERDO</div>
-                <div style={{ fontSize: "0.85rem", fontWeight: 700, color: C.ink, lineHeight: 1.6 }}>
-                  {approvedText}
-                </div>
-
-                {!editingApproved[item.id] ? (
-                  <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
-                    <Btn
-                      onClick={() => {
-                        set_(item.id, "proposalText", approvedText);
-                        setEditingApproved(p => ({ ...p, [item.id]: true }));
-                      }}
-                      variant="sand"
-                      style={{ padding: "8px 12px", fontSize: "0.8rem" }}
-                    >
-                      Re-negociar ↺
-                    </Btn>
-                  </div>
-                ) : (
-                  <div style={{ marginTop: 8 }}>
-                    <div style={{ fontSize: "0.72rem", color: C.inkM, fontWeight: 700, marginBottom: 6 }}>
-                      El acuerdo vuelve a negociación y {partnerName} deberá aprobar la nueva versión.
-                    </div>
-                    <TA value={proposalText} onChange={v => set_(item.id, "proposalText", v)} placeholder="Escribe la nueva versión del acuerdo..." rows={2} />
-                    <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 6 }}>
-                      <Btn
-                        onClick={() => {
-                          setEditingApproved(p => ({ ...p, [item.id]: false }));
-                          set_(item.id, "proposalText", approvedText);
-                        }}
-                        variant="ghost"
-                        style={{ padding: "8px 12px", fontSize: "0.8rem" }}
-                      >
-                        Cancelar
-                      </Btn>
-                      <Btn
-                        onClick={() => {
-                          onPropose(item.id, proposalText, "renegotiate");
-                          setEditingApproved(p => ({ ...p, [item.id]: false }));
-                        }}
-                        variant="olive"
-                        style={{ padding: "8px 12px", fontSize: "0.8rem" }}
-                      >
-                        Enviar re-negociación ↺
-                      </Btn>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+    <Acuerdos burbuja={burbuja} rol={myRole} nombres={{ owner: nameA, partner: nameB }} secciones={secciones} total={total}
+      Icono={ConoceIcon} step={step} onStepClose={onStepClose} onBack={onBack} acciones={acciones}
+      extraArriba={hayPlanes ? <div style={{ marginTop: 18 }}><BurbujaPlanes planes={planes} myRole={myRole} onAbrir={onAbrirPlan} /></div> : null} />
   );
 }
 
@@ -4956,7 +4436,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
       {/* ── LIBRETAS DE LAS SEMILLAS (privadas) ── */}
       {libretas.map(l => (
         <div key={l.id} onClick={() => setLibretaView(l.id)} role="button" aria-label={l.label} style={{ margin:"0 14px 12px", background:C.white, borderRadius:16, padding:"14px 16px", border:`1.5px solid ${C.border}`, boxShadow:`0 2px 0 ${C.border}`, display:"flex", alignItems:"center", gap:12, cursor:"pointer", minHeight:44 }}>
-          <div style={{ width:40, height:40, borderRadius:12, background:"#fde6ee", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"1.3rem" }}>📓</div>
+          <div style={{ width:40, height:40, borderRadius:12, background:"#fde6ee", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"1.3rem" }}>{l.icono || "📓"}</div>
           <div style={{ flex:1 }}>
             <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", color:C.dark }}>{l.label}</div>
             <div style={{ fontSize:"0.76rem", color:C.inkL, fontWeight:700 }}>🔒 Esto solo lo verás tú</div>
@@ -5286,8 +4766,13 @@ const CAMINO_STEPS = [1, 2, 3].flatMap(stage => {
   const rounds = lessons.length;
   const [Q, A, T] = [questions, agreements, CONOCE_LEVEL_QUIZZES[stage]].map(l => spreadRounds(l, rounds));
   const pregunta = q => ({ kind: "conoce", key: `q-${q.cat}-${q.idx}`, q });
+  // Una lección vieja que ya tiene su semilla (p. ej. Reestructuración Cognitiva) abre la semilla
+  const conSemilla = lesson => {
+    const sem = SEMILLAS_SUELTAS.find(x => x.caminoId === lesson.id);
+    return sem ? { ...lesson, title: sem.portada.titulo, semillaId: sem.id } : lesson;
+  };
   const pasosLeccion = lesson => lesson.id !== "love_languages"
-    ? [{ kind: "leccion", key: `l-${lesson.id}`, lesson, caption: lesson.title }]
+    ? [{ kind: "leccion", key: `l-${lesson.id}`, lesson: conSemilla(lesson), caption: lesson.title }]
     : SEMILLAS_CAMINO.flatMap((sem, i) => [
         { kind: "leccion", key: `l-${sem.id}`, lesson: sem, caption: sem.title },
         ...(i < SEMILLAS_CAMINO.length - 1
@@ -7196,6 +6681,7 @@ export default function App() {
   // Tests "Solo para ti" (autocompasión + check-in mensual CSI-4). Privado (progress/{uid}).
   const [testsPrivados, setTestsPrivados] = useState(TESTS_PRIVADOS_VACIO);
   const [checkinRetoId, setCheckinRetoId] = useState(null);
+  const [retoDiarioId, setRetoDiarioId] = useState(null); // reto diario de una semilla abierto desde la rutina
   const [planAbiertoId, setPlanAbiertoId] = useState(null);   // invitación / propuesta de plan abierta
   const [checkinPlanId, setCheckinPlanId] = useState(null);
   const [streakInteractions, setStreakInteractions] = useState([]);
@@ -8040,10 +7526,15 @@ export default function App() {
   const terminarLeccionLenguajes = (id, resultado) => {
     actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: resultado }, progreso: { ...l.progreso, [id]: null } }));
     // Cada semilla marca su propia parada del Camino (completeLesson no hace nada si ya estaba marcada)
-    const sem = SEMILLAS.find(s => s.id === id);
+    const sem = TODAS_SEMILLAS.find(s => s.id === id);
     if (!sem) return;
     const lessonId = leccionCaminoId(sem);
-    completeLesson(lessonId);
+    completeLesson(lessonId, sem.bambu);
+    // Reto diario (semilla TCC): va a la rutina personal; no se duplica si ya hay uno en curso
+    if (sem.reto?.diario) {
+      actualizarLenguajes(l => (l.retosRutina || []).some(r => r.tipo === sem.reto.tipo && r.estado === "pendiente") ? l
+        : { ...l, retosRutina: [...(l.retosRutina || []), crearRetoDiario({ tipo: sem.reto.tipo, texto: sem.reto.texto, dias: sem.reto.dias })] });
+    }
     // Mitad del mochi: solo los campos de `compartir` (lo privado, como comoSeSiente, no sale de aquí).
     // Va después de completeLesson para no pisar su actualización local (modo invitado).
     if (sem.compartir) {
@@ -8259,12 +7750,13 @@ export default function App() {
     [nombre]: frases.map(f => ({ id: f.id, texto: f.texto.trim(), creadoEn: f.creadoEn || new Date().toISOString() })) }));
 
   // El reto va a los datos privados (lenguajes.retosRutina); se ve en "Nuestra rutina de hoy" solo en este teléfono
-  const crearRetoRutinaSemilla = (config, { texto, cuando, presupuesto }) => {
-    const reto = crearRetoRutina({ tipo: config.reto.tipo, campoTexto: config.reto.campoTexto, texto, cuando, presupuesto });
+  const crearRetoRutinaSemilla = (config, { texto, gesto, cuando, presupuesto }) => {
+    const reto = crearRetoRutina({ tipo: config.reto.tipo, campoTexto: config.reto.campoTexto, texto, gesto, cuando, presupuesto,
+      vence: config.reto.vence, checkin: config.reto.checkin });
     actualizarLenguajes(l => ({ ...l, retosRutina: [...(l.retosRutina || []).filter(r => r.id !== reto.id), reto] }));
     return reto;
   };
-  const configDeReto = r => SEMILLAS.find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
+  const configDeReto = r => TODAS_SEMILLAS.find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
   const marcarRetoRutina = (id, estado) => {
     const ahora = new Date();
     actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(r => (r.id === id
@@ -8274,9 +7766,41 @@ export default function App() {
   };
   const retosRutinaHoy = retosEnRutina(lenguajes.retosRutina || [], getDateKeyLocal()).map(r => {
     const cfg = configDeReto(r);
+    // Reto diario: se ve marcado si ya hizo el de hoy
+    if (r.diario) {
+      const listo = cfg?.pantallas?.listo;
+      return { ...r, estado: r.estado === "pendiente" && r.registros?.[getDateKeyLocal()] ? "hecho" : r.estado, detalles: listo?.planDetalles || [], titulo: listo?.planTitulo };
+    }
     return { ...r, texto: textoReto(r), detalles: cfg ? detallesPlan(cfg, r) : [], titulo: cfg?.pantallas?.sembrada?.planTitulo };
   });
+  // Tocar un reto diario abre su ejercicio corto; los demás se marcan como hechos
+  const tocarRetoRutina = (id, estado) => {
+    const r = (lenguajes.retosRutina || []).find(x => x.id === id);
+    if (r?.diario && estado === "hecho") {
+      // Semilla DBT: el día se marca con un check, sin ejercicio extra ni rachas
+      if (configDeReto(r)?.reto?.sinEjercicio) {
+        const fecha = getDateKeyLocal();
+        if (r.registros?.[fecha]) return; // ya marcó hoy
+        actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(x => (x.id === id ? registrarDiario(x, fecha, { hecho: true, creadoEn: new Date().toISOString() }) : x)) }));
+        regarPorRaiz();
+        ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿");
+      } else setRetoDiarioId(id);
+    } else marcarRetoRutina(id, estado);
+  };
+  const guardarRetoDiario = entrada => {
+    const fecha = getDateKeyLocal();
+    actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(r => (r.id === retoDiarioId ? registrarDiario(r, fecha, entrada) : r)) }));
+    setRetoDiarioId(null);
+    regarPorRaiz();
+    ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿");
+  };
+  const retoDiarioAbierto = (lenguajes.retosRutina || []).find(r => r.id === retoDiarioId) || null;
   const renderCheckinRutina = r => {
+    // Reto diario terminado: promedio antes y después, solo para la persona
+    if (r.diario) {
+      const cfg = configDeReto(r);
+      return cfg ? <ResumenRetoDiario config={cfg} reto={r} onTerminar={() => marcarRetoRutina(r.id, "hecho")} /> : null;
+    }
     const c = configDeReto(r)?.checkinRutina || {};
     return <CheckinCard titulo={c.titulo} texto={r.texto} detalles={r.detalles} si={c.si} no={c.no} noPude={c.noPude}
       onSi={() => marcarRetoRutina(r.id, "hecho")} onNo={() => marcarRetoRutina(r.id, "no_pude")} />;
@@ -8297,6 +7821,15 @@ export default function App() {
     label: s.libretaTitulo,
     render: back => <Libreta p={s.pantallas.libreta} frases={lenguajes[s.libreta]} onGuardar={f => guardarLibreta(s.libreta, f)} onBack={back}/>,
   }));
+  // Caja de emergencia (semilla DBT): aparece al terminar la semilla o al guardar una frase
+  if (lenguajes.lecciones?.[SEMILLA_DBT.id] || (lenguajes[SEMILLA_DBT.libreta] || []).length > 0) {
+    libretasPerfil.push({
+      id: SEMILLA_DBT.libreta,
+      label: SEMILLA_DBT.caja.titulo,
+      icono: "🧰",
+      render: back => <CajaEmergencia config={SEMILLA_DBT} frases={lenguajes[SEMILLA_DBT.libreta] || []} onGuardar={f => guardarLibreta(SEMILLA_DBT.libreta, f)} onBack={back}/>,
+    });
+  }
 
   const petMochi = () => {
     trigHappy();
@@ -8316,22 +7849,22 @@ export default function App() {
     setHappiness(nh);
   };
 
-  const completeLesson = async (lessonId) => {
+  const completeLesson = async (lessonId, bambu = 10) => {
     const myKey = user?.isOwner !== false ? "owner" : "partner";
     const myName = getMyName(user, "Yo");
     if (lessonsDone[lessonId]?.[myKey]) return; // already done by me
     if (user?.code && !user?.isGuest) {
       await fbSaveLessonRead(user.code, lessonId, myKey).catch(() => {});
-      const nb = await fbIncrementBamboo(user.code, 10).catch(() => bamboo + 10);
+      const nb = await fbIncrementBamboo(user.code, bambu).catch(() => bamboo + bambu);
       setBamboo(nb); trigHappy();
-      toast("Lección completada ✓ +10 bambú 🌿");
+      toast(`Lección completada ✓ +${bambu} bambú 🌿`);
       trackDailyInteraction("exercise");
       fbSendNotif(user.code, { type:"leccion", msg:`${myName} leyó una lección — ¡léela tú también! 📖`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
       const nl = { ...lessonsDone, [lessonId]: { ...(lessonsDone[lessonId] || {}), [myKey]: true } };
       setLessonsDone(nl);
-      const nb = bamboo + 10; setBamboo(nb); trigHappy();
-      toast("Lección completada ✓ +10 bambú 🌿");
+      const nb = bamboo + bambu; setBamboo(nb); trigHappy();
+      toast(`Lección completada ✓ +${bambu} bambú 🌿`);
       trackDailyInteraction("exercise");
     }
   };
@@ -8595,6 +8128,9 @@ export default function App() {
       proposalBy: myRole,
       history,
       bambooAwarded: !!prev.bambooAwarded || !!prev.approvedAt,
+      firmas: null,
+      textoFirmar: null,
+      enPersona: null,
       previousAgreement: kind === "renegotiate"
         ? (prev.approvedText || prev.previousAgreement || null)
         : (prev.previousAgreement || null),
@@ -8674,6 +8210,98 @@ export default function App() {
     }
 
     save(null, { bamboo:nextBamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+  };
+
+  // ─── ACUERDOS: aceptar, firmar (los dos), en persona, revisar ───
+  const guardarAcuerdo = async (id, next, notif) => {
+    const map = { ...burbuja, [id]: next };
+    setBurbuja(map);
+    if (user?.code && !user?.isGuest) {
+      await fbSaveBurbuja(user.code, id, next).catch(() => {});
+      if (user?.uid && notif) {
+        fbSendNotif(user.code, { type: "acuerdo", msg: notif, forUid: user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(() => {});
+      }
+    }
+    return map;
+  };
+
+  const aceptarAcuerdo = async (id, texto) => {
+    const clean = (texto || "").trim();
+    if (!clean) return;
+    const myRole = user?.isOwner !== false ? "owner" : "partner";
+    const me = getMyName(user, "Tu pareja");
+    const next = aceptarAcuerdoDoc(burbuja[id], myRole, clean);
+    const map = await guardarAcuerdo(id, next, `${me} aceptó un acuerdo. Ya pueden firmarlo ✍️`);
+    trigHappy();
+    toast("Aceptado ✓ Ahora firman los dos");
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+  };
+
+  // Devuelve { cerrado } para mostrar el momento de firma cuando firma el segundo
+  const firmarAcuerdo = async (id, texto) => {
+    const myRole = user?.isOwner !== false ? "owner" : "partner";
+    const prev = burbuja[id] || {};
+    const me = getMyName(user, "Tu pareja");
+    const { doc, cerrado } = firmarAcuerdoDoc(prev, myRole, texto);
+    let nextBamboo = bamboo;
+    if (cerrado) {
+      if (!prev.bambooAwarded) {
+        nextBamboo = user?.code && !user?.isGuest
+          ? await fbIncrementBamboo(user.code, 10).catch(() => bamboo + 10)
+          : bamboo + 10;
+        setBamboo(nextBamboo);
+      }
+      doc.bambooAwarded = true;
+      trackDailyInteraction("agreement");
+    }
+    const map = await guardarAcuerdo(id, doc, cerrado ? `${me} firmó y su acuerdo quedó listo ✅` : `${me} firmó un acuerdo. Falta tu firma ✍️`);
+    trigHappy();
+    if (!cerrado) {
+      const { nameA, nameB } = getCoupleNames(user);
+      toast(`Firmaste ✓ Falta la firma de ${myRole === "owner" ? nameB : nameA}`);
+    }
+    save(null, { bamboo:nextBamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+    return { cerrado };
+  };
+
+  // Si los dos firmaron casi al mismo tiempo, el acuerdo queda con las dos firmas sin cerrar: lo cierra quien lo abra.
+  const cerrarAcuerdoFirmado = async (id) => {
+    const prev = burbuja[id] || {};
+    if (prev.status !== "firmar" || !prev.firmas?.owner || !prev.firmas?.partner) return;
+    const myRole = user?.isOwner !== false ? "owner" : "partner";
+    const doc = cerrarAcuerdoDoc(prev, myRole);
+    let nextBamboo = bamboo;
+    if (!prev.bambooAwarded) {
+      nextBamboo = user?.code && !user?.isGuest ? await fbIncrementBamboo(user.code, 10).catch(() => bamboo + 10) : bamboo + 10;
+      setBamboo(nextBamboo);
+    }
+    doc.bambooAwarded = true;
+    const map = await guardarAcuerdo(id, doc, null);
+    save(null, { bamboo:nextBamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+  };
+
+  const enPersonaAcuerdo = async (id) => {
+    const myRole = user?.isOwner !== false ? "owner" : "partner";
+    const prev = burbuja[id] || {};
+    const at = new Date().toISOString();
+    const me = getMyName(user, "Tu pareja");
+    const next = { ...prev, status: "en_persona", enPersona: { by: myRole, at }, firmas: null, textoFirmar: null,
+      history: [...(prev.history || []), { id: Date.now(), type: "en_persona", by: myRole, text: "", at }] };
+    const map = await guardarAcuerdo(id, next, `${me} quiere hablar un acuerdo en persona 🫶`);
+    toast("Listo: lo hablan en persona 🫶");
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+  };
+
+  const revisarAcuerdo = async (id) => {
+    const prev = burbuja[id] || {};
+    const map = await guardarAcuerdo(id, { ...prev, revisadoEn: new Date().toISOString() }, null);
+    toast("Qué bueno que sigue funcionando 💚");
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+  };
+
+  const accionesAcuerdos = {
+    guardarMia: saveBurbujaMine, proponer: proposeBurbuja, aceptar: aceptarAcuerdo, firmar: firmarAcuerdo,
+    enPersona: enPersonaAcuerdo, revisar: revisarAcuerdo, cerrarFirmado: cerrarAcuerdoFirmado,
   };
 
   const saveCoupleInfo = (info) => {
@@ -8914,12 +8542,12 @@ export default function App() {
                 nombreYo={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
                 nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/>
             : step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user} onTestCompleto={donarInvestigacion}/>
-            : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} onSaveMine={saveBurbujaMine} onPropose={proposeBurbuja} onApprove={approveBurbuja} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>
+            : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="juntos" && <Juntos onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
           renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry}
-          renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} onSaveMine={saveBurbujaMine} onPropose={proposeBurbuja} onApprove={approveBurbuja} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
+          renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
           tieneFrasquito={lenguajes.frasquito.length > 0}
           renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}
           libretas={libretasPerfil}
@@ -8974,9 +8602,12 @@ export default function App() {
           introVisto={!!raicesYo.introVisto} onIntroVisto={marcarRaicesIntro}
           onGuardarRutina={(sel, custom) => guardarRutinaRaices(raicesModo, sel, custom)}
           onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
-          retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={marcarRetoRutina} renderCheckin={renderCheckinRutina}
+          retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={tocarRetoRutina} renderCheckin={renderCheckinRutina}
           onClose={() => setRaicesModo(null)} onToast={toast}/>;
       })()}
+      {retoDiarioAbierto && configDeReto(retoDiarioAbierto) && (
+        <RetoDiarioTCC key={retoDiarioAbierto.id} config={configDeReto(retoDiarioAbierto)} onGuardar={guardarRetoDiario} onCerrar={() => setRetoDiarioId(null)}/>
+      )}
       {tab === "jardin" && retoDeParejaSinNotar && !retoEnCheckin && (
         <div style={{ position:"fixed", left:"50%", transform:"translateX(-50%)", bottom:84, width:"calc(100% - 28px)", maxWidth:452, zIndex:1500,
           background:C.white, border:`1.5px solid ${C.border}`, borderRadius:18, padding:"12px 12px 12px 16px", display:"flex", alignItems:"center", gap:12, boxShadow:"0 6px 20px rgba(58,42,82,0.12)" }}>

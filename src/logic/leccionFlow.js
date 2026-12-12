@@ -49,6 +49,26 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
       return !!respuestas[pantalla.campo];
     case "elegir_frase":
       return !!eleccion.fraseId && frases.some(f => f.id === eleccion.fraseId) && !!eleccion.canal;
+    case "pensamiento":
+      return textoListo(respuestas[pantalla.campo]);
+    case "alternativas":
+      return alternativasListas(respuestas[pantalla.campo]).length > 0;
+    case "gafas":
+      return (pantalla.frases || []).every(f => (respuestas.gafasComprobadas || []).includes(f.id));
+    case "orden":
+      return respuestas[pantalla.campoOk] === true;
+    case "quiz":
+      return respuestas[pantalla.campo] === pantalla.correcta;
+    case "frase":
+      return fraseLista(respuestas[pantalla.campo], pantalla.minimo);
+    // Semilla no.6: dos preguntas en la misma pantalla; las dos necesitan respuesta
+    case "baile": {
+      const v = respuestas[pantalla.campo] || {};
+      return pantalla.preguntas.every(q => !!v[q.campo]);
+    }
+    // Chips opcionales (elegir es opcional)
+    case "chips_multi":
+      return true;
     case "elegir_plan":
       return [pantalla.campo, ...(pantalla.grupos || []).filter(g => !g.opcional).map(g => g.campo)].every(c => !!eleccion[c]);
     default:
@@ -174,15 +194,23 @@ export const planPorResponder = (planes = [], miRol) =>
 
 // ── Retos personales en la rutina (Semillas no.3 y no.4) ──
 // Viven en los datos privados de quien hizo la semilla; la pareja nunca los ve.
-export function crearRetoRutina({ tipo, campoTexto = "texto", texto, cuando, presupuesto, ahora = Date.now() }) {
+// `vence`: función de fecha de la semilla (p. ej. venceReto de la no.6); si no hay, finPeriodo como antes.
+// `gesto`: id de la opción elegida (para investigación), además del texto.
+// `checkin`: función que da desde cuándo aparece el check-in (Semilla no.6: al día siguiente de venceEn).
+export function crearRetoRutina({ tipo, campoTexto = "texto", texto, cuando, presupuesto, gesto, vence, checkin, ahora = Date.now() }) {
+  const fechaLimite = (vence || finPeriodo)(cuando, ahora);
   return {
     id: nuevoId(ahora),
     tipo,
     [campoTexto]: texto,
+    ...(gesto ? { gesto } : {}),
     cuando,
     ...(presupuesto ? { presupuesto } : {}),
     creadoEn: new Date(ahora).toISOString(),
-    fechaLimite: finPeriodo(cuando, ahora),
+    fechaLimite,
+    // Semilla no.6: mismo dato con el nombre del encargo, y desde cuándo se pregunta si lo hizo
+    ...(vence ? { venceEn: fechaLimite } : {}),
+    ...(checkin ? { checkinDesde: checkin(fechaLimite) } : {}),
     estado: "pendiente",
   };
 }
@@ -196,13 +224,14 @@ export const textoReto = r => r?.idea ?? r?.accion ?? r?.texto ?? "";
 export function retosEnRutina(retos = [], fecha, ahora = Date.now()) {
   return retos
     .filter(r => r.estado === "pendiente" || (r.estado === "hecho" && r.hechoFecha === fecha))
-    .map(r => ({ ...r, vencido: r.estado === "pendiente" && new Date(r.fechaLimite).getTime() <= ahora }));
+    .map(r => ({ ...r, vencido: r.estado === "pendiente" && new Date(r.checkinDesde || r.fechaLimite).getTime() <= ahora }));
 }
 
 // ── Respuestas compartidas con la pareja (mecánica del mochi) ──
 // Solo los campos que la semilla marca en `compartir`; lo demás (p. ej. comoSeSiente) nunca sale del teléfono.
+// `compartir` puede ser una lista fija o depender de lo que la persona eligió compartir.
 export function respuestasCompartibles(config, resultado = {}) {
-  return Object.fromEntries((config.compartir || [])
+  return Object.fromEntries((valor(config.compartir, resultado) || [])
     .filter(c => resultado[c] !== undefined)
     .map(c => [c, resultado[c]]));
 }
@@ -215,3 +244,110 @@ export function mochiSemilla(doc = {}, miRol, rolPareja) {
   const suya = mitad(rolPareja);
   return { mia, suya, abierto: !!(mia && suya) };
 }
+
+// ── Semilla de Reestructuración Cognitiva (TCC) ──
+
+// Juego de las gafas: en qué ronda va, qué eligió y si ya comprobó.
+// Se guarda en respuestas: gafas = { fraseId: opcionId }, gafasComprobadas = [fraseId], gafasRonda = n
+export function estadoGafas(p, respuestas = {}) {
+  const ronda = Math.min(respuestas.gafasRonda || 0, p.frases.length - 1);
+  const frase = p.frases[ronda];
+  const elegida = respuestas.gafas?.[frase.id] || null;
+  const comprobada = (respuestas.gafasComprobadas || []).includes(frase.id);
+  return { ronda, frase, elegida, comprobada, ultima: ronda === p.frases.length - 1, acerto: comprobada && elegida === frase.correcta };
+}
+
+// Medidor 0–10: valor actual o, si no lo ha movido, el de otro campo (Ahora empieza en Antes) o 5
+export function valorMedidor(m, respuestas = {}) {
+  const v = respuestas[m.campo];
+  if (typeof v === "number") return v;
+  const base = m.porDefectoDe ? respuestas[m.porDefectoDe] : undefined;
+  return typeof base === "number" ? base : 5;
+}
+
+// Al continuar, el medidor que no se movió se guarda con su valor por defecto
+export const conMedidor = (p, respuestas = {}) =>
+  (p?.medidor ? { ...respuestas, [p.medidor.campo]: valorMedidor(p.medidor, respuestas) } : respuestas);
+
+export const alternativasListas = (lista = []) => (Array.isArray(lista) ? lista : []).filter(textoListo).map(t => t.trim());
+
+// Pista que inserta el inicio de la frase en el campo: si está vacío (o solo tiene otra pista), lo reemplaza;
+// si ya escribió algo, la agrega al principio.
+export function insertarPista(actual = "", inicio, pistas = []) {
+  const t = (actual || "").trim();
+  if (!t || pistas.some(x => x.inserta.trim() === t)) return inicio;
+  return `${inicio}${t.charAt(0).toLowerCase()}${t.slice(1)}`;
+}
+
+// ── Reto diario de 7 días en la rutina personal (privado) ──
+// Cada día se registra { pensamiento, intensidadAntes, alternativas, intensidadDespues }.
+export function crearRetoDiario({ tipo, texto, dias = 7, ahora = Date.now() }) {
+  const fin = new Date(ahora);
+  fin.setHours(0, 0, 0, 0);
+  fin.setDate(fin.getDate() + dias);
+  return {
+    id: nuevoId(ahora),
+    tipo,
+    diario: true,
+    texto,
+    dias,
+    registros: {},
+    creadoEn: new Date(ahora).toISOString(),
+    fechaLimite: fin.toISOString(), // medianoche después del último día
+    estado: "pendiente",
+  };
+}
+
+export const registrarDiario = (reto, fecha, entrada) => ({ ...reto, registros: { ...(reto.registros || {}), [fecha]: entrada } });
+
+// Promedio de intensidad antes y después (solo para la persona). null si no hay registros.
+export function promedioDiario(reto) {
+  const regs = Object.values(reto?.registros || {}).filter(x => typeof x?.intensidadAntes === "number" && typeof x?.intensidadDespues === "number");
+  if (!regs.length) return null;
+  const prom = k => Math.round((regs.reduce((s, x) => s + x[k], 0) / regs.length) * 10) / 10;
+  return { antes: prom("intensidadAntes"), despues: prom("intensidadDespues"), dias: regs.length };
+}
+
+// ── Semilla de Regulación Emocional (DBT) ──
+
+// Juego "Pon en orden el STOP": tocar una fila la agrega al final (recibe su número); tocarla otra vez la quita
+// y las que venían después se recorren.
+export const alternarOrden = (orden = [], id) => (orden.includes(id) ? orden.filter(x => x !== id) : [...orden, id]);
+
+// Al comprobar: si acertó, ok; si no, cuáles filas quedaron en un lugar equivocado y con cuántas se puede quedar
+// (las que ya estaban bien desde el principio, para reintentar sin empezar de cero).
+export function comprobarOrden(orden = [], correcto = []) {
+  const ok = orden.length === correcto.length && orden.every((id, i) => id === correcto[i]);
+  const mal = orden.filter((id, i) => id !== correcto[i]);
+  let prefijo = 0;
+  while (prefijo < orden.length && orden[prefijo] === correcto[prefijo]) prefijo++;
+  return { ok, mal, conservar: orden.slice(0, prefijo) };
+}
+
+// Frase propia (pantalla 9): cuenta desde `minimo` caracteres sin espacios a los lados
+export const fraseLista = (t, minimo = 3) => typeof t === "string" && t.trim().length >= minimo;
+
+// Agrega la frase a la caja de emergencia sin duplicarla
+export function agregarFraseCaja(caja = [], texto, ahora = Date.now()) {
+  const t = (texto || "").trim();
+  if (!t) return caja;
+  if (caja.some(f => f.texto.trim() === t)) return caja;
+  return [...caja, { id: nuevoId(ahora), texto: t, creadoEn: new Date(ahora).toISOString() }];
+}
+
+// Respiración guiada: en qué momento va a partir de los segundos transcurridos.
+// Cada ronda = inhala `inhala` s + exhala `exhala` s. cuenta va de 1 a la duración de la fase.
+export function momentoRespiracion(segundos, { inhala = 4, exhala = 6, rondas = 5 } = {}) {
+  const ciclo = inhala + exhala;
+  const s = Math.max(0, Math.floor(segundos));
+  if (s >= ciclo * rondas) return { terminado: true, ronda: rondas, fase: "exhala", cuenta: exhala };
+  const ronda = Math.floor(s / ciclo) + 1;
+  const enCiclo = s % ciclo;
+  return enCiclo < inhala
+    ? { terminado: false, ronda, fase: "inhala", cuenta: enCiclo + 1 }
+    : { terminado: false, ronda, fase: "exhala", cuenta: enCiclo - inhala + 1 };
+}
+
+// Quita del avance guardado los campos que deben quedarse solo en el teléfono
+export const sinCamposLocales = (respuestas = {}, campos = []) =>
+  Object.fromEntries(Object.entries(respuestas).filter(([k]) => !campos.includes(k)));

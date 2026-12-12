@@ -85,13 +85,15 @@ function Half({ side, filled, fill, expression, clipId, sw, showMissing }) {
  *  - both true  → full mochi; if it was split before, the halves slide together and it pops
  * color: "lavanda" | "verde" | "rosa" or any CSS color.
  * expression: "contento" | "feliz" | "sorprendido" | "enamorado".
+ * separado: both halves filled but still apart; turning it off plays the join animation.
  * showMissing: false draws a lone half without the dashed outline of the other one (avatars).
  * weight: outline width in drawing units; raise it for small sizes (the default reads well from ~120px).
  */
-export function MochiSVG({ left = true, right = true, color = "lavanda", expression = "contento", size = 120, weight = SW, showMissing = true, title }) {
+export function MochiSVG({ left = true, right = true, separado = false, color = "lavanda", expression = "contento", size = 120, weight = SW, showMissing = true, title }) {
   const fill = MOCHI_COLORS[color] || color;
   const clipId = "mochi" + useId().replace(/:/g, "");
-  const complete = left && right;
+  // separado: las dos mitades llenas pero aún sin juntar (p. ej. listos para firmar)
+  const complete = left && right && !separado;
 
   const wasComplete = useRef(complete);
   const [phase, setPhase] = useState("idle");
