@@ -202,11 +202,6 @@ export function PantallaCuidado({ p }) {
         <div style={{ color: T.text, fontSize: 15.5, fontWeight: 700, lineHeight: 1.45, marginTop: 6 }}>{p.tarjeta.texto}</div>
         <div style={{ color: T.text2, fontSize: 13, fontWeight: 700, marginTop: 8, textAlign: "right" }}>{p.tarjeta.firma}</div>
       </Tarjeta>
-      {textoListo(p.recurso) && (
-        <Tarjeta style={{ marginTop: 12, background: T.selBg }}>
-          <div style={{ color: T.text, fontSize: 15, fontWeight: 700, lineHeight: 1.45, whiteSpace: "pre-line" }}>{p.recurso}</div>
-        </Tarjeta>
-      )}
       <div style={{ marginTop: 20 }}><PandaArt img={p.imagen} maxH={170} /></div>
     </>
   );

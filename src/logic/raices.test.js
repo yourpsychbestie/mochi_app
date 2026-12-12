@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { toggleRaiz, diasCuidando, rutinaRaices, mensajeRaices, RAICES_PREMIOS_DIA } from "./raices";
+import { toggleRaiz, diasCuidando, rutinaRaices, mensajeRaices, RAICES_PREMIOS_DIA,
+  crearHabitoSemilla, agregarHabitoSemilla, diasRestantes, habitoVencido, decidirHabitoSemilla, catalogoRaices } from "./raices";
 import { RAICES_HABITOS } from "../content/raices";
 
 const F = "2026-11-23";
@@ -49,5 +50,50 @@ describe("mensajeRaices", () => {
     expect(mensajeRaices(0, 4)).toMatch(/una sola cosa/);
     expect(mensajeRaices(2, 4)).toMatch(/Vas muy bien/);
     expect(mensajeRaices(4, 4)).toMatch(/feliz/);
+  });
+});
+
+describe("hábitos de semilla", () => {
+  const def = { semillaId: "semilla4", etiqueta: "Semilla no.4", habito: { texto: "Repartirnos una tarea", icon: "manos-juntas", color: "#f8cfe0" } };
+
+  it("caduca a los 14 días y se agrega aunque la rutina esté llena", () => {
+    const h = crearHabitoSemilla(def, "2026-12-25");
+    expect(h.hasta).toBe("2027-01-08");
+    expect(h.para).toBe("juntos");
+    const llena = { seleccion: ["a", "b", "c", "d", "e", "f", "g", "h"] };
+    const d = agregarHabitoSemilla(llena, h);
+    expect(d.seleccion).toContain("s_semilla4");
+    expect(rutinaRaices("nosotros", d).map(x => x.id)).toContain("s_semilla4");
+  });
+
+  it("no se duplica si se repite la semilla; renueva la fecha", () => {
+    const a = agregarHabitoSemilla({}, crearHabitoSemilla(def, "2026-12-01"));
+    const b = agregarHabitoSemilla(a, crearHabitoSemilla(def, "2026-12-10"));
+    expect(b.custom).toHaveLength(1);
+    expect(b.seleccion).toEqual(["s_semilla4"]);
+    expect(b.custom[0].hasta).toBe("2026-12-24");
+  });
+
+  it("cuenta días restantes y vence el día de `hasta`", () => {
+    const h = crearHabitoSemilla(def, "2026-12-12");
+    expect(diasRestantes(h, "2026-12-12")).toBe(14);
+    expect(diasRestantes(h, "2026-12-25")).toBe(1);
+    expect(habitoVencido(h, "2026-12-25")).toBe(false);
+    expect(habitoVencido(h, "2026-12-26")).toBe(true);
+    expect(habitoVencido({ id: "c_1" }, "2030-01-01")).toBe(false);
+  });
+
+  it("seguir lo vuelve hábito normal; soltar y acuerdo lo quitan", () => {
+    const d = agregarHabitoSemilla({ seleccion: ["n_abrazo"] }, crearHabitoSemilla(def, "2026-12-12"));
+    const seguir = decidirHabitoSemilla(d, "s_semilla4", "seguir");
+    expect(seguir.custom[0].hasta).toBeUndefined();
+    expect(seguir.custom[0].semilla).toBeUndefined();
+    expect(seguir.seleccion).toContain("s_semilla4");
+    expect(catalogoRaices("nosotros", seguir).find(x => x.id === "s_semilla4").propio).toBe(true);
+    for (const dec of ["soltar", "acuerdo"]) {
+      const x = decidirHabitoSemilla(d, "s_semilla4", dec);
+      expect(x.custom).toEqual([]);
+      expect(x.seleccion).toEqual(["n_abrazo"]);
+    }
   });
 });

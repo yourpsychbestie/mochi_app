@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { C } from "../constants/colors";
 import { RAICES_AREAS, RAICES_ICON, RAICES_CUSTOM_ICONS, RAICES_CUSTOM_COLORS, RAICES_MAX, RAICES_TEXTO_MAX } from "../content/raices";
-import { catalogoRaices, rutinaRaices, marcadosRaices, diasCuidando, mensajeRaices } from "../logic/raices";
+import { catalogoRaices, rutinaRaices, marcadosRaices, diasCuidando, mensajeRaices, diasRestantes, habitoVencido } from "../logic/raices";
 
 const FONT = "'Baloo 2',sans-serif";
 const CARD_BG = "#fdfafc";
@@ -221,10 +221,38 @@ function FilaRetoSemilla({ r, onHecho }) {
   );
 }
 
-function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onToggle, onNotar, onEditar, onClose, retosSemilla = [], onRetoSemilla, renderCheckin }) {
+// Hábito que vino de una semilla y ya cumplió sus días: cada quien decide qué hacer con él
+function CheckinHabitoSemilla({ h, onDecidir }) {
+  const opcion = (id, label, primario) => (
+    <button onClick={() => onDecidir(h, id)} style={{ width: "100%", borderRadius: 999, padding: "11px 14px", fontFamily: FONT, fontSize: "1rem", fontWeight: 700, cursor: "pointer",
+      border: primario ? "none" : `1.5px solid ${ROSA_SEMILLA.fuerte}`, background: primario ? ROSA_SEMILLA.fuerte : "#fff", color: primario ? "#fff" : C.ink }}>{label}</button>
+  );
+  return (
+    <div style={{ borderRadius: 26, padding: "16px 14px 14px", background: ROSA_SEMILLA.suave, border: `1.5px solid ${ROSA_SEMILLA.fuerte}`, animation: "raizIn 0.3s ease" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <Icono h={{ ...h, propio: true }} size={42} />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontFamily: FONT, fontSize: "0.85rem", fontWeight: 700, color: ROSA_SEMILLA.fuerte }}>🌱 {h.semilla?.etiqueta}</span>
+          <span style={{ display: "block", fontFamily: FONT, fontSize: "1.05rem", fontWeight: 700, color: C.ink, lineHeight: 1.15 }}>{h.texto}</span>
+        </span>
+      </div>
+      <div style={{ fontFamily: FONT, fontSize: "1.12rem", fontWeight: 800, color: C.dark, textAlign: "center", margin: "12px 0 10px" }}>Ya pasaron sus días de prueba. ¿Lo siguen?</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {opcion("seguir", "Se queda en nuestra rutina", true)}
+        {opcion("soltar", "Ya cumplió su función")}
+        {h.semilla?.id && opcion("acuerdo", "Volverlo acuerdo en Burbuja")}
+      </div>
+    </div>
+  );
+}
+
+function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onToggle, onNotar, onEditar, onClose, retosSemilla = [], onRetoSemilla, renderCheckin, onDecidirSemilla }) {
   const [gotas, setGotas] = useState({}); // id → timestamp de la animación "+💧"
   const ac = ACENTO[modo];
-  const rutina = rutinaRaices(modo, data);
+  // Los hábitos de semilla vencidos no cuentan en el progreso: se muestran como pregunta
+  const todos = rutinaRaices(modo, data);
+  const porRevisar = todos.filter(h => habitoVencido(h, fecha));
+  const rutina = todos.filter(h => !habitoVencido(h, fecha));
   const hechos = marcadosRaices(data, fecha);
   const hechosEnRutina = rutina.filter(h => hechos.includes(h.id)).length;
   const notadosPorPareja = data?.notados?.[fecha] || [];
@@ -271,15 +299,23 @@ function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onTogg
           {retosSemilla.map(r => (r.vencido && renderCheckin
             ? <div key={r.id}>{renderCheckin(r)}</div>
             : <FilaRetoSemilla key={r.id} r={r} onHecho={x => onRetoSemilla?.(x.id, "hecho")} />))}
+          {porRevisar.map(h => <CheckinHabitoSemilla key={h.id} h={h} onDecidir={(x, d) => onDecidirSemilla?.(x, d)} />)}
           {rutina.map(h => {
             const on = hechos.includes(h.id);
             const notado = notadosPorPareja.includes(h.id);
+            // Hábito de semilla: rosa de las semillas, etiqueta y días que le quedan
+            const sem = h.semilla && h.hasta;
+            const quedan = sem ? diasRestantes(h, fecha) : null;
             return (
-              <button key={h.id} onClick={() => tocar(h)} style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, minHeight: 66, padding: "8px 12px 8px 14px", borderRadius: 999, cursor: "pointer", textAlign: "left", background: on ? ac.suave : "#fff", border: `1.5px solid ${on ? "transparent" : C.line}`, transition: "background 0.2s" }}>
+              <button key={h.id} onClick={() => tocar(h)} style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, minHeight: 66, padding: "8px 12px 8px 14px", borderRadius: 999, cursor: "pointer", textAlign: "left", transition: "background 0.2s",
+                background: sem ? ROSA_SEMILLA.suave : on ? ac.suave : "#fff", border: `1.5px solid ${sem ? ROSA_SEMILLA.fuerte : on ? "transparent" : C.line}` }}>
                 <Icono h={h} size={42} />
-                <span style={{ flex: 1, fontFamily: FONT, fontSize: "1.08rem", fontWeight: 600, color: C.ink, lineHeight: 1.15 }}>{h.texto}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  {sem && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.8rem", fontWeight: 700, color: ROSA_SEMILLA.fuerte, lineHeight: 1.2 }}>🌱 {h.semilla.etiqueta} · {quedan === 1 ? "queda 1 día" : `quedan ${quedan} días`}</span>}
+                  <span style={{ display: "block", fontFamily: FONT, fontSize: "1.08rem", fontWeight: 600, color: C.ink, lineHeight: 1.15 }}>{h.texto}</span>
+                </span>
                 {notado && <span title="Tu pareja lo notó" style={{ fontSize: "1.1rem" }}>💗</span>}
-                <span key={on ? "on" : "off"} style={{ width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: on ? ac.fuerte : "#fff", border: on ? "none" : `2px solid ${C.oliveL}`, color: "#fff", fontSize: "1.15rem", fontWeight: 800, animation: on ? "raizPop 0.35s ease" : "none" }}>{on ? "✓" : ""}</span>
+                <span key={on ? "on" : "off"} style={{ width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: on ? (sem ? ROSA_SEMILLA.fuerte : ac.fuerte) : "#fff", border: on ? "none" : `2px solid ${sem ? ROSA_SEMILLA.fuerte : C.oliveL}`, color: "#fff", fontSize: "1.15rem", fontWeight: 800, animation: on ? "raizPop 0.35s ease" : "none" }}>{on ? "✓" : ""}</span>
                 {gotas[h.id] && <span key={gotas[h.id]} style={{ position: "absolute", right: 18, top: -4, fontFamily: FONT, fontWeight: 800, color: C.sky, fontSize: "0.95rem", animation: "raizGota 0.9s ease forwards", pointerEvents: "none" }}>+💧</span>}
               </button>
             );
@@ -314,7 +350,7 @@ function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onTogg
 }
 
 // ─── CONTENEDOR ───────────────────────────────────────
-export default function Raices({ modo, data, partnerData, partnerName, bamboo, fecha, introVisto, onIntroVisto, onGuardarRutina, onToggle, onNotar, onClose, onToast, retosSemilla = [], onRetoSemilla, renderCheckin }) {
+export default function Raices({ modo, data, partnerData, partnerName, bamboo, fecha, introVisto, onIntroVisto, onGuardarRutina, onToggle, onNotar, onClose, onToast, retosSemilla = [], onRetoSemilla, renderCheckin, onDecidirSemilla }) {
   // Con un reto de semilla pendiente, la rutina de hoy se muestra aunque aún no haya hábitos elegidos
   const tieneRutina = (data?.seleccion || []).length > 0 || retosSemilla.length > 0;
   const [vista, setVista] = useState(!introVisto ? "intro" : tieneRutina ? "hoy" : "crear");
@@ -331,7 +367,7 @@ export default function Raices({ modo, data, partnerData, partnerName, bamboo, f
           onGuardar={(sel, custom) => { onGuardarRutina(sel, custom); setVista("hoy"); }} />}
         {vista === "hoy" && <RutinaHoy modo={modo} data={data} partnerData={partnerData} partnerName={partnerName} bamboo={bamboo} fecha={fecha}
           onToggle={onToggle} onNotar={onNotar} onEditar={() => setVista("crear")} onClose={onClose}
-          retosSemilla={retosSemilla} onRetoSemilla={onRetoSemilla} renderCheckin={renderCheckin} />}
+          retosSemilla={retosSemilla} onRetoSemilla={onRetoSemilla} renderCheckin={renderCheckin} onDecidirSemilla={onDecidirSemilla} />}
       </div>
     </div>
   );

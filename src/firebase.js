@@ -549,6 +549,12 @@ export const fbNotarRaiz = (coupleCode, role, fecha, habitoId) =>
     coupleCode, role, notados: { [fecha]: arrayUnion(habitoId) }, updatedAt: serverTimestamp()
   }, { merge: true });
 
+// Un hábito de semilla en la rutina "Nosotros" de mi pareja (también lo ve y decide en su teléfono)
+export const fbAgregarRaizSemilla = (coupleCode, role, habito) =>
+  setDoc(doc(db, "raices", `${coupleCode}_${role}`), {
+    coupleCode, role, custom: arrayUnion(habito), seleccion: arrayUnion(habito.id), updatedAt: serverTimestamp()
+  }, { merge: true });
+
 export const fbListenRaicesNos = (coupleCode, cb) => {
   const q = query(collection(db, "raices"), where("coupleCode", "==", coupleCode));
   return onSnapshot(q, snap => {

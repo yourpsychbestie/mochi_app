@@ -12,11 +12,12 @@ import { SEMILLA_SERVICIO } from "./semilla4.config";
 import { SEMILLA_CONTACTO } from "./semilla5.config";
 import { SEMILLA_COGNITIVA } from "./semillaCognitiva.config";
 import { SEMILLA_DBT } from "./semillaDbt.config";
+import { SEMILLA_APEGO } from "./semilla6.config";
 
 // Serie "Los 5 Lenguajes del Amor" (en orden)
 export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO, SEMILLA_REGALOS, SEMILLA_SERVICIO, SEMILLA_CONTACTO];
 // Semillas que no son de la serie: cada una ocupa una parada vieja del Camino (`caminoId`)
-export const SEMILLAS_SUELTAS = [SEMILLA_COGNITIVA, SEMILLA_DBT];
+export const SEMILLAS_SUELTAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SEMILLA_APEGO];
 export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];

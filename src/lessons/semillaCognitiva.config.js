@@ -212,8 +212,6 @@ export const SEMILLA_COGNITIVA = {
         texto: "Si te das cuenta de que te cuesta mucho encontrar explicaciones amables, puede ser señal de que su banco emocional necesita depósitos.",
         firma: "Dr. y Dra. Gottman",
       },
-      // Recurso de ayuda para casos con miedo, control o violencia. Pendiente de Johana; no se muestra hasta tener texto.
-      recurso: TODO_TEXTO,
       boton: "Continuar",
       siguiente: "juntos",
     },

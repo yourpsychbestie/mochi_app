@@ -101,7 +101,8 @@ export function opcionDesactivada(pantalla, actual, id) {
 // Opciones elegidas en una pantalla de casillas, con el texto libre en lugar de "Otro".
 // Un "Otro" sin texto no aparece.
 export function opcionesElegidas(pantalla, respuestas = {}) {
-  const v = respuestas[pantalla.campo] || [];
+  // opcion_grande guarda un solo id (texto); las demás, una lista
+  const v = [].concat(respuestas[pantalla.campo] ?? []);
   return pantalla.opciones
     .filter(o => v.includes(o.id))
     .map(o => (o.abreCampo ? { id: o.id, label: (respuestas[pantalla.campoOtro] || "").trim() } : { id: o.id, label: o.label }))

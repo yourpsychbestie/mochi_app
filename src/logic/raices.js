@@ -44,3 +44,60 @@ export const mensajeRaices = (hechos, total) => {
   if (hechos >= total) return "Tu jardín está feliz hoy 🌸";
   return "Vas muy bien 🌱";
 };
+
+// ─── HÁBITOS QUE VIENEN DE UNA SEMILLA ────────────────
+// La conclusión de una semilla entra a "Nosotros" como hábito propio con fecha de caducidad.
+// Forma: { id, texto, icon, color, para, semilla: { id, etiqueta }, hasta: "AAAA-MM-DD" }
+// Al llegar `hasta`, la rutina pregunta qué hacer: seguir / soltar / volverlo acuerdo.
+export const DIAS_HABITO_SEMILLA = 14;
+
+const sumarDias = (fecha, n) => {
+  const d = new Date(`${fecha}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+export const crearHabitoSemilla = ({ semillaId, etiqueta, habito }, fecha) => ({
+  id: `s_${semillaId}`,
+  texto: habito.texto,
+  icon: habito.icon,
+  color: habito.color,
+  para: habito.para || "juntos",
+  semilla: { id: semillaId, etiqueta },
+  hasta: sumarDias(fecha, habito.dias || DIAS_HABITO_SEMILLA),
+});
+
+// Lo agrega (o lo renueva si ya estaba) y lo deja seleccionado, aunque la rutina esté llena:
+// es temporal y viene de algo que decidieron en la semilla.
+export const agregarHabitoSemilla = (data, h) => {
+  const base = { ...RAICES_VACIO, ...(data || {}) };
+  const custom = [...(base.custom || []).filter(c => c.id !== h.id), h];
+  const seleccion = (base.seleccion || []).includes(h.id) ? base.seleccion : [...(base.seleccion || []), h.id];
+  return { ...base, custom, seleccion };
+};
+
+export const diasRestantes = (h, fecha) => {
+  if (!h?.hasta) return null;
+  const ms = new Date(`${h.hasta}T12:00:00`) - new Date(`${fecha}T12:00:00`);
+  return Math.max(0, Math.round(ms / 86400000));
+};
+
+export const habitoVencido = (h, fecha) => !!h?.hasta && h.hasta <= fecha;
+
+// decision: "seguir" → hábito normal (sin caducidad ni etiqueta); "soltar" o "acuerdo" → sale de la rutina
+export const decidirHabitoSemilla = (data, id, decision) => {
+  const base = { ...RAICES_VACIO, ...(data || {}) };
+  if (decision === "seguir") {
+    const custom = (base.custom || []).map(c => {
+      if (c.id !== id) return c;
+      const { semilla, hasta, ...resto } = c;
+      return resto;
+    });
+    return { ...base, custom };
+  }
+  return {
+    ...base,
+    custom: (base.custom || []).filter(c => c.id !== id),
+    seleccion: (base.seleccion || []).filter(x => x !== id),
+  };
+};

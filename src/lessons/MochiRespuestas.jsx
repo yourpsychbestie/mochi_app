@@ -27,7 +27,7 @@ export default function MochiRespuestas({ config, mochi, nombreYo, nombrePareja,
   const { mia, suya, abierto } = mochi;
   const color = m.color || "lavanda";
   const preguntas = m.secciones || Object.values(config.pantallas)
-    .filter(p => p.tipo === "opciones" && (config.compartir || []).includes(p.campo));
+    .filter(p => (p.tipo === "opciones" || p.tipo === "opcion_grande") && (config.compartir || []).includes(p.campo));
   const texto = (p, resp) => {
     if (m.secciones) {
       const v = resp?.[p.campo];

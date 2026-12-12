@@ -85,6 +85,7 @@ const GESTO_SUGERIDO = {
 
 export const SEMILLA_APEGO = {
   id: "semilla6",
+  caminoId: "attachment_styles", // conserva la parada vieja del Camino ("Estilos de Apego")
   totalPasos: TEST_APEGO.orden.length, // la barra solo aparece en el test
   inicio: "regularnos",
 
@@ -269,14 +270,6 @@ export const SEMILLA_APEGO = {
       titulo: "Depende del momento",
       texto: "Tus respuestas quedaron en un punto medio: a veces buscas y a veces te alejas, según el día o el tema. Es muy común. Esta semana fíjate qué haces cuando algo te inquieta.",
     },
-  },
-
-  // Tarjeta de cuidado (borde rosa): SIEMPRE visible en 05, en todos los resultados.
-  // recurso.href: "tel:…" o "https://…" para que se pueda tocar.
-  cuidado: {
-    // PROPUESTO: revisar. Número de la Red Nacional de Refugios (México): VERIFICAR antes de publicar.
-    texto: "Si alguna vez sientes miedo de tu pareja, lo primero es tu seguridad. Mereces estar a salvo. Puedes pedir ayuda confidencial en la Red Nacional de Refugios:",
-    recurso: { label: "800 822 4460", href: "tel:8008224460" },
   },
 
   // Reto personal: rutina privada (actos que hace por su pareja cada día). No va a Burbuja.

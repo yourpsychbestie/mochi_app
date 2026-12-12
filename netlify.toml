@@ -8,11 +8,6 @@
   to = "/eliminar-cuenta.html"
   status = 200
 
-[[redirects]]
-  from = "/privacidad"
-  to = "/privacidad.html"
-  status = 200
-
 # Redirección catch-all para la SPA (debe ir al final)
 [[redirects]]
   from = "/*"

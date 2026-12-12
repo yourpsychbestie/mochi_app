@@ -13,23 +13,6 @@ import { PantallaTriangulo, PantallaGafas, PantallaPensamiento, PantallaDetectiv
 const Titulo = ({ children, size = 25 }) => <h1 style={{ ...titleStyle, fontSize: size }}>{children}</h1>;
 const parrafo = { textAlign: "center", color: T.text, fontSize: 17, fontWeight: 600, lineHeight: 1.5, margin: "16px 0 0" };
 
-// Tarjeta de cuidado (borde rosa) con un recurso de ayuda: si es "tel:…" o "http…", se puede tocar
-const enlaceValido = h => typeof h === "string" && /^(tel:|https?:\/\/)/.test(h);
-export function TarjetaCuidado({ cuidado }) {
-  if (!cuidado) return null;
-  const r = cuidado.recurso || {};
-  return (
-    <div role="note" style={{ background: T.white, border: `1.5px solid ${T.pink}`, borderRadius: 20, padding: "22px 20px", textAlign: "center",
-      color: T.text2, fontSize: 15, fontWeight: 600, lineHeight: 1.45 }}>
-      <div>{cuidado.texto}</div>
-      {r.label && (enlaceValido(r.href)
-        ? <a href={r.href} target={r.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
-            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 6, color: T.purple, fontWeight: 800 }}>{r.label}</a>
-        : <div style={{ marginTop: 6, fontWeight: 800 }}>{r.label}</div>)}
-    </div>
-  );
-}
-
 // Lista de frases / libreta (Semilla no.1 pantalla 03, libretas de las no.3 y no.4)
 export function ListaFrases({ p, frases, setFrases }) {
   const [texto, setTexto] = useState("");
@@ -368,7 +351,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       const seguir = agregado => {
         if (avanzando.current) return;
         avanzando.current = true;
-        if (agregado) onCrearAcuerdo(config.acuerdo);
+        if (agregado) onCrearAcuerdo(config.acuerdo, config);
         const r = { ...respuestas, [p.campo]: agregado };
         setRespuestas(r);
         ir(r);
@@ -418,7 +401,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
           onFin={() => { setResp({ testIdx: null }); ir(); }}
           onCerrar={onCerrar} />
       );
-    // Resultado privado del test: sin números ni botón de compartir. La tarjeta de cuidado siempre se ve.
+    // Resultado privado del test: sin números ni botón de compartir.
     case "resultado": {
       const res = config.resultados?.[config.resultado(respuestas).resultado] || {};
       contenido = (
@@ -428,7 +411,6 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
           <p style={parrafo}>{res.texto}</p>
           <p style={{ textAlign: "center", color: T.text2, fontSize: 15, fontWeight: 800, lineHeight: 1.4, margin: "14px 0 0" }}>{p.nota}</p>
           <div style={{ marginTop: 10 }}><PandaArt img={p.imagen} maxH={140} /></div>
-          <div style={{ marginTop: 28 }}><TarjetaCuidado cuidado={config.cuidado} /></div>
         </>
       );
       break;

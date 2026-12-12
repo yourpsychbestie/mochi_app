@@ -13,7 +13,7 @@ export const AVISO = {
   titulo: "Antes de empezar",
   cuerpo: TODO_TEXTO, // resumen del aviso de privacidad: qué datos, para qué, cómo retirarse
   enlace: "Leer el aviso de privacidad completo",
-  enlaceHref: "/privacidad.html",
+  enlaceHref: "https://mochi-app.netlify.app/privacidad/",
   aceptoAviso: "Leí y acepto el aviso de privacidad.",
   aceptoInvestigacion: "Acepto que mis respuestas se usen de forma anónima para investigación sobre parejas. Mi pareja decide por su cuenta sobre las suyas.",
   boton: "Continuar",

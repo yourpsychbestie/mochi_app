@@ -136,7 +136,7 @@ export const SEMILLA_SERVICIO = {
       paso: 4,
       imagen: IMG.te,
       titulo: "¿Quieren platicar cómo repartir las tareas?",
-      agregar: "Agregar a Burbuja",
+      agregar: "Agregar a nuestra rutina", // va a Raíces "Nosotros" por 14 días
       ahoraNo: "Ahora no",
       campo: "acuerdoAgregado",
       siguiente: "elige",
@@ -175,12 +175,21 @@ export const SEMILLA_SERVICIO = {
     servicio_no_platicado: TODO_TEXTO,
   },
 
-  // Pregunta de acuerdo que se crea en Burbuja (mecánica normal: cada quien responde su mitad)
+  // Conclusión de la semilla. Con `habito`, va primero a la rutina "Nosotros" de los dos (caduca en
+  // `dias`); al vencer, cada quien elige seguir, soltarlo o volverlo acuerdo de Burbuja con `q`/`seccion`.
   acuerdo: {
     id: "semilla4_reparto_tareas",
     q: TODO_TEXTO,
     seccion: TODO_TEXTO,
-    aviso: TODO_TEXTO, // notificación a la pareja
+    aviso: TODO_TEXTO, // notificación a la pareja cuando se vuelve acuerdo
+    habito: {
+      texto: "Preguntarnos con qué nos ayudamos hoy",
+      icon: "manos-juntas",
+      color: "#f8cfe0",
+      para: "juntos",
+      dias: 14,
+      aviso: "{nombre} agregó a su rutina un hábito de la Semilla no.4 🌱", // notificación a la pareja
+    },
   },
 
   // Reto personal: se agrega a la rutina privada ("Nuestra rutina de hoy", solo en su teléfono)
