@@ -333,7 +333,7 @@ function Btn({ children, onClick, disabled, variant = "dark", style = {} }) {
   const v = V[variant] || V.dark;
   return (
     <button onClick={disabled ? undefined : onClick}
-      style={{ fontFamily: "'Fredoka One',cursive", letterSpacing: "0.4px", background: v.bg, color: v.fg, border: v.border || "none", borderRadius: 12, padding: "12px 24px", fontSize: "0.98rem", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.4 : 1, boxShadow: disabled ? "none" : "0 3px 0 rgba(0,0,0,0.18)", transition: "transform 0.12s", ...style }}
+      style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, letterSpacing: "0.4px", background: v.bg, color: v.fg, border: v.border || "none", borderRadius: 12, padding: "12px 24px", fontSize: "0.98rem", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.4 : 1, boxShadow: disabled ? "none" : "0 3px 0 rgba(0,0,0,0.18)", transition: "transform 0.12s", ...style }}
       onMouseDown={e => { e.currentTarget.style.transform = "translateY(2px)"; e.currentTarget.style.boxShadow = "0 1px 0 rgba(0,0,0,0.18)"; }}
       onMouseUp={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "0 3px 0 rgba(0,0,0,0.18)"; }}>
       {children}
@@ -366,7 +366,7 @@ function PBadge({ who = "A", name }) {
 
 function ScreenTop({ title, sub, bg }) {
   return <div style={{ background: bg || "linear-gradient(120deg, #2d1f46 0%, #3a2a5e 62%, #2f6c47 100%)", padding: "48px 20px 24px", textAlign: "center" }}>
-    <h1 style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.9rem", color: C.cream2, margin: 0, letterSpacing: "0.5px" }}>{title}</h1>
+    <h1 style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.9rem", color: C.cream2, margin: 0, letterSpacing: "0.5px" }}>{title}</h1>
     {sub && <p style={{ color: `${C.cream}88`, fontSize: "0.86rem", fontWeight: 600, margin: "4px 0 0" }}>{sub}</p>}
   </div>;
 }

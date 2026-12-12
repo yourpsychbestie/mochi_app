@@ -4968,7 +4968,7 @@ function LeccionDia({ lessonsDone, onComplete }) {
 
         <div style={{ padding:"16px 16px 0" }}>
           <div style={{ background:"#e8f4e8", borderRadius:16, padding:16, marginBottom:16, border:`1px solid ${C.olive}30` }}>
-            <div style={{ fontSize:"0.88rem", color:C.inkM, lineHeight:1.75, fontStyle:"italic" }}>"{open.intro}"</div>
+            <div style={{ fontSize:"0.88rem", color:C.inkM, lineHeight:1.75 }}>"{open.intro}"</div>
           </div>
 
           {open.sections.map((s, i) => (

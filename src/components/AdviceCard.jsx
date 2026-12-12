@@ -62,7 +62,7 @@ export default function AdviceCard({ tips = [] }) {
 
         <div
           style={{
-            fontFamily: "'Fredoka One', cursive",
+            fontFamily: "'Baloo 2',sans-serif", fontWeight: 800,
             fontSize: "1.05rem",
             color: "#3f2f63",
             marginBottom: 4,

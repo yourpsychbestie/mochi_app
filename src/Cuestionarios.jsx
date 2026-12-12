@@ -399,7 +399,7 @@ export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset,
 
   return (
     <div style={{ background: "#ffffff", borderRadius: 18, padding: 14, border: "1.5px solid rgba(63,47,99,0.16)", marginTop: 12 }}>
-      <div style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1rem", color: "#3f2f63", marginBottom: 4 }}>
+      <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1rem", color: "#3f2f63", marginBottom: 4 }}>
         {QUIZZES.length} tests para conocerse mejor
       </div>
       <div style={{ fontSize: "0.78rem", color: "#5f4d7f", marginBottom: 10, lineHeight: 1.55 }}>

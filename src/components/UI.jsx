@@ -15,7 +15,7 @@ export function Btn({ children, onClick, disabled, variant = "dark", style = {} 
   const v = V[variant] || V.dark;
   return (
     <button onClick={disabled ? undefined : onClick}
-      style={{ fontFamily: "'Fredoka One',cursive", letterSpacing: "0.4px", background: v.bg, color: v.fg, border: v.border || "none", borderRadius: 12, padding: "12px 24px", fontSize: "0.98rem", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.4 : 1, boxShadow: disabled ? "none" : "0 3px 0 rgba(0,0,0,0.18)", transition: "transform 0.12s", ...style }}
+      style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, letterSpacing: "0.4px", background: v.bg, color: v.fg, border: v.border || "none", borderRadius: 12, padding: "12px 24px", fontSize: "0.98rem", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.4 : 1, boxShadow: disabled ? "none" : "0 3px 0 rgba(0,0,0,0.18)", transition: "transform 0.12s", ...style }}
       onMouseDown={e => { e.currentTarget.style.transform = "translateY(2px)"; e.currentTarget.style.boxShadow = "0 1px 0 rgba(0,0,0,0.18)"; }}
       onMouseUp={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "0 3px 0 rgba(0,0,0,0.18)"; }}>
       {children}
@@ -48,7 +48,7 @@ export function PBadge({ who = "A", name }) {
 
 export function ScreenTop({ title, sub, bg }) {
   return <div style={{ background: bg || "linear-gradient(120deg, #2d1f46 0%, #3a2a5e 62%, #2f6c47 100%)", padding: "48px 20px 24px", textAlign: "center" }}>
-    <h1 style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.9rem", color: C.cream2, margin: 0, letterSpacing: "0.5px" }}>{title}</h1>
+    <h1 style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.9rem", color: C.cream2, margin: 0, letterSpacing: "0.5px" }}>{title}</h1>
     {sub && <p style={{ color: `${C.cream}88`, fontSize: "0.86rem", fontWeight: 600, margin: "4px 0 0" }}>{sub}</p>}
   </div>;
 }
@@ -66,7 +66,7 @@ export function IntroBanner({ storeKey, title, lines, color }) {
   return (
     <div style={{ margin:"12px 14px 0", background:bg, borderRadius:16, padding:"13px 14px 13px 16px", border:`1.5px solid ${border}`, display:"flex", gap:10, alignItems:"flex-start" }}>
       <div style={{ flex:1 }}>
-        {title && <div style={{ fontFamily:"'Fredoka One',cursive", fontSize:"0.95rem", color:C.dark, marginBottom:5 }}>{title}</div>}
+        {title && <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize:"0.95rem", color:C.dark, marginBottom:5 }}>{title}</div>}
         {lines.map((l,i) => <div key={i} style={{ fontSize:"0.82rem", color:C.inkM, lineHeight:1.65, marginBottom: i < lines.length-1 ? 4 : 0 }}>{l}</div>)}
       </div>
       <button onClick={() => { ls.set("intro_dismissed_" + storeKey, true); setVisible(false); }}
