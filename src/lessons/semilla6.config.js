@@ -112,7 +112,7 @@ export const SEMILLA_APEGO = {
 
   portada: {
     etiqueta: "Semilla no.6",
-    titulo: "El Apego: Cómo Nos Calmamos Juntos",
+    titulo: "Apego y calma",
     subtitulo: "Bowlby · Main · EFT",
     texto: "El apego es el lazo emocional que nos hace buscar a alguien cuando tenemos miedo, estamos tristes o nos sentimos solos. No es solo cosa de la infancia. Toda la vida seguimos necesitando personas que nos hagan sentir seguros. La buena noticia es que nuestra forma de apegarnos no está escrita en piedra.",
     imagen: IMG.abrazo,
@@ -156,7 +156,7 @@ export const SEMILLA_APEGO = {
     resultado: {
       tipo: "resultado",
       etiqueta: "Lo que hoy más se parece a ti", // PROPUESTO: revisar (antes: "Tu resultado")
-      nota: "Esto no es una etiqueta: cambia con el tiempo y con cada relación.", // PROPUESTO: revisar
+      nota: "Tu resultado puede cambiar con el tiempo y con cada relación.", // PROPUESTO: revisar
       imagen: IMG.abrazo,
       boton: "Continuar",
       siguiente: "seguro_se_construye",
@@ -166,7 +166,7 @@ export const SEMILLA_APEGO = {
     seguro_se_construye: {
       tipo: "texto",
       titulo: "El apego seguro también se construye",
-      texto: "Las investigaciones muestran que muchas personas que tuvieron infancias difíciles llegan a tener un apego seguro de adultos. A esto se le llama “apego seguro ganado”. Lo que marca la diferencia no es haber tenido una infancia perfecta, sino poder mirar nuestra historia con claridad y compasión: reconocer lo que dolió, entender cómo nos marcó y decidir qué queremos hacer distinto.",
+      texto: "Las investigaciones muestran que muchas personas que tuvieron infancias difíciles llegan a tener un apego seguro de adultos. A esto se le llama “apego seguro ganado”. La clave está en mirar tu historia con claridad y sin regañarte: reconocer lo que dolió, entender cómo te marcó y decidir qué quieres hacer distinto. Nadie necesita una infancia perfecta para llegar ahí.",
       imagen: IMG.corazon,
       boton: "Continuar",
       siguiente: "con_quien",
@@ -262,7 +262,7 @@ export const SEMILLA_APEGO = {
     // PROPUESTO: revisar (título y texto)
     busca_y_se_aleja: {
       titulo: "Tiendes a buscar y a alejarte",
-      texto: "A veces necesitas mucho a tu pareja y, cuando se acerca, algo en ti quiere tomar distancia. Es querer y temer la cercanía al mismo tiempo (apego temeroso). No es una falla: es otra forma de protegerse. Ponerle nombre ya ayuda.",
+      texto: "A veces necesitas mucho a tu pareja y, cuando se acerca, algo en ti quiere tomar distancia. Es querer y temer la cercanía al mismo tiempo (apego temeroso). Es una forma de protegerte que aprendiste en algún momento. Ponerle nombre ya ayuda.",
     },
     // PROPUESTO: revisar (título y texto). Zona media del test.
     depende: {
@@ -275,7 +275,7 @@ export const SEMILLA_APEGO = {
   // recurso.href: "tel:…" o "https://…" para que se pueda tocar.
   cuidado: {
     // PROPUESTO: revisar. Número de la Red Nacional de Refugios (México): VERIFICAR antes de publicar.
-    texto: "Si alguna vez sientes miedo de tu pareja, eso ya no es un tema de apego: mereces estar a salvo. Puedes pedir ayuda confidencial en la Red Nacional de Refugios:",
+    texto: "Si alguna vez sientes miedo de tu pareja, lo primero es tu seguridad. Mereces estar a salvo. Puedes pedir ayuda confidencial en la Red Nacional de Refugios:",
     recurso: { label: "800 822 4460", href: "tel:8008224460" },
   },
 

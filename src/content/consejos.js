@@ -51,7 +51,7 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 7,
-    texto: "Puedes entender a tu pareja sin estar de acuerdo.",
+    texto: "Entiende a tu pareja aunque no estés de acuerdo.",
     explicacion: "Validar quiere decir reconocer que lo que siente tiene sentido, aunque tú lo veas distinto. Cuando tu amor se siente comprendido, baja la guardia.",
     practica: "Cuando tu pareja te cuente algo difícil, responde: \"Tiene sentido que te sientas así por lo que pasó\". Espera un poco antes de dar tu opinión.",
     autor: "Sue Johnson",
@@ -91,7 +91,7 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 12,
-    texto: "La confianza se construye con pequeñas promesas cumplidas.",
+    texto: "Cumple las promesas pequeñas.",
     explicacion: "Sentirte seguro/a con alguien nace de ver que cumple lo que dice: \"Te llamo después\", y llama. \"Llego temprano\", y llega temprano.",
     practica: "Haz una promesa pequeña y cúmplela.",
     autor: "John Bowlby",
@@ -99,7 +99,7 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 13,
-    texto: "Algunos problemas de pareja van a estar siempre.",
+    texto: "Aprende a convivir con sus temas de siempre.",
     explicacion: "El 69% de los conflictos de pareja vienen de diferencias de personalidad o de valores que no van a desaparecer. Las parejas que duran aprenden a \"bailar\" con esas diferencias.",
     practica: "Cuando salga su tema de siempre, dile a tu pareja con cariño: \"Ah, este es nuestro tema de siempre\". Reconocerlo ayuda a no tomarlo personal y a buscar acuerdos juntos.",
     autor: "Dr. y Dra. Gottman",
@@ -107,7 +107,7 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 14,
-    texto: "Tu cuerpo te avisa cuando necesitas una pausa.",
+    texto: "Hazle caso a tu cuerpo cuando pida pausa.",
     explicacion: "Cuando el corazón late rápido, los músculos se tensan y la mente se nubla, tu cuerpo está saturado. En ese estado es muy difícil platicar bien.",
     practica: "Proponle a tu pareja una \"palabra de pausa\" (por ejemplo: \"necesito un break\"). Cuando alguien la diga, se toman 20 a 30 minutos para calmarse, y quien la pidió se compromete a regresar a la plática.",
     autor: "Dr. y Dra. Gottman",
@@ -115,7 +115,7 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 15,
-    texto: "El amor también se demuestra con lo que haces.",
+    texto: "Demuestra tu cariño con hechos.",
     explicacion: "La pasión sube y baja en toda relación larga. La intimidad y el compromiso se eligen todos los días: mandar ese mensaje, hacer esa pregunta, dar ese abrazo.",
     practica: "Elige un acto de amor hoy, aunque no sientas \"mariposas\". Muchas veces el sentimiento regresa después de la acción.",
     autor: "Robert Sternberg",
@@ -147,7 +147,7 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 19,
-    texto: "Hay cosas de tu pareja que te toca aceptar.",
+    texto: "Acepta lo que no va a cambiar de tu pareja.",
     explicacion: "Pasar años intentando cambiar al otro cansa a los dos. Cuando dejas de pelear contra ciertas formas de ser, muchas veces tu pareja se relaja y empieza a cambiar por su cuenta.",
     practica: "Piensa en algo de tu pareja que te molesta y que probablemente es parte de quién es. Intenta verlo como la otra cara de algo que te encanta: el desorden y su espontaneidad, la terquedad y su firmeza.",
     autor: "Andrew Christensen y Neil Jacobson",
@@ -203,7 +203,7 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 26,
-    texto: "Puedes acompañar a tu pareja sin cargar su estrés.",
+    texto: "Acompaña a tu pareja sin cargar su estrés.",
     explicacion: "Si cada vez que tu amor se angustia tú también te angustias, los dos se hunden. Mantener tu calma mientras sigues presente le da un lugar seguro donde apoyarse.",
     practica: "Cuando tu pareja esté nerviosa, respira profundo antes de responder y recuérdate: \"Puedo acompañarle sin hacer mía su emoción\".",
     autor: "Murray Bowen",

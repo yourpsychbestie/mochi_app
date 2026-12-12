@@ -6,9 +6,9 @@ export const RAICES_ICON = (name) => `/raices/iconos/${name}.webp`;
 
 export const RAICES_AREAS = {
   yo: [
-    { id: "cuerpo", label: "Me cuido" },
+    { id: "cuerpo", label: "Mi cuerpo" },
     { id: "casa", label: "Mis cosas" },
-    { id: "respeto", label: "Cumplir" },
+    { id: "respeto", label: "Mi palabra" },
     { id: "calma", label: "Mi calma" },
   ],
   nosotros: [
@@ -34,9 +34,9 @@ export const RAICES_HABITOS = {
     { id: "y_avisar", area: "respeto", icon: "reloj-corazon", texto: "Avisar si cambian mis planes" },
     { id: "y_cumplir", area: "respeto", icon: "estrella", texto: "Cumplir lo que dije" },
     { id: "y_celular", area: "respeto", icon: "celular-tachado", texto: "Comer sin ver el celular" },
-    { id: "y_pausa", area: "calma", icon: "taza", texto: "Un momento de calma para mí" },
+    { id: "y_pausa", area: "calma", icon: "taza", texto: "Darme un momento de calma" },
     { id: "y_desquite", area: "calma", icon: "curita-corazon", texto: "No desquitarme si tuve mal día" },
-    { id: "y_gusto", area: "calma", icon: "musica", texto: "Algo pequeño que me guste" },
+    { id: "y_gusto", area: "calma", icon: "musica", texto: "Hacer algo pequeño que me guste" },
     { id: "y_leer", area: "calma", icon: "libros", texto: "Aprender algo nuevo" },
   ],
   nosotros: [
@@ -49,7 +49,7 @@ export const RAICES_HABITOS = {
     { id: "n_detallito", area: "detalles", para: "ti", icon: "regalo", texto: "Ayudarle sin que lo pida" },
     { id: "n_animar", area: "detalles", para: "ti", icon: "estrella", texto: "Animarle en algo que le importa" },
     { id: "n_abrazo", area: "juntos", para: "juntos", icon: "abrazo", texto: "Darnos cariño: abrazo o llamada" },
-    { id: "n_rato", area: "juntos", para: "juntos", icon: "reloj-corazon", texto: "Un rato solo para nosotros" },
+    { id: "n_rato", area: "juntos", para: "juntos", icon: "reloj-corazon", texto: "Pasar un rato a solas" },
     { id: "n_buenasNoches", area: "juntos", para: "juntos", icon: "luna", texto: "Darnos las buenas noches" },
     { id: "n_jugar", area: "juntos", para: "juntos", icon: "control", texto: "Jugar o reírnos juntos" },
     { id: "n_cancion", area: "juntos", para: "juntos", icon: "musica", texto: "Compartirnos una canción" },

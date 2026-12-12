@@ -86,7 +86,7 @@ export const SEMILLA_DBT = {
   // 1
   portada: {
     etiqueta: "DBT · Terapia Dialéctica Conductual",
-    titulo: "Regulación Emocional",
+    titulo: "Regulación emocional",
     texto: "Las emociones intensas pueden llevarnos a decir o hacer cosas que dañan la relación. La DBT, creada por Marsha Linehan, nos da herramientas concretas para bajar la intensidad y responder con más calma. Piensen en esta lección como su caja de emergencia.",
     imagen: IMG_DBT.portada,
     boton: "Empezar",
@@ -211,9 +211,8 @@ export const SEMILLA_DBT = {
         { id: "invalida", label: "“Pero sí te estaba haciendo caso”", feedback: "Esta respuesta invalida lo que siente. Prueba otra." },
         { id: "solucion", label: "“La próxima apago el celular y ya”", feedback: "Esta salta a la solución antes de reconocer lo que siente. Prueba otra." },
       ],
-      // PROPUESTO. Usa "no es X, es Y" (ver Pendientes). Alternativa de la spec:
-      // "Pista: validar es reconocer lo que siente, aunque no estés de acuerdo"
-      pista: "Pista: validar no es darle la razón, es reconocer lo que siente",
+      // PROPUESTO. Alternativa de la spec, sin el "no es X, es Y".
+      pista: "Pista: validar es reconocer lo que siente, aunque no estés de acuerdo",
       boton: "Continuar",
       siguiente: "frase",
     },
@@ -265,7 +264,7 @@ export const SEMILLA_DBT = {
       paso: 10,
       sinAtras: true, // la semilla ya quedó terminada
       imagen: IMG_DBT.celebrando,
-      titulo: "¡Listo!",
+      titulo: "¡Semilla sembrada!",
       texto: "+5 bambú 🎋 Tu reto se agregó a tus retos diarios.",
       planTitulo: "Reto de la semana",
       planTexto: "Practica tu técnica (STOP o TIPP) la próxima vez que sientas que la emoción sube, y valida una vez al día algo que sienta tu pareja.", // PROPUESTO

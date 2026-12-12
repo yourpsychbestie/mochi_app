@@ -13,7 +13,7 @@ export const OB = [
   },
   {
     title: "Todo queda entre ustedes 🔒",
-    body: "Sus respuestas, mensajes y acuerdos son privados. Solo ustedes dos pueden verlos. Sin publicidad, sin vender datos.",
+    body: "Sus respuestas, mensajes y acuerdos son privados. Solo ustedes dos pueden verlos. No hay anuncios y nunca vendemos sus datos.",
     icon: "🔒"
   },
 ];

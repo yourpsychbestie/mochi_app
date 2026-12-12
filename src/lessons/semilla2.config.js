@@ -16,7 +16,7 @@ export const SEMILLA_TIEMPO = {
   // 01 · Portada: el botón va debajo del texto y los pandas abajo
   portada: {
     etiqueta: "Semilla no.2",
-    titulo: "Tiempo de Calidad",
+    titulo: "Tiempo de calidad",
     texto: "Hay parejas que pasan horas juntas sin tener nunca tiempo de calidad. Lo más importante es estar presente y tener la intención de disfrutar ese momento.",
     imagen: IMG.te,
     boton: "Empezar",

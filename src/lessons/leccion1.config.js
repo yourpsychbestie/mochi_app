@@ -12,7 +12,7 @@ export { TODO_TEXTO };
 
 export const SERIE_LENGUAJES = {
   id: "lenguajes_amor",
-  titulo: "Los 5 Lenguajes del Amor",
+  titulo: "Los 5 lenguajes del amor",
   subtitulo: "¡Aprende a hablarlos todos!",
   imagen: IMG.corazon,
   boton: "Empezar",
@@ -35,7 +35,7 @@ export const LECCION_PALABRAS = {
 
   portada: {
     etiqueta: "Semilla no.1",
-    titulo: "Palabras de Afirmación",
+    titulo: "Palabras de afirmación",
     texto: "Las palabras bonitas a veces son un abrazo al corazón. Decir “te amo”, “te ves increíble hoy”, “gracias por existir” no nos cuesta nada y para el otro pueden significar mucho.",
     imagen: IMG.corazon,
     boton: "Empezar",
@@ -143,7 +143,7 @@ export const LECCION_PALABRAS = {
       tipo: "listo",
       paso: 5,
       imagen: IMG.abrazo,
-      titulo: "¡Listo!",
+      titulo: "¡Semilla sembrada!",
       texto: "Tus cosas bonitas quedaron guardadas en tu frasquito.",
       retoTitulo: "Reto de la semana",
       boton: "Terminar",

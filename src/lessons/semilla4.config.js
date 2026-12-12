@@ -20,7 +20,7 @@ export const SEMILLA_SERVICIO = {
 
   portada: {
     etiqueta: "Semilla no.4",
-    titulo: "Actos de Servicio",
+    titulo: "Actos de servicio",
     texto: "Hacer algo sin que te pidan: lavar los platos, preparar el desayuno, resolver algo que le preocupa. A veces, un “te ayudo” puede sentirse igual que un “te amo”.",
     imagen: IMG.sentados,
     boton: "Empezar",

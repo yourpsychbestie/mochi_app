@@ -66,7 +66,7 @@ export const SEMILLA_COGNITIVA = {
   portada: {
     paso: 1,
     etiqueta: "TCC · Terapia Cognitivo-Conductual",
-    titulo: "Reestructuración Cognitiva",
+    titulo: "Reestructuración cognitiva",
     texto: "Lo que pensamos sobre lo que pasa influye mucho en cómo nos sentimos. Muchas veces la mente interpreta una situación en automático, en segundos, y reaccionamos a esa interpretación más que a los hechos. Aprender a notar y cuestionar esos pensamientos automáticos nos da más libertad para elegir cómo responder.",
     imagen: IMG_TCC.portada,
     boton: "Empezar",
@@ -248,7 +248,7 @@ export const SEMILLA_COGNITIVA = {
       tipo: "listo_reto",
       paso: 11,
       imagen: IMG_TCC.celebrando,
-      titulo: "¡Listo!",
+      titulo: "¡Semilla sembrada!",
       texto: "+5 bambú 🎋 Tu reto se agregó a tus retos diarios.",
       planTitulo: "Reto de la semana",
       planTexto: "Durante una semana, anota un pensamiento negativo que tengas sobre tu pareja. Luego busca tres explicaciones alternativas y observa cómo cambia lo que sientes.",

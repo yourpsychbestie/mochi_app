@@ -11,7 +11,7 @@ export const CONOCE_CATS = {
     emoji: "🧸",
     label: "Tu historia",
     bg: "#f5edda",
-    descripcion: "Conocer de dónde venimos nos ayuda a entender cómo amamos hoy. Avancemos poco a poco: desde lo sensorial hasta lo más emocional.",
+    descripcion: "Lo que viviste de chico/a explica mucho de cómo quieres hoy. Van de lo ligero a lo profundo, a su ritmo.",
     levels: [2, 1, 2, 3, 1, 3, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 1, 1, 1, 1, 2, 3, 3],
     preguntas: [
       "¿Cuál es tu recuerdo más feliz de cuando eras niño/a?",
@@ -42,9 +42,9 @@ export const CONOCE_CATS = {
   },
   cosasFavoritas: {
     emoji: "⭐",
-    label: "Cosas Favoritas",
+    label: "Tus favoritos",
     bg: "#fff4e0",
-    descripcion: "Las cosas que nos gustan dicen mucho de quiénes somos. Empecemos por lo simple y terminemos con lo que realmente nos conmueve.",
+    descripcion: "Lo que te gusta dice mucho de ti. Arranquen con lo fácil y terminen con lo que les mueve.",
     levels: [1, 1, 2, 2, 3, 3, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1],
     preguntas: [
       "¿Cuál es tu comida favorita?",
@@ -69,9 +69,9 @@ export const CONOCE_CATS = {
   },
   sueños: {
     emoji: "🌙",
-    label: "Sueños",
+    label: "Tus sueños",
     bg: "#f2ecd8",
-    descripcion: "Compartir lo que soñamos nos acerca. Desde deseos personales hasta lo que queremos construir juntos.",
+    descripcion: "De los planes de cada quien a lo que quieren construir juntos.",
     levels: [1, 2, 3, 1, 3, 2, 1, 3, 3, 3, 3, 3, 1, 2, 2, 3, 3, 3, 3],
     preguntas: [
       "¿Qué te gustaría aprender a hacer este año?",
@@ -97,9 +97,9 @@ export const CONOCE_CATS = {
   },
   miedos: {
     emoji: "🫂",
-    label: "Apoyo & Cuidado",
+    label: "Tu forma de cuidar",
     bg: "#e4f0e0",
-    descripcion: "Descubrir cómo cuidarnos mutuamente fortalece la confianza. Estas preguntas van desde lo cotidiano hasta lo más íntimo, siempre enfocadas en lo que nos hace sentir bien.",
+    descripcion: "Cómo te gusta que te cuiden cuando estás mal, cansado/a o feliz. De lo cotidiano a lo íntimo.",
     levels: [1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3],
     preguntas: [
       "¿Qué actividad te ayuda a relajarte cuando el día estuvo pesado?",
@@ -134,9 +134,9 @@ export const CONOCE_CATS = {
   },
   nosotros: {
     emoji: "💞",
-    label: "Nosotros",
+    label: "Lo nuestro",
     bg: "#fce4f4",
-    descripcion: "Lo que vemos el uno en el otro y lo que hemos construido juntos.",
+    descripcion: "Lo que ven el uno en el otro y lo que han construido juntos.",
     levels: [1, 1, 1, 1, 2, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
     preguntas: [
       "¿Qué pensaste de mí la primera vez que nos vimos?",

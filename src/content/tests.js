@@ -134,7 +134,7 @@ export const AUTOCOMPASION_NIVELES = {
   baja: {
     label: "Te tratas con dureza",
     emoji: "🌧️",
-    desc: "Cuando algo sale mal, tu voz interna suele ser exigente. No es un defecto: se puede practicar.",
+    desc: "Cuando algo sale mal, tu voz interna suele ser exigente. La buena noticia: la amabilidad contigo se entrena.",
     tip: "La próxima vez que falles, pregúntate: ¿qué le diría a mi mejor amigo/a si le pasara esto?",
   },
   media: {
@@ -146,7 +146,7 @@ export const AUTOCOMPASION_NIVELES = {
   alta: {
     label: "Te tratas con cariño",
     emoji: "☀️",
-    desc: "Cuando fallas, te hablas con paciencia. Eso también te ayuda a ser paciente con tu pareja.",
+    desc: "Cuando fallas, te hablas con paciencia. Esa paciencia se nota también con tu pareja.",
     tip: "Comparte con tu pareja una frase que te dices en los días difíciles.",
   },
 };

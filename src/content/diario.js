@@ -15,7 +15,7 @@ export const DIARIO_TYPES = [
   {
     id: "discusion",
     label: "⚡ Discusión",
-    sub: "Registrar y soltar un conflicto",
+    sub: "Anotar un conflicto para soltarlo",
     prompts: [
       { key:"q1", label:"¿Qué pasó?", hint:"Sin culpar, solo los hechos..." },
       { key:"q2", label:"¿Qué sentí?", hint:"Emociones, sensaciones..." },
@@ -25,8 +25,8 @@ export const DIARIO_TYPES = [
   },
   {
     id: "hoy",
-    label: "🌙 Cómo estuve hoy",
-    sub: "Un registro rápido de cómo me sentí",
+    label: "🌙 Mi día",
+    sub: "Anotar rápido cómo te sentiste",
     prompts: [
       { key:"q1", label:"Mi día en una oración", hint:"¿Cómo estuvo?" },
       { key:"q2", label:"Lo más significativo", hint:"Un momento, una palabra..." },
@@ -35,8 +35,8 @@ export const DIARIO_TYPES = [
   },
   {
     id: "interpersonal",
-    label: "🫶 Interpersonal",
-    sub: "Reflexionar sobre lo que siento en mi relación",
+    label: "🫶 Mi relación",
+    sub: "Pensar en lo que sientes con tu pareja",
     prompts: [
       { key:"q1", label:"Momento de conexión", hint:"¿Hubo alguno hoy?" },
       { key:"q2", label:"Lo que me costó expresar", hint:"¿Qué no le dije?" },
@@ -57,10 +57,10 @@ export const DIARIO_TYPES = [
   {
     id: "valores",
     label: "🧭 Mis valores",
-    sub: "Volver a lo que te importa, no a lo que te duele",
+    sub: "Volver a lo que de verdad te importa",
     prompts: [
       { key:"q1", label:"El valor que quiero honrar hoy", hint:"Ej: calma, honestidad, cuidarme, valentía..." },
-      { key:"q2", label:"¿Dónde me alejé de él?", hint:"Sin juicio, solo observar..." },
+      { key:"q2", label:"¿Dónde me alejé de él?", hint:"Solo míralo, sin regañarte..." },
       { key:"q3", label:"Un paso pequeñísimo hacia ese valor", hint:"Tan pequeño que sea imposible fallar..." },
     ]
   },

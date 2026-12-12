@@ -108,18 +108,18 @@ const BUBBLE_PREVIEW_LENGTH = 38;
 
 const STREAK_TYPES = {
   message: "Mensaje de amor",
-  exercise: "Ejercicio o leccion",
+  exercise: "Ejercicio o lección",
   gratitude: "Gratitud",
   moment: "Momento especial",
-  conoce: "Conózcanse",
+  conoce: "Conócete",
   agreement: "Acuerdo en Burbuja",
-  dailySeed: "Semilla del dia",
+  dailySeed: "Semilla del día",
 };
 
 const STREAK_RESOURCES = [
-  { type: "Articulo", title: "Escucha activa en pareja (5 minutos)", url: "https://www.gottman.com/blog/active-listening/" },
+  { type: "Artículo", title: "Escucha activa en pareja (5 minutos)", url: "https://www.gottman.com/blog/active-listening/" },
   { type: "Video", title: "Reparar conflictos con calidez", url: "https://www.youtube.com/watch?v=AKTyPgwfPgg" },
-  { type: "Articulo", title: "Micro-habitos de conexion emocional", url: "https://positivepsychology.com/emotional-intimacy/" },
+  { type: "Artículo", title: "Microhábitos de conexión emocional", url: "https://positivepsychology.com/emotional-intimacy/" },
 ];
 
 class SectionErrorBoundary extends React.Component {
@@ -2118,7 +2118,7 @@ function Login({ onLogin }) {
           } else if (msg2.includes("CODE_ALREADY_LINKED")) {
             setErr("Ese código ya está vinculado con otra cuenta de pareja.");
           } else if (msg2.includes("CODE_NOT_FOUND")) {
-            setErr("Código no encontrado — revisa que esté bien escrito");
+            setErr("No encontramos ese código. Revisa que esté bien escrito.");
           } else if (isPermissionError(e2)) {
             setErr("No se pudo vincular la cuenta con ese código por permisos de Firebase.");
           } else {
@@ -2140,7 +2140,7 @@ function Login({ onLogin }) {
         if (msg.includes("CODE_ALREADY_LINKED")) {
           setErr("Ese código ya está vinculado con otra cuenta de pareja.");
         } else if (msg.includes("CODE_NOT_FOUND")) {
-          setErr("Código no encontrado — revisa que esté bien escrito");
+          setErr("No encontramos ese código. Revisa que esté bien escrito.");
         } else {
           setErr(authErrMsg(e, "Error al unirse: " + (e.message || e.code || "desconocido")));
         }
@@ -2309,7 +2309,7 @@ function ChatEx({ ex, onDone, nameA = "Persona A", nameB = "Persona B", user }) 
       await fbStartExSession(user.code, ex.id, ex.phases.length, myRole);
       fbSendNotif(user.code, {
         type: "ejercicio",
-        msg: `${myName} inició "${ex.title}" — te toca continuar 🌿`,
+        msg: `${myName} empezó "${ex.title}". Te toca seguir 🌿`,
         forUid: user?.isOwner !== false ? "partner" : "owner",
         fromUid: user.uid,
       }).catch(() => {});
@@ -2341,7 +2341,7 @@ function ChatEx({ ex, onDone, nameA = "Persona A", nameB = "Persona B", user }) 
       } else {
         fbSendNotif(user.code, {
           type: "ejercicio",
-          msg: `${myName} respondió en "${ex.title}" — sigue tú ✍️`,
+          msg: `${myName} respondió en "${ex.title}". Sigues tú ✍️`,
           forUid: user?.isOwner !== false ? "partner" : "owner",
           fromUid: user.uid,
         }).catch(() => {});
@@ -3098,8 +3098,8 @@ function StreakSection({ streakInfo, streakAnalytics, onUpdateSettings, user }) 
     <div style={{ margin: "0 14px 12px", background: C.white, borderRadius: 18, padding: 16, boxShadow: `0 3px 0 ${C.border}`, border: `1.5px solid ${C.border}` }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
         <div>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1rem", color: C.dark }}>Racha de conexion diaria</div>
-          <div style={{ fontSize: "0.76rem", color: C.inkL, fontWeight: 700 }}>Comuniquense con calidez cada dia para cuidar su vinculo</div>
+          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1rem", color: C.dark }}>Su racha de conexión</div>
+          <div style={{ fontSize: "0.76rem", color: C.inkL, fontWeight: 700 }}>Conecten un poquito cada día y la racha sigue viva</div>
         </div>
         <div style={{ background: todayDone ? C.mint : C.sandL, borderRadius: 999, padding: "6px 10px", fontSize: "0.68rem", fontWeight: 800, color: todayDone ? C.teal : C.inkL }}>
           {todayDone ? "Hoy completado" : "Hoy pendiente"}
@@ -3119,9 +3119,9 @@ function StreakSection({ streakInfo, streakAnalytics, onUpdateSettings, user }) 
 
       <div style={{ marginBottom: 8 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-          <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800 }}>Progreso al proximo hito</div>
+          <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800 }}>Camino a la siguiente meta</div>
           <div style={{ fontSize: "0.72rem", color: C.inkM, fontWeight: 800 }}>
-            {nextMilestone ? `Meta ${nextMilestone} dias` : "Todas las metas desbloqueadas"}
+            {nextMilestone ? `Meta: ${nextMilestone} días` : "Todas las metas desbloqueadas"}
           </div>
         </div>
         <div style={{ width: "100%", height: 12, borderRadius: 999, background: C.sand, overflow: "hidden", border: `1px solid ${C.border}` }}>
@@ -3136,24 +3136,24 @@ function StreakSection({ streakInfo, streakAnalytics, onUpdateSettings, user }) 
             <div key={m} style={{ minWidth: 108, borderRadius: 12, padding: "10px 9px", border: `1px solid ${done ? C.teal : C.border}`, background: done ? "#e8f7f1" : C.sandL, textAlign: "center", opacity: done ? 1 : 0.72 }}>
               <div style={{ fontSize: "1.1rem", marginBottom: 2 }}>🐼</div>
               <div style={{ fontSize: "0.72rem", fontWeight: 800, color: C.dark }}>Mochi {m}</div>
-              <div style={{ fontSize: "0.64rem", color: C.inkL, fontWeight: 700 }}>{done ? "Desbloqueado" : `${m} dias`}</div>
+              <div style={{ fontSize: "0.64rem", color: C.inkL, fontWeight: 700 }}>{done ? "Desbloqueado" : `${m} días`}</div>
             </div>
           );
         })}
       </div>
 
       <div style={{ background: C.sandL, borderRadius: 12, padding: "10px 10px", border: `1px solid ${C.border}`, marginBottom: 10 }}>
-        <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800, marginBottom: 7 }}>Analitica de participacion</div>
+        <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800, marginBottom: 7 }}>Cómo van</div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
           <div style={{ background: C.white, borderRadius: 9, padding: "8px 9px", border: `1px solid ${C.border}` }}>
-            <div style={{ fontSize: "0.64rem", color: C.inkL, fontWeight: 800 }}>Retencion 7 dias</div>
+            <div style={{ fontSize: "0.64rem", color: C.inkL, fontWeight: 800 }}>Últimos 7 días</div>
             <div style={{ fontSize: "1rem", color: C.dark, fontWeight: 800 }}>{streakAnalytics?.retention7 || 0}%</div>
-            <div style={{ fontSize: "0.62rem", color: C.inkM, fontWeight: 700 }}>{streakAnalytics?.active7 || 0}/7 dias activos</div>
+            <div style={{ fontSize: "0.62rem", color: C.inkM, fontWeight: 700 }}>{streakAnalytics?.active7 || 0}/7 días activos</div>
           </div>
           <div style={{ background: C.white, borderRadius: 9, padding: "8px 9px", border: `1px solid ${C.border}` }}>
-            <div style={{ fontSize: "0.64rem", color: C.inkL, fontWeight: 800 }}>Retencion 30 dias</div>
+            <div style={{ fontSize: "0.64rem", color: C.inkL, fontWeight: 800 }}>Últimos 30 días</div>
             <div style={{ fontSize: "1rem", color: C.dark, fontWeight: 800 }}>{streakAnalytics?.retention30 || 0}%</div>
-            <div style={{ fontSize: "0.62rem", color: C.inkM, fontWeight: 700 }}>{streakAnalytics?.active30 || 0}/30 dias activos</div>
+            <div style={{ fontSize: "0.62rem", color: C.inkM, fontWeight: 700 }}>{streakAnalytics?.active30 || 0}/30 días activos</div>
           </div>
         </div>
         <div style={{ fontSize: "0.7rem", color: C.inkM, fontWeight: 700, lineHeight: 1.55 }}>
@@ -3175,7 +3175,7 @@ function StreakSection({ streakInfo, streakAnalytics, onUpdateSettings, user }) 
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => setOpenSettings(v => !v)}>
-        <div style={{ fontSize: "0.74rem", color: C.inkL, fontWeight: 800 }}>Recordatorios personalizables</div>
+        <div style={{ fontSize: "0.74rem", color: C.inkL, fontWeight: 800 }}>Recordatorios</div>
         <div style={{ fontSize: "0.74rem", color: C.inkM, fontWeight: 800 }}>{openSettings ? "Ocultar" : "Configurar"}</div>
       </div>
 
@@ -3195,7 +3195,7 @@ function StreakSection({ streakInfo, streakAnalytics, onUpdateSettings, user }) 
               <select value={settings.reminderTone || "suave"} onChange={(e) => saveSetting({ reminderTone: e.target.value })} style={{ width: "100%", border: `1.5px solid ${C.border}`, borderRadius: 8, padding: "7px 8px", fontFamily: "'Nunito',sans-serif", background: C.white }}>
                 <option value="suave">Suave</option>
                 <option value="amistoso">Amistoso</option>
-                <option value="energico">Energetico</option>
+                <option value="energico">Enérgico</option>
               </select>
             </div>
           </div>
@@ -3206,20 +3206,20 @@ function StreakSection({ streakInfo, streakAnalytics, onUpdateSettings, user }) 
       )}
 
       <div style={{ marginTop: 10, background: C.cream, borderRadius: 12, padding: "9px 10px", border: `1px solid ${C.border}` }}>
-        <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800, marginBottom: 4 }}>Como recuperar racha o reclamar Mochis</div>
+        <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800, marginBottom: 4 }}>Cómo recuperar la racha</div>
         <div style={{ fontSize: "0.74rem", color: C.inkM, fontWeight: 700, lineHeight: 1.65 }}>
-          1) Completen una interaccion hoy: mensaje, gratitud, momento, ejercicio, Conocete o acuerdo.
+          1) Hagan algo juntos hoy: un mensaje, una gratitud, un momento, un ejercicio, Conócete o un acuerdo.
         </div>
         <div style={{ fontSize: "0.74rem", color: C.inkM, fontWeight: 700, lineHeight: 1.65 }}>
-          2) Cuando ambos vuelven a conectar, la racha se reinicia y sube dia a dia.
+          2) Cuando los dos vuelven a conectar, la racha arranca de nuevo y sube cada día.
         </div>
         <div style={{ fontSize: "0.74rem", color: C.inkM, fontWeight: 700, lineHeight: 1.65 }}>
-          3) Al llegar al hito, se desbloquea automaticamente su recompensa Mochi 🐼.
+          3) Al llegar a cada meta, se desbloquea su recompensa Mochi 🐼.
         </div>
       </div>
 
       <div style={{ marginTop: 10 }}>
-        <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800, marginBottom: 5 }}>Recursos para fortalecer la relacion</div>
+        <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800, marginBottom: 5 }}>Para leer o ver juntos</div>
         {STREAK_RESOURCES.map(r => (
           <a key={r.url} href={r.url} target="_blank" rel="noreferrer" style={{ display: "block", textDecoration: "none", background: C.sandL, border: `1px solid ${C.border}`, borderRadius: 10, padding: "8px 9px", marginBottom: 6 }}>
             <div style={{ fontSize: "0.68rem", color: C.inkL, fontWeight: 800 }}>{r.type}</div>
@@ -3399,7 +3399,7 @@ function ConsejoDelDiaSection({ user, onClaimReward, openRef }) {
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <span style={{ fontSize: "1.8rem" }}>💡</span>
                 <div>
-                  <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.2rem", color: C.dark }}>Consejo del Día</div>
+                  <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.2rem", color: C.dark }}>Consejo del día</div>
                   <div style={{ fontSize: "0.75rem", color: C.inkL, fontWeight: 700 }}>#{consejo.id} · +15 bambú 🌿</div>
                 </div>
               </div>
@@ -3521,7 +3521,7 @@ function ConsejoDelDiaSection({ user, onClaimReward, openRef }) {
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <span style={{ fontSize: "1.8rem" }}>💜</span>
                 <div>
-                  <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.2rem", color: C.dark }}>Mis Favoritos</div>
+                  <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.2rem", color: C.dark }}>Mis favoritos</div>
                   <div style={{ fontSize: "0.75rem", color: C.inkL, fontWeight: 700 }}>{favs.length} consejo{favs.length !== 1 ? 's' : ''} guardado{favs.length !== 1 ? 's' : ''}</div>
                 </div>
               </div>
@@ -3547,7 +3547,7 @@ function ConsejoDelDiaSection({ user, onClaimReward, openRef }) {
             {favsList.length === 0 ? (
               <div style={{ textAlign: "center", padding: "40px 20px", color: C.inkL }}>
                 <div style={{ fontSize: "3rem", marginBottom: 10 }}>💜</div>
-                <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", marginBottom: 8 }}>No tienes favoritos aún</div>
+                <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", marginBottom: 8 }}>Aún no tienes favoritos</div>
                 <div style={{ fontSize: "0.85rem" }}>Guarda los consejos que más te gusten para verlos aquí</div>
               </div>
             ) : selectedFav ? (
@@ -3784,10 +3784,10 @@ function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
   if (view === "new" && selType) {
     const type = DIARIO_TYPES.find(t => t.id === selType);
     const abcdFieldHelp = {
-      a: "Describe solo el hecho visible, como una camara. Evita interpretar intenciones.",
+      a: "Describe solo lo que se vio, como si fueras una cámara. Sin adivinar intenciones.",
       b: "Escribe la frase exacta que se te vino a la mente, incluso si suena extrema.",
-      c: "Nombra emocion + reaccion: por ejemplo ansiedad + me calle / enojo + discuti.",
-      d: "Busca una version mas amplia y realista, sin negar lo que sentiste.",
+      c: "Nombra emoción + reacción. Por ejemplo: ansiedad + me callé / enojo + discutí.",
+      d: "Busca una versión más amplia y realista, sin negar lo que sentiste.",
     };
     return (
       <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
@@ -3887,7 +3887,7 @@ function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       <div style={{ background: C.dark, padding: "44px 20px 20px" }}>
         <button onClick={() => onBack && onBack()} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block", opacity: onBack ? 1 : 0, pointerEvents: onBack ? "auto" : "none" }}>←</button>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2, marginBottom: 4 }}>📓 Diario Privado</div>
+        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2, marginBottom: 4 }}>📓 Diario privado</div>
         <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>Solo tú puedes ver esto 🔒</div>
       </div>
       <div style={{ padding: "10px 14px 0" }}>
@@ -4856,7 +4856,7 @@ function RelTest({ user, onDone, onLater }) {
     return (
       <div style={{ minHeight:"100vh", background:C.sandL, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px 20px", fontFamily:"'Nunito',sans-serif" }}>
         <div style={{ fontFamily:"'Baloo 2',sans-serif", color:C.dark, fontSize:"1.2rem", marginBottom:8 }}>No pudimos cargar el test</div>
-        <div style={{ fontSize:"0.9rem", color:C.inkM, textAlign:"center", lineHeight:1.6, maxWidth:320 }}>Intenta salir y volver a entrar. Si sigue pasando, avísame y lo depuramos contigo paso a paso.</div>
+        <div style={{ fontSize:"0.9rem", color:C.inkM, textAlign:"center", lineHeight:1.6, maxWidth:320 }}>Sal y vuelve a entrar. Si sigue pasando, escríbenos y lo revisamos.</div>
       </div>
     );
   }
@@ -5048,7 +5048,7 @@ function LeccionDia({ lessonsDone, onComplete }) {
     <div style={{ background:C.sandL, minHeight:"100vh", paddingBottom:80 }}>
       <div style={{ background:C.dark, padding:"44px 20px 24px" }}>
         <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.9rem", color:C.cream2 }}>Lecciones</div>
-        <div style={{ color:`${C.cream}88`, fontSize:"0.86rem", fontWeight:600, marginTop:4 }}>Psicología de parejas · +10 bambú cada una 🌿</div>
+        <div style={{ color:`${C.cream}88`, fontSize:"0.86rem", fontWeight:600, marginTop:4 }}>Psicología de pareja · +10 bambú por lección 🌿</div>
       </div>
 
       {/* Today's lesson highlight */}
@@ -5795,7 +5795,7 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
 
         {/* Palabra en construcción */}
         <div style={{ background: C.white, borderRadius: 12, padding: "14px", marginBottom: 12, minHeight: 60, border: `1.5px solid ${C.border}` }}>
-          <div style={{ fontSize: "0.75rem", color: C.inkL, marginBottom: 8 }}>Tu palabra (tocá para quitar):</div>
+          <div style={{ fontSize: "0.75rem", color: C.inkL, marginBottom: 8 }}>Tu palabra (toca para quitar):</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", minHeight: 40 }}>
             {palabraActual.map((p, i) => (
               <button
@@ -5821,7 +5821,7 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
 
         {/* Letras disponibles */}
         <div style={{ background: C.cream, borderRadius: 12, padding: "14px", marginBottom: 12, border: `1.5px solid ${C.border}` }}>
-          <div style={{ fontSize: "0.75rem", color: C.inkL, marginBottom: 8 }}>Tus letras (tocá para usar):</div>
+          <div style={{ fontSize: "0.75rem", color: C.inkL, marginBottom: 8 }}>Tus letras (toca para usar):</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {letrasActuales.map((letra, i) => (
               <button
@@ -7041,7 +7041,7 @@ export default function App() {
     });
 
     const celebrationText = newlyUnlocked.length
-      ? `Nuevo hito desbloqueado: Mochi ${newlyUnlocked[newlyUnlocked.length - 1]} 🐼`
+      ? `¡Meta desbloqueada: Mochi ${newlyUnlocked[newlyUnlocked.length - 1]}! 🐼`
       : streakData.celebrationText || "";
 
     const changed =
@@ -7266,7 +7266,7 @@ export default function App() {
         toast("Necesitas el Estanque primero 🪷");
         return;
       }
-      if (bamboo < item.cost) { toast("Necesitas más bambú — completa ejercicios"); return; }
+      if (bamboo < item.cost) { toast("Te falta bambú. Gánalo con ejercicios 🌿"); return; }
       const nb = bamboo - item.cost, ng = { ...safeGarden, [item.id]: true }, nh = Math.min(100, happiness + 10);
       const nv = new Date().toISOString();
       if (user?.code && !user?.isGuest) {
@@ -7282,7 +7282,7 @@ export default function App() {
           })
           .catch((e) => {
             if (String(e?.message || "").includes("INSUFFICIENT_BAMBOO")) {
-              toast("Necesitas más bambú — completa ejercicios");
+              toast("Te falta bambú. Gánalo con ejercicios 🌿");
               return;
             }
             if (process.env.NODE_ENV !== "production") {
@@ -7858,7 +7858,7 @@ export default function App() {
       setBamboo(nb); trigHappy();
       toast(`Lección completada ✓ +${bambu} bambú 🌿`);
       trackDailyInteraction("exercise");
-      fbSendNotif(user.code, { type:"leccion", msg:`${myName} leyó una lección — ¡léela tú también! 📖`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
+      fbSendNotif(user.code, { type:"leccion", msg:`${myName} leyó una lección. ¡Te toca! 📖`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
       const nl = { ...lessonsDone, [lessonId]: { ...(lessonsDone[lessonId] || {}), [myKey]: true } };
       setLessonsDone(nl);
@@ -7958,7 +7958,7 @@ export default function App() {
       finalBamboo = await fbIncrementBamboo(user.code, total).catch(() => bamboo + total);
       trackDailyInteraction("exercise");
       if (user?.uid) {
-        fbSendNotif(user.code, { type:"ejercicio", msg:`${myName} completó "${ex.title}" — ¡mira tu progreso! 🌟`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
+        fbSendNotif(user.code, { type:"ejercicio", msg:`${myName} completó "${ex.title}". ¡Mira cómo van! 🌟`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
       }
     } else {
       trackDailyInteraction("exercise");
@@ -8051,7 +8051,7 @@ export default function App() {
         trigHappy();
         toast("¡Guardado! Esperando que tu pareja responda para ganar bambú 🌿");
         trackDailyInteraction("conoce");
-        fbSendNotif(user.code, { type:"conoce", msg:`${myName} respondió una pregunta — ¡tu turno! 🌿`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
+        fbSendNotif(user.code, { type:"conoce", msg:`${myName} respondió una pregunta. ¡Tu turno! 🌿`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
       }
     } else {
       // Local mode
@@ -8098,7 +8098,7 @@ export default function App() {
         fbSendNotif(user.code, {
           type:"acuerdo",
           msg: bothAnsweredNow
-            ? `${me} respondió un acuerdo — ya puedes proponer el acuerdo final 🫧`
+            ? `${me} respondió un acuerdo. Ya puedes proponer la versión final 🫧`
             : `${me} actualizó su parte de un acuerdo 🫧`,
           forUid:user?.isOwner !== false ? "partner" : "owner",
           fromUid: user.uid
