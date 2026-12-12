@@ -20,6 +20,9 @@
     "@capacitor/local-notifications": "^7.0.7",
     "@capacitor/splash-screen": "^7.0.0",
     "@capacitor/status-bar": "^7.0.0",
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
     "firebase": "^11.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

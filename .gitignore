@@ -12,3 +12,7 @@ build/
 /src_backup_*/
 *_BACKUP_*
 /*-extract/
+
+# Vistas previas locales de pantallas (no van a la app)
+__preview*
+src/__preview*

@@ -4645,7 +4645,6 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
 // ═══════════════════════════════════════════════════════
 
 const STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #f3ecfb; }
 *[style*="Baloo 2"] { font-weight: 800 !important; letter-spacing: 0.2px; }
