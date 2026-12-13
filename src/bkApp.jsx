@@ -1732,7 +1732,7 @@ function InvitePartnerBox({ user, compact = false }) {
   );
 }
 
-function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, raicesYo, raicesNos, onOpenRaices }) {
+function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices }) {
   const [shopTab, setShopTab] = useState("plantas");
   const cats = [{id:"plantas",label:"🌿 Plantas"},{id:"agua",label:"🐟 Agua"},{id:"cielo",label:"☁️ Cielo"},{id:"deco",label:"🏮 Deco"},{id:"especial",label:"✨ Especiales"},{id:"accesorios",label:"🐼 Pandas"}];
   const shopItems = (shopTab === "accesorios"
@@ -1773,8 +1773,8 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
             <span style={{ fontSize:"0.68rem", color:`${C.cream}88`, fontWeight:800, minWidth:28, textAlign:"right" }}>{b.v}%</span>
           </div>
         ))}
-        {dry && <div style={{ background:"#e86030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>⚠️ ¡El jardín se está secando! Cuida tus raíces para regarlo</div>}
-        {!dry && withering && <div style={{ background:"#e8a030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>🌱 El jardín necesita agua: marca un hábito de hoy</div>}
+        {dry && <div role="button" onClick={onOpenRaices} style={{ cursor:"pointer", background:"#e86030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>⚠️ ¡El jardín se está secando! Cuida tus raíces para regarlo ›</div>}
+        {!dry && withering && <div role="button" onClick={onOpenRaices} style={{ cursor:"pointer", background:"#e8a030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>🌱 El jardín necesita agua: marca un hábito de hoy ›</div>}
       </div>
 
       {/* Garden scene */}
@@ -1817,23 +1817,17 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
         </SectionErrorBoundary>
       </div>
 
-      {/* Raíces: cuidar mis hábitos y los nuestros es lo que riega el jardín */}
-      <div style={{ display: "flex", gap: 10, padding: "22px 14px 6px" }}>
-        {[
-          { id: "yo", label: "Yo", bg: C.olive, p: raicesYo },
-          { id: "nosotros", label: "Nosotros", bg: C.salmon, p: raicesNos },
-        ].map(b => {
-          const listo = b.p?.total > 0 && b.p.hechos >= b.p.total;
-          return (
-            <button key={b.id} onClick={() => onOpenRaices(b.id)} style={{ flex: 1, background: b.bg, color: C.white, border: "none", borderRadius: 18,
-              padding: "12px 10px", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-              <span style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", fontWeight: 700, lineHeight: 1.1 }}>{b.label}</span>
-              <span style={{ fontSize: "0.72rem", fontWeight: 800, opacity: 0.9 }}>
-                {!b.p?.total ? "Crear rutina 🌱" : listo ? "¡Listo hoy! 🌸" : `💧 ${b.p.hechos}/${b.p.total} hoy`}
-              </span>
-            </button>
-          );
-        })}
+      {/* Juntos: juegos y ejercicios para hacer en persona */}
+      <div style={{ padding: "22px 14px 6px" }}>
+        <button onClick={onOpenJuntos} style={{ width: "100%", background: C.olive, color: C.white, border: "none", borderRadius: 18, padding: "12px 16px", minHeight: 60, cursor: "pointer",
+          boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
+          <span aria-hidden="true" style={{ fontSize: "1.6rem" }}>🎲</span>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: "block", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", fontWeight: 700, lineHeight: 1.15 }}>Juntos</span>
+            <span style={{ display: "block", fontFamily: "'Nunito',sans-serif", fontSize: "0.78rem", fontWeight: 800, opacity: 0.9 }}>Juegos y ejercicios para los dos</span>
+          </span>
+          <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>›</span>
+        </button>
       </div>
 
       {/* Shop */}
@@ -3008,7 +3002,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
               Cuando estén en el mismo lugar, prueben esto para llevar la lección a la vida real. ⏱ {practice.time}
             </div>
             <Btn onClick={() => { const ex = practice; setPractice(null); onPractice?.(ex); }} style={{ width: "100%", marginBottom: 8 }}>Hacerlo ahora →</Btn>
-            <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Después, en Juntos</button>
+            <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Después, en Juntos (Jardín)</button>
           </div>
         </div>
       )}
@@ -5168,7 +5162,7 @@ const JUNTOS_ITEMS = [
   }),
 ];
 
-function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, initialExercise, onJuegoTerminado }) {
+function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, initialExercise, onJuegoTerminado, onBack }) {
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
   const [time, setTime] = useState(null);
@@ -5225,6 +5219,7 @@ function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, in
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       <div style={{ background: C.dark, padding: "44px 18px 18px" }}>
+        <button onClick={onBack} aria-label="Volver" style={{ background: "rgba(255,255,255,0.14)", border: "none", borderRadius: 50, padding: "7px 16px", minHeight: 44, color: C.cream2, fontFamily: "'Nunito',sans-serif", fontSize: "0.88rem", fontWeight: 800, cursor: "pointer", marginBottom: 8 }}>← Volver</button>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Juntos</div>
         <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Para cuando estén en el mismo lugar, con un solo teléfono</div>
       </div>
@@ -6460,14 +6455,15 @@ function JuegoSopaLetras({ onBack, user, onTerminar }) {
 
 const NAV = [
   { id: "jardin", emoji: "🌿", label: "Jardín" },
+  { id: "raices", emoji: "💧", label: "Raíces" },
   { id: "camino", emoji: "🗺️", label: "Camino" },
-  { id: "juntos", emoji: "🎲", label: "Juntos" },
   { id: "perfil", emoji: "👤", label: "Nosotros" },
 ];
 
 // Lo que Mochi explica la primera vez que se abre cada pestaña
 const TAB_TIPS = {
-  jardin: "Ahora riegas el jardín cuidando tus raíces 🌱: toca Yo para tus hábitos y Nosotros para cuidar a tu pareja 💞.",
+  jardin: "Este es su jardín. Se riega con los hábitos que marcan en Raíces 💧 y lo decoran con bambú 🌿.",
+  raices: "Aquí viven tus hábitos: en Yo, los que te cuidan a ti; en Nosotros, los que cuidan a tu pareja. Cada uno riega el jardín 💧.",
   camino: "Su camino juntos: preguntas, lecciones y acuerdos, de lo más ligero a lo más serio. Lo gris es lo que aún no hacen.",
   juntos: "Juegos y ejercicios para cuando estén en el mismo lugar. Elijan cuánto tiempo tienen y qué se les antoja.",
   perfil: "Sus acuerdos, momentos, gratitud, mensajes de amor y tu diario privado.",
@@ -6604,6 +6600,7 @@ export default function App() {
   const [screen, setScreen] = useState("login");
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState("jardin");
+  const [juntosDesde, setJuntosDesde] = useState("jardin"); // a dónde regresa Juntos
   const [juntosEx, setJuntosEx] = useState(null); // ejercicio a abrir al llegar a Juntos desde el Camino
   const [toastMsg, setToastMsg] = useState(null);
   const [bamboo, setBamboo] = useState(0);
@@ -6633,7 +6630,7 @@ export default function App() {
   // Raíces: "yo" es privado (progress/{uid}); "nosotros" se comparte por pareja ({ owner, partner })
   const [raicesYo, setRaicesYo] = useState(RAICES_VACIO);
   const [raicesNos, setRaicesNos] = useState({});
-  const [raicesModo, setRaicesModo] = useState(null);
+  const [raicesModo, setRaicesModo] = useState("yo"); // "yo" | "nosotros"
   // Lenguajes del amor: frasquito, respuestas, avance y retos. Privado (progress/{uid}).
   const [lenguajes, setLenguajes] = useState(LENGUAJES_VACIO);
   // Tests "Solo para ti" (autocompasión + check-in mensual CSI-4). Privado (progress/{uid}).
@@ -7448,6 +7445,9 @@ export default function App() {
     fbSendNotif(user.code, { type: "raices", msg: `${getMyName(user, "Tu pareja")} notó tu detalle: ${h.texto} 💗`, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
     ganarBambu(5, "💗 Se lo hiciste saber +5 bambú 🌿");
   };
+
+  // Juntos no está en el menú: se abre desde el Jardín o al practicar una lección del Camino
+  const abrirJuntos = (ex, desde) => { setJuntosEx(ex); setJuntosDesde(desde); setTab("juntos"); window.scrollTo(0, 0); };
 
   const raicesProgreso = (modo) => {
     const data = modo === "yo" ? raicesYo : raicesMine;
@@ -8433,7 +8433,7 @@ export default function App() {
     setBamboo(0); setHappiness(20); setWater(40); setGarden({});
     setAccessories({}); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
     setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {}, longestStreak: 0 });
-    setRaicesYo(RAICES_VACIO); setRaicesNos({}); setRaicesModo(null);
+    setRaicesYo(RAICES_VACIO); setRaicesNos({}); setRaicesModo("yo");
     setLenguajes(LENGUAJES_VACIO); setTestsPrivados(TESTS_PRIVADOS_VACIO); setCheckinRetoId(null); setPlanAbiertoId(null); setCheckinPlanId(null);
     setStreakInteractions([]);
     setStreakData({
@@ -8516,8 +8516,16 @@ export default function App() {
       <div aria-hidden style={{ position:"fixed", top:0, left:0, right:0, height:"env(safe-area-inset-top, 0px)", background:C.dark, zIndex:999, pointerEvents:"none" }}/>
       <div style={{ paddingBottom:72 }}>
         {tab==="jardin" && <Jardin bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
-          raicesYo={raicesProgreso("yo")} raicesNos={raicesProgreso("nosotros")} onOpenRaices={modo => { setRaicesModo(modo); notifs.filter(x => x.type === "raices" && !x.read && x.fromUid !== user?.uid).forEach(x => fbMarkNotifRead(x.id).catch(() => {})); }}/>}
-        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} onPractice={ex => { setJuntosEx(ex); setTab("juntos"); }} bamboo={bamboo}
+          onOpenJuntos={() => abrirJuntos(null, "jardin")} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
+        {tab==="raices" && <Raices modo={raicesModo} onModo={setRaicesModo} progreso={{ yo: raicesProgreso("yo"), nosotros: raicesProgreso("nosotros") }}
+          data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
+          partnerName={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA} bamboo={bamboo} fecha={getDateKeyLocal()}
+          introVisto={!!raicesYo.introVisto} onIntroVisto={() => { marcarRaicesIntro(); window.scrollTo(0, 0); }}
+          onGuardarRutina={(sel, custom) => guardarRutinaRaices(raicesModo, sel, custom)}
+          onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
+          retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={tocarRetoRutina} renderCheckin={renderCheckinRutina}
+          onDecidirSemilla={decidirHabitoSemillaNos} onToast={toast}/>}
+        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} onPractice={ex => abrirJuntos(ex, "camino")} bamboo={bamboo}
           renderStep={(step, close) =>
             step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes}
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
@@ -8530,7 +8538,7 @@ export default function App() {
             : step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user} onTestCompleto={donarInvestigacion}/>
             : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
-        {tab==="juntos" && <Juntos onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
+        {tab==="juntos" && <Juntos onBack={() => { setJuntosEx(null); setTab(juntosDesde); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
           renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
@@ -8542,19 +8550,22 @@ export default function App() {
       </div>
       <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, background:C.white, borderTop:`1.5px solid ${C.border}`, display:"flex", zIndex:1000, boxShadow:`0 -3px 0 ${C.line}` }}>
         {NAV.map(n => {
-          const active = tab === n.id;
+          const active = tab === n.id || (tab === "juntos" && juntosDesde === n.id);
           const myNotifRole = user?.isOwner !== false ? "owner" : "partner";
           const isNotifForMe = (x) => {
             if (!x || x.read) return false;
             if (x.fromUid && user?.uid && x.fromUid === user.uid) return false;
             return x.forUid === user?.uid || x.forUid === myNotifRole || (x.forUid === "partner" && myNotifRole === "partner");
           };
-          const notifTypes = { "jardin":["raices"], "camino":["leccion","conoce"], "juntos":["ejercicio"], "perfil":["racha","mensaje","gratitud","momento","acuerdo"] };
+          const notifTypes = { "jardin":["ejercicio"], "raices":["raices"], "camino":["leccion","conoce"], "perfil":["racha","mensaje","gratitud","momento","acuerdo"] };
           const nBadge = notifTypes[n.id] ? notifs.filter(x => isNotifForMe(x) && notifTypes[n.id].includes(x.type)).length : 0;
           const badge = nBadge > 0 ? nBadge : null;
           return (
             <div key={n.id} onClick={()=>{
+              // Si la pareja marcó o notó algo, Raíces abre directo en Nosotros
+              if (n.id === "raices" && badge) setRaicesModo("nosotros");
               setTab(n.id);
+              window.scrollTo(0, 0);
               setJuntosEx(null);
               // Mark related notifs as read
               const tabTypes = notifTypes[n.id] || [];
@@ -8572,7 +8583,7 @@ export default function App() {
           );
         })}
       </div>
-      {TAB_TIPS[tab] && !seenTabTips[tab] && (
+      {TAB_TIPS[tab] && !seenTabTips[tab] && !(tab === "raices" && !raicesYo.introVisto) && (
         <div style={{ position:"fixed", bottom:80, left:"50%", transform:"translateX(-50%)", width:"calc(100% - 28px)", maxWidth:452, background:C.white, border:`1.5px solid ${C.olive}`, borderRadius:16, padding:"12px 14px", boxShadow:"0 6px 20px rgba(0,0,0,0.18)", zIndex:1001, display:"flex", gap:10, alignItems:"flex-start", animation:"fadeIn 0.3s ease" }}>
           <div style={{ fontSize:"1.6rem" }}>🐼</div>
           <div style={{ flex:1 }}>
@@ -8581,17 +8592,6 @@ export default function App() {
           </div>
         </div>
       )}
-      {raicesModo && (() => {
-        const { nameA, nameB } = getCoupleNames(user);
-        return <Raices modo={raicesModo} data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
-          partnerName={raicesRole === "owner" ? nameB : nameA} bamboo={bamboo} fecha={getDateKeyLocal()}
-          introVisto={!!raicesYo.introVisto} onIntroVisto={marcarRaicesIntro}
-          onGuardarRutina={(sel, custom) => guardarRutinaRaices(raicesModo, sel, custom)}
-          onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
-          retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={tocarRetoRutina} renderCheckin={renderCheckinRutina}
-          onDecidirSemilla={decidirHabitoSemillaNos}
-          onClose={() => setRaicesModo(null)} onToast={toast}/>;
-      })()}
       {retoDiarioAbierto && configDeReto(retoDiarioAbierto) && (
         <RetoDiarioTCC key={retoDiarioAbierto.id} config={configDeReto(retoDiarioAbierto)} onGuardar={guardarRetoDiario} onCerrar={() => setRetoDiarioId(null)}/>
       )}

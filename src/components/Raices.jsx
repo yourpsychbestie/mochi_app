@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import { C } from "../constants/colors";
 import { RAICES_AREAS, RAICES_ICON, RAICES_CUSTOM_ICONS, RAICES_CUSTOM_COLORS, RAICES_MAX, RAICES_TEXTO_MAX } from "../content/raices";
 import { catalogoRaices, rutinaRaices, marcadosRaices, diasCuidando, mensajeRaices, diasRestantes, habitoVencido } from "../logic/raices";
@@ -65,16 +65,14 @@ function Tarjeta({ children, style }) {
 }
 
 // ─── INTRO ────────────────────────────────────────────
-function Intro({ onEmpezar, onClose }) {
+function Intro({ onEmpezar }) {
   return (
-    <div style={{ minHeight: "100%", display: "flex", flexDirection: "column", padding: "calc(env(safe-area-inset-top) + 14px) 16px 28px" }}>
-      <BotonAtras onClick={onClose} />
-      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "8px 0" }}>
+    <div style={{ display: "flex", flexDirection: "column", padding: "14px 16px 24px" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "8px 0" }}>
         <img src="/raices/intro.webp" alt="" style={{ width: "min(96%, 400px)", animation: "raizIn 0.5s ease" }} />
       </div>
       <Tarjeta style={{ textAlign: "center", padding: "26px 22px 24px" }}>
-        <div style={{ fontFamily: FONT, fontSize: "2.6rem", fontWeight: 800, color: C.dark, lineHeight: 1 }}>Raíces</div>
-        <div style={{ fontFamily: FONT, fontSize: "1.12rem", fontWeight: 600, color: C.dark, lineHeight: 1.3, margin: "14px 0 22px" }}>Crea los hábitos que te cuidan a ti y a tu relación</div>
+        <div style={{ fontFamily: FONT, fontSize: "1.3rem", fontWeight: 800, color: C.dark, lineHeight: 1.25, margin: "0 0 20px" }}>Crea los hábitos que te cuidan a ti y a tu relación</div>
         <BotonGrande onClick={onEmpezar}>Empezar</BotonGrande>
       </Tarjeta>
     </div>
@@ -246,7 +244,7 @@ function CheckinHabitoSemilla({ h, onDecidir }) {
   );
 }
 
-function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onToggle, onNotar, onEditar, onClose, retosSemilla = [], onRetoSemilla, renderCheckin, onDecidirSemilla }) {
+function RutinaHoy({ modo, data, partnerData, partnerName, fecha, onToggle, onNotar, onEditar, retosSemilla = [], onRetoSemilla, renderCheckin, onDecidirSemilla }) {
   const [gotas, setGotas] = useState({}); // id → timestamp de la animación "+💧"
   const ac = ACENTO[modo];
   // Los hábitos de semilla vencidos no cuentan en el progreso: se muestran como pregunta
@@ -272,21 +270,12 @@ function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onTogg
   };
 
   return (
-    <div style={{ minHeight: "100%", padding: "calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px)" }}>
-      <div style={{ display: "flex", alignItems: "flex-start" }}>
-        <BotonAtras onClick={onClose} />
-        <div style={{ flex: 1, textAlign: "center", fontFamily: FONT, fontSize: "2.3rem", fontWeight: 800, color: C.dark, lineHeight: 0.95, paddingTop: 4 }}>
-          {modo === "yo" ? "Mi rutina" : "Nuestra rutina"}<br />de hoy
-        </div>
-        <div style={{ width: 42 }} />
-      </div>
-
-      <div style={{ marginTop: 10 }}><PandasAsomados modo={modo} /></div>
+    <div style={{ padding: "18px 14px 24px" }}>
+      <PandasAsomados modo={modo} />
       <Tarjeta>
         <div style={{ fontFamily: FONT, fontSize: "1.55rem", fontWeight: 700, color: C.dark, textAlign: "center" }}>{fechaBonita()}</div>
         <div style={{ display: "flex", justifyContent: "center", gap: 8, margin: "8px 0 14px", flexWrap: "wrap" }}>
           <span style={{ background: "#fbdde8", borderRadius: 999, padding: "5px 14px", fontFamily: FONT, fontSize: "1rem", fontWeight: 700, color: C.dark }}>💧 {dias} {dias === 1 ? "día" : "días"} {modo === "yo" ? "cuidándote" : "cuidándonos"}</span>
-          <span style={{ background: "#d9ecd6", borderRadius: 999, padding: "5px 14px", fontFamily: FONT, fontSize: "1rem", fontWeight: 700, color: C.dark }}>🌿 {bamboo}</span>
         </div>
 
         <div style={{ position: "relative", height: 30, borderRadius: 999, background: C.sandL, overflow: "hidden" }}>
@@ -342,33 +331,78 @@ function RutinaHoy({ modo, data, partnerData, partnerName, bamboo, fecha, onTogg
 
         <button onClick={onEditar} style={{ display: "block", margin: "16px auto 2px", background: "none", border: "none", fontFamily: FONT, fontSize: "1.08rem", fontWeight: 700, color: C.oliveL, cursor: "pointer" }}>✏️ Cambiar mi rutina</button>
       </Tarjeta>
-      <div style={{ marginTop: 18, position: "relative", zIndex: 1 }}>
-        <BotonGrande onClick={onClose}>← Volver</BotonGrande>
-      </div>
     </div>
   );
 }
 
-// ─── CONTENEDOR ───────────────────────────────────────
-export default function Raices({ modo, data, partnerData, partnerName, bamboo, fecha, introVisto, onIntroVisto, onGuardarRutina, onToggle, onNotar, onClose, onToast, retosSemilla = [], onRetoSemilla, renderCheckin, onDecidirSemilla }) {
+// ─── PESTAÑA ──────────────────────────────────────────
+// Aún sin hábitos elegidos: invitación a armar la rutina
+function SinRutina({ modo, onCrear }) {
+  return (
+    <div style={{ padding: "26px 14px 24px" }}>
+      <PandasAsomados modo={modo} />
+      <Tarjeta style={{ textAlign: "center", padding: "26px 22px 24px" }}>
+        <div style={{ fontFamily: FONT, fontSize: "1.6rem", fontWeight: 800, color: C.dark, lineHeight: 1.1 }}>{modo === "yo" ? "Tu rutina" : "Su rutina"}</div>
+        <div style={{ fontFamily: FONT, fontSize: "1.08rem", fontWeight: 600, color: C.dark, lineHeight: 1.3, margin: "10px 0 20px" }}>
+          {modo === "yo" ? "Elige los hábitos que te cuidan a ti. Solo tú los ves 🔒" : "Elige cómo cuidar su relación, un detalle al día"}
+        </div>
+        <BotonGrande onClick={onCrear} color={ACENTO[modo].fuerte}>Crear rutina</BotonGrande>
+      </Tarjeta>
+    </div>
+  );
+}
+
+// progreso: { yo: { total, hechos }, nosotros: { total, hechos } }
+export default function Raices({ modo, onModo, progreso, data, partnerData, partnerName, bamboo, fecha, introVisto, onIntroVisto, onGuardarRutina, onToggle, onNotar, onToast, retosSemilla = [], onRetoSemilla, renderCheckin, onDecidirSemilla }) {
   // Con un reto de semilla pendiente, la rutina de hoy se muestra aunque aún no haya hábitos elegidos
   const tieneRutina = (data?.seleccion || []).length > 0 || retosSemilla.length > 0;
-  const [vista, setVista] = useState(!introVisto ? "intro" : tieneRutina ? "hoy" : "crear");
-  const scrollRef = useRef(null);
-  useEffect(() => { scrollRef.current?.scrollTo(0, 0); }, [vista]);
+  const [creando, setCreando] = useState(false);
 
   return (
-    <div ref={scrollRef} className="raiz-scroll" style={{ position: "fixed", inset: 0, zIndex: 5500, overflowY: "auto", background: `${C.cream} url(/raices/fondo.webp) center bottom / cover no-repeat fixed` }}>
+    <div style={{ position: "relative", minHeight: "100vh", paddingBottom: 90, background: C.cream }}>
       <style>{CSS}</style>
-      <div style={{ maxWidth: 480, margin: "0 auto", minHeight: "100%", display: "flex", flexDirection: "column" }}>
-        {vista === "intro" && <Intro onClose={onClose} onEmpezar={() => { onIntroVisto(); setVista(tieneRutina ? "hoy" : "crear"); }} />}
-        {vista === "crear" && <CrearRutina modo={modo} data={data} onToast={onToast}
-          onBack={() => (tieneRutina ? setVista("hoy") : onClose())}
-          onGuardar={(sel, custom) => { onGuardarRutina(sel, custom); setVista("hoy"); }} />}
-        {vista === "hoy" && <RutinaHoy modo={modo} data={data} partnerData={partnerData} partnerName={partnerName} bamboo={bamboo} fecha={fecha}
-          onToggle={onToggle} onNotar={onNotar} onEditar={() => setVista("crear")} onClose={onClose}
-          retosSemilla={retosSemilla} onRetoSemilla={onRetoSemilla} renderCheckin={renderCheckin} onDecidirSemilla={onDecidirSemilla} />}
+      <div aria-hidden="true" style={{ position: "fixed", top: 0, bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 480, background: "url(/raices/fondo.webp) center bottom / cover no-repeat", pointerEvents: "none" }} />
+      <div style={{ position: "relative" }}>
+        {/* Encabezado igual que Camino y Nosotros */}
+        <div style={{ background: C.dark, padding: "44px 18px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: "1.6rem", color: C.cream2 }}>Raíces</div>
+          <div style={{ background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: FONT, fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
+        </div>
+
+        {!introVisto ? <Intro onEmpezar={onIntroVisto} /> : (
+          <>
+            <div style={{ display: "flex", gap: 10, padding: "16px 14px 0" }}>
+              {[{ id: "yo", label: "Yo" }, { id: "nosotros", label: "Nosotros" }].map(m => {
+                const activo = modo === m.id;
+                const p = progreso[m.id];
+                return (
+                  <button key={m.id} onClick={() => onModo(m.id)} aria-pressed={activo} style={{ flex: 1, minHeight: 52, borderRadius: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                    fontFamily: FONT, fontSize: "1.1rem", fontWeight: 700, background: activo ? ACENTO[m.id].fuerte : C.white, color: activo ? "#fff" : C.inkM,
+                    border: `1.5px solid ${activo ? ACENTO[m.id].fuerte : C.border}`, boxShadow: activo ? "0 4px 0 rgba(0,0,0,0.18)" : `0 3px 0 ${C.border}` }}>
+                    {m.label}
+                    {p?.total > 0 && <span style={{ fontSize: "0.85rem", fontWeight: 800, opacity: 0.9 }}>{p.hechos >= p.total ? "🌸" : `${p.hechos}/${p.total}`}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {tieneRutina
+              ? <RutinaHoy key={modo} modo={modo} data={data} partnerData={partnerData} partnerName={partnerName} fecha={fecha}
+                  onToggle={onToggle} onNotar={onNotar} onEditar={() => setCreando(true)}
+                  retosSemilla={retosSemilla} onRetoSemilla={onRetoSemilla} renderCheckin={renderCheckin} onDecidirSemilla={onDecidirSemilla} />
+              : <SinRutina modo={modo} onCrear={() => setCreando(true)} />}
+          </>
+        )}
       </div>
+
+      {/* Elegir hábitos ocupa toda la pantalla, encima del menú */}
+      {creando && (
+        <div className="raiz-scroll" style={{ position: "fixed", inset: 0, zIndex: 5500, overflowY: "auto", background: `${C.cream} url(/raices/fondo.webp) center bottom / cover no-repeat fixed` }}>
+          <div style={{ maxWidth: 480, margin: "0 auto", minHeight: "100%", display: "flex", flexDirection: "column" }}>
+            <CrearRutina modo={modo} data={data} onToast={onToast} onBack={() => setCreando(false)}
+              onGuardar={(sel, custom) => { onGuardarRutina(sel, custom); setCreando(false); window.scrollTo(0, 0); }} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
