@@ -64,6 +64,18 @@ export function ProgressBar({ paso, total }) {
   );
 }
 
+// ── ProgressDots ── un punto por paso
+export function ProgressDots({ paso, total }) {
+  return (
+    <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={paso} aria-label={`Paso ${paso} de ${total}`}
+      style={{ flex: 1, display: "flex", justifyContent: "center", gap: 8 }}>
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} style={{ width: 10, height: 10, borderRadius: "50%", background: i < paso ? T.purple : T.track, transition: `background ${T.anim}` }} />
+      ))}
+    </div>
+  );
+}
+
 // ── PrimaryButton ── ancho completo, 56 px, píldora
 export function PrimaryButton({ children, onClick, disabled, ariaLabel }) {
   return (
@@ -272,7 +284,7 @@ export function PandaArt({ img, maxH }) {
 
 // ── LessonScreen ── fondo, safe areas reales, márgenes de 32 px y botón fijo abajo
 // `onAtras`: flecha para regresar (solo el test de la Semilla no.6)
-export function LessonScreen({ paso, total, onCerrar, onAtras, boton, children, centrado = false }) {
+export function LessonScreen({ paso, total, puntos = false, onCerrar, onAtras, boton, children, centrado = false }) {
   const scrollRef = useRef(null);
   useEffect(() => { scrollRef.current?.scrollTo?.(0, 0); }, [children?.key]);
   return (
@@ -292,7 +304,7 @@ export function LessonScreen({ paso, total, onCerrar, onAtras, boton, children, 
               ‹
             </button>
           )}
-          {paso ? <ProgressBar paso={paso} total={total} /> : <span style={{ flex: 1 }} />}
+          {paso ? (puntos ? <ProgressDots paso={paso} total={total} /> : <ProgressBar paso={paso} total={total} />) : <span style={{ flex: 1 }} />}
         </div>
         <div ref={scrollRef} style={{ flex: 1, overflowY: "auto", padding: `20px ${T.side}px 16px`, display: "flex", flexDirection: "column", justifyContent: centrado ? "center" : "flex-start" }}>
           {children}

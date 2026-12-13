@@ -2,11 +2,19 @@
 // (leccion1.config.js, semilla2.config.js…) y guarda el avance para retomar donde se quedó.
 import React, { useEffect, useRef, useState } from "react";
 import { T, titleStyle, LockIcon, PrimaryButton, Chip, OptionRow, PhraseCard, ReasonCarousel, PandaArt, LessonScreen, ToggleCard, PlanCard } from "./ui";
-import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales } from "../logic/leccionFlow";
+import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales, juegoTerminado, tableroCompleto } from "../logic/leccionFlow";
 import { AcuerdoContenido, AcuerdoBotones } from "./AcuerdoOpcional";
 import CierreSinReto from "./CierreSinReto";
 import TestLikert from "./TestLikert";
 import { primeraPendiente } from "../logic/apego";
+import { SemillaSVG } from "../components/SemillaSVG";
+import { BotonTexto } from "./componentes/base";
+import Lectura from "./componentes/Lectura";
+import JuegoClasificar from "./componentes/JuegoClasificar";
+import ElegirVarias from "./componentes/ElegirVarias";
+import ElegirUna from "./componentes/ElegirUna";
+import Escala from "./componentes/Escala";
+import Escribir from "./componentes/Escribir";
 import { PantallaHerramienta, PantallaOrden, PantallaRespiracion, PantallaValidar, PantallaQuiz, PantallaFrase, PantallaReflexion } from "./PantallasDBT";
 import { PantallaTriangulo, PantallaGafas, PantallaPensamiento, PantallaDetective, PantallaAlternativas, PantallaCuidado, PantallaJuntos, PantallaListoReto } from "./PantallasTCC";
 
@@ -127,8 +135,9 @@ export function ElegirPlan({ p, opciones, eleccion, setEleccion, sugerido = null
   const set = patch => setEleccion({ ...eleccion, ...patch });
   return (
     <>
+      {p.imagen && <div style={{ marginBottom: 12 }}><PandaArt img={p.imagen} maxH={130} /></div>}
       <h1 style={{ ...titleStyle, fontSize: 26 }}>{p.titulo}</h1>
-      <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 28 }}>
+      <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: p.imagen ? 16 : 28 }}>
         {opciones.map(o => (
           <OptionRow key={o.id} label={o.label} detalle={o.detalle} etiqueta={o.id === sugerido ? p.etiquetaSugerido : undefined}
             modo="radio" selected={eleccion[p.campo] === o.id} onClick={() => set({ [p.campo]: o.id })} />
@@ -285,6 +294,15 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     setTimeout(() => ir(r), 150);
   };
 
+  // "Saltar": sigue sin respuesta en este paso
+  const saltar = () => {
+    if (avanzando.current) return;
+    avanzando.current = true;
+    const r = { ...respuestas, [p.campo]: null };
+    setRespuestas(r);
+    ir(r);
+  };
+
   const canalLabel = id => config.pantallas.elige_una?.canales.find(c => c.id === id)?.label || id;
   let contenido, boton = <PrimaryButton onClick={continuar} disabled={!habilitado}>{p.boton}</PrimaryButton>, centrado = false;
 
@@ -364,10 +382,14 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       const item = planVivo || reto;
       contenido = (
         <>
-          <div style={{ marginTop: 12 }}><PandaArt img={p.imagen} /></div>
+          <div style={{ marginTop: 12 }}>
+            {p.mochiBrote ? <div style={{ display: "flex", justifyContent: "center", paddingTop: 24 }}><SemillaSVG estado="recien" size={190} /></div> : <PandaArt img={p.imagen} />}
+          </div>
           <div style={{ marginTop: 22 }}><Titulo size={34}>{p.titulo}</Titulo></div>
+          {p.premio && <div style={{ textAlign: "center", color: T.okTexto, fontSize: 18, fontWeight: 800, marginTop: 8 }}>{p.premio}</div>}
+          {p.texto && <p style={{ ...parrafo, margin: "8px 0 0" }}>{p.texto}</p>}
           {item && (
-            <div style={{ marginTop: 56 }} aria-live="polite">
+            <div style={{ marginTop: p.texto ? 28 : 56 }} aria-live="polite">
               <PlanCard titulo={p.planTitulo} texto={item.actividad ?? textoReto(item)}
                 detalles={[...detallesPlan(config, item), planVivo ? estadoPlanTexto(config, planVivo) : null]} />
             </div>
@@ -514,6 +536,31 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       );
       break;
     }
+    // ── Semilla no.7: pasos reutilizables (src/lessons/componentes) ──
+    case "lectura": {
+      const idx = Math.min(respuestas.lecturaIdx || 0, p.tarjetas.length - 1);
+      contenido = <Lectura p={p} idx={idx} onIdx={i => setResp({ lecturaIdx: i })} />;
+      if (idx < p.tarjetas.length - 1) boton = <PrimaryButton onClick={() => setResp({ lecturaIdx: idx + 1 })}>{p.botonSiguiente}</PrimaryButton>;
+      break;
+    }
+    case "clasificar":
+      contenido = (
+        <JuegoClasificar p={p} tablero={respuestas.tablero || (respuestas[p.campo]?.terminado ? tableroCompleto(p) : {})}
+          onTablero={tablero => setResp({ tablero, ...(juegoTerminado(p, tablero) ? { [p.campo]: { terminado: true } } : {}) })} />
+      );
+      break;
+    case "elegir_varias":
+      contenido = <ElegirVarias p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "elegir_una":
+      contenido = <ElegirUna p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "escala":
+      contenido = <Escala p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "escribir":
+      contenido = <Escribir p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
     case "reflexion":
       contenido = <PantallaReflexion p={p} respuestas={respuestas} setResp={setResp} />;
       break;
@@ -521,9 +568,15 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = null;
   }
 
+  if (p.saltar) boton = <>{boton}<BotonTexto onClick={saltar}>{p.saltar}</BotonTexto></>;
+
+  // En la lectura, la flecha regresa a la tarjeta anterior; en la primera no hay a dónde regresar
+  const enLectura = p.tipo === "lectura";
+  const onAtras = !config.atras || p.sinAtras || (enLectura && !respuestas.lecturaIdx) ? undefined
+    : enLectura ? () => setResp({ lecturaIdx: respuestas.lecturaIdx - 1 }) : atras;
+
   return (
-    <LessonScreen paso={p.paso} total={config.totalPasos} onCerrar={onCerrar} boton={boton} centrado={centrado}
-      onAtras={config.atras && !p.sinAtras ? atras : undefined}>
+    <LessonScreen paso={p.paso} total={config.totalPasos} puntos={config.puntos} onCerrar={onCerrar} boton={boton} centrado={centrado} onAtras={onAtras}>
       <div key={pantalla} style={{ animation: `mlIn ${T.anim}` }}>{contenido}</div>
     </LessonScreen>
   );

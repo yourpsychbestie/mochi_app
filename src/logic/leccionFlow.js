@@ -37,16 +37,23 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
   switch (pantalla?.tipo) {
     case "lista_frases":
       return frases.some(f => textoListo(f.texto));
+    case "elegir_varias":
     case "opciones": {
       const v = respuestas[pantalla.campo];
-      if (pantalla.modo !== "checkbox") return !!v;
+      if (pantalla.tipo === "opciones" && pantalla.modo !== "checkbox") return !!v;
       if (!Array.isArray(v)) return false;
       // Con otroRequiereTexto, "Otro" solo cuenta si escribió algo
       const otro = pantalla.opciones?.find(o => o.abreCampo)?.id;
       return v.some(id => !(pantalla.otroRequiereTexto && id === otro && !textoListo(respuestas[pantalla.campoOtro])));
     }
     case "opcion_grande":
+    case "elegir_una":
+    case "escala":
       return !!respuestas[pantalla.campo];
+    case "clasificar":
+      return respuestas[pantalla.campo]?.terminado === true;
+    case "escribir":
+      return textoListo(respuestas[pantalla.campo]?.texto);
     case "elegir_frase":
       return !!eleccion.fraseId && frases.some(f => f.id === eleccion.fraseId) && !!eleccion.canal;
     case "pensamiento":
@@ -216,6 +223,12 @@ export function crearRetoRutina({ tipo, campoTexto = "texto", texto, cuando, pre
   };
 }
 
+// "No pude" con reprogramar (Semilla no.7): el mismo reto vuelve a quedar pendiente con una nueva fecha
+export function reprogramarReto(reto, cuando, { vence, ahora = Date.now() } = {}) {
+  const fechaLimite = (vence || finPeriodo)(cuando, ahora);
+  return { ...reto, cuando, fechaLimite, ...(vence ? { venceEn: fechaLimite } : {}), estado: "pendiente" };
+}
+
 export const textoReto = r => r?.idea ?? r?.accion ?? r?.texto ?? "";
 
 // Qué retos se ven en la rutina de hoy:
@@ -348,6 +361,20 @@ export function momentoRespiracion(segundos, { inhala = 4, exhala = 6, rondas = 
     ? { terminado: false, ronda, fase: "inhala", cuenta: enCiclo + 1 }
     : { terminado: false, ronda, fase: "exhala", cuenta: enCiclo - inhala + 1 };
 }
+
+// ── Juego de clasificar ──
+// tablero = { colocadas: { tarjetaId: cajaId }, ultima: { tarjeta, ok } }. Solo se colocan las correctas;
+// una caja equivocada deja la tarjeta en su lugar para volver a intentar (sin puntos ni marcador).
+export function soltarTarjeta(p, tablero = {}, tarjetaId, cajaId) {
+  const colocadas = tablero.colocadas || {};
+  const tarjeta = p.tarjetas.find(t => t.id === tarjetaId);
+  if (!tarjeta || colocadas[tarjetaId]) return tablero;
+  const ok = tarjeta.caja === cajaId;
+  return { colocadas: ok ? { ...colocadas, [tarjetaId]: cajaId } : colocadas, ultima: { tarjeta: tarjetaId, ok } };
+}
+export const juegoTerminado = (p, tablero = {}) => p.tarjetas.every(t => !!tablero.colocadas?.[t.id]);
+// Al volver a un juego ya terminado, todas las tarjetas están en su caja
+export const tableroCompleto = p => ({ colocadas: Object.fromEntries(p.tarjetas.map(t => [t.id, t.caja])) });
 
 // Quita del avance guardado los campos que deben quedarse solo en el teléfono
 export const sinCamposLocales = (respuestas = {}, campos = []) =>

@@ -13,11 +13,13 @@ import { SEMILLA_CONTACTO } from "./semilla5.config";
 import { SEMILLA_COGNITIVA } from "./semillaCognitiva.config";
 import { SEMILLA_DBT } from "./semillaDbt.config";
 import { SEMILLA_APEGO } from "./semilla6.config";
+import { SEMILLA_OFERTAS } from "./semilla7.config";
+import SemillaCompletada from "./componentes/SemillaCompletada";
 
 // Serie "Los 5 Lenguajes del Amor" (en orden)
 export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO, SEMILLA_REGALOS, SEMILLA_SERVICIO, SEMILLA_CONTACTO];
 // Semillas que no son de la serie: cada una ocupa una parada vieja del Camino (`caminoId`)
-export const SEMILLAS_SUELTAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SEMILLA_APEGO];
+export const SEMILLAS_SUELTAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SEMILLA_APEGO, SEMILLA_OFERTAS];
 export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
@@ -63,7 +65,12 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   // Semilla con respuestas compartidas ya terminada, abierta desde el Camino → su mochi
   const verMochi = !!(fija && leccion.mochi && datos?.lecciones?.[leccion.id]);
   // La portada de la serie solo va antes de la Semilla no.1
-  const [vista, setVista] = useState(vistaInicial || (verMochi ? "mochi" : leccion.id === SEMILLAS[0].id ? "serie" : "portada"));
+  const [vista, setVista] = useState(vistaInicial || (verMochi ? "mochi" : leccion.id === SEMILLAS[0].id ? "serie" : leccion.sinPortada ? "flujo" : "portada"));
+
+  if (vista === "mochi" && leccion.completada) {
+    return <SemillaCompletada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja)}
+      nombrePareja={nombrePareja} onCerrar={onCerrar} />;
+  }
 
   if (vista === "mochi") {
     return <MochiRespuestas config={leccion} mochi={mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja)}

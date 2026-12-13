@@ -44,7 +44,7 @@ import { SEMILLA_DBT } from "./lessons/semillaDbt.config";
 import CheckinCard from "./lessons/CheckinCard";
 import { PlanCard } from "./lessons/ui";
 import { detallesPlan, estadoPlanTexto } from "./lessons/LessonFlow";
-import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, retosEnRutina, textoReto, respuestasCompartibles, crearRetoDiario, registrarDiario } from "./logic/leccionFlow";
+import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, reprogramarReto, retosEnRutina, textoReto, respuestasCompartibles, crearRetoDiario, registrarDiario } from "./logic/leccionFlow";
 import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, cancelarNotif, escucharPlanes } from "./lessons/notificaciones";
 import { MochiSVG, MOCHI_COLORS } from "./components/MochiSVG";
 import Acuerdos from "./acuerdos/Acuerdos";
@@ -7487,6 +7487,10 @@ export default function App() {
     const sem = TODAS_SEMILLAS.find(s => s.id === id);
     if (!sem) return;
     const lessonId = leccionCaminoId(sem);
+    const miRol = user?.isOwner !== false ? "owner" : "partner";
+    // Quien ya había leído la lección vieja de esta parada también recibe el bambú al terminar la semilla
+    // (completeLesson no hace nada si la parada ya estaba marcada). Solo la primera vez.
+    if (sem.premiarSiYaLeida && lessonsDone[lessonId]?.[miRol] && !lenguajes.lecciones?.[id]) ganarBambu(sem.bambu, `Lección completada ✓ +${sem.bambu} bambú 🌿`);
     completeLesson(lessonId, sem.bambu);
     // Reto diario (semilla TCC): va a la rutina personal; no se duplica si ya hay uno en curso
     if (sem.reto?.diario) {
@@ -7722,6 +7726,9 @@ export default function App() {
       : r)) }));
     if (estado === "hecho") { regarPorRaiz(); ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿"); }
   };
+  // "No pude" → elegir otra fecha (semillas con checkinRutina.reprogramar)
+  const reprogramarRetoRutina = (id, cuando) => actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(r => (r.id === id
+    ? reprogramarReto(r, cuando, { vence: configDeReto(r)?.reto.vence }) : r)) }));
   const retosRutinaHoy = retosEnRutina(lenguajes.retosRutina || [], getDateKeyLocal()).map(r => {
     const cfg = configDeReto(r);
     // Reto diario: se ve marcado si ya hizo el de hoy
@@ -7760,7 +7767,8 @@ export default function App() {
       return cfg ? <ResumenRetoDiario config={cfg} reto={r} onTerminar={() => marcarRetoRutina(r.id, "hecho")} /> : null;
     }
     const c = configDeReto(r)?.checkinRutina || {};
-    return <CheckinCard titulo={c.titulo} texto={r.texto} detalles={r.detalles} si={c.si} no={c.no} noPude={c.noPude}
+    return <CheckinCard titulo={c.titulo} texto={r.texto} detalles={r.detalles} si={c.si} no={c.no} noPude={c.noPude} reprogramar={c.reprogramar}
+      onReprogramar={cuando => reprogramarRetoRutina(r.id, cuando)}
       onSi={() => marcarRetoRutina(r.id, "hecho")} onNo={() => marcarRetoRutina(r.id, "no_pude")} />;
   };
 
