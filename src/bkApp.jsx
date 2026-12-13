@@ -4382,12 +4382,12 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.cream2, lineHeight: 1.15 }}>{user?.names || "Nosotros"}</div>
           {racha > 0 && <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>🔥 {racha} {racha === 1 ? "día" : "días"} de racha</div>}
         </div>
-        <div style={{ position: "absolute", right: 18, top: 50, background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
+        <div style={{ position: "absolute", right: 18, top: 44, background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
       </div>
 
       {/* ── ESCENA: los pandas oficiales, a todo lo ancho como en el Jardín ── */}
       <div style={{ background: `linear-gradient(180deg, ${C.sandL} 0%, ${PATH_TYPES.conoce.light} 100%)`, padding: "18px 20px 6px", borderRadius: "0 0 28px 28px" }}>
-        <img src="/lessons/lenguajes/pandas_corazon.png" alt="Dos pandas abrazados con un corazón" style={{ width: "min(80%, 300px)", height: "auto", display: "block", margin: "0 auto" }} />
+        <img src="/lessons/lenguajes/pandas_corazon.png" alt="Dos pandas abrazados con un corazón" style={{ width: "min(96%, 360px)", height: "auto", display: "block", margin: "0 auto" }} />
       </div>
 
       {/* ── NOTA: tarjeta destacada, mismo patrón que "Para su próxima cita" ── */}
