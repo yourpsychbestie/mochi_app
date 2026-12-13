@@ -46,7 +46,7 @@ import { PlanCard } from "./lessons/ui";
 import { detallesPlan, estadoPlanTexto } from "./lessons/LessonFlow";
 import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, retosEnRutina, textoReto, respuestasCompartibles, crearRetoDiario, registrarDiario } from "./logic/leccionFlow";
 import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, cancelarNotif, escucharPlanes } from "./lessons/notificaciones";
-import { MochiSVG } from "./components/MochiSVG";
+import { MochiSVG, MOCHI_COLORS } from "./components/MochiSVG";
 import Acuerdos from "./acuerdos/Acuerdos";
 import { firmar as firmarAcuerdoDoc, aceptar as aceptarAcuerdoDoc, cerrar as cerrarAcuerdoDoc } from "./acuerdos/estado";
 import { SemillaSVG } from "./components/SemillaSVG";
@@ -4291,16 +4291,16 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     window.scrollTo(0, 0);
   };
   const NOS_CATS = [
-    { id: "momentos", label: "Momentos", sub: numMomentos ? `${numMomentos} guardado${numMomentos === 1 ? "" : "s"}` : "Guarden el primero", bg: "#fdebd3", ink: "#a0622a" },
-    { id: "gratitud", label: "Gratitud", sub: numGratitud ? `${numGratitud} gracias` : "Den las gracias", bg: "#fde0ea", ink: "#b0406a" },
-    { id: "acuerdos", label: "Acuerdos", sub: `${numAcuerdos} firmado${numAcuerdos === 1 ? "" : "s"}`, bg: "#dcefe2", ink: "#3f7a58" },
+    { id: "momentos", label: "Momentos", sub: numMomentos ? `${numMomentos} guardado${numMomentos === 1 ? "" : "s"}` : "Guarden el primero", bg: MOCHI_COLORS.rosa, ink: "#b0406a" },
+    { id: "gratitud", label: "Gratitud", sub: numGratitud ? `${numGratitud} gracias` : "Den las gracias", bg: MOCHI_COLORS.lavanda, ink: "#6a4aa8" },
+    { id: "acuerdos", label: "Acuerdos", sub: `${numAcuerdos} firmado${numAcuerdos === 1 ? "" : "s"}`, bg: MOCHI_COLORS.verde, ink: "#3f7a44" },
     ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", sub: "🔒 Solo tú", bg: "#f5e1f5", ink: "#9a4a96" }] : []),
-    { id: "logros", label: "Logros", sub: "Sus habilidades", bg: "#fff1c4", ink: "#9a7418" },
+    { id: "logros", label: "Logros", sub: "Sus habilidades", bg: MOCHI_COLORS.rosa, ink: "#b0406a" },
     { id: "diario", label: "Mi diario", sub: "🔒 Solo tú", bg: "#e2e6fb", ink: "#4f5aa0" },
-    ...(diagnostico ? [{ id: "test", label: "Diagnóstico", sub: diagnostico.label || "Su test", bg: "#e3f3e0", ink: "#4a7a40" }] : []),
+    ...(diagnostico ? [{ id: "test", label: "Diagnóstico", sub: diagnostico.label || "Su test", bg: MOCHI_COLORS.lavanda, ink: "#6a4aa8" }] : []),
   ];
   const catActual = seccion === "mensajes"
-    ? { id: "mensajes", label: "Mensajes de amor", bg: "#ece2fb", ink: "#6a4aa8" }
+    ? { id: "mensajes", label: "Mensajes de amor", bg: MOCHI_COLORS.rosa, ink: "#b0406a" }
     : NOS_CATS.find(c => c.id === seccion);
 
   if (catActual) {
@@ -4369,42 +4369,42 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     if (id === "privados") { setPrivadosView(true); window.scrollTo(0, 0); }
     else abrir(id);
   };
-  const tituloSeccion = { fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.15rem", color: C.dark, margin: "18px 18px 8px" };
+  // Mismo sistema que Juntos y Camino: etiquetas en mayúsculas, tarjetas blancas con borde y sombra
+  const etiqueta = { fontSize: "0.74rem", fontWeight: 800, color: C.inkL, letterSpacing: "0.3px", margin: "18px 18px 8px" };
+  const tarjeta = { background: C.white, border: `1.5px solid ${C.border}`, boxShadow: `0 3px 0 ${C.border}`, borderRadius: 18 };
+  const racha = streakInfo?.currentStreak || 0;
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      {/* ── ESCENA DE LOS PANDAS ── */}
-      <div style={{ background: "linear-gradient(180deg, #e6d8fa 0%, #f6e1f0 70%, #fbe6ec 100%)", padding: "30px 20px 34px", textAlign: "center", borderRadius: "0 0 32px 32px", position: "relative" }}>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.9rem", fontWeight: 800, color: C.dark, lineHeight: 1.1 }}>{user?.names || "Nosotros"}</div>
-        {user?.since && user.since !== "Juntos desde hoy" && <div style={{ display: "inline-block", marginTop: 6, background: "rgba(255,255,255,0.7)", borderRadius: 50, padding: "3px 12px", color: C.inkM, fontSize: "0.8rem", fontWeight: 800 }}>{user.since}</div>}
-        {coupleInfo.anniversary && <div style={{ color: C.inkM, fontSize: "0.8rem", fontWeight: 700, marginTop: 6 }}>💑 {coupleInfo.anniversary}</div>}
-        <img src="/lessons/lenguajes/pandas_corazon.png" alt="Dos pandas abrazados con un corazón" style={{ width: "min(78%, 290px)", height: "auto", display: "block", margin: "6px auto 0" }} />
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: -18, display: "flex", justifyContent: "center", gap: 10 }}>
-          {[["🌿", bamboo, "bambú"], ["🔥", streakInfo?.currentStreak || 0, "días de racha"]].map(([ic, v, l]) => (
-            <div key={l} style={{ background: C.white, borderRadius: 50, padding: "7px 14px", boxShadow: "0 3px 0 rgba(58,42,82,0.12)", border: `1.5px solid ${C.border}`, fontSize: "0.8rem", fontWeight: 800, color: C.inkM }}>
-              {ic} <span style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1rem", color: C.dark }}>{v}</span> {l}
-            </div>
-          ))}
+      {/* ── ENCABEZADO (igual que Camino y Juntos) ── */}
+      <div style={{ background: C.dark, padding: "44px 70px 16px", position: "relative", textAlign: "center" }}>
+        <div>
+          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.cream2, lineHeight: 1.15 }}>{user?.names || "Nosotros"}</div>
+          {racha > 0 && <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>🔥 {racha} {racha === 1 ? "día" : "días"} de racha</div>}
         </div>
+        <div style={{ position: "absolute", right: 18, top: 50, background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
       </div>
 
-      {/* ── NOTA DE TU PAREJA ── */}
-      <div style={{ margin: "56px 14px 0", position: "relative" }}>
-        <img src="/raices/panda-asomado.webp" alt="" style={{ position: "absolute", top: -44, right: 18, width: 96, height: "auto", zIndex: 1, pointerEvents: "none" }} />
-        <div style={{ background: "#fffaf3", borderRadius: 18, padding: "18px 16px 16px", border: `1.5px solid ${C.border}`, boxShadow: "0 4px 0 rgba(58,42,82,0.10)", position: "relative", zIndex: 2 }}>
-          <div style={{ position: "absolute", top: -9, left: 22, width: 16, height: 26, borderRadius: 6, background: "#f2a7c0", transform: "rotate(-8deg)", boxShadow: "0 2px 0 rgba(58,42,82,0.12)" }} />
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1rem", color: C.dark, paddingRight: 90 }}>
-            {ultimoMsg ? `💌 ${ultimoMsg.sender || "Tu pareja"} te dejó una nota` : "💌 Su buzón de notas"}
+      {/* ── ESCENA: los pandas oficiales, a todo lo ancho como en el Jardín ── */}
+      <div style={{ background: `linear-gradient(180deg, ${C.sandL} 0%, ${PATH_TYPES.conoce.light} 100%)`, padding: "18px 20px 6px", borderRadius: "0 0 28px 28px" }}>
+        <img src="/lessons/lenguajes/pandas_corazon.png" alt="Dos pandas abrazados con un corazón" style={{ width: "min(80%, 300px)", height: "auto", display: "block", margin: "0 auto" }} />
+      </div>
+
+      {/* ── NOTA: tarjeta destacada, mismo patrón que "Para su próxima cita" ── */}
+      <div style={{ margin: "16px 14px 0" }}>
+        <div style={{ position: "relative", background: `linear-gradient(135deg, ${PATH_TYPES.conoce.light} 0%, #fff9e8 100%)`, borderRadius: 18, padding: "14px 16px", border: "1.5px solid rgba(232,96,140,0.3)", boxShadow: "0 3px 0 rgba(232,96,140,0.18)" }}>
+          <div style={{ fontSize: "0.72rem", fontWeight: 800, color: PATH_TYPES.conoce.edge, letterSpacing: "0.3px", marginBottom: 6 }}>
+            💌 {ultimoMsg ? `NOTA DE ${String(ultimoMsg.sender || "tu pareja").toUpperCase()}` : "SU BUZÓN DE NOTAS"}
           </div>
-          <div style={{ fontFamily: "'Fredoka',sans-serif", fontSize: "1rem", color: C.ink, lineHeight: 1.5, margin: "8px 0 12px" }}>
+          <div style={{ fontSize: "0.95rem", color: C.ink, fontWeight: 700, lineHeight: 1.55, marginBottom: 12 }}>
             {ultimoMsg ? `“${ultimoMsg.text}”` : "Aún no hay notas. Deja la primera; tu pareja la verá aquí."}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={() => setShowLoveModal(true)} style={{ flex: 1, background: "#c05068", color: C.cream2, border: "none", borderRadius: 12, padding: "11px 14px", fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "0.95rem", cursor: "pointer", boxShadow: "0 3px 0 rgba(0,0,0,0.18)", minHeight: 44 }}>
+            <button onClick={() => setShowLoveModal(true)} style={{ flex: 1, background: C.salmon, color: C.white, border: "none", borderRadius: 14, padding: "11px 14px", fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "1rem", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.18)", minHeight: 44 }}>
               Mándale algo bonito
             </button>
             {partnerMsgs.length > 0 && (
-              <button onClick={() => { setSeccion("mensajes"); window.scrollTo(0, 0); }} style={{ background: C.white, color: "#c05068", border: `1.5px solid ${C.border}`, borderRadius: 12, padding: "11px 14px", fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", minHeight: 44 }}>
+              <button onClick={() => { setSeccion("mensajes"); window.scrollTo(0, 0); }} style={{ ...tarjeta, borderRadius: 14, color: PATH_TYPES.conoce.edge, padding: "11px 14px", fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "0.9rem", cursor: "pointer", minHeight: 44 }}>
                 Ver todas
               </button>
             )}
@@ -4412,38 +4412,36 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         </div>
       </div>
 
-      {/* ── LO NUESTRO ── */}
-      <div style={tituloSeccion}>Lo nuestro</div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, padding: "0 14px" }}>
+      {/* ── LO NUESTRO: tarjetas blancas; el color lo pone el mochi detrás de cada ícono ── */}
+      <div style={etiqueta}>LO NUESTRO</div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, padding: "0 14px" }}>
         {LO_NUESTRO.map((c, i) => {
           const ancho = LO_NUESTRO.length % 2 === 1 && i === LO_NUESTRO.length - 1;
           return (
-            <button key={c.id} onClick={() => abrir(c.id)} aria-label={c.label} style={{ background: c.bg, border: "none", borderRadius: 22, padding: ancho ? "12px 16px" : "16px 12px 14px", cursor: "pointer", boxShadow: "0 4px 0 rgba(58,42,82,0.10)", display: "flex", flexDirection: ancho ? "row" : "column", alignItems: "center", gap: ancho ? 12 : 6, textAlign: ancho ? "left" : "center", gridColumn: ancho ? "1 / -1" : "auto", minHeight: 44 }}>
-              <img src={`/nosotros/${c.id === "test" ? "diagnostico" : c.id}.webp`} alt="" style={{ width: ancho ? 52 : 70, height: ancho ? 52 : 70, objectFit: "contain" }} />
-              <div>
-                <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.05rem", color: C.dark, lineHeight: 1.1 }}>{c.label}</div>
-                <div style={{ fontSize: "0.74rem", fontWeight: 800, color: c.ink, marginTop: 2 }}>{c.sub}</div>
+            <button key={c.id} onClick={() => abrir(c.id)} aria-label={c.label} style={{ ...tarjeta, padding: ancho ? "12px 16px" : "18px 10px 14px", cursor: "pointer", display: "flex", flexDirection: ancho ? "row" : "column", alignItems: "center", gap: ancho ? 14 : 8, gridColumn: ancho ? "1 / -1" : "auto", minHeight: 44 }}>
+              <div style={{ width: ancho ? 62 : 92, height: ancho ? 56 : 82, borderRadius: "50% 50% 46% 46% / 58% 58% 42% 42%", background: c.bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <img src={`/nosotros/${c.id === "test" ? "diagnostico" : c.id}.webp`} alt="" style={{ width: ancho ? 46 : 70, height: ancho ? 46 : 70, objectFit: "contain" }} />
               </div>
+              <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "1.1rem", color: C.dark, lineHeight: 1.1 }}>{c.label}</div>
             </button>
           );
         })}
       </div>
 
-      {/* ── SOLO TÚ (privado) ── */}
-      <div style={{ ...tituloSeccion, marginBottom: 2 }}>Solo tú 🔒</div>
-      <div style={{ fontSize: "0.76rem", color: C.inkL, fontWeight: 700, margin: "0 18px 8px" }}>Tu pareja no ve nada de esto.</div>
-      <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "2px 14px 6px", scrollbarWidth: "none" }}>
+      {/* ── SOLO TÚ: mismos chips que Juntos ── */}
+      <div style={etiqueta}>SOLO TÚ 🔒</div>
+      <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "0 14px 6px", scrollbarWidth: "none" }}>
         {SOLO_TU.map(s => (
-          <button key={s.id} onClick={() => abrirSoloTu(s.id)} aria-label={s.label} style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8, background: "#efe6ff", border: `1.5px solid ${C.border}`, borderRadius: 50, padding: "6px 14px 6px 8px", cursor: "pointer", minHeight: 44 }}>
+          <button key={s.id} onClick={() => abrirSoloTu(s.id)} aria-label={s.label} style={{ ...tarjeta, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "8px 16px 8px 10px", cursor: "pointer", minHeight: 52 }}>
             {s.img
-              ? <img src={s.img} alt="" style={{ width: 30, height: 30, objectFit: "contain" }} />
-              : <span style={{ fontSize: "1.2rem", width: 30, textAlign: "center" }}>{s.emoji}</span>}
-            <span style={{ fontWeight: 800, fontSize: "0.85rem", color: C.dark, whiteSpace: "nowrap" }}>{s.label}</span>
+              ? <img src={s.img} alt="" style={{ width: 32, height: 32, objectFit: "contain" }} />
+              : <span style={{ fontSize: "1.3rem", width: 32, textAlign: "center" }}>{s.emoji}</span>}
+            <span style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "0.95rem", color: C.dark, whiteSpace: "nowrap" }}>{s.label}</span>
           </button>
         ))}
       </div>
 
-      <div style={{ ...tituloSeccion, marginTop: 26, fontSize: "0.95rem", color: C.inkM }}>Ajustes</div>
+      <div style={{ ...etiqueta, marginTop: 22 }}>AJUSTES</div>
 
       <div style={{ padding: "0 14px 20px" }}>
 
