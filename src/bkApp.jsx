@@ -947,21 +947,8 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
         ))}
       </div>
 
-      {/* Juntos: juegos y ejercicios para hacer en persona */}
-      <div style={{ padding: "12px 14px 6px" }}>
-        <button onClick={onOpenJuntos} style={{ width: "100%", background: C.olive, color: C.white, border: "none", borderRadius: 18, padding: "12px 16px", minHeight: 60, cursor: "pointer",
-          boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
-          <span aria-hidden="true" style={{ fontSize: "1.6rem" }}>🎲</span>
-          <span style={{ flex: 1 }}>
-            <span style={{ display: "block", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", fontWeight: 700, lineHeight: 1.15 }}>Juntos</span>
-            <span style={{ display: "block", fontFamily: "'Nunito',sans-serif", fontSize: "0.78rem", fontWeight: 800, opacity: 0.9 }}>Juegos y ejercicios para los dos</span>
-          </span>
-          <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>›</span>
-        </button>
-      </div>
-
       {/* Shop */}
-      <div style={{ background:C.white, borderRadius:"22px 22px 0 0", border:`1.5px solid ${C.border}`, boxShadow:`0 -3px 0 ${C.border}`, marginTop:10 }}>
+      <div style={{ background:C.white, borderRadius:22, border:`1.5px solid ${C.border}`, boxShadow:`0 -3px 0 ${C.border}`, marginTop:16 }}>
         <div style={{ padding:"16px 16px 0" }}>
           <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", color:C.dark }}>{enCasa ? "Tienda de la casita" : "Tienda del jardín"}</div>
         </div>
@@ -1022,6 +1009,19 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
             );
           })}
         </div>
+      </div>
+
+      {/* Juntos: juegos y ejercicios para hacer en persona */}
+      <div style={{ padding: "16px 14px 20px" }}>
+        <button onClick={onOpenJuntos} style={{ width: "100%", background: C.olive, color: C.white, border: "none", borderRadius: 18, padding: "12px 16px", minHeight: 60, cursor: "pointer",
+          boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
+          <span aria-hidden="true" style={{ fontSize: "1.6rem" }}>🎲</span>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: "block", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", fontWeight: 700, lineHeight: 1.15 }}>Juntos</span>
+            <span style={{ display: "block", fontFamily: "'Nunito',sans-serif", fontSize: "0.78rem", fontWeight: 800, opacity: 0.9 }}>Juegos y ejercicios para los dos</span>
+          </span>
+          <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>›</span>
+        </button>
       </div>
     </div>
   );
