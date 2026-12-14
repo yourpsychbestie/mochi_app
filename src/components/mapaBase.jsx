@@ -1,12 +1,14 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { capasRopa } from "../logic/jardin";
+import { anclar, limitesZoom, medir } from "../logic/zoom";
 
-// Piezas que comparten el jardín y la casita: deslizar, pandas, globitos, sombras y luces.
+// Piezas que comparten el jardín y la casita: deslizar, zoom, pandas, globitos, sombras y luces.
 
 export const CSS_MAPA = `
-.jm-vista{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:scroll;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+.jm-vista{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:scroll;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .jm-vista::-webkit-scrollbar{display:none}
-.jm-mapa{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+.jm-lienzo{overflow:hidden}
+.jm-mapa{position:relative;overflow:hidden;transform-origin:0 0;user-select:none;-webkit-user-select:none}
 .jm-mapa img{position:absolute;max-width:none;pointer-events:none;-webkit-user-drag:none}
 .jm-sombra{position:absolute;border-radius:50%;background:rgba(62,92,30,.34)}
 .jm-panda{position:absolute;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 96%;animation:jmRespira 2.6s ease-in-out infinite alternate;-webkit-tap-highlight-color:transparent}
@@ -19,6 +21,12 @@ export const CSS_MAPA = `
 .jm-puerta{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .jm-letrero{position:absolute;transform:translateX(-50%);padding:5px 12px;border:2.5px solid #3e3c3e;border-radius:99px;background:#fffdf8;color:#3e3c3e;font:800 .85rem 'Nunito',sans-serif;white-space:nowrap;pointer-events:none}
 .jm-boton{position:absolute;z-index:2;min-height:44px;padding:0 16px;border:2.5px solid #3e3c3e;border-radius:99px;background:#fffdf8;color:#3e3c3e;font:800 .85rem 'Nunito',sans-serif;cursor:pointer}
+.jm-zoom{position:absolute;z-index:2;right:12px;display:flex;flex-direction:column;border:2.5px solid #3e3c3e;border-radius:99px;background:#fffdf8;overflow:hidden}
+.jm-zoom button{width:41px;height:44px;padding:0;border:0;background:none;color:#3e3c3e;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.jm-zoom button+button{border-top:2px solid #3e3c3e33}
+.jm-zoom button:active{background:#e4daf5}
+.jm-zoom button:disabled{color:#3e3c3e55;cursor:default;background:none}
+.jm-zoom button:focus-visible{outline:3px solid #3e3c3e;outline-offset:-4px;border-radius:99px}
 .jm-boton:focus-visible,.jm-panda:focus-visible,.jm-puerta:focus-visible{outline:3px solid #3e3c3e;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.jm-panda,.jm-panda.feliz{animation:none}}
 `;
@@ -27,13 +35,100 @@ export const suave = () => (matchMedia("(prefers-reduced-motion:reduce)").matche
 
 // Con el dedo desliza el navegador; esto agrega arrastrar con mouse.
 // `siFueToque(fn)` ejecuta fn solo si no se estaba arrastrando.
-export function useDeslizar() {
+// Zoom: dos dedos, pellizco del trackpad o los botones. El tamaño se escribe directo en el DOM (lienzo y mapa)
+// para no redibujar todo el mapa en cada movimiento; `z.current` es la escala de este momento.
+// `grande` = pantalla completa: ahí se puede alejar más, aunque el mapa ya no llene todo el alto.
+export function useDeslizar(mapa, grande) {
   const vista = useRef(null);
+  const lienzo = useRef(null);
+  const z = useRef(1);
+  const margen = useRef(0); // aire arriba cuando el mapa es más bajito que la vista
+  const holgado = useRef(grande);
+  holgado.current = grande;
+  const cuadro = useRef(0); // animación de los botones
+  const [tope, setTope] = useState({ min: false, max: false });
   const arrastre = useRef(null);
   const movido = useRef(false);
   const soltar = () => { arrastre.current = null; };
+
+  const limites = () => limitesZoom(vista.current.clientWidth, vista.current.clientHeight, mapa, holgado.current);
+  const escalar = valor => {
+    const { min, max } = limites();
+    const n = z.current = Math.min(max, Math.max(min, valor));
+    lienzo.current.style.width = `${mapa.w * n}px`;
+    lienzo.current.style.height = `${mapa.h * n}px`;
+    margen.current = Math.max(0, (vista.current.clientHeight - mapa.h * n) / 2);
+    lienzo.current.style.marginTop = `${margen.current}px`;
+    lienzo.current.firstElementChild.style.transform = n === 1 ? "" : `scale(${n})`;
+    const t = { min: n <= min + 0.001, max: n >= max - 0.001 };
+    setTope(a => (a.min === t.min && a.max === t.max ? a : t));
+  };
+  // Deja el punto `p` del mapa justo debajo de (x, y) de la pantalla
+  const zoomEn = (valor, p, x, y) => {
+    const v = vista.current;
+    escalar(valor);
+    v.scrollLeft = anclar(p.x, z.current, x);
+    v.scrollTop = anclar(p.y, z.current, y - margen.current);
+  };
+  const puntoEn = (x, y) => ({ x: (vista.current.scrollLeft + x) / z.current, y: (vista.current.scrollTop + y - margen.current) / z.current });
+  const parar = () => cancelAnimationFrame(cuadro.current);
+
+  const acercar = factor => {
+    parar();
+    const v = vista.current, x = v.clientWidth / 2, y = v.clientHeight / 2, p = puntoEn(x, y), de = z.current, { min, max } = limites();
+    const a = Math.min(max, Math.max(min, de * factor));
+    if (suave() === "auto") return zoomEn(a, p, x, y);
+    const t0 = performance.now();
+    const paso = t => {
+      const k = Math.min(1, Math.max(0, (t - t0) / 220));
+      zoomEn(de * (a / de) ** (1 - (1 - k) ** 3), p, x, y);
+      if (k < 1) cuadro.current = requestAnimationFrame(paso);
+    };
+    cuadro.current = requestAnimationFrame(paso);
+  };
+  const iniciarZoom = () => { parar(); escalar(Math.max(1, limites().llena)); };
+
+  useEffect(() => {
+    const v = vista.current;
+    let pellizco = null;
+    const lugar = t => medir(t[0], t[1], v.getBoundingClientRect());
+    const empezar = e => {
+      parar();
+      if (e.touches.length !== 2) return;
+      e.preventDefault();
+      movido.current = true; // dos dedos nunca son un toque
+      v.style.overflow = "hidden"; // frena el deslizamiento del navegador mientras se pellizca
+      const m = lugar(e.touches);
+      pellizco = { d: m.d, z: z.current, p: puntoEn(m.x, m.y) };
+    };
+    const mover = e => {
+      if (!pellizco || e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      const m = lugar(e.touches);
+      zoomEn(pellizco.z * (m.d / pellizco.d), pellizco.p, m.x, m.y);
+    };
+    const acabar = e => {
+      if (!pellizco || e.touches.length === 2) return;
+      pellizco = null;
+      v.style.overflow = "";
+    };
+    const rueda = e => {
+      if (!e.ctrlKey) return; // así avisa el navegador que es un pellizco en el trackpad
+      e.preventDefault();
+      parar();
+      const r = v.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      zoomEn(z.current * Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) * 0.01), puntoEn(x, y), x, y);
+    };
+    const sinZoomDePagina = e => e.preventDefault(); // iPhone
+    const oyentes = [["touchstart", empezar], ["touchmove", mover], ["touchend", acabar], ["touchcancel", acabar], ["wheel", rueda], ["gesturestart", sinZoomDePagina]];
+    oyentes.forEach(([n, f]) => v.addEventListener(n, f, { passive: false }));
+    const ajuste = new ResizeObserver(() => escalar(z.current)); // al girar el teléfono, que el mapa siga llenando la vista
+    ajuste.observe(v);
+    return () => { parar(); ajuste.disconnect(); oyentes.forEach(([n, f]) => v.removeEventListener(n, f)); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   return {
-    vista,
+    vista, lienzo, z, tope, acercar, iniciarZoom,
     siFueToque: fn => () => { if (!movido.current) fn?.(); },
     gestos: {
       onPointerDown: e => {
@@ -51,6 +146,16 @@ export function useDeslizar() {
     },
   };
 }
+
+export const BotonesZoom = ({ tope, acercar, abajo }) => (
+  <div className="jm-zoom" style={{ bottom: abajo }}>
+    {[["Acercar", 1.4, tope.max, "M9 2v14M2 9h14"], ["Alejar", 1 / 1.4, tope.min, "M2 9h14"]].map(([nombre, factor, alTope, d]) => (
+      <button key={nombre} type="button" aria-label={nombre} disabled={alTope} onClick={() => acercar(factor)}>
+        <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+      </button>
+    ))}
+  </div>
+);
 
 export const Sombra = ({ x, y, r, z, color }) => (
   <div className="jm-sombra" style={{ left: x - r, top: y - r * 0.22, width: r * 2, height: r * 0.44, zIndex: z, background: color }} />

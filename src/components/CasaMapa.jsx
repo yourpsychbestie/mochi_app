@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CASA_MAPA, CUARTOS } from "../content/casa";
 import { avanceCuarto, claveMueble, mueblesPuestos, textoAbre, textoLleva } from "../logic/casa";
-import { CSS_MAPA, suave, useDeslizar, Sombra, Luz, PandasPareja } from "./mapaBase";
+import { CSS_MAPA, suave, useDeslizar, BotonesZoom, Sombra, Luz, PandasPareja } from "./mapaBase";
 
 // La casita: cuartos en fila que se recorren con el dedo. `cuarto` es el que se está viendo;
 // cambia al deslizar (onCuarto) o desde los botones, y los pandas se van a ese cuarto si está abierto.
@@ -35,9 +35,8 @@ const Candado = ({ alto = 15, relleno = "#3e3c3e" }) => (
 const cuartoDe = id => CUARTOS.find(c => c.id === id) || CUARTOS[0];
 
 export default function CasaMapa({ garden, accessories, night, feliz, burbuja, onPet, onSalir, cuarto, onCuarto, avance }) {
-  const { vista, gestos, siFueToque } = useDeslizar();
   const [grande, setGrande] = useState(false);
-  const [zoom, setZoom] = useState(1); // en pantalla grande la casa llena el alto
+  const { vista, lienzo, z, tope, acercar, iniciarZoom, gestos, siFueToque } = useDeslizar(CASA_MAPA, grande);
   const destino = useRef(null); // a dónde va el deslizamiento pedido con un botón
   const visto = useRef(cuarto);
   const actual = cuartoDe(cuarto);
@@ -50,17 +49,11 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
 
   const ir = (x, y, animado) => {
     const v = vista.current;
-    v?.scrollTo({ left: x * zoom - v.clientWidth / 2, top: y * zoom - v.clientHeight / 2, behavior: animado ? suave() : "auto" });
+    v?.scrollTo({ left: x * z.current - v.clientWidth / 2, top: y * z.current - v.clientHeight / 2, behavior: animado ? suave() : "auto" });
   };
   const irACuarto = (c, animado) => ir(c.pandas.x, c.pandas.y - 150, animado);
 
-  useEffect(() => {
-    const medir = () => setZoom(Math.max(1, (vista.current?.clientHeight || 0) / CASA_MAPA.h));
-    medir();
-    addEventListener("resize", medir);
-    return () => removeEventListener("resize", medir);
-  }, [grande]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { irACuarto(cuartoDe(visto.current), false); }, [grande, zoom]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { iniciarZoom(); irACuarto(cuartoDe(visto.current), false); }, [grande]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const elegir = c => {
     destino.current = c.id;
@@ -69,7 +62,7 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
     irACuarto(c, true);
   };
   const alDeslizar = () => {
-    const v = vista.current, x = (v.scrollLeft + v.clientWidth / 2) / zoom;
+    const v = vista.current, x = (v.scrollLeft + v.clientWidth / 2) / z.current;
     const c = CUARTOS.find(q => x < q.x + q.w) || CUARTOS[CUARTOS.length - 1];
     if (destino.current) { // los cuartos de en medio no cuentan
       if (c.id === destino.current) destino.current = null;
@@ -101,13 +94,13 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
   const pandas = cuartoDe(casaDe).pandas;
   return (
     <div style={grande
-      ? { position: "fixed", inset: 0, zIndex: 1002, background: "#e4c79a" }
+      ? { position: "fixed", inset: 0, zIndex: 1002, background: "#d9cdee" }
       : { position: "relative", height: "clamp(380px, 58vh, 560px)", overflow: "hidden", background: "#e4c79a" }}>
       <style>{CSS}</style>
       <div ref={vista} className="jm-vista" tabIndex={0} aria-label="Casita: desliza para recorrerla" onScroll={alDeslizar}
         {...gestos} onPointerDown={e => { soltarDestino(); gestos.onPointerDown(e); }} onWheel={soltarDestino}>
-        <div style={{ width: CASA_MAPA.w * zoom, height: CASA_MAPA.h * zoom, overflow: "hidden" }}>
-          <div className="jm-mapa" style={{ width: CASA_MAPA.w, height: CASA_MAPA.h, transform: zoom === 1 ? undefined : `scale(${zoom})`, transformOrigin: "0 0" }}>
+        <div ref={lienzo} className="jm-lienzo">
+          <div className="jm-mapa" style={{ width: CASA_MAPA.w, height: CASA_MAPA.h }}>
             {CUARTOS.map(c => (
               <React.Fragment key={c.id}>
                 <img src={`/casa/${c.id}.webp`} alt="" draggable={false} style={{ left: c.x, top: 0, width: c.w, height: CASA_MAPA.h }} />
@@ -117,11 +110,11 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
             ))}
 
             {puestos.flatMap(m => m.en.map(([x, y], i) => {
-              const z = m.capa ?? y;
+              const capa = m.capa ?? y;
               return (
                 <React.Fragment key={`${claveMueble(m.id)}-${i}`}>
-                  {z > 1 && <Sombra x={x} y={y - 4} r={m.w * 0.47} z={z} color={MADERA} />}
-                  <div className="cm-mueble" style={{ position: "absolute", left: x - m.w / 2, top: y - m.h, width: m.w, height: m.h, zIndex: z + 1, pointerEvents: "none" }}>
+                  {capa > 1 && <Sombra x={x} y={y - 4} r={m.w * 0.47} z={capa} color={MADERA} />}
+                  <div className="cm-mueble" style={{ position: "absolute", left: x - m.w / 2, top: y - m.h, width: m.w, height: m.h, zIndex: capa + 1, pointerEvents: "none" }}>
                     <img src={`/casa/obj/${m.id}.webp`} alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%", transform: i % 2 ? "scaleX(-1)" : undefined }} />
                   </div>
                   {night && m.luz && <Luz x={x + m.luz[0]} y={y + m.luz[1]} r={m.luz[2]} />}
@@ -156,6 +149,7 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
           <div style={{ marginTop: 6, fontSize: "0.82rem", color: "#5a4a7d" }}>{textoLleva(actual.abre, estados[actual.id])}</div>
         </div>
       )}
+      {abierto && <BotonesZoom tope={tope} acercar={acercar} abajo={grande ? "calc(env(safe-area-inset-bottom, 0px) + 70px)" : 66} />}
       <button type="button" className="jm-boton" onClick={() => setGrande(g => !g)} style={{ right: 12, bottom: grande ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 12 }}>{grande ? "Cerrar" : "Ver en grande"}</button>
     </div>
   );

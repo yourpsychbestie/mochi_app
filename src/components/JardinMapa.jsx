@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { nivelAgua, objetosVisibles } from "../logic/jardin";
 import { MAPA, CENTRO, PANDAS, CASITA, OBJETOS, FLORES } from "./jardinMapa.config";
-import { CSS_MAPA, suave, useDeslizar, Sombra, Luz, PandasPareja } from "./mapaBase";
+import { CSS_MAPA, suave, useDeslizar, BotonesZoom, Sombra, Luz, PandasPareja } from "./mapaBase";
 
 // Jardín grande que se recorre con el dedo. El scroll es el nativo del teléfono; con mouse se arrastra.
 const RUTA = "/jardin/";
@@ -48,9 +48,9 @@ function Vuelo({ tipo, id, w, h, y, dur, desde, alto, pares = [[0, 0, 1]], opaci
 }
 
 export default function JardinMapa({ garden, accessories, water, night, feliz, burbuja, onPet, onEntrar }) {
-  const { vista, gestos, siFueToque } = useDeslizar();
-  const [lejos, setLejos] = useState(false);
   const [grande, setGrande] = useState(false);
+  const { vista, lienzo, z, tope, acercar, iniciarZoom, gestos, siFueToque } = useDeslizar(MAPA, grande);
+  const [lejos, setLejos] = useState(false);
 
   const nivel = nivelAgua(water);
   const filtro = TONO[nivel];
@@ -59,11 +59,12 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
 
   const meta = () => {
     const v = vista.current;
-    return { left: CENTRO.x - v.clientWidth / 2, top: CENTRO.y - v.clientHeight / 2 };
+    const dentro = (c, largo, ver) => Math.max(0, Math.min(largo * z.current - ver, c * z.current - ver / 2));
+    return { left: dentro(CENTRO.x, MAPA.w, v.clientWidth), top: dentro(CENTRO.y, MAPA.h, v.clientHeight) };
   };
   const centrar = conAnimacion => vista.current?.scrollTo({ ...meta(), behavior: conAnimacion ? suave() : "auto" });
 
-  useEffect(() => { centrar(false); }, [grande]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { iniciarZoom(); centrar(false); }, [grande]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Al colocar algo nuevo, el jardín lleva a verlo (no al abrir, cuando llega todo lo guardado)
   const antes = useRef(null);
@@ -75,7 +76,7 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
     if (!o || o.aparte) return;
     const { x, y } = o.tina && !visibles.includes("pond") ? o.tina : o;
     const v = vista.current;
-    v.scrollTo({ left: x - v.clientWidth / 2, top: y - o.h / 2 - v.clientHeight / 2, behavior: suave() });
+    v.scrollTo({ left: x * z.current - v.clientWidth / 2, top: (y - o.h / 2) * z.current - v.clientHeight / 2, behavior: suave() });
   }, [visibles]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -87,7 +88,7 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
 
   const alDeslizar = () => {
     const v = vista.current, m = meta();
-    setLejos(Math.hypot(v.scrollLeft - m.left, v.scrollTop - m.top) > 240);
+    setLejos(Math.hypot(v.scrollLeft - m.left, v.scrollTop - m.top) > 150);
   };
 
   return (
@@ -96,7 +97,7 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
       : { position: "relative", height: "clamp(380px, 58vh, 560px)", overflow: "hidden", background: "#abcb78" }}>
       <style>{CSS}</style>
       <div ref={vista} className="jm-vista" tabIndex={0} aria-label="Jardín: desliza para recorrerlo" onScroll={alDeslizar} {...gestos}>
-        <div className="jm-mapa" style={{ width: MAPA.w, height: MAPA.h }}>
+        <div ref={lienzo} className="jm-lienzo"><div className="jm-mapa" style={{ width: MAPA.w, height: MAPA.h }}>
           <img src={`${RUTA}${FONDOS[nivel]}.webp`} alt="" draggable={false} style={{ left: 0, top: 0, width: MAPA.w, height: MAPA.h }} />
           {nivel >= 3 && FLORES.slice(0, nivel === 4 ? FLORES.length : 7).map(([x, y]) => <Dibujo key={`${x}-${y}`} id="flores" x={x} y={y} w={92} h={64} z={0} />)}
 
@@ -134,7 +135,7 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
           {hay("firefly") && <div style={{ opacity: night ? 1 : 0.6 }}>
             {BICHOS.map((b, i) => <div key={i} className="jm-bicho" style={{ left: b.x, top: b.y, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}
           </div>}
-        </div>
+        </div></div>
       </div>
 
       {/* Sol y luna en su circulito de cielo, para que no parezcan encimados en el mapa */}
@@ -143,6 +144,7 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
           style={{ position: "absolute", zIndex: 2, right: 12, top: grande ? "calc(env(safe-area-inset-top, 0px) + 12px)" : 10, width: 68, height: 68, boxSizing: "border-box", padding: 5, objectFit: "contain", borderRadius: "50%", border: "2.5px solid #3e3c3e", background: night ? "#5a5290" : "#c4e4f6", pointerEvents: "none" }} />
       ))}
       {lejos && <button type="button" className="jm-boton" onClick={() => centrar(true)} style={{ left: 12, bottom: grande ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 12, background: "#e4daf5" }}>Volver con los pandas</button>}
+      <BotonesZoom tope={tope} acercar={acercar} abajo={grande ? "calc(env(safe-area-inset-bottom, 0px) + 70px)" : 66} />
       <button type="button" className="jm-boton" onClick={() => setGrande(g => !g)} style={{ right: 12, bottom: grande ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 12 }}>{grande ? "Cerrar" : "Ver en grande"}</button>
     </div>
   );
