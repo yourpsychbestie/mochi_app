@@ -1,0 +1,149 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { nivelAgua, objetosVisibles } from "../logic/jardin";
+import { MAPA, CENTRO, PANDAS, CASITA, OBJETOS, FLORES } from "./jardinMapa.config";
+import { CSS_MAPA, suave, useDeslizar, Sombra, Luz, PandasPareja } from "./mapaBase";
+
+// Jardín grande que se recorre con el dedo. El scroll es el nativo del teléfono; con mouse se arrastra.
+const RUTA = "/jardin/";
+const FONDOS = ["fondo-seco", "fondo-sediento", "fondo", "fondo", "fondo"];
+const TONO = ["sepia(.5) saturate(.7)", "sepia(.22) saturate(.85)", "none", "none", "saturate(1.08)"];
+const ARCHIVO = { swallow2: "swallow1" };
+
+const CSS = `${CSS_MAPA}
+.jm-nada{animation:jmNada ease-in-out infinite alternate}
+@keyframes jmNada{from{transform:translate(34px,-38px) rotate(4deg)}to{transform:translate(-42px,42px) rotate(-5deg)}}
+.jm-pasa{position:absolute;left:0;animation:jmPasa linear infinite;will-change:transform}
+@keyframes jmPasa{from{transform:translateX(-320px)}to{transform:translateX(${MAPA.w + 40}px)}}
+.jm-vuela{position:absolute;left:0;animation:jmVuela linear infinite;will-change:transform}
+@keyframes jmVuela{0%{transform:translate(${MAPA.w + 40}px,0)}25%{transform:translate(1600px,-50px)}50%{transform:translate(1040px,24px)}75%{transform:translate(450px,-46px)}100%{transform:translate(-260px,8px)}}
+.jm-mapa .jm-suelo{filter:brightness(0);opacity:.1}
+.jm-bicho{position:absolute;z-index:4500;width:40px;height:40px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffbd0 0 9%,#f9f08b 12%,#f3ee8a55 30%,#f3ee8a00 65%);animation:jmBrilla 3s ease-in-out infinite alternate}
+@keyframes jmBrilla{from{opacity:.15;transform:none}to{opacity:1;transform:translate(14px,-22px)}}
+@media(prefers-reduced-motion:reduce){.jm-nada,.jm-bicho{animation:none}.jm-pasa{animation:none;transform:translateX(700px)}.jm-vuela{animation:none;transform:translateX(1480px)}}
+`;
+
+// Luciérnagas siempre en el mismo lugar, lejos de las caras de los pandas
+const BICHOS = (() => {
+  let q = 7;
+  const az = () => (q = (q * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: 46 }, () => ({ x: 50 + az() * (MAPA.w - 100), y: 240 + az() * (MAPA.h - 310), d: -az() * 6, t: 2.4 + az() * 2.4 }))
+    .filter(b => !(b.x > 1130 && b.x < 1490 && b.y > 540 && b.y < 870));
+})();
+
+const Dibujo = ({ id, x, y, w, h, z, filtro, className, style }) => (
+  <img src={`${RUTA}obj/${ARCHIVO[id] || id}.webp`} alt="" draggable={false} className={className}
+    style={{ left: x - w / 2, top: y - h, width: w, height: h, zIndex: z, filter: filtro === "none" ? undefined : filtro, ...style }} />
+);
+
+// Nube o golondrina que cruza el jardín, con su sombra en el pasto
+function Vuelo({ tipo, id, w, h, y, dur, desde, alto, pares = [[0, 0, 1]], opacity }) {
+  return (
+    <div className={tipo} style={{ top: y, zIndex: 5000, animationDuration: `${dur}s`, animationDelay: `${desde}s`, pointerEvents: "none", opacity }}>
+      {[true, false].flatMap(suelo => pares.map(([px, py, k], i) => (
+        <img key={`${suelo}${i}`} src={`${RUTA}obj/${ARCHIVO[id] || id}.webp`} alt="" draggable={false} className={suelo ? "jm-suelo" : undefined}
+          style={{ left: px, top: py + (suelo ? alto : 0), width: w * k, height: h * k }} />
+      )))}
+    </div>
+  );
+}
+
+export default function JardinMapa({ garden, accessories, water, night, feliz, burbuja, onPet, onEntrar }) {
+  const { vista, gestos, siFueToque } = useDeslizar();
+  const [lejos, setLejos] = useState(false);
+  const [grande, setGrande] = useState(false);
+
+  const nivel = nivelAgua(water);
+  const filtro = TONO[nivel];
+  const visibles = useMemo(() => objetosVisibles(garden), [garden]);
+  const hay = id => visibles.includes(id);
+
+  const meta = () => {
+    const v = vista.current;
+    return { left: CENTRO.x - v.clientWidth / 2, top: CENTRO.y - v.clientHeight / 2 };
+  };
+  const centrar = conAnimacion => vista.current?.scrollTo({ ...meta(), behavior: conAnimacion ? suave() : "auto" });
+
+  useEffect(() => { centrar(false); }, [grande]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Al colocar algo nuevo, el jardín lleva a verlo (no al abrir, cuando llega todo lo guardado)
+  const antes = useRef(null);
+  const abierto = useRef(Date.now());
+  useEffect(() => {
+    const nuevos = antes.current ? visibles.filter(id => !antes.current.includes(id) && id !== "tina") : [];
+    antes.current = visibles;
+    const o = nuevos.length === 1 && Date.now() - abierto.current > 2000 && OBJETOS[nuevos[0]];
+    if (!o || o.aparte) return;
+    const { x, y } = o.tina && !visibles.includes("pond") ? o.tina : o;
+    const v = vista.current;
+    v.scrollTo({ left: x - v.clientWidth / 2, top: y - o.h / 2 - v.clientHeight / 2, behavior: suave() });
+  }, [visibles]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!grande) return;
+    const salir = e => { if (e.key === "Escape") setGrande(false); };
+    addEventListener("keydown", salir);
+    return () => removeEventListener("keydown", salir);
+  }, [grande]);
+
+  const alDeslizar = () => {
+    const v = vista.current, m = meta();
+    setLejos(Math.hypot(v.scrollLeft - m.left, v.scrollTop - m.top) > 240);
+  };
+
+  return (
+    <div style={grande
+      ? { position: "fixed", inset: 0, zIndex: 1002, background: "#abcb78" }
+      : { position: "relative", height: "clamp(380px, 58vh, 560px)", overflow: "hidden", background: "#abcb78" }}>
+      <style>{CSS}</style>
+      <div ref={vista} className="jm-vista" tabIndex={0} aria-label="Jardín: desliza para recorrerlo" onScroll={alDeslizar} {...gestos}>
+        <div className="jm-mapa" style={{ width: MAPA.w, height: MAPA.h }}>
+          <img src={`${RUTA}${FONDOS[nivel]}.webp`} alt="" draggable={false} style={{ left: 0, top: 0, width: MAPA.w, height: MAPA.h }} />
+          {nivel >= 3 && FLORES.slice(0, nivel === 4 ? FLORES.length : 7).map(([x, y]) => <Dibujo key={`${x}-${y}`} id="flores" x={x} y={y} w={92} h={64} z={0} />)}
+
+          {visibles.map(id => {
+            const base = OBJETOS[id];
+            if (!base || base.aparte) return null;
+            const o = base.tina && !hay("pond") ? { ...base, ...base.tina } : base;
+            const z = o.capa ?? o.y;
+            return (
+              <React.Fragment key={id}>
+                {o.s && <Sombra x={o.x} y={o.y - 5} r={o.w * o.s} z={z} />}
+                <Dibujo id={id} x={o.x} y={o.y} w={o.w} h={o.h} z={z} filtro={filtro} className={o.nada ? "jm-nada" : undefined}
+                  style={o.nada ? { animationDuration: `${o.nada}s` } : undefined} />
+                {night && o.luz?.map(([dx, dy, r]) => <Luz key={dx} x={o.x + dx} y={o.y + dy} r={r} />)}
+              </React.Fragment>
+            );
+          })}
+
+          {onEntrar && <>
+            <button type="button" className="jm-puerta" onClick={siFueToque(onEntrar)} aria-label="Entrar a la casita"
+              style={{ left: CASITA.x - CASITA.w / 2, top: CASITA.y - CASITA.h, width: CASITA.w, height: CASITA.h, zIndex: CASITA.y }}>
+              <img src="/casa/casita.webp" alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%", filter: filtro === "none" ? undefined : filtro }} />
+            </button>
+            {night && [-1, 1].map(l => <Luz key={l} x={CASITA.x + l * CASITA.w * 0.3} y={CASITA.y - CASITA.h * 0.25} r={74} />)}
+          </>}
+
+          <PandasPareja {...PANDAS} accessories={accessories} feliz={feliz} night={night} burbuja={burbuja} onPet={siFueToque(onPet)} />
+
+          {hay("clouds") && [[70, 120, -70, 232, 152, 140], [240, 150, -95, 176, 115, 120], [945, 135, -20, 208, 136, 110]].map(([y, dur, desde, w, h, alto]) => (
+            <Vuelo key={y} tipo="jm-pasa" id="clouds" w={w} h={h} y={y} dur={dur} desde={desde} alto={alto} opacity={night ? 0.55 : 1} />
+          ))}
+          {!night && hay("swallow1") && <Vuelo tipo="jm-vuela" id="swallow1" w={88} h={71} y={350} dur={30} desde={-12} alto={96} />}
+          {!night && hay("swallow2") && <Vuelo tipo="jm-vuela" id="swallow2" w={80} h={64} y={140} dur={36} desde={-15} alto={104} pares={[[0, 0, 1], [98, 42, 0.88]]} />}
+          <div className="jm-noche" style={{ opacity: night ? 0.54 : 0 }} />
+          {hay("firefly") && <div style={{ opacity: night ? 1 : 0.6 }}>
+            {BICHOS.map((b, i) => <div key={i} className="jm-bicho" style={{ left: b.x, top: b.y, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}
+          </div>}
+        </div>
+      </div>
+
+      {/* Sol y luna en su circulito de cielo, para que no parezcan encimados en el mapa */}
+      {[["sun", !night], ["moongate", night]].map(([id, activo]) => hay(id) && activo && (
+        <img key={id} src={`${RUTA}obj/${id}.webp`} alt="" draggable={false}
+          style={{ position: "absolute", zIndex: 2, right: 12, top: grande ? "calc(env(safe-area-inset-top, 0px) + 12px)" : 10, width: 68, height: 68, boxSizing: "border-box", padding: 5, objectFit: "contain", borderRadius: "50%", border: "2.5px solid #3e3c3e", background: night ? "#5a5290" : "#c4e4f6", pointerEvents: "none" }} />
+      ))}
+      {lejos && <button type="button" className="jm-boton" onClick={() => centrar(true)} style={{ left: 12, bottom: grande ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 12, background: "#e4daf5" }}>Volver con los pandas</button>}
+      <button type="button" className="jm-boton" onClick={() => setGrande(g => !g)} style={{ right: 12, bottom: grande ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 12 }}>{grande ? "Cerrar" : "Ver en grande"}</button>
+    </div>
+  );
+}

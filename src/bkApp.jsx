@@ -50,7 +50,11 @@ import { MochiSVG, MOCHI_COLORS } from "./components/MochiSVG";
 import Acuerdos from "./acuerdos/Acuerdos";
 import { firmar as firmarAcuerdoDoc, aceptar as aceptarAcuerdoDoc, cerrar as cerrarAcuerdoDoc } from "./acuerdos/estado";
 import { SemillaSVG } from "./components/SemillaSVG";
-import { ArtIcon, TIENDA_PANDAS, PandaRopaLayer, ponerPrenda } from "./components/TiendaArt";
+import { TIENDA_PANDAS, ponerPrenda } from "./components/TiendaArt";
+import JardinMapa from "./components/JardinMapa";
+import CasaMapa from "./components/CasaMapa";
+import { CUARTOS } from "./content/casa";
+import { avanceCuarto, itemsDeCuarto, textoAbre } from "./logic/casa";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
 import { calcularAjusteJm } from "./logic/bambu";
 import { getCaminoStage } from "./logic/camino";
@@ -555,7 +559,7 @@ function CouplePandaSVG({ happy = false, size = 160 }) {
   // gray patches (not charcoal), no eye-white/shine (pupil sits directly on
   // the patch), pill-shaped nose, peach-orange cheeks, warm brown outline.
   // Head pivots (76,88)/(176,88) and rotation angles are load-bearing:
-  // PandaAccessoryLayer positions hats/glasses/scarves/outfits relative to
+  // PandaRopaLayer positions hats/glasses/scarves/outfits relative to
   // these exact same anchors — keep them unchanged.
   const INK = "#3d2b1f", WHITE = "#fefdfb", GRAY = "#6c6c76", PUPIL = "#33201a", CHEEK = "#f5a878";
   return (
@@ -823,492 +827,6 @@ function GardenBg({ garden }) {
 // ═══════════════════════════════════════════════════════
 
 // ═══════════════════════════════════════════════
-// GARDEN ITEM ICONS — koi/lotus/chinese watercolor aesthetic
-// ═══════════════════════════════════════════════
-function GardenItemIcon({ id, size = 38 }) {
-  const s = size;
-  const icons = {
-    // Plantas
-    bamboo1: (<svg viewBox="0 0 40 52" width={s} height={s}><rect x="18" y="2" width="7" height="48" rx="3.5" fill="#4a7a30"/><rect x="15" y="10" width="12" height="5" rx="2.5" fill="#3a6020"/><rect x="15" y="24" width="12" height="5" rx="2.5" fill="#3a6020"/><rect x="15" y="38" width="12" height="5" rx="2.5" fill="#3a6020"/><ellipse cx="8" cy="8" rx="13" ry="5" fill="#5a8a3c" transform="rotate(-35 8 8)"/><ellipse cx="32" cy="5" rx="11" ry="4" fill="#6a9a48" transform="rotate(22 32 5)"/></svg>),
-    bamboo2: (<svg viewBox="0 0 52 52" width={s} height={s}><rect x="8" y="2" width="7" height="48" rx="3.5" fill="#4a7a30"/><rect x="5" y="12" width="12" height="5" rx="2.5" fill="#3a6020"/><rect x="5" y="28" width="12" height="5" rx="2.5" fill="#3a6020"/><rect x="24" y="6" width="7" height="44" rx="3.5" fill="#5a8a35"/><rect x="21" y="16" width="12" height="5" rx="2.5" fill="#3a6520"/><rect x="21" y="32" width="12" height="5" rx="2.5" fill="#3a6520"/><rect x="38" y="10" width="6" height="40" rx="3" fill="#4a7a2c"/><rect x="36" y="22" width="10" height="4" rx="2" fill="#3a6020"/></svg>),
-    lotus1: (<svg viewBox="0 0 44 44" width={s} height={s}><ellipse cx="22" cy="36" rx="16" ry="6" fill="#88c8a8" opacity="0.6"/><rect x="20" y="22" width="4" height="14" rx="2" fill="#5a9060"/><ellipse cx="22" cy="22" rx="12" ry="10" fill="#f4a8b8"/><ellipse cx="22" cy="24" rx="8" ry="7" fill="#f8c0cc"/><ellipse cx="22" cy="22" rx="4" ry="5" fill="#fce8ec"/><ellipse cx="22" cy="26" rx="6" ry="4" fill="#f4a8b8" opacity="0.6"/><ellipse cx="13" cy="26" rx="7" ry="9" fill="#f4a8b8" transform="rotate(25 13 26)"/><ellipse cx="31" cy="26" rx="7" ry="9" fill="#f0a0b4" transform="rotate(-25 31 26)"/></svg>),
-    lotus2: (<svg viewBox="0 0 44 44" width={s} height={s}><ellipse cx="22" cy="36" rx="16" ry="6" fill="#88c8a8" opacity="0.6"/><rect x="20" y="22" width="4" height="14" rx="2" fill="#5a9060"/><ellipse cx="22" cy="22" rx="12" ry="10" fill="#f8f8f8"/><ellipse cx="22" cy="24" rx="8" ry="7" fill="white"/><ellipse cx="22" cy="22" rx="4" ry="5" fill="#fff8e8"/><ellipse cx="13" cy="26" rx="7" ry="9" fill="#f0f0f0" transform="rotate(25 13 26)"/><ellipse cx="31" cy="26" rx="7" ry="9" fill="#eeeeee" transform="rotate(-25 31 26)"/><ellipse cx="22" cy="21" rx="3" ry="2" fill="#f8e060"/></svg>),
-    willow: (<svg viewBox="0 0 48 52" width={s} height={s}><rect x="22" y="10" width="5" height="40" rx="2.5" fill="#8a7040"/>{[[-14,0],[- 9,4],[-4,2],[1,0],[6,3],[11,1],[16,-1]].map(([dx,dy],i)=><line key={i} x1={24} y1={12+i*4} x2={24+dx} y2={28+i*3+dy} stroke="#6a9040" strokeWidth="2" strokeLinecap="round" opacity="0.85"/>)}<ellipse cx="24" cy="8" rx="14" ry="8" fill="#7ab848" opacity="0.9"/></svg>),
-    peony: (<svg viewBox="0 0 44 52" width={s} height={s}><rect x="20" y="28" width="5" height="22" rx="2.5" fill="#5a7e3c"/><ellipse cx="22" cy="16" rx="14" ry="12" fill="#d4a0d8"/><ellipse cx="22" cy="18" rx="10" ry="9" fill="#e0b8e8"/><ellipse cx="22" cy="20" rx="6" ry="6" fill="#f0d0f4"/><ellipse cx="22" cy="21" rx="3" ry="3" fill="#f8e0a0"/><ellipse cx="12" cy="22" rx="8" ry="10" fill="#c890cc" transform="rotate(20 12 22)" opacity="0.7"/><ellipse cx="32" cy="22" rx="8" ry="10" fill="#c890cc" transform="rotate(-20 32 22)" opacity="0.7"/></svg>),
-    cherry: (<svg viewBox="0 0 52 52" width={s} height={s}><rect x="23" y="30" width="7" height="20" rx="3" fill="#9a7848"/><circle cx="26" cy="22" r="16" fill="#f4a8b8" opacity="0.8"/><circle cx="14" cy="28" r="11" fill="#f8b8c8" opacity="0.8"/><circle cx="38" cy="27" r="12" fill="#f0a0b0" opacity="0.8"/>{[16,24,32,20,28,22,30].map((x,i)=><circle key={i} cx={x} cy={15+i*2} r="2" fill="#f4d0d8" opacity="0.7"/>)}</svg>),
-    lily: (<svg viewBox="0 0 40 50" width={s} height={s}><rect x="18" y="26" width="5" height="22" rx="2.5" fill="#5a7e3c"/>{[0,60,120,180,240,300].map((a,i)=><ellipse key={i} cx={20+Math.cos(a*Math.PI/180)*11} cy={18+Math.sin(a*Math.PI/180)*9} rx="7" ry="11" fill={i%2===0?"#8ab8e8":"#a8ccf0"} transform={`rotate(${a} ${20+Math.cos(a*Math.PI/180)*11} ${18+Math.sin(a*Math.PI/180)*9})`} opacity="0.85"/>)}<circle cx="20" cy="18" r="5" fill="#f8e060"/></svg>),
-    // Agua
-    pond: (<svg viewBox="0 0 52 32" width={s} height={s*0.62}><ellipse cx="26" cy="18" rx="24" ry="12" fill="#7ac8b8" opacity="0.7"/><ellipse cx="26" cy="16" rx="20" ry="9" fill="#a8d8e8" opacity="0.6"/><ellipse cx="18" cy="18" rx="7" ry="5" fill="#6ab830" opacity="0.8"/><circle cx="18" cy="15" r="2.5" fill="#e8607a" opacity="0.9"/><ellipse cx="35" cy="20" rx="5" ry="3.5" fill="#6ab830" opacity="0.7"/>{[14,22,30,38].map((x,i)=><ellipse key={i} cx={x} cy={22+i%2} rx="2.5" ry="1.5" fill="#88c8d8" opacity="0.5"/>)}</svg>),
-    koi1: (<svg viewBox="0 0 44 28" width={s} height={s*0.64}><ellipse cx="22" cy="14" rx="16" ry="8" fill="#e86040"/><ellipse cx="18" cy="14" rx="12" ry="6" fill="#f07848"/><path d="M6 14 Q2 8 0 14 Q2 20 6 14Z" fill="#e05030"/><circle cx="30" cy="12" r="2.5" fill="white"/><circle cx="30" cy="12" r="1.2" fill="#1a1a1a"/><path d="M12 8 Q16 4 20 8" fill="none" stroke="#f8a870" strokeWidth="1.5" opacity="0.6"/><path d="M12 20 Q16 24 20 20" fill="none" stroke="#f8a870" strokeWidth="1.5" opacity="0.6"/></svg>),
-    koi2: (<svg viewBox="0 0 44 28" width={s} height={s*0.64}><ellipse cx="22" cy="14" rx="16" ry="8" fill="#d4a843"/><ellipse cx="18" cy="14" rx="12" ry="6" fill="#e8c060"/><path d="M6 14 Q2 8 0 14 Q2 20 6 14Z" fill="#c89830"/><circle cx="30" cy="12" r="2.5" fill="white"/><circle cx="30" cy="12" r="1.2" fill="#1a1a1a"/><circle cx="20" cy="10" r="2" fill="#e86040" opacity="0.7"/><circle cx="24" cy="16" r="1.5" fill="#e86040" opacity="0.6"/></svg>),
-    lotus_pad: (<svg viewBox="0 0 44 28" width={s} height={s*0.64}><ellipse cx="22" cy="16" rx="20" ry="11" fill="#5a9840" opacity="0.85"/><ellipse cx="22" cy="16" rx="16" ry="8" fill="#6aac48" opacity="0.8"/><path d="M22 5 L22 16" stroke="#4a8030" strokeWidth="1.5"/>{[30,60,90,120,150,210,240,270,300,330].map((a,i)=><path key={i} d={`M22 16 L${22+Math.cos(a*Math.PI/180)*18} ${16+Math.sin(a*Math.PI/180)*10}`} stroke="#4a8030" strokeWidth="1" opacity="0.5"/>)}<circle cx="28" cy="8" r="4" fill="#f4a8b8" opacity="0.9"/><circle cx="28" cy="8" r="2.5" fill="#f8c4cc"/></svg>),
-    // Cielo
-    sun: (<svg viewBox="0 0 48 48" width={s} height={s}>
-      {[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>(
-        <line key={a} x1={24+Math.cos(a*Math.PI/180)*15} y1={24+Math.sin(a*Math.PI/180)*15} x2={24+Math.cos(a*Math.PI/180)*22} y2={24+Math.sin(a*Math.PI/180)*22} stroke="#e8a030" strokeWidth="2.6" strokeLinecap="round" opacity="0.8"/>
-      ))}
-      <circle cx="24" cy="24" r="14" fill="#e8a030" opacity="0.95"/>
-      <circle cx="24" cy="24" r="10" fill="#f6c85b"/>
-      <ellipse cx="20" cy="19" rx="4" ry="2.5" fill="#fff0b8" opacity="0.45" transform="rotate(-25 20 19)"/>
-    </svg>),
-    rainbow: (<svg viewBox="0 0 56 34" width={s} height={s*0.61}>
-      {[ ["#e87878",0],["#e8a858",6],["#e8d860",12],["#8ac868",18],["#5ab8c8",24] ].map(([c,o],i)=>(
-        <path key={i} d={`M${4+o/2} 30 Q28 ${4+o} ${52-o/2} 30`} fill="none" stroke={c} strokeWidth="4" strokeLinecap="round" opacity="0.85"/>
-      ))}
-      <ellipse cx="8" cy="28" rx="7" ry="4.5" fill="white" opacity="0.92"/>
-      <ellipse cx="13" cy="26" rx="5" ry="3.5" fill="white" opacity="0.88"/>
-      <ellipse cx="48" cy="28" rx="7" ry="4.5" fill="white" opacity="0.92"/>
-      <ellipse cx="43" cy="26" rx="5" ry="3.5" fill="white" opacity="0.88"/>
-    </svg>),
-    swallow1: (<svg viewBox="0 0 46 34" width={s} height={s*0.74}>
-      <g transform="translate(23 17)">
-        <path d="M0 -1 C-5 -9 -15 -12 -22 -9 C-16 -6 -11 -2 -7 2 C-12 1 -17 3 -21 7 C-13 7 -7 5 -1 1" fill="#2a3448"/>
-        <path d="M0 -1 C5 -9 15 -12 22 -9 C16 -6 11 -2 7 2 C12 1 17 3 21 7 C13 7 7 5 1 1" fill="#2a3448"/>
-        <ellipse cx="0" cy="1" rx="4.2" ry="2.6" fill="#1f2838"/>
-        <path d="M-1 2 L-6 8 L-2 7 L0 10 L2 7 L6 8 L1 2" fill="#1f2838" opacity="0.95"/>
-      </g>
-    </svg>),
-    swallow2: (<svg viewBox="0 0 60 34" width={s} height={s*0.57}>
-      <g transform="translate(18 15) scale(0.9)">
-        <path d="M0 -1 C-5 -9 -15 -12 -22 -9 C-16 -6 -11 -2 -7 2 C-12 1 -17 3 -21 7 C-13 7 -7 5 -1 1" fill="#2a3448"/>
-        <path d="M0 -1 C5 -9 15 -12 22 -9 C16 -6 11 -2 7 2 C12 1 17 3 21 7 C13 7 7 5 1 1" fill="#2a3448"/>
-        <ellipse cx="0" cy="1" rx="4.2" ry="2.6" fill="#1f2838"/>
-        <path d="M-1 2 L-6 8 L-2 7 L0 10 L2 7 L6 8 L1 2" fill="#1f2838" opacity="0.95"/>
-      </g>
-      <g transform="translate(42 19) scale(0.72) rotate(10)">
-        <path d="M0 -1 C-5 -9 -15 -12 -22 -9 C-16 -6 -11 -2 -7 2 C-12 1 -17 3 -21 7 C-13 7 -7 5 -1 1" fill="#37435a"/>
-        <path d="M0 -1 C5 -9 15 -12 22 -9 C16 -6 11 -2 7 2 C12 1 17 3 21 7 C13 7 7 5 1 1" fill="#37435a"/>
-        <ellipse cx="0" cy="1" rx="4.2" ry="2.6" fill="#283246"/>
-        <path d="M-1 2 L-6 8 L-2 7 L0 10 L2 7 L6 8 L1 2" fill="#283246" opacity="0.95"/>
-      </g>
-    </svg>),
-    clouds: (<svg viewBox="0 0 54 32" width={s} height={s*0.59}>
-      <ellipse cx="28" cy="19" rx="21" ry="10" fill="#dfe8ef" opacity="0.45"/>
-      <ellipse cx="18" cy="20" rx="13" ry="7.5" fill="white" opacity="0.92"/>
-      <ellipse cx="29" cy="13" rx="13" ry="8.5" fill="white" opacity="0.95"/>
-      <ellipse cx="40" cy="18" rx="11" ry="7" fill="white" opacity="0.9"/>
-      <ellipse cx="28" cy="19" rx="21" ry="9" fill="none" stroke="#d5e0e8" strokeWidth="1" opacity="0.7"/>
-    </svg>),
-    // Decoración
-    lantern: (<svg viewBox="0 0 32 50" width={s} height={s}><rect x="14" y="2" width="4" height="7" rx="2" fill="#9a7848"/><rect x="10" y="12" width="12" height="22" rx="6" fill="#e86030"/><rect x="12" y="12" width="8" height="22" rx="4" fill="#f08050" opacity="0.7"/><ellipse cx="16" cy="12" rx="7" ry="3" fill="#9a7848"/><ellipse cx="16" cy="34" rx="7" ry="3" fill="#9a7848"/><rect x="14" y="34" width="4" height="8" rx="2" fill="#9a7848"/><circle cx="16" cy="23" r="4" fill="#f8e060" opacity="0.5"/></svg>),
-    lantern2: (<svg viewBox="0 0 52 50" width={s} height={s}><line x1="8" y1="0" x2="44" y2="0" stroke="#9a7848" strokeWidth="2"/><line x1="16" y1="0" x2="12" y2="10" stroke="#9a7848" strokeWidth="1.5"/><line x1="36" y1="0" x2="40" y2="10" stroke="#9a7848" strokeWidth="1.5"/><rect x="6" y="10" width="10" height="18" rx="5" fill="#e86030"/><rect x="8" y="10" width="6" height="18" rx="3" fill="#f08050" opacity="0.7"/><ellipse cx="11" cy="10" rx="6" ry="2.5" fill="#9a7848"/><ellipse cx="11" cy="28" rx="6" ry="2.5" fill="#9a7848"/><rect x="30" y="10" width="10" height="18" rx="5" fill="#d4408a"/><rect x="32" y="10" width="6" height="18" rx="3" fill="#e060a0" opacity="0.7"/><ellipse cx="35" cy="10" rx="6" ry="2.5" fill="#9a7848"/><ellipse cx="35" cy="28" rx="6" ry="2.5" fill="#9a7848"/></svg>),
-    heart: (<svg viewBox="0 0 40 36" width={s} height={s*0.9}><path d="M20 32 C20 32 3 20 3 10 C3 4 8 1 13 3.5 C16 4.5 20 8.5 20 8.5 C20 8.5 24 4.5 27 3.5 C32 1 37 4 37 10 C37 20 20 32 20 32Z" fill="#e8607a"/><path d="M20 26 C20 26 8 18 8 13 C8 10 10 8 12 9 C14 10 20 14 20 14" fill="#f4a8c0" opacity="0.5"/></svg>),
-    bridge: (<svg viewBox="0 0 52 30" width={s} height={s*0.58}><path d="M2 22 Q26 4 50 22" fill="none" stroke="#9a7848" strokeWidth="4" strokeLinecap="round"/><line x1="2" y1="22" x2="2" y2="28" stroke="#8a6838" strokeWidth="3"/><line x1="50" y1="22" x2="50" y2="28" stroke="#8a6838" strokeWidth="3"/>{[10,18,26,34,42].map(x=><line key={x} x1={x} y1={16+(x-26)**2/200} x2={x} y2={28} stroke="#8a6838" strokeWidth="2"/>)}<path d="M0 28 L52 28" stroke="#8a6838" strokeWidth="3"/></svg>),
-    pagoda: (<svg viewBox="0 0 44 52" width={s} height={s}><rect x="16" y="46" width="12" height="5" rx="1" fill="#c07840"/><rect x="12" y="38" width="20" height="9" rx="1" fill="#d08848"/><path d="M6 38 L22 28 L38 38Z" fill="#c07040"/><rect x="14" y="28" width="16" height="11" rx="1" fill="#d08848"/><path d="M10 28 L22 18 L34 28Z" fill="#c07040"/><rect x="16" y="18" width="12" height="11" rx="1" fill="#d08848"/><path d="M14 18 L22 8 L30 18Z" fill="#c07040"/><rect x="20" y="2" width="4" height="8" rx="1" fill="#e8a030"/></svg>),
-    // Especiales
-    firefly: (<svg viewBox="0 0 48 48" width={s} height={s}><circle cx="24" cy="24" r="20" fill="#1a2a1a" opacity="0.2"/>{[[12,15],[30,10],[8,30],[36,28],[20,36],[38,18],[16,22],[28,34]].map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r="2.5" fill="#f8e840" opacity="0.9"/><circle cx={x} cy={y} r="4" fill="#f8e840" opacity="0.25"/></g>)}</svg>),
-    moongate: (<svg viewBox="0 0 52 52" width={s} height={s}><circle cx="26" cy="22" r="20" fill="none" stroke="#f8e0a0" strokeWidth="3"/><path d="M6 40 L6 22 A20 20 0 0 1 46 22 L46 40" fill="#f8e0a0" opacity="0.1" stroke="#f8e0a0" strokeWidth="2"/><circle cx="26" cy="22" r="16" fill="#1a2a3a" opacity="0.5"/><circle cx="26" cy="22" r="15" fill="none"/>{[5,4,3,2].map((r,i)=><circle key={i} cx={26-r} cy={18+r} r={r} fill="#f8e0a0" opacity={0.4-i*0.08}/>)}<path d="M6 42 L6 52 L46 52 L46 42" fill="#7ab848" opacity="0.8"/></svg>),
-    // Chest-exclusive
-    love_stone: (<svg viewBox="0 0 44 44" width={s} height={s}><path d="M22 38 L6 28 L6 14 L22 6 L38 14 L38 28 Z" fill="#7ab8d8" stroke="#5a98b8" strokeWidth="2"/><path d="M22 38 L22 24" stroke="#5a98b8" strokeWidth="1.5"/><path d="M22 24 L10 17" stroke="#5a98b8" strokeWidth="1.5"/><path d="M22 24 L34 17" stroke="#5a98b8" strokeWidth="1.5"/><path d="M22 6 L22 14" stroke="#5a98b8" strokeWidth="1.5"/><path d="M16 32 Q22 36 28 32" fill="none" stroke="#e8607a" strokeWidth="2" strokeLinecap="round"/></svg>),
-    wishing_tree: (<svg viewBox="0 0 48 52" width={s} height={s}><rect x="22" y="36" width="5" height="14" rx="2" fill="#9a7848"/><ellipse cx="24" cy="28" rx="16" ry="14" fill="#7ab848"/><ellipse cx="24" cy="24" rx="10" ry="9" fill="#9ad868"/>{[[16,32],[24,36],[32,32],[20,40],[28,40]].map(([x,y],i)=><g key={i}><line x1={x} y1={y} x2={x} y2={y+5} stroke="#f8e060" strokeWidth="1"/><circle cx={x} cy={y+6} r="2" fill="#f8e060"/></g>)}</svg>),
-    heart_gate: (<svg viewBox="0 0 52 52" width={s} height={s}><path d="M6 46 L6 18 Q6 6 18 6 L34 6 Q46 6 46 18 L46 46" fill="none" stroke="#e890a0" strokeWidth="4" strokeLinecap="round"/><path d="M6 46 L46 46" stroke="#e890a0" strokeWidth="3"/><path d="M26 12 C26 12 18 6 18 14 C18 20 26 26 26 26 C26 26 34 20 34 14 C34 6 26 12 26 12Z" fill="#e8607a"/></svg>),
-  };
-  return icons[id] || <svg viewBox="0 0 40 40" width={s} height={s}><circle cx="20" cy="20" r="16" fill={C.sand}/></svg>;
-}
-
-function PandaAccessoryLayer({ accessories, pandaSize = 160 }) {
-  const owned = Object.fromEntries(
-    Object.entries(accessories || {}).map(([k, v]) => [k, v === true])
-  );
-  // New viewBox: 260x220 matching new CouplePandaSVG
-  // Left panda head center: ~76, 88 (tilted +6deg)
-  // Right panda head center: ~176, 88 (tilted -4deg)
-  // Left panda body center: ~76, 168
-  // Right panda body center: ~176, 168
-  return (
-    <svg viewBox="0 0 260 220" width={pandaSize} height={pandaSize * 0.846}
-      style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none" }}>
-      <defs>
-        <radialGradient id="scarf1" cx="50%" cy="40%" r="60%">
-          <stop offset="0%" stopColor="#ff8fa3"/>
-          <stop offset="100%" stopColor="#d4506a"/>
-        </radialGradient>
-        <radialGradient id="scarf2" cx="50%" cy="40%" r="60%">
-          <stop offset="0%" stopColor="#7ec8e3"/>
-          <stop offset="100%" stopColor="#4a9ab8"/>
-        </radialGradient>
-        <radialGradient id="goldGrad" cx="30%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="#f8e878"/>
-          <stop offset="100%" stopColor="#d4a020"/>
-        </radialGradient>
-      </defs>
-
-      {/* ══════════ LEFT PANDA ACCESSORIES ══════════ */}
-
-      {/* HAT: FLOWER CROWN */}
-      {owned.hat_flower && (
-        <g transform="rotate(6, 76, 88) translate(76, 44)">
-          {/* Vine base */}
-          <path d="M-36 0 C-24 -6 -10 -8 0 -8 C10 -8 24 -6 36 0" fill="none" stroke="#5a8a40" strokeWidth="3.5" strokeLinecap="round"/>
-          {/* Leaves */}
-          <ellipse cx="-22" cy="-4" rx="7" ry="4" fill="#6aaa50" transform="rotate(-30 -22 -4)" opacity="0.9"/>
-          <ellipse cx="22" cy="-4" rx="7" ry="4" fill="#6aaa50" transform="rotate(30 22 -4)" opacity="0.9"/>
-          <ellipse cx="0" cy="-8" rx="6" ry="3.5" fill="#5a9840" opacity="0.9"/>
-          {/* Flowers */}
-          {[[-30,-2], [-10,-9], [12,-10], [32,-2]].map(([x,y],i) => (
-            <g key={i} transform={`translate(${x},${y})`}>
-              {[0,72,144,216,288].map((a,j) => (
-                <ellipse key={j} cx={Math.cos(a*Math.PI/180)*5} cy={Math.sin(a*Math.PI/180)*5}
-                  rx="4" ry="2.5" fill={[["#ffb8cc","#ffe0ea"],["#f4c860","#ffe898"],["#c8b8f8","#dcecc4"],["#ffb8cc","#ffe0ea"]][i][j%2]}
-                  transform={`rotate(${a})`} opacity="0.95"/>
-              ))}
-              <circle cx="0" cy="0" r="3.5" fill="#fff8d0"/>
-            </g>
-          ))}
-        </g>
-      )}
-
-      {/* HAT: CROWN */}
-      {owned.hat_crown && (
-        <g transform="rotate(6, 76, 88) translate(76, 46)">
-          {/* Band */}
-          <path d="M-26 6 L-28 -8 L-16 0 L0 -16 L16 0 L28 -8 L26 6 Z" fill="url(#goldGrad)"/>
-          <path d="M-26 6 L26 6" fill="none" stroke="#c89020" strokeWidth="2"/>
-          {/* Gems */}
-          <circle cx="0" cy="-14" r="4" fill="#e8507a"/>
-          <circle cx="-16" cy="-2" r="3" fill="#60c8e8"/>
-          <circle cx="16" cy="-2" r="3" fill="#60c8e8"/>
-          {/* Sparkles on band */}
-          <circle cx="-8" cy="3" r="1.5" fill="#fff8a0"/>
-          <circle cx="8" cy="3" r="1.5" fill="#fff8a0"/>
-          <circle cx="0" cy="4" r="1.5" fill="#fff8a0"/>
-        </g>
-      )}
-
-      {/* HAT: STRAW HAT */}
-      {owned.hat_straw && (
-        <g transform="rotate(6, 76, 88) translate(76, 48)">
-          {/* Brim */}
-          <ellipse cx="0" cy="2" rx="38" ry="9" fill="#d4a840" opacity="0.95"/>
-          <ellipse cx="0" cy="2" rx="38" ry="9" fill="none" stroke="#b88820" strokeWidth="1.5"/>
-          {/* Top */}
-          <path d="M-18 2 C-18 -16 18 -16 18 2" fill="#e8bc50"/>
-          <ellipse cx="0" cy="2" rx="18" ry="4" fill="#d4a840"/>
-          {/* Ribbon */}
-          <path d="M-18 2 C-10 -2 10 -2 18 2" fill="none" stroke="#e86858" strokeWidth="3.5" strokeLinecap="round"/>
-          {/* Weave lines */}
-          {[-10,0,10].map(x => <line key={x} x1={x} y1="-14" x2={x+2} y2="2" stroke="#b88820" strokeWidth="1" opacity="0.4"/>)}
-        </g>
-      )}
-
-      {owned.hat_beret && (
-        <g transform="rotate(6, 76, 88) translate(76, 46)">
-          <ellipse cx="-6" cy="-4" rx="23" ry="11" fill="#c95b79"/>
-          <ellipse cx="-6" cy="-4" rx="23" ry="11" fill="none" stroke="#7b3146" strokeWidth="2"/>
-          <circle cx="9" cy="-12" r="3" fill="#e98aa2"/>
-          <rect x="-18" y="2" width="24" height="5" rx="2.5" fill="#7b3146" opacity="0.6"/>
-        </g>
-      )}
-
-      {owned.hat_beanie && (
-        <g transform="rotate(6, 76, 88) translate(76, 46)">
-          <path d="M-22 4 C-22 -12 -12 -20 0 -20 C12 -20 22 -12 22 4" fill="#8ac8e8"/>
-          <rect x="-24" y="2" width="48" height="8" rx="4" fill="#4a90b8"/>
-          <circle cx="0" cy="-23" r="5" fill="#d9f2ff"/>
-        </g>
-      )}
-
-      {owned.hat_frog && (
-        <g transform="rotate(6, 76, 88) translate(76, 45)">
-          <ellipse cx="0" cy="0" rx="26" ry="10" fill="#78c85a"/>
-          <ellipse cx="-11" cy="-8" rx="5" ry="5" fill="#8de06f" stroke="#3e8a30" strokeWidth="1.5"/>
-          <ellipse cx="11" cy="-8" rx="5" ry="5" fill="#8de06f" stroke="#3e8a30" strokeWidth="1.5"/>
-          <circle cx="-11" cy="-8" r="1.2" fill="#1f4120"/>
-          <circle cx="11" cy="-8" r="1.2" fill="#1f4120"/>
-        </g>
-      )}
-
-      {/* GLASSES: HEART */}
-      {owned.glasses_heart && (
-        <g transform="rotate(6, 76, 88) translate(76, 84)">
-          <path d="M-25 -1 C-25 -5 -22 -7 -19 -4 C-16 -7 -13 -5 -13 -1 C-13 3 -19 8 -19 8 C-19 8 -25 3 -25 -1Z" fill="#ff84a7" stroke="#b93d62" strokeWidth="1.5"/>
-          <path d="M13 -1 C13 -5 16 -7 19 -4 C22 -7 25 -5 25 -1 C25 3 19 8 19 8 C19 8 13 3 13 -1Z" fill="#ff84a7" stroke="#b93d62" strokeWidth="1.5"/>
-          <line x1="-13" y1="0" x2="13" y2="0" stroke="#b93d62" strokeWidth="2" strokeLinecap="round"/>
-          <line x1="-25" y1="0" x2="-34" y2="-2" stroke="#b93d62" strokeWidth="2" strokeLinecap="round"/>
-          <line x1="25" y1="0" x2="34" y2="-2" stroke="#b93d62" strokeWidth="2" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {/* GLASSES: SUNGLASSES */}
-      {owned.glasses_sun && (
-        <g transform="rotate(6, 76, 88) translate(76, 84)">
-          <rect x="-27" y="-7" width="16" height="11" rx="5.5" fill="#1b2230"/>
-          <rect x="11" y="-7" width="16" height="11" rx="5.5" fill="#1b2230"/>
-          <line x1="-11" y1="-1" x2="11" y2="-1" stroke="#2f3540" strokeWidth="2" strokeLinecap="round"/>
-          <line x1="-27" y1="-2" x2="-35" y2="-3" stroke="#2f3540" strokeWidth="2" strokeLinecap="round"/>
-          <line x1="27" y1="-2" x2="35" y2="-3" stroke="#2f3540" strokeWidth="2" strokeLinecap="round"/>
-          <rect x="-24" y="-5" width="5" height="3" rx="1.5" fill="#ffffff" opacity="0.18"/>
-          <rect x="14" y="-5" width="5" height="3" rx="1.5" fill="#ffffff" opacity="0.18"/>
-        </g>
-      )}
-
-      {owned.glasses_round && (
-        <g transform="rotate(6, 76, 88) translate(76, 84)">
-          <circle cx="-19" cy="-1" r="7.2" fill="none" stroke="#6a6f78" strokeWidth="2"/>
-          <circle cx="19" cy="-1" r="7.2" fill="none" stroke="#6a6f78" strokeWidth="2"/>
-          <line x1="-11.8" y1="-1" x2="11.8" y2="-1" stroke="#6a6f78" strokeWidth="1.8" strokeLinecap="round"/>
-          <line x1="-26" y1="-2" x2="-34" y2="-3" stroke="#6a6f78" strokeWidth="1.8" strokeLinecap="round"/>
-          <line x1="26" y1="-2" x2="34" y2="-3" stroke="#6a6f78" strokeWidth="1.8" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {owned.glasses_clear && (
-        <g transform="rotate(6, 76, 88) translate(76, 84)">
-          <rect x="-26" y="-7" width="14" height="11" rx="4" fill="#d9eef9" opacity="0.35" stroke="#7891a0" strokeWidth="1.6"/>
-          <rect x="12" y="-7" width="14" height="11" rx="4" fill="#d9eef9" opacity="0.35" stroke="#7891a0" strokeWidth="1.6"/>
-          <line x1="-12" y1="-1" x2="12" y2="-1" stroke="#7891a0" strokeWidth="1.8" strokeLinecap="round"/>
-          <line x1="-26" y1="-2" x2="-34" y2="-3" stroke="#7891a0" strokeWidth="1.8" strokeLinecap="round"/>
-          <line x1="26" y1="-2" x2="34" y2="-3" stroke="#7891a0" strokeWidth="1.8" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {owned.glasses_star && (
-        <g transform="rotate(6, 76, 88) translate(76, 84)">
-          <path d="M-19 -8 L-17 -3 L-12 -3 L-16 -0.5 L-14.5 4.5 L-19 2 L-23.5 4.5 L-22 -0.5 L-26 -3 L-21 -3Z" fill="#ffd76a" stroke="#c28d1f" strokeWidth="1.2"/>
-          <path d="M19 -8 L21 -3 L26 -3 L22 -0.5 L23.5 4.5 L19 2 L14.5 4.5 L16 -0.5 L12 -3 L17 -3Z" fill="#ffd76a" stroke="#c28d1f" strokeWidth="1.2"/>
-          <line x1="-12" y1="-1" x2="12" y2="-1" stroke="#c28d1f" strokeWidth="1.8" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {/* ACC: BOW */}
-      {owned.acc_bow && (
-        <g transform="rotate(6, 76, 88) translate(108, 54)">
-          <path d="M-12 0 C-18 -8 -24 -10 -20 -2 C-16 6 -6 4 0 0Z" fill="#ffb8d0"/>
-          <path d="M12 0 C18 -8 24 -10 20 -2 C16 6 6 4 0 0Z" fill="#ff90b8"/>
-          <circle cx="0" cy="0" r="5" fill="#ffcce0"/>
-          <circle cx="0" cy="0" r="2.5" fill="#ff80b0"/>
-        </g>
-      )}
-
-      {/* ACC: SCARF — proper wraparound scarf */}
-      {owned.acc_scarf && (
-        <g>
-          {/* Left panda scarf */}
-          <path d="M40 135 C46 128 60 124 76 124 C92 124 106 128 112 135 C114 138 112 145 108 146 C104 147 96 144 76 144 C56 144 48 147 44 146 C40 145 38 138 40 135Z"
-            fill="url(#scarf1)" opacity="0.92"/>
-          {/* Knot/tail */}
-          <path d="M100 142 C108 148 112 158 106 164 C102 168 96 165 94 158"
-            fill="none" stroke="#ff8fa3" strokeWidth="8" strokeLinecap="round"/>
-          <path d="M108 140 C116 145 118 155 114 162"
-            fill="none" stroke="#d4506a" strokeWidth="5" strokeLinecap="round"/>
-          {/* Stripe detail */}
-          <path d="M44 140 C56 138 66 137 76 137 C86 137 96 138 108 140"
-            fill="none" stroke="white" strokeWidth="1.5" opacity="0.4" strokeLinecap="round"/>
-          {/* Right panda scarf */}
-          <path d="M140 135 C146 128 160 124 176 124 C192 124 206 128 212 135 C214 138 212 145 208 146 C204 147 196 144 176 144 C156 144 148 147 144 146 C140 145 138 138 140 135Z"
-            fill="url(#scarf2)" opacity="0.92"/>
-          <path d="M148 142 C140 148 136 158 142 164 C146 168 152 165 154 158"
-            fill="none" stroke="#7ec8e3" strokeWidth="8" strokeLinecap="round"/>
-          <path d="M142 140 C134 145 132 155 136 162"
-            fill="none" stroke="#4a9ab8" strokeWidth="5" strokeLinecap="round"/>
-          <path d="M144 140 C156 138 166 137 176 137 C186 137 196 138 208 140"
-            fill="none" stroke="white" strokeWidth="1.5" opacity="0.4" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {/* OUTFIT: KIMONO */}
-      {owned.outfit_kimono && (
-        <g>
-          {/* Left panda kimono */}
-          <path d="M34 140 C29 150 27 172 30 198 C38 203 70 205 118 198 C121 172 119 150 114 140 C102 131 88 129 76 129 C64 129 50 131 34 140Z"
-            fill="#d4508a" opacity="0.92"/>
-          {/* Collar fold */}
-          <path d="M60 130 L76 155 L92 130" fill="none" stroke="#faeaf4" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-          {/* Obi (belt) */}
-          <rect x="40" y="160" width="72" height="14" rx="4" fill="#9a3068" opacity="0.9"/>
-          {/* Obi knot */}
-          <ellipse cx="76" cy="167" rx="10" ry="7" fill="#c05080"/>
-          <ellipse cx="76" cy="167" rx="6" ry="4" fill="#d06090"/>
-          {/* Pattern dots */}
-          {[[52,148],[88,148],[60,172],[92,172],[70,142],[82,142]].map(([x,y],i) => (
-            <circle key={i} cx={x} cy={y} r="2.5" fill="#f4a0c8" opacity="0.5"/>
-          ))}
-          {/* Right panda kimono */}
-          <path d="M134 140 C129 150 127 172 130 198 C138 203 170 205 218 198 C221 172 219 150 214 140 C202 131 188 129 176 129 C164 129 150 131 134 140Z"
-            fill="#508ad4" opacity="0.92"/>
-          <path d="M160 130 L176 155 L192 130" fill="none" stroke="#eaf0fa" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-          <rect x="140" y="160" width="72" height="14" rx="4" fill="#3068a0" opacity="0.9"/>
-          <ellipse cx="176" cy="167" rx="10" ry="7" fill="#4080c0"/>
-          <ellipse cx="176" cy="167" rx="6" ry="4" fill="#5090d0"/>
-          {[[152,148],[188,148],[160,172],[192,172],[170,142],[182,142]].map(([x,y],i) => (
-            <circle key={i} cx={x} cy={y} r="2.5" fill="#a0c8f4" opacity="0.5"/>
-          ))}
-        </g>
-      )}
-
-      {owned.outfit_sailor && (
-        <g>
-          <path d="M32 138 C28 154 28 176 32 198 C44 204 108 204 120 198 C124 176 124 154 120 138 C102 130 50 130 32 138Z" fill="#f5f8ff" opacity="0.96"/>
-          <path d="M59 132 L76 152 L93 132" fill="none" stroke="#5d7bbd" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-          <rect x="47" y="161" width="58" height="10" rx="5" fill="#5d7bbd" opacity="0.85"/>
-          <circle cx="76" cy="156" r="4" fill="#f4a8c0"/>
-
-          <path d="M132 138 C128 154 128 176 132 198 C144 204 208 204 220 198 C224 176 224 154 220 138 C202 130 150 130 132 138Z" fill="#f5f8ff" opacity="0.96"/>
-          <path d="M159 132 L176 152 L193 132" fill="none" stroke="#3f669f" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-          <rect x="147" y="161" width="58" height="10" rx="5" fill="#3f669f" opacity="0.9"/>
-          <circle cx="176" cy="156" r="4" fill="#b8d8ff"/>
-        </g>
-      )}
-
-      {owned.outfit_witch && (
-        <g>
-          <path d="M32 139 C28 157 28 178 32 200 C44 206 108 206 120 200 C124 178 124 157 120 139 C102 131 50 131 32 139Z" fill="#7b5bb8" opacity="0.9"/>
-          <path d="M52 138 C60 145 69 149 76 149 C83 149 92 145 100 138" fill="none" stroke="#d6a55a" strokeWidth="2.5"/>
-          <circle cx="76" cy="168" r="6" fill="#2f1d4a" opacity="0.8"/>
-
-          <path d="M132 139 C128 157 128 178 132 200 C144 206 208 206 220 200 C224 178 224 157 220 139 C202 131 150 131 132 139Z" fill="#5f4aa0" opacity="0.9"/>
-          <path d="M152 138 C160 145 169 149 176 149 C183 149 192 145 200 138" fill="none" stroke="#d6a55a" strokeWidth="2.5"/>
-          <circle cx="176" cy="168" r="6" fill="#24163b" opacity="0.85"/>
-        </g>
-      )}
-
-      {owned.outfit_angel && (
-        <g>
-          <path d="M30 138 C27 156 27 177 30 198 C42 205 110 205 122 198 C125 177 125 156 122 138 C102 130 50 130 30 138Z" fill="#fff8f0" opacity="0.97"/>
-          <ellipse cx="24" cy="153" rx="10" ry="18" fill="#f6fcff" opacity="0.8"/>
-          <ellipse cx="128" cy="153" rx="10" ry="18" fill="#f6fcff" opacity="0.8"/>
-
-          <path d="M130 138 C127 156 127 177 130 198 C142 205 210 205 222 198 C225 177 225 156 222 138 C202 130 150 130 130 138Z" fill="#fff8f0" opacity="0.97"/>
-          <ellipse cx="124" cy="153" rx="10" ry="18" fill="#f6fcff" opacity="0.8"/>
-          <ellipse cx="228" cy="153" rx="10" ry="18" fill="#f6fcff" opacity="0.8"/>
-        </g>
-      )}
-
-      {/* ══════════ RIGHT PANDA — same accessories mirrored ══════════ */}
-
-      {owned.hat_flower && (
-        <g transform="rotate(-4, 176, 88) translate(176, 42)">
-          <path d="M-36 0 C-24 -6 -10 -8 0 -8 C10 -8 24 -6 36 0" fill="none" stroke="#5a8a40" strokeWidth="3.5" strokeLinecap="round"/>
-          <ellipse cx="-22" cy="-4" rx="7" ry="4" fill="#6aaa50" transform="rotate(-30 -22 -4)" opacity="0.9"/>
-          <ellipse cx="22" cy="-4" rx="7" ry="4" fill="#6aaa50" transform="rotate(30 22 -4)" opacity="0.9"/>
-          <ellipse cx="0" cy="-8" rx="6" ry="3.5" fill="#5a9840" opacity="0.9"/>
-          {[[-30,-2], [-10,-9], [12,-10], [32,-2]].map(([x,y],i) => (
-            <g key={i} transform={`translate(${x},${y})`}>
-              {[0,72,144,216,288].map((a,j) => (
-                <ellipse key={j} cx={Math.cos(a*Math.PI/180)*5} cy={Math.sin(a*Math.PI/180)*5}
-                  rx="4" ry="2.5" fill={[["#b8d8ff","#d8eeff"],["#f4c860","#ffe898"],["#d8f0b8","#eaffd8"],["#b8d8ff","#d8eeff"]][i][j%2]}
-                  transform={`rotate(${a})`} opacity="0.95"/>
-              ))}
-              <circle cx="0" cy="0" r="3.5" fill="#fff8d0"/>
-            </g>
-          ))}
-        </g>
-      )}
-
-      {owned.hat_crown && (
-        <g transform="rotate(-4, 176, 88) translate(176, 44)">
-          <path d="M-26 6 L-28 -8 L-16 0 L0 -16 L16 0 L28 -8 L26 6 Z" fill="url(#goldGrad)"/>
-          <path d="M-26 6 L26 6" fill="none" stroke="#c89020" strokeWidth="2"/>
-          <circle cx="0" cy="-14" r="4" fill="#e8507a"/>
-          <circle cx="-16" cy="-2" r="3" fill="#60c8e8"/>
-          <circle cx="16" cy="-2" r="3" fill="#60c8e8"/>
-          <circle cx="-8" cy="3" r="1.5" fill="#fff8a0"/>
-          <circle cx="8" cy="3" r="1.5" fill="#fff8a0"/>
-          <circle cx="0" cy="4" r="1.5" fill="#fff8a0"/>
-        </g>
-      )}
-
-      {owned.hat_straw && (
-        <g transform="rotate(-4, 176, 88) translate(176, 46)">
-          <ellipse cx="0" cy="2" rx="40" ry="9" fill="#d4a840" opacity="0.95"/>
-          <ellipse cx="0" cy="2" rx="40" ry="9" fill="none" stroke="#b88820" strokeWidth="1.5"/>
-          <path d="M-20 2 C-20 -16 20 -16 20 2" fill="#e8bc50"/>
-          <ellipse cx="0" cy="2" rx="20" ry="4" fill="#d4a840"/>
-          <path d="M-20 2 C-10 -2 10 -2 20 2" fill="none" stroke="#e86858" strokeWidth="3.5" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {owned.hat_beret && (
-        <g transform="rotate(-4, 176, 88) translate(176, 46)">
-          <ellipse cx="-6" cy="-4" rx="23" ry="11" fill="#7e8fe0"/>
-          <ellipse cx="-6" cy="-4" rx="23" ry="11" fill="none" stroke="#3e4f96" strokeWidth="2"/>
-          <circle cx="9" cy="-12" r="3" fill="#a8b4ef"/>
-          <rect x="-18" y="2" width="24" height="5" rx="2.5" fill="#3e4f96" opacity="0.6"/>
-        </g>
-      )}
-
-      {owned.hat_beanie && (
-        <g transform="rotate(-4, 176, 88) translate(176, 46)">
-          <path d="M-22 4 C-22 -12 -12 -20 0 -20 C12 -20 22 -12 22 4" fill="#ffb8d0"/>
-          <rect x="-24" y="2" width="48" height="8" rx="4" fill="#e884ac"/>
-          <circle cx="0" cy="-23" r="5" fill="#ffe4ef"/>
-        </g>
-      )}
-
-      {owned.hat_frog && (
-        <g transform="rotate(-4, 176, 88) translate(176, 45)">
-          <ellipse cx="0" cy="0" rx="26" ry="10" fill="#78c85a"/>
-          <ellipse cx="-11" cy="-8" rx="5" ry="5" fill="#8de06f" stroke="#3e8a30" strokeWidth="1.5"/>
-          <ellipse cx="11" cy="-8" rx="5" ry="5" fill="#8de06f" stroke="#3e8a30" strokeWidth="1.5"/>
-          <circle cx="-11" cy="-8" r="1.2" fill="#1f4120"/>
-          <circle cx="11" cy="-8" r="1.2" fill="#1f4120"/>
-        </g>
-      )}
-
-      {owned.glasses_heart && (
-        <g transform="rotate(-4, 176, 88) translate(176, 84)">
-          <path d="M-25 -1 C-25 -5 -22 -7 -19 -4 C-16 -7 -13 -5 -13 -1 C-13 3 -19 8 -19 8 C-19 8 -25 3 -25 -1Z" fill="#ff84a7" stroke="#b93d62" strokeWidth="1.5"/>
-          <path d="M13 -1 C13 -5 16 -7 19 -4 C22 -7 25 -5 25 -1 C25 3 19 8 19 8 C19 8 13 3 13 -1Z" fill="#ff84a7" stroke="#b93d62" strokeWidth="1.5"/>
-          <line x1="-13" y1="0" x2="13" y2="0" stroke="#b93d62" strokeWidth="2" strokeLinecap="round"/>
-          <line x1="-25" y1="0" x2="-34" y2="-2" stroke="#b93d62" strokeWidth="2" strokeLinecap="round"/>
-          <line x1="25" y1="0" x2="34" y2="-2" stroke="#b93d62" strokeWidth="2" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {owned.glasses_sun && (
-        <g transform="rotate(-4, 176, 88) translate(176, 84)">
-          <rect x="-27" y="-7" width="16" height="11" rx="5.5" fill="#1b2230"/>
-          <rect x="11" y="-7" width="16" height="11" rx="5.5" fill="#1b2230"/>
-          <line x1="-11" y1="-1" x2="11" y2="-1" stroke="#2f3540" strokeWidth="2" strokeLinecap="round"/>
-          <line x1="-27" y1="-2" x2="-35" y2="-3" stroke="#2f3540" strokeWidth="2" strokeLinecap="round"/>
-          <line x1="27" y1="-2" x2="35" y2="-3" stroke="#2f3540" strokeWidth="2" strokeLinecap="round"/>
-          <rect x="-24" y="-5" width="5" height="3" rx="1.5" fill="#ffffff" opacity="0.18"/>
-          <rect x="14" y="-5" width="5" height="3" rx="1.5" fill="#ffffff" opacity="0.18"/>
-        </g>
-      )}
-
-      {owned.glasses_round && (
-        <g transform="rotate(-4, 176, 88) translate(176, 84)">
-          <circle cx="-19" cy="-1" r="7.2" fill="none" stroke="#6a6f78" strokeWidth="2"/>
-          <circle cx="19" cy="-1" r="7.2" fill="none" stroke="#6a6f78" strokeWidth="2"/>
-          <line x1="-11.8" y1="-1" x2="11.8" y2="-1" stroke="#6a6f78" strokeWidth="1.8" strokeLinecap="round"/>
-          <line x1="-26" y1="-2" x2="-34" y2="-3" stroke="#6a6f78" strokeWidth="1.8" strokeLinecap="round"/>
-          <line x1="26" y1="-2" x2="34" y2="-3" stroke="#6a6f78" strokeWidth="1.8" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {owned.glasses_clear && (
-        <g transform="rotate(-4, 176, 88) translate(176, 84)">
-          <rect x="-26" y="-7" width="14" height="11" rx="4" fill="#d9eef9" opacity="0.35" stroke="#7891a0" strokeWidth="1.6"/>
-          <rect x="12" y="-7" width="14" height="11" rx="4" fill="#d9eef9" opacity="0.35" stroke="#7891a0" strokeWidth="1.6"/>
-          <line x1="-12" y1="-1" x2="12" y2="-1" stroke="#7891a0" strokeWidth="1.8" strokeLinecap="round"/>
-          <line x1="-26" y1="-2" x2="-34" y2="-3" stroke="#7891a0" strokeWidth="1.8" strokeLinecap="round"/>
-          <line x1="26" y1="-2" x2="34" y2="-3" stroke="#7891a0" strokeWidth="1.8" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {owned.glasses_star && (
-        <g transform="rotate(-4, 176, 88) translate(176, 84)">
-          <path d="M-19 -8 L-17 -3 L-12 -3 L-16 -0.5 L-14.5 4.5 L-19 2 L-23.5 4.5 L-22 -0.5 L-26 -3 L-21 -3Z" fill="#ffd76a" stroke="#c28d1f" strokeWidth="1.2"/>
-          <path d="M19 -8 L21 -3 L26 -3 L22 -0.5 L23.5 4.5 L19 2 L14.5 4.5 L16 -0.5 L12 -3 L17 -3Z" fill="#ffd76a" stroke="#c28d1f" strokeWidth="1.2"/>
-          <line x1="-12" y1="-1" x2="12" y2="-1" stroke="#c28d1f" strokeWidth="1.8" strokeLinecap="round"/>
-        </g>
-      )}
-
-      {owned.acc_bow && (
-        <g transform="rotate(-4, 176, 88) translate(212, 54)">
-          <path d="M-12 0 C-18 -8 -24 -10 -20 -2 C-16 6 -6 4 0 0Z" fill="#a8c8f8"/>
-          <path d="M12 0 C18 -8 24 -10 20 -2 C16 6 6 4 0 0Z" fill="#80aaf4"/>
-          <circle cx="0" cy="0" r="5" fill="#c8dcfc"/>
-          <circle cx="0" cy="0" r="2.5" fill="#80aaf4"/>
-        </g>
-      )}
-
-    </svg>
-  );
-}
-
-// ═══════════════════════════════════════════════
 // NEW GARDEN SCENE — koi/lotus watercolor aesthetic
 // ═══════════════════════════════════════════════
 // Night mode: follows the real clock (8pm–6am) unless the user forces día/noche
@@ -1333,385 +851,7 @@ function useGardenNight() {
   return { night, mode, cycle };
 }
 
-const STARS = [[24,22],[58,60],[96,18],[132,44],[170,14],[214,36],[248,62],[262,16],[300,30],[352,18],[372,72],[40,96],[150,84],[228,96],[318,104],[110,120],[196,70],[284,84]];
 
-function GardenScene({ garden, waterLevel, night = false }) {
-  const g = Object.fromEntries(
-    Object.entries(garden || {}).map(([k, v]) => [k, v === true])
-  );
-  const w = waterLevel || 0;
-  // 5 watercolor levels: 0-20 drought, 20-40 dry, 40-60 ok, 60-80 lush, 80-100 thriving
-  const lvl = w < 20 ? 0 : w < 40 ? 1 : w < 60 ? 2 : w < 80 ? 3 : 4;
-
-  const SKY = ["#e8cfa0","#dde8c8","#c8e8f0","#b0ddf8","#90d0f8"];
-  const SKY2 = ["#f0e4c0","#e8f0d8","#d8f0e8","#c8eef8","#b8e4ff"];
-  const GROUND1 = ["#c89848","#b8c060","#88b830","#60a828","#48a020"];
-  const GROUND2 = ["#b07830","#98a840","#68980c","#488810","#308808"];
-  const HILL = ["#c0b060","#a0c058","#78b848","#58a840","#40a038"];
-  const MIST = ["#d0b870","#b8c870","#90c890","#78c8a8","#60c8b8"];
-
-  // Grass blade color per level
-  const grassC = ["#c8a830","#a8b840","#78a828","#509820","#388810"];
-  // Crack lines on dry ground
-  const showCracks = lvl === 0;
-  // Flower dots on lush/thriving
-  const showFlowers = lvl >= 3;
-  // Water shimmer on thriving
-  const showDew = lvl === 4;
-
-  const dry = lvl === 0;
-  const withering = w < 40;
-  const waterCol = dry ? "#c8b870" : "#88c8c8";
-
-  return (
-    <svg viewBox="0 0 390 290" style={{ width:"100%", display:"block", borderRadius: "0 0 20px 20px" }}>
-      <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={night ? "#1c1838" : SKY[lvl]}/>
-          <stop offset="100%" stopColor={night ? "#3e3a6e" : SKY2[lvl]}/>
-        </linearGradient>
-        <radialGradient id="nightGlow">
-          <stop offset="0%" stopColor="#ffd870" stopOpacity="0.55"/>
-          <stop offset="100%" stopColor="#ffd870" stopOpacity="0"/>
-        </radialGradient>
-        {/* Night shade fades in smoothly so there is no hard edge across the sky */}
-        <linearGradient id="nightShade" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="170">
-          <stop offset="0%" stopColor="#1c1838" stopOpacity="0"/>
-          <stop offset="100%" stopColor="#1c1838" stopOpacity="0.42"/>
-        </linearGradient>
-        <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={GROUND1[lvl]}/>
-          <stop offset="100%" stopColor={GROUND2[lvl]}/>
-        </linearGradient>
-        <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={HILL[lvl]}/>
-          <stop offset="100%" stopColor={GROUND2[lvl]}/>
-        </linearGradient>
-        <filter id="watercolor" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/>
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
-        </filter>
-      </defs>
-      <rect width="390" height="290" fill="url(#skyGrad)"/>
-
-      {/* Stars */}
-      {night && STARS.map(([x,y],i)=>(
-        <circle key={i} cx={x} cy={y} r={i%3===0?1.6:1} fill="#fff8e0" opacity={0.5+(i%4)*0.12}/>
-      ))}
-
-      {/* Level indicator — subtle watercolor wash */}
-      {lvl >= 3 && <ellipse cx="195" cy="260" rx="195" ry="50" fill={MIST[lvl]} opacity="0.15" filter="url(#watercolor)"/>}
-
-      {/* Clouds */}
-      {g.clouds && <g>
-        <ellipse cx="80" cy="45" rx="40" ry="20" fill="white" opacity="0.85"/>
-        <ellipse cx="100" cy="38" rx="28" ry="18" fill="white" opacity="0.9"/>
-        <ellipse cx="60" cy="42" rx="22" ry="14" fill="white" opacity="0.8"/>
-        <ellipse cx="280" cy="55" rx="34" ry="16" fill="white" opacity="0.75"/>
-        <ellipse cx="300" cy="48" rx="22" ry="14" fill="white" opacity="0.8"/>
-      </g>}
-      {!g.clouds && <g>
-        <ellipse cx="90" cy="50" rx="28" ry="12" fill="white" opacity="0.5"/>
-        <ellipse cx="280" cy="42" rx="20" ry="9" fill="white" opacity="0.4"/>
-      </g>}
-
-      {/* Sun / Moon — at night the moon is drawn above the night overlay */}
-      {night ? null : g.sun ? <>
-        <circle cx="330" cy="55" r="28" fill="#f0b030" opacity="0.95"/>
-        {[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>(
-          <line key={a} x1={330+Math.cos(a*Math.PI/180)*32} y1={55+Math.sin(a*Math.PI/180)*32}
-            x2={330+Math.cos(a*Math.PI/180)*40} y2={55+Math.sin(a*Math.PI/180)*40}
-            stroke="#f0b030" strokeWidth="2.5" strokeLinecap="round" opacity="0.7"/>
-        ))}
-      </> : <circle cx="330" cy="55" r="18" fill="#e8c860" opacity="0.5"/>}
-
-      {/* Rainbow */}
-      {g.rainbow && [["#e87878",0],["#e8a858",7],["#e8d860",14],["#8ac868",21],["#5ab8c8",28]].map(([c,o],i)=>(
-        <path key={i} d={`M${10+o/2} 280 Q200 ${80+o} ${380-o/2} 280`} fill="none" stroke={c} strokeWidth="5" strokeLinecap="round" opacity="0.6"/>
-      ))}
-
-      {/* Misty mountains background */}
-      <ellipse cx="100" cy="200" rx="130" ry="80" fill={MIST[lvl]} opacity="0.3"/>
-      <ellipse cx="290" cy="210" rx="140" ry="70" fill={HILL[lvl]} opacity="0.28"/>{/* 78b898"} opacity="0.3"/>
-
-      {/* Ground */}
-      <path d="M0 230 Q100 210 200 225 Q300 240 390 218 L390 290 L0 290Z" fill="url(#groundGrad)" filter="url(#watercolor)"/>
-
-      {/* Watercolor ground texture overlay */}
-      <path d="M0 230 Q100 210 200 225 Q300 240 390 218 L390 290 L0 290Z" fill={MIST[lvl]} opacity="0.08"/>
-
-      {/* Crack lines — only when drought */}
-      {showCracks && <g opacity="0.5">
-        <path d="M60 250 L70 265 L80 258 L85 275" fill="none" stroke="#a07828" strokeWidth="1.5" strokeLinecap="round"/>
-        <path d="M150 240 L158 255 L165 250 L170 268" fill="none" stroke="#a07828" strokeWidth="1.2" strokeLinecap="round"/>
-        <path d="M250 245 L262 258 L268 252 L272 270" fill="none" stroke="#a07828" strokeWidth="1.5" strokeLinecap="round"/>
-        <path d="M320 248 L328 262 L334 256" fill="none" stroke="#a07828" strokeWidth="1.2" strokeLinecap="round"/>
-      </g>}
-
-      {/* Grass blades — more and greener as level increases */}
-      <g>
-        {[12,28,44,60,76,92,108,124,140,156,172,188,204,220,236,252,268,284,300,316,332,348,364,380].map((x,i) => {
-          const h = 8 + (i%3)*5 + lvl*3;
-          const lean = (i%2===0?1:-1) * (2+i%3);
-          const y0 = 230 - (i%4)*4 + 8;
-          return <path key={x} d={`M${x} ${y0} Q${x+lean} ${y0-h*0.6} ${x+lean*1.4} ${y0-h}`}
-            fill="none" stroke={grassC[lvl]} strokeWidth={1.2+lvl*0.3} strokeLinecap="round" opacity={0.6+lvl*0.1}/>;
-        })}
-      </g>
-
-      {/* Tiny wildflowers when lush/thriving */}
-      {showFlowers && [
-        [45,228,"#f4a8b8"],[88,222,"#f8e060"],[130,232,"#c8d8f8"],[175,220,"#f4a8b8"],
-        [218,228,"#f8e060"],[262,224,"#d8c8f8"],[305,230,"#f4b8a8"],[348,222,"#f8e060"],
-      ].map(([x,y,c],i)=>(
-        <g key={i} transform={`translate(${x},${y})`}>
-          {[0,72,144,216,288].map((a,j)=>(
-            <ellipse key={j} cx={Math.cos(a*Math.PI/180)*4} cy={Math.sin(a*Math.PI/180)*4}
-              rx="3" ry="2" fill={c} opacity="0.85" transform={`rotate(${a})`}/>
-          ))}
-          <circle cx="0" cy="0" r="2.5" fill="#f8e870"/>
-        </g>
-      ))}
-
-      {/* Dew sparkles — thriving only */}
-      {showDew && [30,80,140,200,260,330,370].map((x,i)=>(
-        <circle key={i} cx={x} cy={224+(i%3)*6} r="2" fill="white" opacity="0.6"/>
-      ))}
-
-      {/* Willow tree */}
-      {g.willow && <g>
-        <rect x="340" y="100" width="8" height="130" rx="4" fill="#9a8048"/>
-        {[[-25,0],[-20,10],[-15,5],[-10,12],[-5,8],[0,15],[5,10],[10,14],[15,8],[20,5]].map(([dx,dy],i)=>(
-          <path key={i} d={`M344 ${108+i*8} Q${344+dx} ${130+i*8+dy} ${344+dx*1.4} ${155+i*8+dy*1.5}`}
-            fill="none" stroke={withering?"#c0b060":"#5a9840"} strokeWidth="2.5" strokeLinecap="round" opacity="0.8"/>
-        ))}
-        <ellipse cx="344" cy="105" rx="20" ry="12" fill={withering?"#b0b040":"#6aaa40"} opacity="0.9"/>
-      </g>}
-
-      {/* Bamboo */}
-      {g.bamboo1 && <g>
-        <rect x="22" y="80" width="10" height="150" rx="5" fill={withering?"#8a9030":"#4a7a30"}/>
-        {[98,122,148,172].map((y,i)=><rect key={i} x="19" y={y} width="16" height="6" rx="3" fill={withering?"#7a8028":"#3a6020"}/>)}
-        <ellipse cx="10" cy="95" rx="20" ry="7" fill={withering?"#8a9830":"#5a8a3c"} transform="rotate(-32 10 95)" opacity="0.9"/>
-        <ellipse cx="36" cy="86" rx="16" ry="6" fill={withering?"#909838":"#6a9a48"} transform="rotate(22 36 86)" opacity="0.9"/>
-      </g>}
-      {g.bamboo2 && <g>
-        <rect x="50" y="85" width="9" height="145" rx="4.5" fill={withering?"#8a9030":"#4a7a30"}/>
-        {[105,132,158].map((y,i)=><rect key={i} x="47" y={y} width="15" height="6" rx="3" fill={withering?"#7a8028":"#3a6020"}/>)}
-        <rect x="66" y="90" width="9" height="140" rx="4.5" fill={withering?"#909838":"#5a8a35"}/>
-        {[112,140,166].map((y,i)=><rect key={i} x="63" y={y} width="14" height="6" rx="3" fill={withering?"#7a8028":"#3a6520"}/>)}
-      </g>}
-
-      {/* Cherry tree */}
-      {g.cherry && <g>
-        <rect x="278" y="148" width="12" height="82" rx="5" fill="#9a7848"/>
-        <circle cx="284" cy="135" r="32" fill={dry?"#d4b070":"#f4a8b8"} opacity={dry?0.6:0.8}/>
-        <circle cx="266" cy="148" r="22" fill={dry?"#ccaa60":"#f8b8c8"} opacity={dry?0.5:0.75}/>
-        <circle cx="302" cy="145" r="24" fill={dry?"#d0a868":"#f0a0b0"} opacity={dry?0.55:0.75}/>
-      </g>}
-
-      {/* Pond */}
-      {g.pond && <g>
-        <ellipse cx="200" cy="262" rx="90" ry="22" fill={waterCol} opacity="0.55"/>
-        <ellipse cx="200" cy="259" rx="74" ry="15" fill={waterCol} opacity={dry?0.3:0.5}/>
-        {/* Koi fish */}
-        {g.koi1 && <g>
-          <ellipse cx="185" cy="260" rx="18" ry="7" fill="#e86040" opacity="0.8"/>
-          <path d="M167 260 Q163 254 160 260 Q163 266 167 260Z" fill="#e05030" opacity="0.8"/>
-          <circle cx="196" cy="258" r="2" fill="white" opacity="0.9"/>
-        </g>}
-        {g.koi2 && <g>
-          <ellipse cx="215" cy="264" rx="16" ry="6" fill="#d4a843" opacity="0.8"/>
-          <path d="M231 264 Q235 258 238 264 Q235 270 231 264Z" fill="#c89030" opacity="0.8"/>
-        </g>}
-        {/* Lotus pads */}
-        {g.lotus_pad && <g>
-          <ellipse cx="175" cy="255" rx="18" ry="10" fill="#5a9840" opacity="0.8"/>
-          <ellipse cx="222" cy="260" rx="14" ry="8" fill="#5a9840" opacity="0.7"/>
-        </g>}
-      </g>}
-
-      {/* Lotus flowers */}
-      {g.lotus1 && <g>
-        <rect x="108" y="210" width="5" height="20" rx="2.5" fill="#5a9060"/>
-        <ellipse cx="110" cy="208" rx="14" ry="12" fill={dry?"#d4a060":"#f4a8b8"}/>
-        <ellipse cx="110" cy="210" rx="9" ry="8" fill={dry?"#e0b070":"#f8c0cc"}/>
-        <ellipse cx="100" cy="215" rx="8" ry="10" fill={dry?"#cc9848":"#f4a8b8"} transform="rotate(25 100 215)" opacity="0.75"/>
-        <ellipse cx="120" cy="215" rx="8" ry="10" fill={dry?"#cc9848":"#f0a0b4"} transform="rotate(-25 120 215)" opacity="0.75"/>
-      </g>}
-      {g.lotus2 && <g>
-        <rect x="140" y="215" width="5" height="18" rx="2.5" fill="#5a9060"/>
-        <ellipse cx="142" cy="213" rx="13" ry="11" fill={dry?"#d8d0b0":"#f8f8f8"}/>
-        <ellipse cx="134" cy="218" rx="7" ry="9" fill={dry?"#c8c0a0":"#f0f0f0"} transform="rotate(25 134 218)" opacity="0.8"/>
-        <ellipse cx="150" cy="218" rx="7" ry="9" fill={dry?"#c0b898":"#eeeeee"} transform="rotate(-25 150 218)" opacity="0.8"/>
-        <ellipse cx="142" cy="212" rx="4" ry="3" fill="#f8e060"/>
-      </g>}
-
-      {/* Lily */}
-      {g.lily && <g>
-        <rect x="165" y="218" width="5" height="16" rx="2.5" fill="#5a7e3c"/>
-        {[0,60,120,180,240,300].map((a,i)=>(
-          <ellipse key={i} cx={168+Math.cos(a*Math.PI/180)*10} cy={216+Math.sin(a*Math.PI/180)*8}
-            rx="6" ry="10" fill={dry?"#9898c0":i%2===0?"#8ab8e8":"#a8ccf0"}
-            transform={`rotate(${a} ${168+Math.cos(a*Math.PI/180)*10} ${216+Math.sin(a*Math.PI/180)*8})`} opacity="0.85"/>
-        ))}
-        <circle cx="168" cy="216" r="4.5" fill="#f8e060"/>
-      </g>}
-
-      {/* Peony */}
-      {g.peony && <g>
-        <rect x="248" y="215" width="5" height="18" rx="2.5" fill="#5a7e3c"/>
-        <ellipse cx="250" cy="208" rx="14" ry="12" fill={dry?"#c8a8a0":"#d4a0d8"}/>
-        <ellipse cx="250" cy="210" rx="10" ry="9" fill={dry?"#d0b0a8":"#e0b8e8"}/>
-        <ellipse cx="250" cy="212" rx="6" ry="6" fill={dry?"#d8b8b0":"#f0d0f4"}/>
-        <ellipse cx="250" cy="213" rx="3" ry="3" fill="#f8e0a0"/>
-        <ellipse cx="238" cy="216" rx="8" ry="10" fill={dry?"#c0a098":"#c890cc"} transform="rotate(20 238 216)" opacity="0.7"/>
-        <ellipse cx="262" cy="216" rx="8" ry="10" fill={dry?"#c0a098":"#c890cc"} transform="rotate(-20 262 216)" opacity="0.7"/>
-      </g>}
-
-      {/* Swallows */}
-      {g.swallow1 && <g transform="translate(164,68)">
-        <path d="M0 -2 C-8 -14 -22 -18 -34 -13 C-24 -9 -16 -3 -10 3 C-18 1 -26 5 -32 11 C-20 11 -10 8 -1 2" fill="#263247" opacity="0.95"/>
-        <path d="M0 -2 C8 -14 22 -18 34 -13 C24 -9 16 -3 10 3 C18 1 26 5 32 11 C20 11 10 8 1 2" fill="#263247" opacity="0.95"/>
-        <ellipse cx="0" cy="2" rx="6.5" ry="3.6" fill="#1b2432"/>
-        <path d="M-1 4 L-9 14 L-3 12 L0 17 L3 12 L9 14 L1 4" fill="#1b2432"/>
-      </g>}
-      {g.swallow2 && <g>
-        <g transform="translate(130,54) scale(0.88)">
-          <path d="M0 -2 C-8 -14 -22 -18 -34 -13 C-24 -9 -16 -3 -10 3 C-18 1 -26 5 -32 11 C-20 11 -10 8 -1 2" fill="#263247" opacity="0.95"/>
-          <path d="M0 -2 C8 -14 22 -18 34 -13 C24 -9 16 -3 10 3 C18 1 26 5 32 11 C20 11 10 8 1 2" fill="#263247" opacity="0.95"/>
-          <ellipse cx="0" cy="2" rx="6.5" ry="3.6" fill="#1b2432"/>
-          <path d="M-1 4 L-9 14 L-3 12 L0 17 L3 12 L9 14 L1 4" fill="#1b2432"/>
-        </g>
-        <g transform="translate(226,76) scale(0.72) rotate(8)">
-          <path d="M0 -2 C-8 -14 -22 -18 -34 -13 C-24 -9 -16 -3 -10 3 C-18 1 -26 5 -32 11 C-20 11 -10 8 -1 2" fill="#344158" opacity="0.92"/>
-          <path d="M0 -2 C8 -14 22 -18 34 -13 C24 -9 16 -3 10 3 C18 1 26 5 32 11 C20 11 10 8 1 2" fill="#344158" opacity="0.92"/>
-          <ellipse cx="0" cy="2" rx="6.5" ry="3.6" fill="#222c3c"/>
-          <path d="M-1 4 L-9 14 L-3 12 L0 17 L3 12 L9 14 L1 4" fill="#222c3c"/>
-        </g>
-      </g>}
-
-      {/* Heart */}
-      {g.heart && <path d="M195 90 C195 90 182 78 182 69 C182 63 187 60 191 62 C194 63 195 66 195 66 C195 66 196 63 199 62 C203 60 208 63 208 69 C208 78 195 90 195 90Z" fill="#e8607a" opacity="0.9"/>}
-
-      {/* Bridge */}
-      {g.bridge && <g>
-        <path d="M100 265 Q195 235 290 265" fill="none" stroke="#9a7848" strokeWidth="6" strokeLinecap="round"/>
-        {[120,148,176,204,232,260].map((x,i)=>(
-          <line key={i} x1={x} y1={248+(x-195)**2/1200} x2={x} y2={268} stroke="#8a6838" strokeWidth="3" opacity="0.9"/>
-        ))}
-        <line x1="100" y1="265" x2="290" y2="265" stroke="#8a6838" strokeWidth="4"/>
-      </g>}
-
-      {/* Pagoda */}
-      {g.pagoda && <g>
-        <rect x="310" y="218" width="36" height="16" rx="2" fill={dry?"#c07840":"#d08848"}/>
-        <path d="M302 218 L328 200 L354 218Z" fill={dry?"#b06830":"#c07040"}/>
-        <rect x="314" y="200" width="28" height="19" rx="2" fill={dry?"#c07840":"#d08848"}/>
-        <path d="M306 200 L328 184 L350 200Z" fill={dry?"#b06830":"#c07040"}/>
-        <rect x="318" y="184" width="20" height="17" rx="2" fill={dry?"#c07840":"#d08848"}/>
-        <path d="M312 184 L328 168 L344 184Z" fill={dry?"#b06830":"#c07040"}/>
-        <rect x="322" y="162" width="12" height="8" rx="2" fill="#e8a030" opacity="0.9"/>
-      </g>}
-
-      {/* Lanterns */}
-      {g.lantern && <g>
-        <rect x="22" y="185" width="6" height="40" rx="3" fill="#9a7848"/>
-        <rect x="16" y="225" width="18" height="28" rx="8" fill="#e86030"/>
-        <rect x="18" y="225" width="14" height="28" rx="6" fill="#f08050" opacity="0.6"/>
-        <ellipse cx="25" cy="225" rx="10" ry="4" fill="#9a7848"/>
-        <ellipse cx="25" cy="253" rx="10" ry="4" fill="#9a7848"/>
-        <circle cx="25" cy="239" r="6" fill="#f8e060" opacity="0.5"/>
-      </g>}
-      {g.lantern2 && <g>
-        <line x1="20" y1="175" x2="100" y2="175" stroke="#9a7848" strokeWidth="2"/>
-        {[30,55,80].map((x,i)=><g>
-          <line key={i} x1={x} y1="175" x2={x} y2="188" stroke="#9a7848" strokeWidth="1.5"/>
-          <rect x={x-8} y="188" width="16" height="22" rx="7" fill={["#e86030","#d4408a","#e8c030"][i]}/>
-          <ellipse cx={x} cy="188" rx="9" ry="3.5" fill="#9a7848"/>
-          <ellipse cx={x} cy="210" rx="9" ry="3.5" fill="#9a7848"/>
-          <circle cx={x} cy="199" r="5" fill="#f8e060" opacity="0.45"/>
-        </g>)}
-      </g>}
-
-      {/* Fireflies */}
-      {g.firefly && <g>
-        {[[45,190],[380,140],[200,185],[350,200],[80,160],[170,170],[310,185],[240,195],[130,180]].map(([x,y],i)=>(
-          <g key={i}>
-            <circle cx={x} cy={y} r="2.5" fill="#f8e840" opacity="0.95"/>
-            <circle cx={x} cy={y} r="5" fill="#f8e840" opacity="0.2"/>
-          </g>
-        ))}
-      </g>}
-
-      {/* Moon gate */}
-      {g.moongate && <g>
-        <circle cx="195" cy="160" r="50" fill="none" stroke="#f8e0a0" strokeWidth="6" opacity="0.8"/>
-        <path d="M145 195 L145 230 L245 230 L245 195" fill="#b8d8a0" opacity="0.7"/>
-        <circle cx="187" cy="152" r="7" fill="#f8e0a0" opacity="0.5"/>
-        <circle cx="192" cy="148" r="5" fill="#f8e0a0" opacity="0.4"/>
-        <circle cx="197" cy="152" r="4" fill="#f8e0a0" opacity="0.35"/>
-      </g>}
-
-      {/* Chest-exclusive items */}
-      {g.love_stone && <g transform="translate(55,225)">
-        <path d="M16 28 L2 20 L2 10 L16 4 L30 10 L30 20 Z" fill="#7ab8d8" stroke="#5a98b8" strokeWidth="1.5"/>
-        <path d="M16 28 L16 16" stroke="#5a98b8" strokeWidth="1"/>
-        <path d="M10 24 Q16 27 22 24" fill="none" stroke="#e8607a" strokeWidth="1.5" strokeLinecap="round"/>
-      </g>}
-      {g.wishing_tree && <g>
-        <rect x="278" y="190" width="6" height="38" rx="3" fill="#9a7848"/>
-        <ellipse cx="281" cy="178" rx="18" ry="16" fill="#7ab848"/>
-        <ellipse cx="281" cy="174" rx="11" ry="10" fill="#9ad868"/>
-        {[[274,184],[281,188],[288,184],[277,194],[285,194]].map(([x,y],i)=><g key={i}><line x1={x} y1={y} x2={x} y2={y+4} stroke="#f8e060" strokeWidth="1"/><circle cx={x} cy={y+5} r="1.5" fill="#f8e060"/></g>)}
-      </g>}
-      {g.heart_gate && <g>
-        <path d="M120 240 L120 200 Q120 180 140 180 L160 180 Q180 180 180 200 L180 240" fill="none" stroke="#e890a0" strokeWidth="5" strokeLinecap="round"/>
-        <path d="M120 240 L180 240" stroke="#e890a0" strokeWidth="4"/>
-        <path d="M150 190 C150 190 140 182 140 192 C140 200 150 210 150 210 C150 210 160 200 160 192 C160 182 150 190 150 190Z" fill="#e8607a"/>
-      </g>}
-
-      {/* Dryness crack overlay */}
-      {dry && <g>
-        <path d="M50 250 L60 265 L55 275" fill="none" stroke="#a08030" strokeWidth="1.5" opacity="0.5"/>
-        <path d="M180 255 L170 268 L178 278" fill="none" stroke="#a08030" strokeWidth="1.5" opacity="0.4"/>
-        <path d="M300 248 L308 260 L302 270" fill="none" stroke="#a08030" strokeWidth="1.5" opacity="0.5"/>
-      </g>}
-
-      {/* Night: darken the scene, then redraw the lights on top so they glow */}
-      {night && <g>
-        <rect width="390" height="290" fill="url(#nightShade)"/>
-        <circle cx="330" cy="55" r={g.moongate ? 24 : 18} fill="#fff4cc" opacity="0.95"/>
-        {!g.moongate && <circle cx="338" cy="50" r="15" fill="#2a2650"/>}
-        <circle cx="330" cy="55" r="40" fill="url(#nightGlow)" opacity="0.5"/>
-        {g.lantern && <>
-          <circle cx="25" cy="239" r="26" fill="url(#nightGlow)"/>
-          <circle cx="25" cy="239" r="6" fill="#ffe680"/>
-        </>}
-        {g.lantern2 && [30,55,80].map(x=>(
-          <g key={x}>
-            <circle cx={x} cy="199" r="18" fill="url(#nightGlow)"/>
-            <circle cx={x} cy="199" r="4.5" fill="#ffe680"/>
-          </g>
-        ))}
-        {g.pagoda && <>
-          <circle cx="328" cy="206" r="22" fill="url(#nightGlow)"/>
-          <rect x="324" y="203" width="8" height="8" rx="1.5" fill="#ffe680" opacity="0.9"/>
-        </>}
-        {g.firefly && [[45,190],[380,140],[200,185],[350,200],[80,160],[170,170],[310,185],[240,195],[130,180]].map(([x,y],i)=>(
-          <g key={i}>
-            <circle cx={x} cy={y} r="9" fill="url(#nightGlow)"/>
-            <circle cx={x} cy={y} r="2.5" fill="#fff070"/>
-          </g>
-        ))}
-        {g.moongate && <circle cx="195" cy="160" r="50" fill="none" stroke="#fff0b8" strokeWidth="6" opacity="0.75"/>}
-        {g.wishing_tree && [[274,189],[281,193],[288,189],[277,199],[285,199]].map(([x,y],i)=>(
-          <circle key={i} cx={x} cy={y} r="2" fill="#ffe680"/>
-        ))}
-      </g>}
-    </svg>
-  );
-}
 
 // ═══════════════════════════════════════════════
 // JARDIN SCREEN — updated with accessories + multiple items + decay
@@ -1732,16 +872,27 @@ function InvitePartnerBox({ user, compact = false }) {
   );
 }
 
-function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices }) {
+function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices, lessonsDone, rachaMasLarga }) {
   const [shopTab, setShopTab] = useState("plantas");
+  const [enCasa, setEnCasa] = useState(false);
+  const [cuartoId, setCuartoId] = useState("sala");
+  const avanceCasa = useMemo(() => ({ lessonsDone, rachaMasLarga }), [lessonsDone, rachaMasLarga]);
+  const cuarto = CUARTOS.find(c => c.id === cuartoId);
+  const cuartoAbierto = avanceCuarto(cuarto, avanceCasa).abierto;
   const cats = [{id:"plantas",label:"🌿 Plantas"},{id:"agua",label:"🐟 Agua"},{id:"cielo",label:"☁️ Cielo"},{id:"deco",label:"🏮 Deco"},{id:"especial",label:"✨ Especiales"},{id:"accesorios",label:"🐼 Pandas"}];
-  const shopItems = (shopTab === "accesorios"
+  const enPandas = shopTab === "accesorios";
+  const shopItems = enCasa && !enPandas ? itemsDeCuarto(cuarto) : (enPandas
     ? TIENDA_PANDAS
     : GARDEN_ITEMS.filter(i => i.cat === shopTab)).filter(i => i && i.id && typeof i.cost === "number" && i.cost > 0);
 
   const dry = water < 20;
   const withering = water < 40;
   const sky = useGardenNight();
+  const cambiarLugar = casa => {
+    setEnCasa(casa);
+    setCuartoId("sala");
+    setShopTab(t => (t === "accesorios" ? t : casa ? "casa" : "plantas"));
+  };
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
@@ -1749,7 +900,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
       <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
           <div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.55rem", color: C.cream2 }}>El Jardín</div>
+            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.55rem", color: C.cream2 }}>{enCasa ? "La casita" : "El Jardín"}</div>
             <div style={{ fontSize: "0.72rem", color: `${C.cream}88`, fontWeight: 700, letterSpacing: "0.5px" }}>
               {water < 20 ? "🏜️ JARDÍN SECO" : water < 40 ? "🌱 SEDIENTO" : water < 60 ? "🌿 SANO" : water < 80 ? "🌸 FLORECIENDO" : "🌺 RADIANTE"}
             </div>
@@ -1780,45 +931,24 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
       {/* Garden scene */}
       <div style={{ position:"relative" }}>
         <SectionErrorBoundary fallback={<div style={{ background:C.white, border:`1.5px solid ${C.border}`, borderRadius:16, margin:12, padding:12, textAlign:"center", color:C.inkM, fontWeight:700 }}>No se pudo cargar esta vista del jardín. Cambia de pestaña y vuelve a intentar.</div>}>
-          <GardenScene garden={garden} waterLevel={water} night={sky.night}/>
-          <div onClick={onPet} style={{ position:"absolute", bottom:-5, left:"50%", transform:"translateX(-50%)", cursor:"pointer",
-            animation: mochiHappy ? "floatHappy 1.6s ease-in-out infinite" : "float 3s ease-in-out infinite" }}>
-            <div style={{ position:"relative", display:"inline-block" }}>
-              {/* Speech bubbles */}
-              {pandaBubble?.textA && (
-                <div style={{ position:"absolute", bottom:"90%", left:"-18px", maxWidth:108, background:"white",
-                  border:"2px solid #4a6e30", borderRadius:"14px 14px 4px 14px", padding:"6px 10px",
-                  fontSize:"0.7rem", color:"#1e2b1e", fontWeight:700, lineHeight:1.4,
-                  boxShadow:"0 2px 8px rgba(0,0,0,0.15)", zIndex:10, animation:"fadeIn 0.3s ease" }}>
-                  {pandaBubble.nameA && <div style={{ fontSize:"0.6rem", color:"#4a6e30", fontWeight:800, marginBottom:2 }}>{pandaBubble.nameA}</div>}
-                  {pandaBubble.textA}
-                  <div style={{ position:"absolute", bottom:-8, left:10, width:0, height:0,
-                    borderLeft:"8px solid transparent", borderRight:"0 solid transparent",
-                    borderTop:"8px solid #4a6e30" }}/>
-                </div>
-              )}
-              {pandaBubble?.textB && (
-                <div style={{ position:"absolute", bottom:"84%", right:"-16px", maxWidth:108, background:"white",
-                  border:"2px solid #e8907a", borderRadius:"14px 14px 14px 4px", padding:"6px 10px",
-                  fontSize:"0.7rem", color:"#1e2b1e", fontWeight:700, lineHeight:1.4,
-                  boxShadow:"0 2px 8px rgba(0,0,0,0.15)", zIndex:10, animation:"fadeIn 0.3s ease" }}>
-                  {pandaBubble.nameB && <div style={{ fontSize:"0.6rem", color:"#e8907a", fontWeight:800, marginBottom:2 }}>{pandaBubble.nameB}</div>}
-                  {pandaBubble.textB}
-                  <div style={{ position:"absolute", bottom:-8, right:10, width:0, height:0,
-                    borderLeft:"0 solid transparent", borderRight:"8px solid transparent",
-                    borderTop:"8px solid #e8907a" }}/>
-                </div>
-              )}
-              <CouplePandaSVG happy={mochiHappy} size={140}/>
-              <PandaAccessoryLayer accessories={accessories} pandaSize={140}/>
-              <PandaRopaLayer accessories={accessories} pandaSize={140}/>
-            </div>
-          </div>
+          {enCasa
+            ? <CasaMapa garden={garden} accessories={accessories} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} onPet={onPet}
+                cuarto={cuartoId} onCuarto={setCuartoId} avance={avanceCasa} onSalir={() => cambiarLugar(false)}/>
+            : <JardinMapa garden={garden} accessories={accessories} water={water} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} onPet={onPet} onEntrar={() => cambiarLugar(true)}/>}
         </SectionErrorBoundary>
       </div>
 
+      {/* Jardín o casita */}
+      <div role="group" aria-label="Lugar" style={{ display: "flex", gap: 6, margin: "14px 14px 0", padding: 5, background: C.white, border: `1.5px solid ${C.border}`, borderRadius: 18 }}>
+        {[[false, "Jardín"], [true, "Casita"]].map(([casa, nombre]) => (
+          <button key={nombre} type="button" aria-pressed={enCasa === casa} onClick={() => enCasa !== casa && cambiarLugar(casa)}
+            style={{ flex: 1, minHeight: 46, border: "none", borderRadius: 13, cursor: "pointer", fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.05rem",
+              background: enCasa === casa ? C.dark : "transparent", color: enCasa === casa ? C.cream2 : C.inkM }}>{nombre}</button>
+        ))}
+      </div>
+
       {/* Juntos: juegos y ejercicios para hacer en persona */}
-      <div style={{ padding: "22px 14px 6px" }}>
+      <div style={{ padding: "12px 14px 6px" }}>
         <button onClick={onOpenJuntos} style={{ width: "100%", background: C.olive, color: C.white, border: "none", borderRadius: 18, padding: "12px 16px", minHeight: 60, cursor: "pointer",
           boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
           <span aria-hidden="true" style={{ fontSize: "1.6rem" }}>🎲</span>
@@ -1833,11 +963,11 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
       {/* Shop */}
       <div style={{ background:C.white, borderRadius:"22px 22px 0 0", border:`1.5px solid ${C.border}`, boxShadow:`0 -3px 0 ${C.border}`, marginTop:10 }}>
         <div style={{ padding:"16px 16px 0" }}>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", color:C.dark }}>Tienda del jardín</div>
+          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", color:C.dark }}>{enCasa ? "Tienda de la casita" : "Tienda del jardín"}</div>
         </div>
         {/* Category tabs */}
         <div style={{ display:"flex", gap:6, overflowX:"auto", padding:"10px 14px 6px" }}>
-          {cats.map(c => (
+          {(enCasa ? [{ id:"casa", label:`🛋️ ${cuarto.nombre}` }, cats[cats.length - 1]] : cats).map(c => (
             <div key={c.id} onClick={() => setShopTab(c.id)}
               style={{ background:shopTab===c.id?C.dark:C.sandL, color:shopTab===c.id?C.cream2:C.inkM,
                 borderRadius:10, padding:"6px 12px", fontSize:"0.72rem", fontWeight:800,
@@ -1847,13 +977,15 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
             </div>
           ))}
         </div>
+        {enCasa && !enPandas && !cuartoAbierto && <div style={{ padding:"4px 16px 2px", fontSize:"0.8rem", fontWeight:800, color:C.inkM }}>🔒 {textoAbre(cuarto.abre)} para abrir este cuarto</div>}
         {/* Items grid */}
         <div style={{ display:"flex", gap:10, overflowX:"auto", padding:"8px 14px 20px" }}>
           {shopItems.map(item => {
             const owned = shopTab === "accesorios" ? accessories?.[item.id] : garden?.[item.id];
             const POND_DEPS = ["koi1", "koi2", "lotus_pad"];
             const pondReady = garden?.pond === true || garden?.pond === "owned";
-            const locked = shopTab !== "accesorios" && POND_DEPS.includes(item.id) && !pondReady && !owned;
+            const sinEstanque = shopTab !== "accesorios" && POND_DEPS.includes(item.id) && !pondReady && !owned;
+            const locked = sinEstanque || (item.casa && !cuartoAbierto);
             return (
               <div key={item.id} onClick={() => {
                 if (locked) return;
@@ -1866,12 +998,10 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
                   boxShadow:owned?`0 3px 0 ${C.olive}50`:`0 2px 0 ${C.border}`,
                   transition:"all 0.15s" }}>
                 <div style={{ display:"flex", justifyContent:"center", marginBottom:4 }}>
-                  {shopTab === "accesorios"
-                    ? <ArtIcon id={item.id} size={38}/>
-                    : <GardenItemIcon id={item.id} size={38}/>}
+                  <img src={item.mini || `/jardin/mini/${item.id}.webp`} alt="" loading="lazy" style={{ width:52, height:52, objectFit:"contain" }}/>
                 </div>
                 <div style={{ fontSize:"0.67rem", fontWeight:800, color:C.ink, marginBottom:2, lineHeight:1.2 }}>{item.name}</div>
-                {locked && <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>🔒 Requiere Estanque</div>}
+                {sinEstanque && <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>🔒 Requiere Estanque</div>}
                 {!locked && <div style={{ marginBottom:3 }}/>}
                 {shopTab !== "accesorios" ? (
                   owned === true
@@ -7212,7 +6342,7 @@ export default function App() {
           fbSaveGardenState(user.code, { garden: ng, accessories, water, happiness }).catch(() => {});
         }
         save(null, { bamboo, happiness, water, garden:ng, accessories, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos });
-        toast(`${item.name} colocado 🌿`);
+        toast(item.casa ? `${item.name} en su lugar 🏠` : `${item.name} colocado 🌿`);
         return;
       }
 
@@ -7233,7 +6363,7 @@ export default function App() {
             setHappiness(nh);
             setLastVisit(nv);
             trigHappy();
-            toast(`${item.name} plantado 🌿`);
+            toast(item.casa ? `${item.name} en su casita 🏠` : `${item.name} plantado 🌿`);
             save(null, { bamboo:newTotal, happiness:nh, water, garden:ng, accessories, exDone, messages, conoce, burbuja, coupleInfo, lastVisit:nv, testScores, lessonsDone, gratitud, momentos });
           })
           .catch((e) => {
@@ -7250,7 +6380,7 @@ export default function App() {
         return;
       }
       setBamboo(nb); setGarden(ng); setHappiness(nh); setLastVisit(nv); trigHappy();
-      toast(`${item.name} plantado 🌿`);
+      toast(item.casa ? `${item.name} en su casita 🏠` : `${item.name} plantado 🌿`);
       save(null, { bamboo:nb, happiness:nh, water, garden:ng, accessories, exDone, messages, conoce, burbuja, coupleInfo, lastVisit:nv, testScores, lessonsDone, gratitud, momentos });
     } catch (e) {
       if (process.env.NODE_ENV !== "production") {
@@ -8522,7 +7652,7 @@ export default function App() {
       <style>{STYLES}</style>
       <div style={{ paddingBottom:72 }}>
         {tab==="jardin" && <Jardin bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
-          onOpenJuntos={() => abrirJuntos(null, "jardin")} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
+          lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={() => abrirJuntos(null, "jardin")} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
         {tab==="raices" && <Raices modo={raicesModo} onModo={setRaicesModo} progreso={{ yo: raicesProgreso("yo"), nosotros: raicesProgreso("nosotros") }}
           data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
           partnerName={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA} bamboo={bamboo} fecha={getDateKeyLocal()}
