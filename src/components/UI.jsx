@@ -47,7 +47,7 @@ export function PBadge({ who = "A", name }) {
 }
 
 export function ScreenTop({ title, sub, bg }) {
-  return <div style={{ background: bg || "linear-gradient(120deg, #2d1f46 0%, #3a2a5e 62%, #2f6c47 100%)", padding: "48px 20px 24px", textAlign: "center" }}>
+  return <div style={{ background: bg || "linear-gradient(120deg, #2d1f46 0%, #3a2a5e 62%, #2f6c47 100%)", padding: "max(48px, calc(var(--margen-arriba, 0px) + 12px)) 20px 24px", textAlign: "center" }}>
     <h1 style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.9rem", color: C.cream2, margin: 0, letterSpacing: "0.5px" }}>{title}</h1>
     {sub && <p style={{ color: `${C.cream}88`, fontSize: "0.86rem", fontWeight: 600, margin: "4px 0 0" }}>{sub}</p>}
   </div>;

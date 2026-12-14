@@ -149,7 +149,7 @@ export default function TestsPrivados({ datos, onCambiar, onDonar, onBack }) {
       onGuardar={(c) => onCambiar({ ...d, investigacion: c })} />;
   }
   return (
-    <div style={{ background: "#faf7ff", minHeight: "100vh", padding: "16px 14px 100px" }}>
+    <div style={{ background: "#faf7ff", minHeight: "100vh", padding: "calc(var(--margen-arriba, 0px) + 16px) 14px 100px" }}>
       <button onClick={onBack} style={{ ...btnSuave, padding: "7px 14px", minHeight: 36 }}>← Nosotros</button>
       <div style={{ ...titulo, fontSize: "1.4rem", margin: "14px 0 2px" }}>Solo para ti</div>
       <div style={{ fontSize: "0.82rem", color: soft, marginBottom: 14, fontWeight: 700 }}>🔒 Tu pareja no ve nada de esto.</div>

@@ -156,7 +156,7 @@ function CrearRutina({ modo, data, onGuardar, onBack, onToast }) {
   };
 
   return (
-    <div style={{ minHeight: "100%", padding: "calc(env(safe-area-inset-top) + 14px) 14px 0", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100%", padding: "calc(var(--margen-arriba, 0px) + 14px) 14px 0", display: "flex", flexDirection: "column" }}>
       <BotonAtras onClick={onBack} />
       <div style={{ marginTop: 2 }}><PandasAsomados modo={modo} /></div>
       <Tarjeta style={{ flex: 1, borderRadius: "30px 30px 0 0", padding: "20px 14px 0", borderBottom: "none" }}>
@@ -189,7 +189,7 @@ function CrearRutina({ modo, data, onGuardar, onBack, onToast }) {
         </div>
 
 
-        <div style={{ position: "sticky", bottom: 0, padding: "14px 0 calc(env(safe-area-inset-bottom) + 16px)", background: `linear-gradient(to bottom, rgba(253,250,252,0), ${CARD_BG} 30%)` }}>
+        <div style={{ position: "sticky", bottom: 0, padding: "14px 0 calc(env(safe-area-inset-bottom) + 16px)", background: CARD_BG }}>
           <BotonGrande onClick={() => onGuardar(sel, custom)} disabled={sel.length === 0}>Guardar rutina{sel.length ? ` (${sel.length})` : ""}</BotonGrande>
         </div>
       </Tarjeta>
@@ -364,7 +364,7 @@ export default function Raices({ modo, onModo, progreso, data, partnerData, part
       <div aria-hidden="true" style={{ position: "fixed", top: 0, bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 480, background: "url(/raices/fondo.webp) center bottom / cover no-repeat", pointerEvents: "none" }} />
       <div style={{ position: "relative" }}>
         {/* Encabezado igual que Camino y Nosotros */}
-        <div style={{ background: C.dark, padding: "44px 18px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: "1.6rem", color: C.cream2 }}>Raíces</div>
           <div style={{ background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: FONT, fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
         </div>

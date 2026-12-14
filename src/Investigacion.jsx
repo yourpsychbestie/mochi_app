@@ -28,7 +28,7 @@ export default function Investigacion({ consentimiento, onGuardar, onBack }) {
   };
 
   return (
-    <div style={{ background: "#faf7ff", minHeight: "100vh", padding: "16px 14px 100px" }}>
+    <div style={{ background: "#faf7ff", minHeight: "100vh", padding: "calc(var(--margen-arriba, 0px) + 16px) 14px 100px" }}>
       <button onClick={onBack} style={{ ...btnSuave, padding: "7px 14px", minHeight: 36 }}>← Solo para ti</button>
       <div style={{ ...titulo, fontSize: "1.4rem", margin: "14px 0 2px" }}>Ayuda a la ciencia 🔬</div>
       <div style={{ fontSize: "0.85rem", color: soft, marginBottom: 14, lineHeight: 1.5 }}>

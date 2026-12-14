@@ -39,7 +39,7 @@ export default function AvisoInicio({ onAceptar }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 7000, background: "#faf7ff", display: "flex", justifyContent: "center", fontFamily: "'Nunito',sans-serif" }}>
       <div style={{ width: "100%", maxWidth: 480, display: "flex", flexDirection: "column",
-        padding: "calc(env(safe-area-inset-top, 0px) + 28px) 32px calc(env(safe-area-inset-bottom, 0px) + 16px)" }}>
+        padding: "calc(var(--margen-arriba, 0px) + 28px) 32px calc(env(safe-area-inset-bottom, 0px) + 16px)" }}>
         <div style={{ flex: 1, overflowY: "auto" }}>
           <h1 style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, color: ink, fontSize: "1.6rem", margin: 0 }}>{AVISO.titulo}</h1>
           <p style={{ fontSize: "0.95rem", color: soft, lineHeight: 1.6, whiteSpace: "pre-line" }}>{AVISO.cuerpo}</p>

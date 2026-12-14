@@ -10,10 +10,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Mochi</title>
+    <style>
+      :root { --margen-arriba: env(safe-area-inset-top, 0px); }
+      /* Franja sólida bajo la barra de estado, encima de TODAS las pantallas: evita el difuminado claro de iOS */
+      #franja-arriba { position: fixed; top: 0; left: 0; right: 0; height: var(--margen-arriba); background: #3f2f5a; z-index: 10000; pointer-events: none; }
+    </style>
   </head>
   <body>
     <noscript>Necesitas habilitar JavaScript para correr esta app.</noscript>
     <div id="root"></div>
+    <div id="franja-arriba" aria-hidden="true"></div>
     <script type="module" src="/src/index.jsx"></script>
     <script>
       (function () {

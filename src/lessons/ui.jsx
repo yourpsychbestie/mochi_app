@@ -1,5 +1,6 @@
 // Componentes compartidos por las 5 lecciones de "Los 5 Lenguajes del Amor".
 import React, { useEffect, useRef, useState } from "react";
+import { usePantallaVisible } from "../usePantallaVisible";
 
 export const T = {
   bg: "#F4EEFA",
@@ -286,12 +287,13 @@ export function PandaArt({ img, maxH }) {
 // `onAtras`: flecha para regresar (solo el test de la Semilla no.6)
 export function LessonScreen({ paso, total, puntos = false, onCerrar, onAtras, boton, children, centrado = false }) {
   const scrollRef = useRef(null);
+  const visible = usePantallaVisible();
   useEffect(() => { scrollRef.current?.scrollTo?.(0, 0); }, [children?.key]);
   return (
-    <div className="mochi-lesson" style={{ position: "fixed", inset: 0, zIndex: 6000, background: T.bg, fontFamily: T.font, color: T.text, display: "flex", justifyContent: "center" }}>
+    <div className="mochi-lesson" style={{ position: "fixed", left: 0, right: 0, ...visible, zIndex: 6000, background: T.bg, fontFamily: T.font, color: T.text, display: "flex", justifyContent: "center" }}>
       <style>{LESSON_CSS}</style>
       <div style={{ width: "100%", maxWidth: 480, height: "100%", display: "flex", flexDirection: "column" }}>
-        <div style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)", paddingLeft: T.side - 12, paddingRight: T.side, display: "flex", alignItems: "center", gap: 4, minHeight: 44 }}>
+        <div style={{ paddingTop: "calc(var(--margen-arriba, 0px) + 12px)", paddingLeft: T.side - 12, paddingRight: T.side, display: "flex", alignItems: "center", gap: 4, minHeight: 44 }}>
           {onCerrar ? (
             <button type="button" onClick={onCerrar} aria-label="Salir de la semilla (tu avance se guarda)"
               style={{ width: 44, height: 44, flexShrink: 0, border: "none", background: "transparent", color: T.placeholder, fontSize: 22, cursor: "pointer" }}>

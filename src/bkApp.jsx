@@ -710,7 +710,7 @@ function PBadge({ who = "A", name }) {
 }
 
 function ScreenTop({ title, sub, bg }) {
-  return <div style={{ background: bg || C.dark, padding: "48px 20px 24px", textAlign: "center" }}>
+  return <div style={{ background: bg || C.dark, padding: "max(48px, calc(var(--margen-arriba, 0px) + 12px)) 20px 24px", textAlign: "center" }}>
     <h1 style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.9rem", color: C.cream2, margin: 0, letterSpacing: "0.5px" }}>{title}</h1>
     {sub && <p style={{ color: `${C.cream}88`, fontSize: "0.86rem", fontWeight: 600, margin: "4px 0 0" }}>{sub}</p>}
   </div>;
@@ -1746,7 +1746,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       {/* Header */}
-      <div style={{ background: C.dark, padding: "44px 18px 14px" }}>
+      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
           <div>
             <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.55rem", color: C.cream2 }}>El Jardín</div>
@@ -2743,7 +2743,7 @@ function Conocete({ step, onStepClose, conoce, onSave, user, onTestCompleto }) {
           @keyframes rewardUp { 0% { opacity:0; transform: translate(-50%, 10px) scale(0.8); } 20% { opacity:1; transform: translate(-50%, 0) scale(1.1); } 80% { opacity:1; transform: translate(-50%, -18px) scale(1); } 100% { opacity:0; transform: translate(-50%, -30px); } }
         `}</style>
 
-        <div style={{ padding: "calc(env(safe-area-inset-top, 0px) + 14px) 16px 0" }}>
+        <div style={{ padding: "calc(var(--margen-arriba, 0px) + 14px) 16px 0" }}>
           <button onClick={() => setOpenQ(null)}
             style={{ border: "none", background: "rgba(255,255,255,0.85)", borderRadius: 12, padding: "7px 12px", fontSize: "0.75rem", fontWeight: 800, color: C.inkM, cursor: "pointer", fontFamily: "'Nunito',sans-serif" }}>
             ← Camino
@@ -2970,7 +2970,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ background: C.dark, padding: "44px 18px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Su camino</div>
         <div style={{ background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
       </div>
@@ -3785,7 +3785,7 @@ function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
     };
     return (
       <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-        <div style={{ background: C.dark, padding: "44px 20px 20px" }}>
+        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
           <button onClick={() => { if (initialType && onBack) onBack(); else setView("list"); }} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2, marginBottom: 4 }}>{type.label}</div>
           <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>{type.sub}</div>
@@ -3857,7 +3857,7 @@ function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
   if (view === "new") {
     return (
       <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-        <div style={{ background: C.dark, padding: "44px 20px 20px" }}>
+        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
           <button onClick={() => setView("list")} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2, marginBottom: 4 }}>📓 Diario</div>
           <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>¿Qué tipo de entrada?</div>
@@ -3879,7 +3879,7 @@ function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
   // list view
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ background: C.dark, padding: "44px 20px 20px" }}>
+      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
         <button onClick={() => onBack && onBack()} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block", opacity: onBack ? 1 : 0, pointerEvents: onBack ? "auto" : "none" }}>←</button>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2, marginBottom: 4 }}>📓 Diario privado</div>
         <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>Solo tú puedes ver esto 🔒</div>
@@ -4022,7 +4022,7 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 96 }}>
-      <div style={{ background: C.dark, padding: "44px 20px 22px" }}>
+      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 22px" }}>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.5rem", color: C.cream2, marginBottom: 4 }}>🪷 Yo</div>
         <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, lineHeight: 1.55 }}>
           Tu carril propio. No necesitas a nadie más para avanzar aquí.
@@ -4300,7 +4300,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
   if (catActual) {
     return (
       <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-        <div style={{ background: catActual.bg, padding: "16px 18px 22px", borderRadius: "0 0 28px 28px", position: "relative" }}>
+        <div style={{ background: catActual.bg, padding: "calc(var(--margen-arriba, 0px) + 16px) 18px 22px", borderRadius: "0 0 28px 28px", position: "relative" }}>
           <button onClick={() => setSeccion(null)} style={{ background: "rgba(255,255,255,0.7)", border: "none", borderRadius: 50, padding: "7px 14px", color: catActual.ink, fontSize: "0.85rem", fontWeight: 800, cursor: "pointer", minHeight: 36 }}>← Nosotros</button>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
             <img src={`/nosotros/${catActual.id === "test" ? "diagnostico" : catActual.id}.webp`} alt="" style={{ width: 72, height: 72, objectFit: "contain" }} />
@@ -4371,12 +4371,12 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       {/* ── ENCABEZADO (igual que Camino y Juntos) ── */}
-      <div style={{ background: C.dark, padding: "44px 70px 16px", position: "relative", textAlign: "center" }}>
+      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 70px 16px", position: "relative", textAlign: "center" }}>
         <div>
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.cream2, lineHeight: 1.15 }}>{user?.names || "Nosotros"}</div>
           {racha > 0 && <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>🔥 {racha} {racha === 1 ? "día" : "días"} de racha</div>}
         </div>
-        <div style={{ position: "absolute", right: 18, top: 44, background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
+        <div style={{ position: "absolute", right: 18, top: "max(44px, calc(var(--margen-arriba, 0px) + 12px))", background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
       </div>
 
       {/* ── ESCENA: los pandas oficiales, a todo lo ancho como en el Jardín ── */}
@@ -4827,7 +4827,7 @@ function RelTest({ user, onDone, onLater }) {
     const diagnosis = buildTestDiagnosis(combinedScores);
 
     return (
-      <div style={{ minHeight:"100vh", background:C.sandL, padding:"32px 20px 80px", fontFamily:"'Nunito',sans-serif" }}>
+      <div style={{ minHeight:"100vh", background:C.sandL, padding:"calc(var(--margen-arriba, 0px) + 32px) 20px 80px", fontFamily:"'Nunito',sans-serif" }}>
         <div style={{ textAlign:"center", marginBottom:24 }}>
           <div style={{ fontSize:"3rem", marginBottom:8 }}>{diagnosis.emoji}</div>
           <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.7rem", color:C.dark, marginBottom:6 }}>Su diagnóstico inicial</div>
@@ -4875,7 +4875,7 @@ function RelTest({ user, onDone, onLater }) {
   // My turn to answer
   return (
     <div style={{ minHeight:"100vh", background:C.sandL, display:"flex", flexDirection:"column", fontFamily:"'Nunito',sans-serif" }}>
-      <div style={{ background:C.dark, padding:"44px 20px 20px" }}>
+      <div style={{ background:C.dark, padding:"max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
         <div style={{ display:"flex", gap:5, marginBottom:12 }}>
           {(TEST_AREAS || []).map((a,i) => (
             <div key={a.id} style={{ flex:1, height:4, borderRadius:50,
@@ -4951,7 +4951,7 @@ function LeccionDia({ lessonsDone, onComplete }) {
     const isDone = lessonsDone?.[open.id];
     return (
       <div style={{ background:C.sandL, minHeight:"100vh", paddingBottom:80 }}>
-        <div style={{ background:C.dark, padding:"44px 20px 24px" }}>
+        <div style={{ background:C.dark, padding:"max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 24px" }}>
           <button onClick={() => setReading(false)} style={{ background:"none", border:"none", color:C.cream2, fontSize:"1.5rem", cursor:"pointer", marginBottom:10, display:"block" }}>←</button>
           <div style={{ fontSize:"2.5rem", marginBottom:6 }}>{open.emoji}</div>
           <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.5rem", color:C.cream2, marginBottom:4 }}>{open.title}</div>
@@ -4999,7 +4999,7 @@ function LeccionDia({ lessonsDone, onComplete }) {
 
   return (
     <div style={{ background:C.sandL, minHeight:"100vh", paddingBottom:80 }}>
-      <div style={{ background:C.dark, padding:"44px 20px 24px" }}>
+      <div style={{ background:C.dark, padding:"max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 24px" }}>
         <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.9rem", color:C.cream2 }}>Lecciones</div>
         <div style={{ color:`${C.cream}88`, fontSize:"0.86rem", fontWeight:600, marginTop:4 }}>Psicología de pareja · +10 bambú por lección 🌿</div>
       </div>
@@ -5218,7 +5218,7 @@ function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, in
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ background: C.dark, padding: "44px 18px 18px" }}>
+      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 18px" }}>
         <button onClick={onBack} aria-label="Volver" style={{ background: "rgba(255,255,255,0.14)", border: "none", borderRadius: 50, padding: "7px 16px", minHeight: 44, color: C.cream2, fontFamily: "'Nunito',sans-serif", fontSize: "0.88rem", fontWeight: 800, cursor: "pointer", marginBottom: 8 }}>← Volver</button>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Juntos</div>
         <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Para cuando estén en el mismo lugar, con un solo teléfono</div>
@@ -5372,7 +5372,7 @@ function JuegoMemoria({ onBack, user, onTerminar }) {
   if (showInstrucciones) {
     return (
       <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-        <div style={{ background: C.dark, padding: "44px 20px 20px" }}>
+        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
           <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🧠 Memoria</div>
         </div>
@@ -5431,7 +5431,7 @@ function JuegoMemoria({ onBack, user, onTerminar }) {
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ background: C.dark, padding: "44px 20px 20px" }}>
+      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
         <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🧠 Memoria</div>
         <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>Turno de: {turn === 0 ? nameA : nameB}</div>
@@ -5675,7 +5675,7 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
   if (showInstrucciones) {
     return (
       <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-        <div style={{ background: C.dark, padding: "44px 20px 20px" }}>
+        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
           <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Scrabble</div>
         </div>
@@ -5717,7 +5717,7 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ background: C.dark, padding: "44px 20px 20px" }}>
+      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
         <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Scrabble</div>
         <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>
@@ -5895,7 +5895,7 @@ const nombresPareja = (user) => {
 
 function JuegoHeader({ titulo, subtitulo, onBack }) {
   return (
-    <div style={{ background: C.dark, padding: "44px 20px 20px" }}>
+    <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
       <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
       <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>{titulo}</div>
       {subtitulo && <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>{subtitulo}</div>}
@@ -8520,8 +8520,6 @@ export default function App() {
   return (
     <div style={{ fontFamily:"'Nunito',sans-serif", maxWidth:480, margin:"0 auto", minHeight:"100vh", background:C.sandL, position:"relative" }}>
       <style>{STYLES}</style>
-      {/* Franja sólida bajo la barra de estado del iPhone: evita el difuminado claro de iOS arriba */}
-      <div aria-hidden style={{ position:"fixed", top:0, left:0, right:0, height:"env(safe-area-inset-top, 0px)", background:C.dark, zIndex:999, pointerEvents:"none" }}/>
       <div style={{ paddingBottom:72 }}>
         {tab==="jardin" && <Jardin bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
           onOpenJuntos={() => abrirJuntos(null, "jardin")} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
@@ -8896,7 +8894,7 @@ function Baul({ user, gratitud, momentos, onAddGratitud, onAddMomento }) {
   return (
     <div style={{ background:C.sandL, minHeight:"100vh", paddingBottom:90 }}>
       {/* Header */}
-      <div style={{ background:C.dark, padding:"44px 20px 0" }}>
+      <div style={{ background:C.dark, padding:"max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 0" }}>
         <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.9rem", color:C.cream2, marginBottom:4 }}>Baúl 💝</div>
         <div style={{ color:`${C.cream}88`, fontSize:"0.84rem", fontWeight:600, marginBottom:14 }}>Gratitud y momentos hermosos</div>
         {/* Tabs */}

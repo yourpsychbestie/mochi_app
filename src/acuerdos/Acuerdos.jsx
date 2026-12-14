@@ -2,6 +2,7 @@
 // Pantallas: lista de acuerdos · detalle · bandeja de negociación · hilo · momento de firma.
 // Firman los dos: el mochi se junta cuando firma el segundo.
 import React, { useEffect, useMemo, useState } from "react";
+import { usePantallaVisible } from "../usePantallaVisible";
 import { MochiSVG } from "../components/MochiSVG";
 import { BURBUJA_TONOS } from "../content/burbuja";
 import { estadoAcuerdo, mitades, otroRol } from "./estado";
@@ -119,12 +120,16 @@ function AreaTexto({ value, onChange, placeholder, autoFocus }) {
 
 // Pantalla completa encima de la barra de abajo
 function Pantalla({ volver, onVolver, children, abajo }) {
+  const visible = usePantallaVisible();
   return (
-    <div className="mochi-acuerdos" style={{ position: "fixed", inset: 0, zIndex: 4000, background: K.bg, color: K.ink, fontFamily: K.font, display: "flex", justifyContent: "center" }}>
+    <div className="mochi-acuerdos" style={{ position: "fixed", left: 0, right: 0, ...visible, zIndex: 4000, background: K.bg, color: K.ink, fontFamily: K.font, display: "flex", justifyContent: "center" }}>
       <style>{CSS}</style>
       <div style={{ width: "100%", maxWidth: 480, display: "flex", flexDirection: "column", height: "100%" }}>
-        <div style={{ flex: 1, overflowY: "auto", paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)", animation: "maIn 200ms ease-out" }}>
+        {/* Regresar queda fijo: no se va al deslizar ni al abrir el teclado */}
+        <div style={{ flex: "none", padding: "calc(var(--margen-arriba, 0px) + 16px) 0 8px" }}>
           {volver && <Volver label={volver} onClick={onVolver} />}
+        </div>
+        <div style={{ flex: 1, minHeight: 0, overflowY: "auto", animation: "maIn 200ms ease-out" }}>
           {children}
         </div>
         {abajo && <div style={{ padding: "12px 20px calc(env(safe-area-inset-bottom, 0px) + 20px)", display: "flex", flexDirection: "column", gap: 14 }}>{abajo}</div>}
@@ -469,7 +474,7 @@ export default function Acuerdos({ burbuja, rol, nombres: nombresAB, secciones, 
   };
 
   return (
-    <div className="mochi-acuerdos" style={{ background: K.bg, color: K.ink, fontFamily: K.font, minHeight: "100vh", paddingBottom: 110, paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}>
+    <div className="mochi-acuerdos" style={{ background: K.bg, color: K.ink, fontFamily: K.font, minHeight: "100vh", paddingBottom: 110, paddingTop: "calc(var(--margen-arriba, 0px) + 16px)" }}>
       <style>{CSS}</style>
       {onBack && <Volver label="Nosotros" onClick={onBack} />}
       <div style={{ textAlign: "center", marginTop: 8, padding: "0 16px" }}>

@@ -26,6 +26,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
+        // iOS 26 difumina a blanco el borde superior de lo que se desliza; Mochi ya tiene su propia franja.
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), let bridgeVC = window?.rootViewController as? CAPBridgeViewController {
+            bridgeVC.webView?.scrollView.topEdgeEffect.isHidden = true
+        }
+        #endif
         // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
     }
 
