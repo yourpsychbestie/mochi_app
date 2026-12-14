@@ -6,23 +6,13 @@ import { T, titleStyle, PandaArt } from "../ui";
 
 export default function Lectura({ p, idx = 0, onIdx }) {
   const ref = useRef(null);
-  const primera = useRef(true);
-
-  // `destino`: tarjeta a la que va una animación iniciada por el botón o la flecha. Mientras dura,
-  // el desplazamiento no cambia la tarjeta actual (si no, una parada intermedia la regresaría).
-  const destino = useRef(null);
   const espera = useRef(null);
   useEffect(() => () => clearTimeout(espera.current), []);
 
+  // Al terminar de deslizar, la tarjeta visible pasa a ser la actual
   const alDetenerse = () => {
     const el = ref.current;
     if (!el?.clientWidth) return;
-    if (destino.current !== null) {
-      const x = destino.current * el.clientWidth;
-      destino.current = null;
-      if (Math.abs(el.scrollLeft - x) > 2) el.scrollTo({ left: x, behavior: "auto" });
-      return;
-    }
     const i = Math.round(el.scrollLeft / el.clientWidth);
     if (i !== idx) onIdx(i);
   };
@@ -33,22 +23,18 @@ export default function Lectura({ p, idx = 0, onIdx }) {
     espera.current = setTimeout(() => detener.current(), 150);
   };
 
-  // Botón o flecha: mueve el carrusel a la tarjeta actual
+  // Botón o flecha: muestra la tarjeta actual. Sin desplazamiento suave: si se interrumpe,
+  // el navegador puede pasarse de largo y saltarse una tarjeta.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const suave = !primera.current && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    primera.current = false;
     const x = idx * el.clientWidth;
-    if (Math.abs(el.scrollLeft - x) <= 2) return;
-    destino.current = idx;
-    el.scrollTo({ left: x, behavior: suave ? "smooth" : "auto" });
-    onScroll();
+    if (Math.abs(el.scrollLeft - x) > 2) el.scrollTo({ left: x, behavior: "auto" });
   }, [idx]);
 
   return (
     <div>
-      <div ref={ref} onScroll={onScroll} onPointerDown={() => { destino.current = null; }} className="ml-snap" aria-roledescription="carrusel"
+      <div ref={ref} onScroll={onScroll} className="ml-snap" aria-roledescription="carrusel"
         style={{ display: "flex", overflowX: "auto", scrollSnapType: "x mandatory", scrollbarWidth: "none", margin: `0 -${T.side}px` }}>
         {p.tarjetas.map((c, i) => (
           <section key={i} aria-label={`Tarjeta ${i + 1} de ${p.tarjetas.length}`} aria-hidden={i !== idx}

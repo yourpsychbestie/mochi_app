@@ -52,7 +52,7 @@ export const SEMILLA_OFERTAS = {
           etiqueta: "Semilla no.7",
           titulo: TITULO,
           autor: "John Gottman",
-          imagen: img("01_lectura_oferta"),
+          imagen: img("01_lectura_portada"),
           texto: "Gottman observó a muchas parejas en su laboratorio y encontró algo sorprendente: lo que más distingue a las parejas felices son los pequeños momentos de todos los días. La forma en que responden cuando el otro busca su atención dice mucho sobre el futuro de la relación.",
         },
         {
