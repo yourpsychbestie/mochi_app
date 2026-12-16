@@ -12,7 +12,7 @@ import {
   fbListenBamboo, fbIncrementBamboo, fbSpendBamboo, fbGetBamboo,
   fbSaveGardenState, fbListenGardenState, fbPurchaseGardenUpdate, fbRevertirJardinMochi,
   fbAddGratitud, fbListenGratitud,
-  fbAddMomento, fbListenMomentos,
+  fbAddMomento, fbListenMomentos, fbSaveMomentoEntry,
   fbSaveConoce, fbListenConoce,
   fbSaveLessonRead, fbListenLessons, fbSaveLessonRespuestas,
   fbSaveBurbuja, fbListenBurbuja,
@@ -23,6 +23,7 @@ import {
   fbSaveRaicesNos, fbNotarRaiz, fbListenRaicesNos, fbAgregarRaizSemilla,
 } from "./firebase";
 import Raices from "./components/Raices";
+import MomentosSection from "./components/Momentos";
 import { RAICES_VACIO, toggleRaiz, rutinaRaices, marcadosRaices, crearHabitoSemilla, agregarHabitoSemilla, decidirHabitoSemilla } from "./logic/raices";
 import Cuestionarios, { QUIZZES } from "./Cuestionarios";
 import TestsPrivados, { TESTS_PRIVADOS_VACIO } from "./TestsPrivados";
@@ -4224,7 +4225,7 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
 }
 
 // PROFILE — Enhanced with more info fields
-function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
+function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onToggleMomentoHeart, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
   const [frasquitoView, setFrasquitoView] = useState(false);
@@ -4368,7 +4369,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
           </div>
         </div>
         <div style={{ padding: "14px 14px 0", animation: "fadeIn 0.25s ease" }}>
-          {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} />}
+          {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} onToggleHeart={onToggleMomentoHeart} />}
           {seccion === "gratitud" && <GratitudSection user={user} gratitud={gratitud} onAddGratitud={onAddGratitud} gratitudeStreak={gratitudeStreak} />}
           {seccion === "logros" && <LogrosSection exDone={exDone} />}
           {seccion === "test" && <TestStatsSection testScores={testScores} onRetakeTest={onRetakeTest} lastTestDate={user?.lastTestDate} streakInfo={streakInfo} />}
@@ -8423,9 +8424,9 @@ export default function App() {
     ls.set(`mochi_gratitude_dismissed_${user?.email || user?.uid || "guest"}`, getDateKeyLocal());
   };
 
-  const addMomento = async (entry) => {
+  const addMomento = async (entry, { quiet = false } = {}) => {
     const myName = getMyName(user, "Yo");
-    const enriched = { ...entry, authorName: myName, authorUid: user?.uid, date: new Date().toLocaleDateString("es", {day:"numeric",month:"short",year:"numeric"}) };
+    const enriched = { ...entry, authorName: myName, authorUid: user?.uid || null, time: new Date().toISOString(), date: new Date().toLocaleDateString("es", {day:"numeric",month:"short",year:"numeric"}) };
     trigHappy();
     if (user?.code && !user?.isGuest) {
       await fbAddMomento(user.code, enriched).catch(() => {});
@@ -8439,7 +8440,22 @@ export default function App() {
       setBamboo(b => b + 5);
       trackDailyInteraction("moment");
     }
-    toast("✨ Guardado en el baúl de momentos +5 bambú 🌿");
+    if (!quiet) toast("✨ Guardado en el baúl de momentos +5 bambú 🌿");
+  };
+
+  // 💗 "Me acuerdo": cada quien puede ponerle (o quitarle) su corazón a un momento
+  const toggleMomentoHeart = (m) => {
+    if (!m) return;
+    const uid = user?.uid || "yo";
+    const dar = !m.hearts?.[uid];
+    const hearts = { ...(m.hearts || {}), [uid]: dar };
+    setMomentos(ms => ms.map(x => x.id === m.id ? { ...x, hearts } : x));
+    if (user?.code && !user?.isGuest && typeof m.id === "string") {
+      fbSaveMomentoEntry(m.id, user.code, { hearts: { [uid]: dar } }).catch(() => {});
+      if (dar && m.authorUid && m.authorUid !== user?.uid) {
+        fbSendNotif(user.code, { type:"momento", msg:`${getMyName(user, "Tu pareja")} le puso 💗 a “${m.title}”`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
+      }
+    }
   };
 
   const saveDiarioEntry = (entry) => {
@@ -8622,7 +8638,7 @@ export default function App() {
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="juntos" && <Juntos onBack={() => { setJuntosEx(null); setTab(juntosDesde); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
           renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
-        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry}
+        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onToggleMomentoHeart={toggleMomentoHeart} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
           tieneFrasquito={lenguajes.frasquito.length > 0}
           renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}
@@ -8738,82 +8754,6 @@ function AllEntriesModal({ title, subtitle, onClose, children }) {
           </button>
         </div>
       </div>
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════
-// MOMENTOS — su historia de pareja
-// ═══════════════════════════════════════════════
-function MomentosSection({ user, momentos, onAddMomento }) {
-  const nameA = user?.names ? user.names.split("&")[0].trim() : "Panda A";
-  const nameB = user?.names ? user.names.split("&")[1]?.trim() || "Panda B" : "Panda B";
-  const [showForm, setShowForm] = useState(false);
-  const [mTitle, setMTitle] = useState(""); const [mText, setMText] = useState("");
-  const [showAll, setShowAll] = useState(false);
-
-  const getAuthorLabel = (entry) => {
-    if (entry?.authorName && entry.authorName !== "Tú") return entry.authorName;
-    if (entry?.authorUid && user?.uid) {
-      return entry.authorUid === user.uid ? nameA : nameB;
-    }
-    return nameA;
-  };
-
-  const allMomentos = [...momentos].sort((a, b) => getEntryTime(b) - getEntryTime(a));
-  const recentMomentos = allMomentos.slice(0, 3);
-
-  const submit = () => { if (!mTitle.trim()||!mText.trim()) return; onAddMomento({ title:mTitle.trim(), text:mText.trim() }); setMTitle(""); setMText(""); setShowForm(false); };
-
-  const renderMomento = (m, i, big) => (
-    <div key={m.id||i} style={{ background:"#f2f6e6", borderRadius:12, padding:big ? "12px 14px" : "10px 14px", marginBottom:big ? 10 : 8, border:`1px solid #a8d48830` }}>
-      <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-        <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:big ? "0.9rem" : "0.88rem", color:C.dark }}>✨ {m.title}</div>
-        <div style={{ fontSize:"0.68rem", color:C.inkL, fontWeight:700 }}>{m.date}</div>
-      </div>
-      <div style={{ fontSize:big ? "0.88rem" : "0.85rem", color:C.inkM, lineHeight:1.65 }}>{m.text}</div>
-      <div style={{ fontSize:"0.68rem", color:C.inkL, marginTop:6, fontWeight:700 }}>
-        Por {getAuthorLabel(m)}
-      </div>
-    </div>
-  );
-
-  return (
-    <div style={{ background:C.white, borderRadius:20, boxShadow:`0 3px 0 ${C.border}`, border:`1.5px solid ${C.border}`, overflow:"hidden" }}>
-      <div style={{ background:C.dark, padding:"16px 18px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-        <div>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.2rem", color:C.cream2 }}>✨ Nuestros momentos</div>
-          <div style={{ fontSize:"0.75rem", color:`${C.cream}88`, fontWeight:700, marginTop:2 }}>Su historia de pareja, escrita por ustedes</div>
-        </div>
-        <div style={{ textAlign:"center", minWidth:44 }}>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.6rem", color:C.gold, lineHeight:1 }}>{momentos.length}</div>
-          <div style={{ fontSize:"0.62rem", color:`${C.cream}88`, fontWeight:700 }}>guardados</div>
-        </div>
-      </div>
-
-      <div style={{ padding:16 }}>
-        {!showForm
-          ? <button onClick={() => setShowForm(true)} style={{ width:"100%", background:C.olive, color:C.cream2, border:"none", borderRadius:12, padding:"12px 0", fontFamily:"'Baloo 2',sans-serif", fontSize:"1rem", cursor:"pointer", boxShadow:"0 3px 0 rgba(0,0,0,0.18)", marginBottom:12 }}>+ Guardar un momento</button>
-          : <div style={{ background:C.sandL, borderRadius:14, padding:14, marginBottom:12, border:`1.5px solid ${C.border}` }}>
-              <input value={mTitle} onChange={e => setMTitle(e.target.value)} placeholder="Título del momento" style={{ width:"100%", border:`2px solid ${C.border}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito',sans-serif", fontSize:"0.88rem", outline:"none", color:C.ink, background:C.cream2, marginBottom:8, boxSizing:"border-box" }}/>
-              <TA value={mText} onChange={setMText} placeholder="¿Qué pasó? ¿Cómo se sintieron?" rows={3} style={{ marginBottom:10 }}/>
-              <div style={{ display:"flex", gap:8 }}><Btn onClick={submit} style={{ flex:1 }}>Guardar ✨</Btn><Btn onClick={() => { setShowForm(false); setMTitle(""); setMText(""); }} variant="ghost" style={{ padding:"10px 12px" }}>✕</Btn></div>
-            </div>}
-        {momentos.length === 0
-          ? <div style={{ textAlign:"center", padding:"20px 0", color:C.inkL, fontSize:"0.84rem" }}>✨ Todavía no hay momentos guardados</div>
-          : recentMomentos.map((m,i) => renderMomento(m, i, false))}
-        {momentos.length > 3 && (
-          <button onClick={() => setShowAll(true)} style={{ width:"100%", marginTop:8, padding:"10px", background:C.cream, border:`1.5px solid ${C.border}`, borderRadius:12, fontFamily:"'Baloo 2',sans-serif", fontSize:"0.85rem", color:C.dark, cursor:"pointer" }}>
-            Ver todos ({momentos.length})
-          </button>
-        )}
-      </div>
-
-      {showAll && (
-        <AllEntriesModal title="✨ Todos los momentos" subtitle={`${allMomentos.length} momentos`} onClose={() => setShowAll(false)}>
-          {allMomentos.map((m,i) => renderMomento(m, i, true))}
-        </AllEntriesModal>
-      )}
     </div>
   );
 }

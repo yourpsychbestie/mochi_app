@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Momentos · propuesta</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --dark:#3f2f5a; --ink:#3a2a52; --inkM:#6b5a87; --inkL:#9c8cb5;
+    --rosa:#F6C6D4; --rosaD:#e8608c; --rosaInk:#b0406a; --lav:#D9C8F0; --verde:#A8CF8E;
+    --sandL:#f3ecfb; --white:#faf7fc; --gold:#d9a441; --border:rgba(58,42,82,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',sans-serif;background:#ece4f6;display:flex;gap:34px;justify-content:center;align-items:flex-start;padding:36px 24px 50px;color:var(--ink)}
+  .lbl{font-family:'Baloo 2';font-weight:800;color:var(--dark);text-align:center;margin-bottom:12px;font-size:1.05rem}
+  .phone{width:375px;height:780px;border-radius:44px;background:var(--sandL);overflow:hidden;position:relative;box-shadow:0 0 0 10px #2b2140,0 24px 60px rgba(40,20,70,.35)}
+  .scroll{height:100%;overflow:hidden}
+  h1,.b{font-family:'Baloo 2',sans-serif;font-weight:800}
+
+  /* header */
+  .hdr{background:var(--rosa);padding:52px 18px 20px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+  .hdr .dots{position:absolute;inset:0;background-image:radial-gradient(#fff8 2px,transparent 2.5px);background-size:22px 22px;opacity:.55}
+  .back{position:relative;background:#ffffffb8;border-radius:50px;padding:6px 13px;font-weight:800;font-size:.8rem;color:var(--rosaInk);display:inline-block}
+  .ttl{position:relative;display:flex;align-items:center;gap:10px;margin-top:8px}
+  .ttl img{width:64px;height:64px;object-fit:contain}
+  .ttl h1{font-size:1.7rem;color:var(--dark);line-height:1}
+  .ttl p{font-size:.78rem;font-weight:800;color:var(--rosaInk);margin-top:3px}
+  .stats{position:relative;display:flex;gap:7px;margin-top:12px}
+  .stat{background:#fff;border-radius:14px;padding:6px 10px;flex:1;text-align:center;box-shadow:0 3px 0 #e7a9bc}
+  .stat .n{font-family:'Baloo 2';font-weight:800;font-size:1.25rem;line-height:1;color:var(--rosaD)}
+  .stat .t{font-size:.62rem;font-weight:800;color:var(--inkM)}
+
+  .body{padding:14px 14px 0}
+  /* cta */
+  .cta{position:relative;background:linear-gradient(180deg,#f07aa0,#e8608c);border-radius:22px;padding:15px 16px 15px 18px;color:#fff;box-shadow:0 5px 0 #b8456c;display:flex;align-items:center;overflow:visible;margin-top:4px}
+  .cta .big{font-family:'Baloo 2';font-weight:800;font-size:1.25rem;line-height:1.05}
+  .cta .sm{font-size:.72rem;font-weight:800;opacity:.92;margin-top:3px}
+  .cta img{position:absolute;right:-4px;bottom:-2px;width:132px}
+  .plus{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--rosaD);font-family:'Baloo 2';font-weight:800;font-size:1.6rem;display:grid;place-items:center;margin-right:11px;flex:none;box-shadow:0 3px 0 #b8456c55}
+  .chip5{display:inline-block;background:#ffffff35;border-radius:50px;padding:1px 7px;margin-left:4px}
+
+  .sec{font-family:'Baloo 2';font-weight:800;font-size:.95rem;color:var(--dark);margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}
+  .sec span{font-family:'Nunito';font-size:.7rem;color:var(--inkL)}
+  .ideas{display:flex;gap:7px;overflow:hidden;white-space:nowrap}
+  .idea{background:#fff;border:2px solid var(--border);border-radius:50px;padding:6px 11px;font-size:.74rem;font-weight:800;color:var(--inkM);flex:none}
+
+  /* hace un año */
+  .anio{margin-top:14px;background:#fff6d9;border:2px dashed #e5c46a;border-radius:18px;padding:11px 12px;display:flex;gap:10px;align-items:center}
+  .anio .env{font-size:1.9rem}
+  .anio .k{font-size:.64rem;font-weight:900;color:#b08420;letter-spacing:.06em}
+  .anio .q{font-family:'Baloo 2';font-weight:800;font-size:.92rem;color:var(--dark);line-height:1.15}
+  .anio .go{margin-left:auto;background:var(--gold);color:#fff;font-weight:900;font-size:.7rem;border-radius:50px;padding:6px 10px;box-shadow:0 3px 0 #a87b25;flex:none}
+
+  /* tendedero */
+  .cord{position:relative;height:250px;margin:0 -14px}
+  .cord svg{position:absolute;left:0;top:6px}
+  .pol{position:absolute;background:#fff;padding:7px 7px 9px;border-radius:6px;width:128px;box-shadow:0 6px 14px rgba(60,30,90,.18)}
+  .pol .pic{height:96px;border-radius:4px;display:grid;place-items:center;font-size:2.6rem;position:relative;overflow:hidden}
+  .pol .pic.stripes{background-image:repeating-linear-gradient(45deg,#ffffff40 0 8px,transparent 8px 16px)}
+  .pol .tt{font-family:'Baloo 2';font-weight:800;font-size:.8rem;line-height:1.1;margin-top:6px;color:var(--dark)}
+  .pol .meta{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:.6rem;font-weight:800;color:var(--inkL)}
+  .av{width:17px;height:17px;border-radius:50%;display:inline-grid;place-items:center;font-size:.55rem;color:#fff;font-weight:900}
+  .heart{background:#ffe0ea;color:var(--rosaD);border-radius:50px;padding:1px 6px;font-weight:900}
+  .clip{position:absolute;top:-13px;left:50%;width:12px;height:24px;margin-left:-6px;background:#c9a06a;border-radius:3px;box-shadow:inset -3px 0 0 #a77f4b}
+  .stk{position:absolute;font-size:1.3rem;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)}
+  .mes{display:flex;align-items:center;gap:8px;font-family:'Baloo 2';font-weight:800;color:var(--rosaInk);font-size:.85rem;margin:2px 2px 0}
+  .mes:after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,#e7a9bc 0 6px,transparent 6px 11px)}
+
+  /* tabbar */
+  .tab{position:absolute;bottom:0;left:0;right:0;height:78px;background:#fff;border-top:1.5px solid var(--border);display:flex;justify-content:space-around;padding-top:12px;font-size:.62rem;font-weight:800;color:var(--inkL)}
+  .tab div{text-align:center}.tab .on{color:var(--rosaD)}
+  .tab i{font-style:normal;font-size:1.3rem;display:block}
+
+  /* sheet */
+  .dim{position:absolute;inset:0;background:rgba(40,25,60,.45)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:var(--white);border-radius:28px 28px 0 0;padding:12px 16px 20px}
+  .grab{width:38px;height:5px;background:#d8cde6;border-radius:5px;margin:0 auto 10px}
+  .sheet h2{font-family:'Baloo 2';font-weight:800;font-size:1.3rem;color:var(--dark);text-align:center}
+  .sheet .sub{text-align:center;font-size:.76rem;font-weight:800;color:var(--inkL);margin-top:1px}
+  .preview{margin:12px auto 0;width:176px;transform:rotate(-3deg);position:relative}
+  .preview .pol{position:relative;width:176px}
+  .preview .pic{height:126px;font-size:3.4rem}
+  .camera{position:absolute;right:8px;bottom:8px;background:#fff;border-radius:50px;font-size:.62rem;font-weight:900;color:var(--inkM);padding:3px 8px}
+  .q2{font-family:'Baloo 2';font-weight:800;font-size:.86rem;color:var(--dark);margin:14px 0 7px}
+  .stickers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .st{background:#fff;border:2px solid var(--border);border-radius:14px;height:46px;display:grid;place-items:center;font-size:1.45rem;position:relative}
+  .st.on{border-color:var(--rosaD);background:#ffe8ef;box-shadow:0 3px 0 #e8608c55;transform:translateY(-2px) scale(1.06)}
+  .st small{position:absolute;bottom:-15px;font-size:.52rem;font-weight:900;color:var(--rosaInk);white-space:nowrap}
+  .in{background:#fff;border:2px solid var(--border);border-radius:14px;padding:10px 12px;font-size:.85rem;font-weight:700;color:var(--ink)}
+  .in.ph{color:var(--inkL)}
+  .moods{display:flex;gap:6px;flex-wrap:wrap}
+  .mood{border-radius:50px;padding:5px 10px;font-size:.72rem;font-weight:900;background:#fff;border:2px solid var(--border);color:var(--inkM)}
+  .mood.on{background:var(--lav);border-color:#8b6fc9;color:#4b3680}
+  .save{margin-top:14px;background:linear-gradient(180deg,#f07aa0,#e8608c);color:#fff;text-align:center;border-radius:18px;padding:13px;font-family:'Baloo 2';font-weight:800;font-size:1.1rem;box-shadow:0 5px 0 #b8456c}
+
+  /* celebracion */
+  .cel{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#ffe3ec 0,#f6c6d4 45%,#e9b0c6 100%);display:flex;flex-direction:column;align-items:center;padding-top:80px}
+  .cel .cord2{position:relative;width:100%;height:270px}
+  .cel .pol{left:50%;margin-left:-88px;top:34px;width:176px;transform:rotate(4deg)}
+  .cel .pol .pic{height:126px;font-size:3.4rem}
+  .conf{position:absolute;width:9px;height:14px;border-radius:2px}
+  .cel h2{font-family:'Baloo 2';font-weight:800;font-size:1.75rem;color:var(--dark);margin-top:8px}
+  .cel p{font-weight:800;color:var(--rosaInk);font-size:.9rem;text-align:center;padding:0 34px;line-height:1.35}
+  .reward{display:flex;gap:8px;margin-top:14px}
+  .reward div{background:#fff;border-radius:50px;padding:7px 13px;font-weight:900;font-size:.82rem;box-shadow:0 3px 0 #d996ae}
+  .notif{margin:16px 22px 0;background:#ffffffd9;border-radius:16px;padding:10px 12px;font-size:.76rem;font-weight:800;color:var(--inkM);display:flex;gap:8px;align-items:center}
+  .cel img.pandas{position:absolute;bottom:0;width:250px}
+  .notes{width:300px;margin-top:40px}
+  .note{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;font-size:.8rem;font-weight:700;line-height:1.45;color:var(--inkM);box-shadow:0 3px 0 var(--border)}
+  .note b{font-family:'Baloo 2';font-weight:800;color:var(--dark);font-size:.92rem;display:block}
+</style>
+</head>
+<body>
+
+<!-- 1 · TENDEDERO -->
+<div>
+  <div class="lbl">1 · El tendedero de momentos</div>
+  <div class="phone"><div class="scroll">
+    <div class="hdr"><div class="dots"></div>
+      <span class="back">← Nosotros</span>
+      <div class="ttl"><img src="../public/nosotros/momentos.webp" alt="">
+        <div><h1>Momentos</h1><p>Su historia, colgadita aquí 📸</p></div></div>
+      <div class="stats">
+        <div class="stat"><div class="n">23</div><div class="t">recuerdos</div></div>
+        <div class="stat"><div class="n">4</div><div class="t">este mes</div></div>
+        <div class="stat"><div class="n">🔥 3</div><div class="t">semanas seguidas</div></div>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="cta">
+        <div class="plus">+</div>
+        <div><div class="big">Colgar un<br>momento</div><div class="sm">Que no se les olvide <span class="chip5">+5 🌿</span></div></div>
+        <img src="../public/lessons/lenguajes/pandas_corazon.png" alt="">
+      </div>
+
+      <div class="anio">
+        <div class="env">💌</div>
+        <div><div class="k">UN DÍA COMO HOY, HACE 1 AÑO</div><div class="q">“Tacos al pastor a las 2am en la Roma”</div></div>
+        <div class="go">Revivir 💗</div>
+      </div>
+
+      <div class="sec">Diciembre 2026 <span>Desliza →</span></div>
+      <div class="cord">
+        <svg width="375" height="60" viewBox="0 0 375 60"><path d="M-5 8 Q187 58 380 8" stroke="#b58a5a" stroke-width="2.5" fill="none"/></svg>
+
+        <div class="pol" style="left:16px;top:18px;transform:rotate(-6deg)">
+          <div class="clip"></div>
+          <div class="pic stripes" style="background-color:#ffd7a8">🌮</div>
+          <div class="tt">El taco más feo pero más rico</div>
+          <div class="meta"><span><span class="av" style="background:#8b6fc9">A</span> 12 dic</span><span class="heart">💗 2</span></div>
+          <div class="stk" style="right:-8px;top:76px">😂</div>
+        </div>
+
+        <div class="pol" style="left:124px;top:40px;transform:rotate(3deg);z-index:2">
+          <div class="clip"></div>
+          <div class="pic stripes" style="background-color:#c9e4b4">🚇</div>
+          <div class="tt">Nos perdimos en el metro y valió la pena</div>
+          <div class="meta"><span><span class="av" style="background:#e8608c">M</span> 8 dic</span><span class="heart">💗 1</span></div>
+          <div class="stk" style="left:-9px;top:6px">✨</div>
+        </div>
+
+        <div class="pol" style="left:236px;top:14px;transform:rotate(7deg)">
+          <div class="clip"></div>
+          <div class="pic stripes" style="background-color:#d9c8f0">🎤</div>
+          <div class="tt">Karaoke de Juan Gabriel</div>
+          <div class="meta"><span><span class="av" style="background:#8b6fc9">A</span> 2 dic</span><span class="heart">💗 2</span></div>
+        </div>
+      </div>
+
+      <div class="mes">Noviembre 2026</div>
+    </div>
+    <div class="tab"><div><i>🌱</i>Jardín</div><div><i>🗺️</i>Camino</div><div><i>🌿</i>Raíces</div><div class="on"><i>💞</i>Nosotros</div></div>
+  </div></div>
+</div>
+
+<!-- 2 · GUARDAR -->
+<div>
+  <div class="lbl">2 · Guardarlo se siente como un sticker</div>
+  <div class="phone">
+    <div style="filter:blur(2px)"><div class="hdr" style="height:200px"></div></div>
+    <div class="dim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h2>Nuevo momento ✨</h2>
+      <div class="sub">Se arma solito mientras escribes</div>
+
+      <div class="preview"><div class="pol">
+        <div class="pic stripes" style="background-color:#ffd7a8">🌮<span class="camera">📷 Agregar foto</span></div>
+        <div class="tt" style="font-size:.95rem">El taco más feo pero más rico</div>
+        <div class="meta"><span>Hoy · por ti</span><span>😂 🥰</span></div>
+      </div></div>
+
+      <div class="q2">¿Qué tipo de momento fue?</div>
+      <div class="stickers">
+        <div class="st on">🌮<small>Comida</small></div><div class="st">😂</div><div class="st">✨</div><div class="st">🧳</div><div class="st">🏆</div><div class="st">🛋️</div>
+      </div>
+
+      <div class="q2" style="margin-top:20px">Ponle nombre</div>
+      <div class="in">El taco más feo pero más rico</div>
+      <div class="in ph" style="margin-top:7px;height:54px">¿Qué pasó? ¿Qué no quieres olvidar?</div>
+
+      <div class="q2">¿Cómo se sintieron?</div>
+      <div class="moods"><span class="mood on">😂 Muertos de risa</span><span class="mood on">🥰 Apapachados</span><span class="mood">😮 Sorprendidos</span><span class="mood">😌 En paz</span></div>
+
+      <div class="save">Colgar en el tendedero 📌</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3 · CELEBRACIÓN -->
+<div>
+  <div class="lbl">3 · Y luego… ¡la recompensa!</div>
+  <div class="phone">
+    <div class="cel">
+      <div class="cord2">
+        <svg width="375" height="80" style="position:absolute;top:10px"><path d="M-5 12 Q187 70 380 12" stroke="#b58a5a" stroke-width="2.5" fill="none"/></svg>
+        <div class="pol"><div class="clip"></div>
+          <div class="pic stripes" style="background-color:#ffd7a8">🌮</div>
+          <div class="tt" style="font-size:.95rem">El taco más feo pero más rico</div>
+          <div class="meta"><span>Hoy</span><span>😂 🥰</span></div>
+        </div>
+        <span class="conf" style="left:40px;top:30px;background:#e8608c;transform:rotate(30deg)"></span>
+        <span class="conf" style="left:80px;top:140px;background:#d9a441;transform:rotate(-20deg)"></span>
+        <span class="conf" style="left:300px;top:40px;background:#8b6fc9;transform:rotate(50deg)"></span>
+        <span class="conf" style="left:320px;top:170px;background:#A8CF8E;transform:rotate(-40deg)"></span>
+        <span class="conf" style="left:60px;top:230px;background:#8b9fe0;transform:rotate(70deg)"></span>
+        <span class="conf" style="left:270px;top:240px;background:#e8608c;transform:rotate(15deg)"></span>
+        <span style="position:absolute;left:30px;top:90px;font-size:1.4rem">💗</span>
+        <span style="position:absolute;right:34px;top:110px;font-size:1.2rem">✨</span>
+      </div>
+      <h2>¡Momento colgado!</h2>
+      <p>Ya van 24 recuerdos juntos.<br>Este se queda para siempre 💗</p>
+      <div class="reward"><div>+5 🌿 bambú</div><div>🔥 4 semanas</div></div>
+      <div class="notif">🔔 Le avisamos a Mau para que le ponga su 💗</div>
+      <img class="pandas" src="../public/lessons/lenguajes/pandas_abrazo.png" alt="">
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
