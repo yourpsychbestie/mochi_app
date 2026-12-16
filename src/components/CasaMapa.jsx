@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CASA_MAPA, CUARTOS } from "../content/casa";
 import { avanceCuarto, claveMueble, mueblesPuestos, textoAbre, textoLleva } from "../logic/casa";
-import { CSS_MAPA, suave, useDeslizar, BotonesZoom, Sombra, Luz, PandasPareja } from "./mapaBase";
+import { CSS_MAPA, suave, useDeslizar, ALTO_RECUADRO, BotonesZoom, PistaGestos, Sombra, Luz, PandasPareja } from "./mapaBase";
 
 // La casita: cuartos en fila que se recorren con el dedo. `cuarto` es el que se está viendo;
 // cambia al deslizar (onCuarto) o desde los botones, y los pandas se van a ese cuarto si está abierto.
@@ -95,7 +95,7 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
   return (
     <div style={grande
       ? { position: "fixed", inset: 0, zIndex: 1002, background: "#d9cdee" }
-      : { position: "relative", height: "clamp(380px, 58vh, 560px)", overflow: "hidden", background: "#e4c79a" }}>
+      : { position: "relative", height: ALTO_RECUADRO, overflow: "hidden", background: "#e4c79a" }}>
       <style>{CSS}</style>
       <div ref={vista} className="jm-vista" tabIndex={0} aria-label="Casita: desliza para recorrerla" onScroll={alDeslizar}
         {...gestos} onPointerDown={e => { soltarDestino(); gestos.onPointerDown(e); }} onWheel={soltarDestino}>
@@ -149,6 +149,7 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
           <div style={{ marginTop: 6, fontSize: "0.82rem", color: "#5a4a7d" }}>{textoLleva(actual.abre, estados[actual.id])}</div>
         </div>
       )}
+      {abierto && <PistaGestos vista={vista} clave="mochi-pista-casa" arriba={grande ? "calc(env(safe-area-inset-top, 0px) + 64px)" : 60} />}
       {abierto && <BotonesZoom tope={tope} acercar={acercar} abajo={grande ? "calc(env(safe-area-inset-bottom, 0px) + 70px)" : 66} />}
       <button type="button" className="jm-boton" onClick={() => setGrande(g => !g)} style={{ right: 12, bottom: grande ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 12 }}>{grande ? "Cerrar" : "Ver en grande"}</button>
     </div>

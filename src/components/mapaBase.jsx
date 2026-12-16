@@ -27,9 +27,19 @@ export const CSS_MAPA = `
 .jm-zoom button:active{background:#e4daf5}
 .jm-zoom button:disabled{color:#3e3c3e55;cursor:default;background:none}
 .jm-zoom button:focus-visible{outline:3px solid #3e3c3e;outline-offset:-4px;border-radius:99px}
+.jm-pista{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity .5s}
+.jm-pista-tarjeta{position:absolute;left:50%;top:44px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 18px 10px;border:2.5px solid #3e3c3e;border-radius:22px;background:#fffdf8ee;color:#3e3c3e;font:800 .85rem 'Nunito',sans-serif;text-align:center;white-space:nowrap}
+.jm-dedo{transform-box:view-box;animation:jmDedo 1s ease-in-out infinite alternate}
+@keyframes jmDedo{from{transform:rotate(0)}to{transform:rotate(var(--giro))}}
+.jm-flecha{position:absolute;width:30px;height:30px;color:#3e3c3e;filter:drop-shadow(0 0 3px #fffdf8) drop-shadow(0 0 2px #fffdf8);animation:jmFlecha 1.1s ease-in-out infinite alternate}
+@keyframes jmFlecha{to{transform:translate(var(--fx),var(--fy))}}
+@media(prefers-reduced-motion:reduce){.jm-dedo,.jm-flecha{animation:none}}
 .jm-boton:focus-visible,.jm-panda:focus-visible,.jm-puerta:focus-visible{outline:3px solid #3e3c3e;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.jm-panda,.jm-panda.feliz{animation:none}}
 `;
+
+// Alto del recuadro en la pantalla: más bajito en el celular, para que al entrar se vea más jardín
+export const ALTO_RECUADRO = "clamp(300px, min(58vh, 90vw), 560px)";
 
 export const suave = () => (matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth");
 
@@ -42,9 +52,9 @@ export function useDeslizar(mapa, grande) {
   const vista = useRef(null);
   const lienzo = useRef(null);
   const z = useRef(1);
-  const margen = useRef(0); // aire arriba cuando el mapa es más bajito que la vista
   const holgado = useRef(grande);
   holgado.current = grande;
+  const margen = useRef(0); // aire arriba cuando el mapa es más bajito que la vista
   const cuadro = useRef(0); // animación de los botones
   const [tope, setTope] = useState({ min: false, max: false });
   const arrastre = useRef(null);
@@ -86,7 +96,7 @@ export function useDeslizar(mapa, grande) {
     };
     cuadro.current = requestAnimationFrame(paso);
   };
-  const iniciarZoom = () => { parar(); escalar(Math.max(1, limites().llena)); };
+  const iniciarZoom = () => { parar(); escalar(limites().inicial); };
 
   useEffect(() => {
     const v = vista.current;
@@ -156,6 +166,59 @@ export const BotonesZoom = ({ tope, acercar, abajo }) => (
     ))}
   </div>
 );
+
+// Pista al entrar: flechitas en las orillas y dos dedos que pellizcan. Sale las primeras veces
+// y se va sola o con el primer toque.
+const VECES_PISTA = 3;
+export function PistaGestos({ vista, clave, arriba = 8 }) {
+  const [ver, setVer] = useState(() => {
+    try { return Number(localStorage.getItem(clave) || 0) < VECES_PISTA; } catch { return true; }
+  });
+  const [fuera, setFuera] = useState(false);
+  useEffect(() => {
+    if (!ver) return;
+    try { localStorage.setItem(clave, String(Number(localStorage.getItem(clave) || 0) + 1)); } catch { /* sin guardado */ }
+    const v = vista.current;
+    const irse = () => setFuera(true);
+    const t = setTimeout(irse, 5000);
+    const eventos = ["pointerdown", "touchstart", "wheel", "keydown"];
+    eventos.forEach(n => v?.addEventListener(n, irse, { passive: true }));
+    return () => { clearTimeout(t); eventos.forEach(n => v?.removeEventListener(n, irse)); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!fuera) return;
+    const t = setTimeout(() => setVer(false), 500);
+    return () => clearTimeout(t);
+  }, [fuera]);
+  if (!ver) return null;
+  return (
+    <div className="jm-pista" aria-hidden="true" style={{ opacity: fuera ? 0 : 1 }}>
+      {[["top", "left"], ["right", "top"], ["bottom", "left"], ["left", "top"]].map(([orilla, eje], i) => {
+        const giro = [-90, 0, 90, 180][i], fx = [0, 6, 0, -6][i], fy = [-6, 0, 6, 0][i];
+        return (
+          <svg key={orilla} className="jm-flecha" viewBox="0 0 30 30"
+            style={{ [orilla]: orilla === "top" ? arriba : 8, [eje]: "calc(50% - 15px)", "--fx": `${fx}px`, "--fy": `${fy}px` }}>
+            <path d="M11 7l9 8-9 8" transform={`rotate(${giro} 15 15)`} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        );
+      })}
+      <div className="jm-pista-tarjeta">
+        <svg viewBox="0 0 64 64" width="58" height="58">
+          {/* Mano: pulgar e índice que se abren, como al pellizcar la pantalla */}
+          {[["M33 42L35 9", "33px 42px", "12deg"], ["M26 46L10 35", "26px 46px", "-16deg"]].map(([d, eje, giro]) => (
+            <g key={d} className="jm-dedo" style={{ transformOrigin: eje, "--giro": giro }}>
+              <path d={d} stroke="#3e3c3e" strokeWidth="12" strokeLinecap="round" />
+              <path d={d} stroke="#fffdf8" strokeWidth="6.5" strokeLinecap="round" />
+            </g>
+          ))}
+          <path d="M21 45c0-5 4-9 9-9h13c4 0 7 3 7 7v6c0 8-6 13-14 13h-3c-7 0-12-6-12-13z" fill="#fffdf8" stroke="#3e3c3e" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M41 42.5h9M41 49h8" stroke="#3e3c3e" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+        Desliza y pellizca<br />para explorar
+      </div>
+    </div>
+  );
+}
 
 export const Sombra = ({ x, y, r, z, color }) => (
   <div className="jm-sombra" style={{ left: x - r, top: y - r * 0.22, width: r * 2, height: r * 0.44, zIndex: z, background: color }} />

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { nivelAgua, objetosVisibles } from "../logic/jardin";
 import { MAPA, CENTRO, PANDAS, CASITA, OBJETOS, FLORES } from "./jardinMapa.config";
-import { CSS_MAPA, suave, useDeslizar, BotonesZoom, Sombra, Luz, PandasPareja } from "./mapaBase";
+import { CSS_MAPA, suave, useDeslizar, ALTO_RECUADRO, BotonesZoom, PistaGestos, Sombra, Luz, PandasPareja } from "./mapaBase";
 
 // Jardín grande que se recorre con el dedo. El scroll es el nativo del teléfono; con mouse se arrastra.
 const RUTA = "/jardin/";
@@ -93,8 +93,8 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
 
   return (
     <div style={grande
-      ? { position: "fixed", inset: 0, zIndex: 1002, background: "#abcb78" }
-      : { position: "relative", height: "clamp(380px, 58vh, 560px)", overflow: "hidden", background: "#abcb78" }}>
+      ? { position: "fixed", inset: 0, zIndex: 1002, background: night ? "#5e726f" : "#abcb78", transition: "background 1s" } // de noche, el pasto con el velo azul
+      : { position: "relative", height: ALTO_RECUADRO, overflow: "hidden", background: "#abcb78" }}>
       <style>{CSS}</style>
       <div ref={vista} className="jm-vista" tabIndex={0} aria-label="Jardín: desliza para recorrerlo" onScroll={alDeslizar} {...gestos}>
         <div ref={lienzo} className="jm-lienzo"><div className="jm-mapa" style={{ width: MAPA.w, height: MAPA.h }}>
@@ -144,6 +144,7 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
           style={{ position: "absolute", zIndex: 2, right: 12, top: grande ? "calc(env(safe-area-inset-top, 0px) + 12px)" : 10, width: 68, height: 68, boxSizing: "border-box", padding: 5, objectFit: "contain", borderRadius: "50%", border: "2.5px solid #3e3c3e", background: night ? "#5a5290" : "#c4e4f6", pointerEvents: "none" }} />
       ))}
       {lejos && <button type="button" className="jm-boton" onClick={() => centrar(true)} style={{ left: 12, bottom: grande ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 12, background: "#e4daf5" }}>Volver con los pandas</button>}
+      <PistaGestos vista={vista} clave="mochi-pista-jardin" />
       <BotonesZoom tope={tope} acercar={acercar} abajo={grande ? "calc(env(safe-area-inset-bottom, 0px) + 70px)" : 66} />
       <button type="button" className="jm-boton" onClick={() => setGrande(g => !g)} style={{ right: 12, bottom: grande ? "calc(env(safe-area-inset-bottom, 0px) + 16px)" : 12 }}>{grande ? "Cerrar" : "Ver en grande"}</button>
     </div>
