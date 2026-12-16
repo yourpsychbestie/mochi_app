@@ -1,0 +1,107 @@
+<meta charset="utf-8">
+<title>Casita de Mochi</title>
+<meta name="claude:search" content="Casita ilustrada de dos pandas con cocina, sala, recámara y baño, que se recorre arrastrando con el dedo. Dos cuartos están cerrados y muestran qué los abre. Abajo se tocan los muebles para ponerlos o quitarlos, con su precio en bambú. Estilo plano y delineado en pasteles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday; IDEA una casa de muñecas abierta que se recorre; PICTURE los cuatro cuartos; COLOUR crema, lila, miel; TYPE Baloo 2 + Nunito; LAYOUT celular completo, en laptop marco de celular */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#d9cdee;font-family:Nunito,system-ui,sans-serif;font-weight:800;color:#3e3c3e;display:grid;place-items:center}
+button{font:800 14px Nunito,system-ui,sans-serif;color:#3e3c3e;cursor:pointer}
+button:focus-visible{outline:3px solid #3e3c3e;outline-offset:2px}
+#tel{position:relative;width:100%;height:100%;overflow:hidden;background:#fffdf8;display:flex;flex-direction:column}
+#cuartos{display:flex;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px;border-bottom:2.5px solid #3e3c3e}
+#cuartos button{flex:1 1 auto;min-height:44px;padding:0 4px;border:2.5px solid transparent;border-radius:14px;background:#f1ebfa;display:flex;align-items:center;justify-content:center;gap:5px}
+#cuartos button[aria-current=true]{background:#d9cdee;border-color:#3e3c3e}
+#cuartos svg{width:13px;height:15px}
+#marco{position:relative;flex:1;min-height:0}
+#vista{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:scroll;overscroll-behavior:none;scrollbar-width:none;cursor:grab}
+#vista::-webkit-scrollbar,#charola::-webkit-scrollbar{display:none}
+#hoja{position:relative;width:calc(__W__px*.7);height:calc(__H__px*.7);overflow:hidden}
+#mapa{position:absolute;left:0;top:0;width:__W__px;height:__H__px;transform:scale(.7);transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none}
+#mapa img{position:absolute;max-width:none;pointer-events:none}
+.mueble{transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}
+.mueble.vuelta{scale:-1 1}
+.mueble.fuera{opacity:0;transform:scale(.7)}
+.sombra{position:absolute;background:rgba(112,74,56,.2);border-radius:50%;transition:opacity .3s}
+.sombra.fuera{opacity:0}
+.muro{position:absolute;top:0;width:36px;height:100%;z-index:3000;background:#c9a583;border:solid #55494a;border-width:0 3px}
+#pandas{position:absolute;z-index:1000;width:320px;height:270px;transition:opacity .28s}
+#pandas img{width:168px;height:260px;top:0;animation:respira 2.6s ease-in-out infinite alternate;transform-origin:50% 96%}
+#pandas .sombra{width:116px;height:26px;top:240px}
+@keyframes respira{to{transform:scale(1.012,.985)}}
+.cerrado{position:absolute;top:0;height:100%;z-index:2500;background:rgba(58,46,96,.74);transition:opacity .6s}
+.cerrado.abierto{opacity:0;pointer-events:none}
+.aviso{position:absolute;z-index:2;left:50%;top:46%;transform:translate(-50%,-50%);width:min(290px,86%);padding:20px 18px 18px;border:2.5px solid #3e3c3e;border-radius:24px;background:#fffdf8;text-align:center;line-height:1.35;font-size:16px}
+.aviso[hidden]{display:none}
+.aviso svg{width:40px;height:46px}
+.aviso b{display:block;margin:6px 0 4px;font:800 23px/1.1 'Baloo 2',sans-serif}
+.aviso button{margin-top:14px;min-height:46px;padding:0 20px;border:2.5px solid #3e3c3e;border-radius:99px;background:#d9cdee}
+#charola{display:flex;gap:10px;overflow-x:auto;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:2.5px solid #3e3c3e;scrollbar-width:none;min-height:148px}
+#charola button{flex:0 0 100px;height:122px;padding:8px 4px 6px;border:2.5px solid #cfc4e2;border-radius:18px;background:#f5f0fb;font-size:13px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#charola button[aria-pressed=true]{background:#d9edc6;border-color:#6f9a52}
+#charola button:disabled{opacity:.5;cursor:default}
+#charola img{width:76px;height:60px;object-fit:contain}
+#charola small{font-size:13px;color:#5a4a7d}
+@media(min-width:600px){#tel{width:400px;height:min(96vh,820px);border:9px solid #3e3c3e;border-radius:46px}}
+@media(prefers-reduced-motion:reduce){#pandas img{animation:none}.mueble,#pandas,.cerrado{transition:none}}
+</style>
+<div id="tel">
+<div id="cuartos" aria-label="Cuartos"></div>
+<div id="marco"><div id="vista" tabindex="0" aria-label="Casita: arrastra para recorrerla"><div id="hoja"><div id="mapa"></div></div></div>
+<div class="aviso" hidden><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M10 20v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#3e3c3e" stroke-width="5"/><rect x="4" y="19" width="32" height="24" rx="8" fill="#f8d35e" stroke="#3e3c3e" stroke-width="3"/><circle cx="20" cy="31" r="4" fill="#3e3c3e"/></svg><b></b><span></span><br><button type="button">Abrir en esta muestra</button></div></div>
+<div id="charola" aria-label="Muebles del cuarto"></div>
+</div>
+<script>
+{
+const SRC=__SRC__,CASA=__CASA__,W=__W__,H=__H__,$=i=>document.getElementById(i),mapa=$('mapa'),v=$('vista'),aviso=document.querySelector('.aviso');
+const CANDADO='<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M10 20v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#3e3c3e" stroke-width="6"/><rect x="4" y="19" width="32" height="25" rx="7" fill="#3e3c3e"/></svg>';
+const caja=(c,css,d=mapa)=>{const e=document.createElement('div');e.className=c;e.style.cssText=css;d.append(e);return e};
+const foto=(n,css,c,d=mapa)=>{const i=new Image();i.alt='';i.draggable=false;i.src=SRC[n];if(c)i.className=c;i.style.cssText=css;d.append(i);return i};
+const suave=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const K=.7,ir=(x,y,b)=>v.scrollTo({left:x*K-v.clientWidth/2,top:y*K-v.clientHeight/2,behavior:b});
+const abiertos=new Set(['sala','cocina']),partes={};
+for(const c of CASA){
+  foto(c.id,`left:${c.x}px;top:0;width:${c.w}px;height:${H}px;z-index:0`);
+  if(c.x)caja('muro',`left:${c.x-18}px`);
+  for(const m of c.m){
+    const piso=m.z>1,s=piso?caja('sombra',`left:${m.x-m.w*.48}px;top:${m.y-6-m.w*.07}px;width:${m.w*.96}px;height:${m.w*.14}px;z-index:${m.z}`):null;
+    const i=foto(m.n,`left:${m.x-m.w/2}px;top:${m.y-m.h}px;width:${m.w}px;height:${m.h}px;z-index:${m.z+1}`,'mueble'+(m.f?' vuelta':''));
+    (partes[m.n]??=[]).push(i,...(s?[s]:[]));
+  }
+  c.velo=caja('cerrado'+(abiertos.has(c.id)?' abierto':''),`left:${c.x}px;width:${c.w}px`);
+}
+const pandas=document.createElement('div');pandas.id='pandas';mapa.append(pandas);
+[['pandaa',0],['pandab',142]].forEach(([n,x])=>{caja('sombra',`left:${x+26}px`,pandas);foto(n,`left:${x}px`,'',pandas)});
+const mover=c=>{pandas.style.left=c.px-155+'px';pandas.style.top=c.py-260+'px';pandas.style.zIndex=c.py-12};
+const puestos=new Set(CASA.flatMap(c=>c.m.map(m=>m.n)));
+let act=null,donde=null;
+const pinta=()=>{
+  const ab=abiertos.has(act.id);
+  $('cuartos').innerHTML='';
+  for(const c of CASA){const b=document.createElement('button');b.type='button';b.setAttribute('aria-current',c===act);b.innerHTML=(abiertos.has(c.id)?'':CANDADO)+c.t;b.onclick=()=>ir(c.px,c.py-250,suave());$('cuartos').append(b)}
+  aviso.hidden=ab;
+  if(!ab){aviso.children[1].textContent=act.t+' cerrad'+(act.id==='bano'?'o':'a');aviso.children[2].textContent=act.abre+' y se abre solit'+(act.id==='bano'?'o':'a')+'.'}
+  const ch=$('charola');ch.innerHTML='';ch.scrollLeft=0;
+  for(const m of act.m.filter(m=>!m.f)){
+    const b=document.createElement('button'),i=new Image(),p=document.createElement('small');b.type='button';i.alt='';i.src=SRC[m.n];p.textContent=m.p+' bambú';b.append(i,m.t,p);b.disabled=!ab;b.setAttribute('aria-pressed',ab&&puestos.has(m.n));
+    b.onclick=()=>{const va=!puestos.has(m.n);va?puestos.add(m.n):puestos.delete(m.n);b.setAttribute('aria-pressed',va);partes[m.n].forEach(e=>e.classList.toggle('fuera',!va));ir(m.x,m.y-m.h/2,suave())};
+    ch.append(b);
+  }
+};
+const visita=c=>{if(!abiertos.has(c.id)||donde===c)return;donde=c;pandas.style.opacity=0;setTimeout(()=>{mover(donde);pandas.style.opacity=1},donde&&act?280:0)};
+const alMover=()=>{const x=(v.scrollLeft+v.clientWidth/2)/K,c=CASA.find(c=>x<c.x+c.w)||CASA.at(-1);if(c!==act){act=c;pinta();visita(c)}};
+aviso.querySelector('button').onclick=()=>{abiertos.add(act.id);act.velo.classList.add('abierto');pinta();visita(act)};
+const sala=CASA.find(c=>c.id==='sala');
+act=sala;donde=sala;mover(sala);pinta();
+const inicio=()=>{const c=act;ir(c.px,c.py-250,'auto')};
+inicio();requestAnimationFrame(inicio);let ancho=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ancho){ancho=innerWidth;inicio()}});
+v.addEventListener('scroll',alMover,{passive:true});
+let t=null;
+v.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){t=[e.clientX,e.clientY];v.setPointerCapture(e.pointerId);v.style.cursor='grabbing'}});
+v.addEventListener('pointermove',e=>{if(t){v.scrollLeft+=t[0]-e.clientX;v.scrollTop+=t[1]-e.clientY;t=[e.clientX,e.clientY]}});
+for(const n of['pointerup','pointercancel'])v.addEventListener(n,()=>{t=null;v.style.cursor=''});
+}
+</script>

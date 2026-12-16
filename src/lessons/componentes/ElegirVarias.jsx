@@ -27,7 +27,7 @@ export default function ElegirVarias({ p, respuestas, setResp }) {
           style={{ width: "100%", boxSizing: "border-box", marginTop: 16, minHeight: 52, padding: "0 16px", borderRadius: T.radius, border: `1.5px solid ${T.purple}`, background: T.white,
             color: T.text, fontSize: 16, fontWeight: 600, fontFamily: T.font, outline: "none", animation: `mlIn ${T.anim}` }} />
       )}
-      {p.nota && <p style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 700, margin: "18px 0 0" }}>{p.nota}</p>}
+      {p.nota && !p.mochi && <p style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 700, margin: "18px 0 0" }}>{p.nota}</p>}
     </>
   );
 }

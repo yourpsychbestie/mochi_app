@@ -14,12 +14,14 @@ import { SEMILLA_COGNITIVA } from "./semillaCognitiva.config";
 import { SEMILLA_DBT } from "./semillaDbt.config";
 import { SEMILLA_APEGO } from "./semilla6.config";
 import { SEMILLA_OFERTAS } from "./semilla7.config";
+import { SEMILLA_BANCO } from "./semilla8.config";
+import { SEMILLA_REGLA } from "./semilla9.config";
 import SemillaCompletada from "./componentes/SemillaCompletada";
 
 // Serie "Los 5 Lenguajes del Amor" (en orden)
 export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO, SEMILLA_REGALOS, SEMILLA_SERVICIO, SEMILLA_CONTACTO];
 // Semillas que no son de la serie: cada una ocupa una parada vieja del Camino (`caminoId`)
-export const SEMILLAS_SUELTAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SEMILLA_APEGO, SEMILLA_OFERTAS];
+export const SEMILLAS_SUELTAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SEMILLA_APEGO, SEMILLA_OFERTAS, SEMILLA_BANCO, SEMILLA_REGLA];
 export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
@@ -57,7 +59,7 @@ export function PortadaSemilla({ p, total, onEmpezar, onCerrar }) {
   );
 }
 
-export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminarLeccion, onCerrar, semillaId, vistaInicial,
+export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminarLeccion, onActualizarLeccion, onCerrar, semillaId, vistaInicial,
   lessonsDone, miRol, rolPareja, nombreYo, nombrePareja }) {
   // Con semillaId se abre esa semilla (desde su parada del Camino); sin él, la primera pendiente
   const fija = semillaId ? TODAS_SEMILLAS.find(s => s.id === semillaId) : null;
@@ -67,13 +69,15 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   // La portada de la serie solo va antes de la Semilla no.1
   const [vista, setVista] = useState(vistaInicial || (verMochi ? "mochi" : leccion.id === SEMILLAS[0].id ? "serie" : leccion.sinPortada ? "flujo" : "portada"));
 
+  const mochi = mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja);
+
   if (vista === "mochi" && leccion.completada) {
-    return <SemillaCompletada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja)}
-      nombrePareja={nombrePareja} onCerrar={onCerrar} />;
+    return <SemillaCompletada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochi}
+      onActualizar={cambios => onActualizarLeccion(leccion.id, cambios)} nombreYo={nombreYo} nombrePareja={nombrePareja} onCerrar={onCerrar} />;
   }
 
   if (vista === "mochi") {
-    return <MochiRespuestas config={leccion} mochi={mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja)}
+    return <MochiRespuestas config={leccion} mochi={mochi}
       nombreYo={nombreYo} nombrePareja={nombrePareja} onCerrar={onCerrar} />;
   }
 
@@ -96,6 +100,10 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
     <LessonFlow
       key={leccion.id}
       config={leccion}
+      // Lo que compartió la pareja, si ya terminó esta semilla
+      suyas={mochi.suya}
+      nombreYo={nombreYo}
+      nombrePareja={nombrePareja}
       guardado={datos?.progreso?.[leccion.id]}
       frasesIniciales={leccion.libreta ? datos?.[leccion.libreta] : undefined}
       onGuardarProgreso={prog => onGuardarProgreso(leccion.id, prog)}

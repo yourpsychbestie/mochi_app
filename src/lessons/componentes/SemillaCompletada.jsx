@@ -1,13 +1,18 @@
 // Semilla terminada, al volver a abrirla: el mochi con lo que compartió la pareja (solo cuando los dos terminaron),
 // "Para platicar" y las respuestas propias. Las privadas se leen de los datos de esta persona (`mias`),
 // nunca del documento compartido. Config: completada = { bloques, platicar, propias, notaPrivada, notaCompartida }.
-import React from "react";
-import { T, titleStyle, PrimaryButton, LessonScreen } from "../ui";
+// Opcionales (Semilla no.8): `saldo` = { pantalla, botonHoy, historial } muestra las dos escalas y deja volver a
+// contestar solo ese paso; `horas` = { pantalla, botonHoy, historial, anterior } hace lo mismo con un paso "autoevaluar" (Semilla no.9);
+// `mapas` = pantallas de tipo "mapa". Los cambios se guardan con `onActualizar`.
+import React, { useState } from "react";
+import { T, titleStyle, PrimaryButton, SecondaryButton, LessonScreen } from "../ui";
 import { MochiSVG } from "../../components/MochiSVG";
-import { NotaPrivada } from "./base";
-import { opcionesElegidas, textoListo, valor } from "../../logic/leccionFlow";
+import { NotaPrivada, conNombre } from "./base";
+import Escala from "./Escala";
+import Autoevaluar, { FilasJuntas } from "./Autoevaluar";
+import { EscalasJuntas, MapaJunto } from "./MochiCompartido";
+import { opcionesElegidas, textoListo, valor, respuestaEnPaso, suyaVisible, conSaldoHoy, pantallaResuelta, compararFilas, conteoAnterior, respuestasAlTerminar, puedeContinuar } from "../../logic/leccionFlow";
 
-const conNombre = (t, pareja) => String(t || "").replace("{pareja}", pareja);
 const tarjeta = { background: T.white, border: `1.5px solid ${T.border}`, borderRadius: T.radius, padding: "14px 16px", color: T.text, fontSize: 15.5, fontWeight: 800, lineHeight: 1.4, marginTop: 10 };
 const h2 = { ...titleStyle, fontSize: 20, textAlign: "left" };
 
@@ -20,13 +25,49 @@ export function textoRespuesta(p, r = {}) {
   return opcionesElegidas(p, r).map(o => o.label).join(" · ") || null;
 }
 
-export default function SemillaCompletada({ config, mias, mochi, nombrePareja, onCerrar }) {
+export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombrePareja, onActualizar, onCerrar }) {
   const { completada: c, mochi: m, pantallas } = config;
   const { mia, suya, abierto } = mochi;
   const estado = abierto ? "" : conNombre(m.esperando, nombrePareja);
   const compartidos = valor(config.compartir, mias) || [];
   const bloques = abierto ? c.bloques.map(b => [b, textoRespuesta(pantallas[b.pantalla], suya)]).filter(([, t]) => t) : [];
-  const propias = c.propias.map(id => [pantallas[id], textoRespuesta(pantallas[id], mias)]).filter(([, t]) => t);
+  const visible = p => (abierto ? suyaVisible(p, mias, suya) : null);
+  const saldo = c.saldo ? pantallas[c.saldo.pantalla] : null;
+  const mapas = (c.mapas || []).map(id => pantallas[id]).filter(p => respuestaEnPaso(p, mias) !== null);
+  const [hoy, setHoy] = useState(null); // respuesta de "¿Cómo está la cuenta hoy?" mientras la elige
+  const horas = c.horas ? pantallas[c.horas.pantalla] : null;
+  const misHoras = horas ? mias[horas.campo] : null;
+  const susHoras = horas ? visible(horas) : null;
+  const vezPasada = susHoras ? conteoAnterior(horas, mias[c.horas.historial], suya[c.horas.historial]) : null;
+  const [horasHoy, setHorasHoy] = useState(null); // respuestas de "¿Cómo vamos con las 6 horas?" mientras contesta
+  // Lo que eligió se lee con las horas que tenía al terminar la semilla, aunque después las haya vuelto a contestar
+  const alTerminar = horas ? respuestasAlTerminar(mias, horas.campo, c.horas.historial) : mias;
+  const propias = c.propias.map(id => pantallaResuelta(pantallas[id], alTerminar)).map(p => [p, textoRespuesta(p, mias)]).filter(([, t]) => t);
+
+  if (hoy) {
+    const guardar = () => {
+      onActualizar(conSaldoHoy(mias, saldo.campo, c.saldo.historial, hoy[saldo.campo]));
+      setHoy(null);
+    };
+    return (
+      <LessonScreen onCerrar={onCerrar} onAtras={() => setHoy(null)} boton={<PrimaryButton onClick={guardar} disabled={!hoy[saldo.campo]}>{saldo.boton}</PrimaryButton>}>
+        <Escala key="hoy" p={{ ...saldo, titulo: c.saldo.botonHoy }} respuestas={hoy} setResp={setHoy} />
+      </LessonScreen>
+    );
+  }
+
+  if (horasHoy) {
+    const guardar = () => {
+      onActualizar(conSaldoHoy(mias, horas.campo, c.horas.historial, horasHoy[horas.campo], Date.now(), horas.campo));
+      setHorasHoy(null);
+    };
+    return (
+      <LessonScreen onCerrar={onCerrar} onAtras={() => setHorasHoy(null)}
+        boton={<PrimaryButton onClick={guardar} disabled={!puedeContinuar(horas, { respuestas: horasHoy })}>{horas.boton}</PrimaryButton>}>
+        <Autoevaluar key="horas" p={{ ...horas, titulo: c.horas.botonHoy }} respuestas={horasHoy} setResp={setHorasHoy} />
+      </LessonScreen>
+    );
+  }
 
   return (
     <LessonScreen onCerrar={onCerrar} boton={<PrimaryButton onClick={onCerrar}>{m.boton}</PrimaryButton>}>
@@ -37,6 +78,31 @@ export default function SemillaCompletada({ config, mias, mochi, nombrePareja, o
       </div>
       {estado && <p aria-live="polite" style={{ textAlign: "center", color: T.text2, fontSize: 14.5, fontWeight: 700, margin: "14px 0 0" }}>{estado}</p>}
 
+      {saldo && (
+        <section style={{ marginTop: 26 }}>
+          <h2 style={h2}>{saldo.titulo}</h2>
+          <EscalasJuntas p={saldo} mia={mias[saldo.campo]} suya={visible(saldo)} nombreYo={nombreYo} nombrePareja={nombrePareja} />
+          <SecondaryButton onClick={() => setHoy({})} style={{ marginTop: 16 }}>{c.saldo.botonHoy}</SecondaryButton>
+        </section>
+      )}
+
+      {horas && (
+        <section style={{ marginTop: 26 }}>
+          <h2 style={h2}>{susHoras ? horas.mochi.conteo(compararFilas(horas, misHoras, susHoras).n) : horas.titulo}</h2>
+          {vezPasada !== null && <div style={{ color: T.text2, fontSize: 14.5, fontWeight: 700, marginTop: 4 }}>{c.horas.anterior(vezPasada)}</div>}
+          {misHoras && <FilasJuntas p={horas} mia={misHoras} suya={susHoras} nombreYo={nombreYo} nombrePareja={nombrePareja} />}
+          <SecondaryButton onClick={() => setHorasHoy({})} style={{ marginTop: 16 }}>{c.horas.botonHoy}</SecondaryButton>
+        </section>
+      )}
+
+      {mapas.map(p => (
+        <section key={p.clave} style={{ marginTop: 26 }}>
+          <h2 style={h2}>{p.titulo}</h2>
+          <MapaJunto p={p} mio={mias[p.campo][p.clave]} suya={visible(p)} nombrePareja={nombrePareja}
+            onAtine={atine => onActualizar({ [p.campo]: { ...mias[p.campo], [p.clave]: { ...mias[p.campo][p.clave], atine } } })} />
+        </section>
+      ))}
+
       {bloques.map(([b, t]) => (
         <section key={b.pantalla} style={{ marginTop: 26 }}>
           <h2 style={h2}>{conNombre(b.titulo, nombrePareja)}</h2>
@@ -46,6 +112,12 @@ export default function SemillaCompletada({ config, mias, mochi, nombrePareja, o
 
       <section style={{ marginTop: 26 }}>
         <h2 style={h2}>{c.platicar.titulo}</h2>
+        {c.platicar.practicar && (
+          <div style={{ ...tarjeta, fontWeight: 600 }}>
+            <div style={{ fontWeight: 800, marginBottom: 4 }}>{c.platicar.practicar.titulo}</div>
+            {c.platicar.practicar.texto}
+          </div>
+        )}
         {c.platicar.preguntas.map(q => <div key={q} style={tarjeta}>{q}</div>)}
       </section>
 

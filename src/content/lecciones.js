@@ -87,6 +87,7 @@ export const DAILY_LESSONS = [
     ] },
 
   { id:"emotional_flooding", emoji:"🌊", title:"La inundación emocional",
+    fullCardImages: true,
     tag:"Neurociencia · Gottman",
     intro:"Cuando una pelea 'explota', culpa a la biología antes que al amor. El sistema nervioso se dispara y la parte del cerebro que razona se apaga, literal.",
     sections:[
@@ -97,15 +98,16 @@ export const DAILY_LESSONS = [
     ],
     reflect:"¿Saben cuándo están 'inundados'? ¿Tienen señal acordada para pedir pausa?",
     illustrations:[
-      "/lessons/emotional_flooding-0.png",
-    "/lessons/emotional_flooding-1.png",
-    "/lessons/emotional_flooding-2.png",
-    "/lessons/emotional_flooding-3.png",
-    "/lessons/emotional_flooding-4.png",
-    "/lessons/emotional_flooding-5.png"
+      "/lessons/emotional_flooding_cards/1.jpg",
+      "/lessons/emotional_flooding_cards/2.jpg",
+      "/lessons/emotional_flooding_cards/3.jpg",
+      "/lessons/emotional_flooding_cards/4.jpg",
+      "/lessons/emotional_flooding_cards/5.jpg",
+      "/lessons/emotional_flooding_cards/6.jpg"
     ] },
 
   { id:"bids_connection", emoji:"🎣", title:"Las ofertas de conexión",
+    fullCardImages: true,
     tag:"John Gottman",
     intro:"Gottman vio que las parejas felices destacan en lo cotidiano: en cómo responden a los pequeños momentos del día, más que en el romance.",
     sections:[
@@ -116,12 +118,12 @@ export const DAILY_LESSONS = [
     ],
     reflect:"¿Están girando hacia las ofertas del otro? ¿Cuándo fue la última vez que lo hicieron bien?",
     illustrations:[
-      "/lessons/bids_connection-0.png",
-    "/lessons/bids_connection-1.png",
-    "/lessons/bids_connection-2.png",
-    "/lessons/bids_connection-3.png",
-    "/lessons/bids_connection-4.png",
-    "/lessons/bids_connection-5.png"
+      "/lessons/bids_connection_cards/1.jpg",
+      "/lessons/bids_connection_cards/2.jpg",
+      "/lessons/bids_connection_cards/3.jpg",
+      "/lessons/bids_connection_cards/4.jpg",
+      "/lessons/bids_connection_cards/5.jpg",
+      "/lessons/bids_connection_cards/6.jpg"
     ] },
 
   { id:"attachment_styles", emoji:"🧩", title:"Los estilos de apego",
@@ -144,6 +146,7 @@ export const DAILY_LESSONS = [
     ] },
 
   { id:"positive_sentiment", emoji:"☀️", title:"El banco emocional de la pareja",
+    fullCardImages: true,
     tag:"Gottman",
     intro:"Gottman descubrió que para que una relación sea estable, necesita una proporción de 5 a 1: cinco interacciones positivas por cada negativa.",
     sections:[
@@ -154,14 +157,15 @@ export const DAILY_LESSONS = [
     ],
     reflect:"¿Cómo está su banco emocional ahora? ¿Están depositando o retirando más?",
     illustrations:[
-      "/lessons/positive_sentiment-0.png",
-    "/lessons/positive_sentiment-1.png",
-    "/lessons/positive_sentiment-2.png",
-    "/lessons/positive_sentiment-3.png",
-    "/lessons/positive_sentiment-4.png",
-    "/lessons/positive_sentiment-5.png"
+      "/lessons/positive_sentiment_cards/1.jpg",
+      "/lessons/positive_sentiment_cards/2.jpg",
+      "/lessons/positive_sentiment_cards/3.jpg",
+      "/lessons/positive_sentiment_cards/4.jpg",
+      "/lessons/positive_sentiment_cards/5.jpg",
+      "/lessons/positive_sentiment_cards/6.jpg"
     ] },
   { id:"lesson8", emoji:"🌻", title:"La regla de los 5 gestos al día",
+    fullCardImages: true,
   tag:"Gottman · Actos de bondad",
   intro:"Las parejas más felices también pelean. Según John Gottman, lo que las sostiene es tener muchos más momentos buenos que malos: cinco por cada uno.",
   sections:[
@@ -172,12 +176,12 @@ export const DAILY_LESSONS = [
   ],
   reflect:"¿Cuántas interacciones positivas creen que tienen al día? ¿Qué pequeño acto podrían agregar mañana?",
     illustrations:[
-      "/lessons/lesson8-0.png",
-    "/lessons/lesson8-1.png",
-    "/lessons/lesson8-2.png",
-    "/lessons/lesson8-3.png",
-    "/lessons/lesson8-4.png",
-    "/lessons/lesson8-5.png"
+      "/lessons/lesson8_cards/1.jpg",
+      "/lessons/lesson8_cards/2.jpg",
+      "/lessons/lesson8_cards/3.jpg",
+      "/lessons/lesson8_cards/4.jpg",
+      "/lessons/lesson8_cards/5.jpg",
+      "/lessons/lesson8_cards/6.jpg"
     ] },
 
   // ═══════════════════════════════════════════════════════════════════════════════
@@ -204,6 +208,7 @@ export const DAILY_LESSONS = [
     ] },
 
   { id:"acceptance_commitment", emoji:"🌊", title:"La aceptación y el compromiso",
+    fullCardImages: true,
   tag:"ACT · Terapia de Aceptación y Compromiso",
   intro:"No podemos controlar nuestras emociones ni las de otros. Lo que sí podemos controlar es nuestra respuesta. ACT nos enseña a aceptar lo incómodo y actuar según nuestros valores.",
   sections:[
@@ -214,12 +219,12 @@ export const DAILY_LESSONS = [
   ],
   reflect:"¿En qué situación has estado luchando contra emociones? ¿Qué pasaría si simplemente las aceptaras y actuaras desde tus valores?",
     illustrations:[
-      "/lessons/acceptance_commitment-0.png",
-    "/lessons/acceptance_commitment-1.png",
-    "/lessons/acceptance_commitment-2.png",
-    "/lessons/acceptance_commitment-3.png",
-    "/lessons/acceptance_commitment-4.png",
-    "/lessons/acceptance_commitment-5.png"
+      "/lessons/acceptance_commitment_cards/1.jpg",
+      "/lessons/acceptance_commitment_cards/2.jpg",
+      "/lessons/acceptance_commitment_cards/3.jpg",
+      "/lessons/acceptance_commitment_cards/4.jpg",
+      "/lessons/acceptance_commitment_cards/5.jpg",
+      "/lessons/acceptance_commitment_cards/6.jpg"
     ] },
 
   { id:"emotional_regulation", emoji:"🎭", title:"La regulación emocional",
@@ -242,6 +247,7 @@ export const DAILY_LESSONS = [
     ] },
 
   { id:"couples_communication", emoji:"💬", title:"La comunicación no violenta",
+    fullCardImages: true,
   tag:"Rosenberg · Terapia de Pareja",
   intro:"Marshall Rosenberg creó un método para expresar lo que necesitamos sin atacar ni culpar. Son cuatro pasos para las conversaciones difíciles.",
   sections:[
@@ -252,15 +258,16 @@ export const DAILY_LESSONS = [
   ],
   reflect:"Piensa en algo que te molesta de tu pareja. ¿Puedes reformularlo usando los 4 pasos de la CNV?",
     illustrations:[
-      "/lessons/couples_communication-0.png",
-    "/lessons/couples_communication-1.png",
-    "/lessons/couples_communication-2.png",
-    "/lessons/couples_communication-3.png",
-    "/lessons/couples_communication-4.png",
-    "/lessons/couples_communication-5.png"
+      "/lessons/couples_communication_cards/1.jpg",
+      "/lessons/couples_communication_cards/2.jpg",
+      "/lessons/couples_communication_cards/3.jpg",
+      "/lessons/couples_communication_cards/4.jpg",
+      "/lessons/couples_communication_cards/5.jpg",
+      "/lessons/couples_communication_cards/6.jpg"
     ] },
 
   { id:"intimacy_vulnerability", emoji:"🔓", title:"La valentía de ser vulnerable",
+    fullCardImages: true,
   tag:"Brené Brown · Terapia Emocional",
   intro:"Intimidad también es dejarse ver con miedos e imperfecciones. Para Brené Brown, de ahí nacen la conexión, la empatía y el amor.",
   sections:[
@@ -271,11 +278,11 @@ export const DAILY_LESSONS = [
   ],
   reflect:"¿Cuándo fue la última vez que te mostraste vulnerable con tu pareja? ¿Cómo respondió? ¿Qué pequeña cosa podrías compartir hoy?",
     illustrations:[
-      "/lessons/intimacy_vulnerability-0.png",
-    "/lessons/intimacy_vulnerability-1.png",
-    "/lessons/intimacy_vulnerability-2.png",
-    "/lessons/intimacy_vulnerability-3.png",
-    "/lessons/intimacy_vulnerability-4.png",
-    "/lessons/intimacy_vulnerability-5.png"
+      "/lessons/intimacy_vulnerability_cards/1.jpg",
+      "/lessons/intimacy_vulnerability_cards/2.jpg",
+      "/lessons/intimacy_vulnerability_cards/3.jpg",
+      "/lessons/intimacy_vulnerability_cards/4.jpg",
+      "/lessons/intimacy_vulnerability_cards/5.jpg",
+      "/lessons/intimacy_vulnerability_cards/6.jpg"
     ] }
 ];

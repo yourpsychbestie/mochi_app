@@ -3,7 +3,8 @@
 export const OB = [
   {
     title: "Bienvenidos a Mochi 🐼",
-    body: "Un espacio privado para ustedes dos, basado en 40 años de investigación del psicólogo John Gottman sobre parejas.",
+    body: "Un espacio privado para ustedes dos, con ejercicios basados en terapias de pareja con evidencia científica.",
+    nota: "Mochi los acompaña en el día a día, pero no sustituye la terapia ni a un profesional de la salud mental.",
     icon: "🐼"
   },
   {

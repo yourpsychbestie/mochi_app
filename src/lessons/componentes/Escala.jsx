@@ -1,4 +1,5 @@
-// Escala de 5 niveles con un dibujo por nivel (p.niveles: caritas, alcancía, termómetro…) y textos en los extremos.
+// Escala de 5 niveles con un dibujo por nivel (p.niveles: emoji o ilustración { src, w, h }) y textos en los extremos.
+// `p.retro` es la tarjeta al contestar; con `p.mochi` la tarjeta sale al juntar las dos respuestas (MochiCompartido).
 import React from "react";
 import { T, PandaArt } from "../ui";
 import { Titulo, NotaPrivada } from "./base";
@@ -18,9 +19,9 @@ export default function Escala({ p, respuestas, setResp }) {
           const on = v === i + 1;
           return (
             <button key={i} type="button" className="ml-press" role="radio" aria-checked={on} aria-label={etiqueta(i)} onClick={() => setResp({ [p.campo]: i + 1 })}
-              style={{ flex: "1 1 0", minWidth: 44, height: 60, padding: 0, borderRadius: T.radius, border: `1.5px solid ${on ? T.purple : T.border}`, background: on ? T.selBg : T.white,
+              style={{ flex: "1 1 0", minWidth: 44, height: typeof dibujo === "string" ? 60 : 76, padding: typeof dibujo === "string" ? 0 : 4, borderRadius: T.radius, border: `1.5px solid ${on ? T.purple : T.border}`, background: on ? T.selBg : T.white,
                 fontSize: 30, lineHeight: 1, cursor: "pointer", opacity: v && !on ? 0.55 : 1, transition: `background ${T.anim}, border-color ${T.anim}, opacity ${T.anim}, transform ${T.anim}` }}>
-              <span aria-hidden="true">{dibujo}</span>
+              {typeof dibujo === "string" ? <span aria-hidden="true">{dibujo}</span> : <PandaArt img={dibujo} letra={8} />}
             </button>
           );
         })}

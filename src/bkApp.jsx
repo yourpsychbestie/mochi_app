@@ -1897,6 +1897,68 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
   );
 }
 
+// ═══════════════════════════════════════════════
+// PORTADA (login) — mismo mundo que el camino: cielo lila, colina verde, pandas oficiales
+// ═══════════════════════════════════════════════
+const LOGIN_PASTO = "#d4ddba";
+// Mismos colores que las paradas del camino (PATH_TYPES): ejercicio verde, conócete rosa
+const LOGIN_OPCION = {
+  register: { icon: "sprout", color: "#5aa15f", light: "#eef7ea", edge: "#3f7a44" },
+  pair:     { icon: "letter", color: "#e46b9c", light: "#fdeef4", edge: "#c9578a" },
+};
+function LoginNube({ style }) {
+  return (
+    <div style={{ position: "absolute", width: 74, height: 26, ...style }}>
+      <div style={{ position: "absolute", left: 0, bottom: 0, width: 74, height: 20, borderRadius: 14, background: "#fff" }} />
+      <div style={{ position: "absolute", left: 14, bottom: 6, width: 30, height: 30, borderRadius: "50%", background: "#fff" }} />
+      <div style={{ position: "absolute", left: 34, bottom: 4, width: 26, height: 26, borderRadius: "50%", background: "#fff" }} />
+    </div>
+  );
+}
+function LoginArbol({ style, size = 1 }) {
+  return (
+    <svg width={56 * size} height={70 * size} viewBox="0 0 56 70" style={{ position: "absolute", ...style }}>
+      <path d="M28 66V36M28 48l-8-7M28 44l8-6" stroke="#a97e5c" strokeWidth="4" strokeLinecap="round" fill="none" />
+      <circle cx="18" cy="26" r="14" fill="#f6b7d3" /><circle cx="38" cy="26" r="14" fill="#f6b7d3" /><circle cx="28" cy="16" r="15" fill="#f9c6dd" />
+    </svg>
+  );
+}
+function LoginCielo() {
+  const brotes = [[8, 92], [30, 98], [70, 96], [90, 90]];
+  return (
+    <div style={{ position: "relative", width: "100%", height: "calc(352px + env(safe-area-inset-top))", flexShrink: 0,
+      background: "linear-gradient(to bottom, #d6ddfa 0%, #e6e4fb 60%, #efe9f9 100%)" }}>
+      <div style={{ position: "absolute", right: "9%", top: "calc(34px + env(safe-area-inset-top))", width: 54, height: 54, borderRadius: "50%", background: "#fbe3a3", boxShadow: "0 0 0 9px rgba(253,236,190,0.55)" }} />
+      <LoginNube style={{ left: "7%", top: "calc(48px + env(safe-area-inset-top))" }} />
+      <LoginNube style={{ right: "10%", top: "calc(150px + env(safe-area-inset-top))", transform: "scale(0.7)" }} />
+      <LoginNube style={{ left: "12%", top: "calc(176px + env(safe-area-inset-top))", transform: "scale(0.55)", opacity: 0.85 }} />
+
+      <div style={{ position: "absolute", left: 0, right: 0, top: "calc(42px + env(safe-area-inset-top))", textAlign: "center", zIndex: 2 }}>
+        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "3.3rem", color: C.dark, lineHeight: 1 }}>mochi</div>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, background: "rgba(255,255,255,0.9)", border: "2px solid #cdbdf0", borderRadius: 16, padding: "4px 12px", boxShadow: "0 3px 0 rgba(160,135,215,0.35)", fontSize: "0.74rem", fontWeight: 800, color: C.inkM, letterSpacing: "0.6px" }}>
+          <ConoceIcon name="sprout" size={15} color="#5aa15f" stroke={2.3} />TU JARDÍN DE PAREJA
+        </div>
+      </div>
+
+      {/* Colinas como las del camino */}
+      <svg viewBox="0 0 400 130" preserveAspectRatio="none" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: 130 }}>
+        <path d="M0 70 C 90 20, 170 40, 230 55 S 360 30, 400 50 L400 130 L0 130z" fill="#e0e7cb" />
+        <path d="M0 95 C 110 45, 290 45, 400 90 L400 130 L0 130z" fill={LOGIN_PASTO} />
+      </svg>
+      <LoginArbol style={{ left: "3%", bottom: 64 }} size={0.9} />
+      <LoginArbol style={{ right: "2%", bottom: 50 }} size={1.15} />
+      {brotes.map(([x, b]) => (
+        <ConoceIcon key={x} name="sprout" size={18} color="#6fa57a" stroke={2.2} style={{ position: "absolute", left: `${x}%`, bottom: 130 - b }} />
+      ))}
+
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 14, display: "flex", justifyContent: "center", zIndex: 1 }}>
+        <img src="/lessons/lenguajes/pandas_corazon.png" alt="Dos pandas abrazando un corazón" draggable={false}
+          style={{ width: 270, maxWidth: "76%", animation: "float 3s ease-in-out infinite" }} />
+      </div>
+    </div>
+  );
+}
+
 function Login({ onLogin }) {
   const [tab, setTab] = useState("login");
   const [email, setEmail] = useState(""); const [pass, setPass] = useState("");
@@ -2147,13 +2209,9 @@ function Login({ onLogin }) {
   const LBL = { fontSize: "0.72rem", fontWeight: 800, color: C.inkM, marginBottom: 5, display: "block", letterSpacing: "0.6px", textTransform: "uppercase" };
 
   return (
-    <div style={{ minHeight: "100vh", background: C.sandL, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "28px 20px", fontFamily: "'Nunito',sans-serif" }}>
-      <div style={{ fontFamily: "'Fredoka',sans-serif", fontSize: "3.2rem", fontWeight: 700, color: C.dark, letterSpacing: "1px" }}>mochi</div>
-      <div style={{ color: C.inkL, fontWeight: 700, marginBottom: 12, fontSize: "0.85rem", letterSpacing: "0.6px" }}>TU JARDÍN DE PAREJA 🌿</div>
-      <div style={{ marginBottom: 18, animation: "float 3s ease-in-out infinite" }}>
-        <CouplePandaSVG size={160} happy={true} />
-      </div>
-      <div style={{ background: C.white, borderRadius: 24, padding: "22px 20px", width: "100%", maxWidth: 380, boxShadow: `0 4px 0 ${C.border}`, border: `1.5px solid ${C.border}` }}>
+    <div style={{ minHeight: "100vh", background: LOGIN_PASTO, display: "flex", flexDirection: "column", alignItems: "center", paddingBottom: "calc(28px + env(safe-area-inset-bottom))", fontFamily: "'Nunito',sans-serif", position: "relative", overflow: "hidden" }}>
+      <LoginCielo />
+      <div style={{ position: "relative", zIndex: 2, marginTop: -6, width: "calc(100% - 40px)", maxWidth: 380, background: "rgba(255,255,255,0.95)", borderRadius: 26, padding: "22px 20px", border: "2px solid #cdbdf0", boxShadow: "0 5px 0 rgba(160,135,215,0.45)" }}>
         {tab !== "login" && !newUser && (
           <div onClick={() => { setTab("login"); setErr(""); }} style={{ fontSize: "0.8rem", fontWeight: 800, color: C.inkL, cursor: "pointer", marginBottom: 12 }}>
             ← Volver a iniciar sesión
@@ -2185,15 +2243,17 @@ function Login({ onLogin }) {
           </div>
           <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
             {[["register", "🌱", "Crear jardín", "Empiezo yo"], ["pair", "💌", "Tengo código", "Mi pareja me invitó"]].map(([id, icon, title, sub]) => (
-              <div key={id} onClick={() => { setTab(id); setErr(""); }} style={{ flex: 1, background: C.cream, border: `1.5px solid ${C.border}`, borderRadius: 14, padding: "10px 8px", textAlign: "center", cursor: "pointer" }}>
-                <div style={{ fontSize: "1.3rem" }}>{icon}</div>
-                <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "0.92rem", color: C.dark }}>{title}</div>
+              <div key={id} onClick={() => { setTab(id); setErr(""); }} style={{ flex: 1, background: LOGIN_OPCION[id].light, border: `2px solid ${LOGIN_OPCION[id].color}55`, borderRadius: 18, padding: "12px 8px 10px", textAlign: "center", cursor: "pointer", boxShadow: `0 4px 0 ${LOGIN_OPCION[id].color}40` }}>
+                <div style={{ width: 44, height: 44, margin: "0 auto 6px", borderRadius: "50%", background: LOGIN_OPCION[id].color, boxShadow: `0 4px 0 ${LOGIN_OPCION[id].edge}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <ConoceIcon name={LOGIN_OPCION[id].icon} size={24} color="#fff" stroke={2.3} />
+                </div>
+                <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "0.95rem", color: C.dark }}>{title}</div>
                 <div style={{ fontSize: "0.68rem", fontWeight: 700, color: C.inkL }}>{sub}</div>
               </div>
             ))}
           </div>
           {!guestOpen ? (
-            <div onClick={() => setGuestOpen(true)} style={{ fontSize: "0.76rem", fontWeight: 700, color: C.inkL, textAlign: "center", cursor: "pointer", textDecoration: "underline" }}>Probar sin cuenta</div>
+            <div onClick={() => setGuestOpen(true)} style={{ fontSize: "0.8rem", fontWeight: 800, color: C.inkM, textAlign: "center", cursor: "pointer", padding: "6px 0", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}><ConoceIcon name="bear" size={16} color={C.inkM} stroke={2.2} />Probar sin cuenta</div>
           ) : (
             <div style={{ background: C.cream, borderRadius: 14, padding: 12, border: `1.5px solid ${C.border}` }}>
               <div style={{ fontSize: "0.76rem", color: C.inkM, fontWeight: 700, textAlign: "center", marginBottom: 8 }}>¿Cómo se llaman?</div>
@@ -5074,6 +5134,11 @@ function Onboarding({ onDone }) {
         <div style={{ color: C.inkM, lineHeight: 1.7, marginBottom: 28, fontFamily: "'Nunito',sans-serif", fontSize: "1rem" }}>
           {current.body}
         </div>
+        {current.nota && (
+          <div style={{ color: C.inkL, lineHeight: 1.5, margin: "-16px 0 24px", fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: "0.85rem" }}>
+            {current.nota}
+          </div>
+        )}
 
         {/* Indicadores de progreso */}
         <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 32 }}>
@@ -7499,12 +7564,23 @@ export default function App() {
     }
     // Mitad del mochi: solo los campos de `compartir` (lo privado, como comoSeSiente, no sale de aquí).
     // Va después de completeLesson para no pisar su actualización local (modo invitado).
-    if (sem.compartir) {
-      const mias = respuestasCompartibles(sem, resultado);
-      const rol = user?.isOwner !== false ? "owner" : "partner";
-      setLessonsDone(prev => ({ ...prev, [lessonId]: { ...(prev[lessonId] || {}), respuestas: { ...(prev[lessonId]?.respuestas || {}), [rol]: mias } } }));
-      if (user?.code && !user?.isGuest) fbSaveLessonRespuestas(user.code, lessonId, rol, mias).catch(() => {});
-    }
+    compartirSemilla(sem, resultado);
+  };
+  const compartirSemilla = (sem, resultado) => {
+    if (!sem.compartir) return;
+    const lessonId = leccionCaminoId(sem);
+    const mias = respuestasCompartibles(sem, resultado);
+    const rol = user?.isOwner !== false ? "owner" : "partner";
+    setLessonsDone(prev => ({ ...prev, [lessonId]: { ...(prev[lessonId] || {}), respuestas: { ...(prev[lessonId]?.respuestas || {}), [rol]: mias } } }));
+    if (user?.code && !user?.isGuest) fbSaveLessonRespuestas(user.code, lessonId, rol, mias).catch(() => {});
+  };
+  // Cambios en una semilla ya terminada (Semilla no.8: "¿Cómo está la cuenta hoy?" y "Le atiné"), sin volver a dar bambú
+  const actualizarLeccionTerminada = (id, cambios) => {
+    const sem = TODAS_SEMILLAS.find(s => s.id === id);
+    if (!sem || !lenguajes.lecciones?.[id]) return;
+    const resultado = { ...lenguajes.lecciones[id], ...cambios };
+    actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: resultado } }));
+    compartirSemilla(sem, resultado);
   };
 
   const retoEnCheckin = lenguajes.retos.find(r => r.id === checkinRetoId) || null;
@@ -7712,8 +7788,8 @@ export default function App() {
     [nombre]: frases.map(f => ({ id: f.id, texto: f.texto.trim(), creadoEn: f.creadoEn || new Date().toISOString() })) }));
 
   // El reto va a los datos privados (lenguajes.retosRutina); se ve en "Nuestra rutina de hoy" solo en este teléfono
-  const crearRetoRutinaSemilla = (config, { texto, gesto, cuando, presupuesto }) => {
-    const reto = crearRetoRutina({ tipo: config.reto.tipo, campoTexto: config.reto.campoTexto, texto, gesto, cuando, presupuesto,
+  const crearRetoRutinaSemilla = (config, { texto, gesto, cuando, presupuesto, extra }) => {
+    const reto = crearRetoRutina({ tipo: config.reto.tipo, campoTexto: config.reto.campoTexto, texto, gesto, cuando, presupuesto, extra,
       vence: config.reto.vence, checkin: config.reto.checkin });
     actualizarLenguajes(l => ({ ...l, retosRutina: [...(l.retosRutina || []).filter(r => r.id !== reto.id), reto] }));
     return reto;
@@ -8537,7 +8613,7 @@ export default function App() {
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
                 onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}
-                onTerminarLeccion={terminarLeccionLenguajes} onCerrar={close}
+                onTerminarLeccion={terminarLeccionLenguajes} onActualizarLeccion={actualizarLeccionTerminada} onCerrar={close}
                 lessonsDone={lessonsDone} miRol={raicesRole} rolPareja={raicesPartnerRole}
                 nombreYo={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
                 nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/>

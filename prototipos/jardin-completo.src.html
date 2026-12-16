@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jardín 3/4 · todos los objetos</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#efe9f6; font-family:'Nunito',sans-serif; color:#4a4040; display:flex; gap:28px; justify-content:center; align-items:flex-start; padding:22px 16px 40px; flex-wrap:wrap; }
+  h1,h2 { font-family:'Baloo 2',sans-serif; font-weight:800; margin:0; }
+  h1 { font-size:1.4rem; }
+  h2 { font-size:1rem; margin:14px 0 6px; }
+  .phone { width:390px; height:720px; border-radius:36px; overflow:hidden; box-shadow:0 12px 40px rgba(80,60,100,.25); background:#fdf6e8; flex-shrink:0; }
+  .panel { width:330px; background:#fff; border-radius:22px; padding:16px 18px 18px; box-shadow:0 6px 20px rgba(80,60,100,.12); }
+  .panel p { margin:4px 0 0; font-weight:700; font-size:.8rem; color:#7a6e6e; }
+  .items { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font-weight:800; font-size:.76rem; border:2px solid #4a4040; background:#fff; color:#4a4040; border-radius:999px; padding:5px 10px; cursor:pointer; user-select:none; }
+  .chip.on { background:#9dd07a; }
+  .chip.cofre.on { background:#f6c6d6; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  input[type=range] { flex:1; accent-color:#7fb8d6; }
+  .nivel { font-weight:800; font-size:.8rem; min-width:110px; }
+  svg { display:block; }
+</style>
+</head>
+<body>
+
+<div class="phone"><svg id="scene" viewBox="0 0 390 720" width="390" height="720" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+<div class="panel">
+  <h1>Jardín 3/4 · vista previa</h1>
+  <p>Toca cada objeto para ponerlo o quitarlo. Cada uno tiene su lugar fijo en la isla.</p>
+
+  <h2>Agua del jardín</h2>
+  <div class="row"><input id="agua" type="range" min="0" max="100" value="70"><span class="nivel" id="nivel"></span></div>
+
+  <h2>Cielo</h2>
+  <div class="row">
+    <span class="chip" id="bNoche">🌙 Noche</span>
+    <span class="chip" id="bTodo">Poner todo</span>
+    <span class="chip" id="bNada">Quitar todo</span>
+  </div>
+
+  <div id="grupos"></div>
+</div>
+
+<script>
+// ───────── Reglas del estilo ─────────
+const INK = "#4a4040";
+const SW = 2.6;
+const sh = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#2f5a2a" opacity=".2" stroke="none"/>`;
+const flor = (x, y, r, c, centro = "#f8d35e") => `<g transform="translate(${x} ${y})" stroke-width="1.8">` +
+  [0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos((a - 90) * Math.PI / 180) * r * .85).toFixed(1)}" cy="${(Math.sin((a - 90) * Math.PI / 180) * r * .85).toFixed(1)}" r="${(r * .6).toFixed(1)}" fill="${c}"/>`).join("") +
+  `<circle r="${(r * .42).toFixed(1)}" fill="${centro}"/></g>`;
+
+// ───────── Catálogo (mismos ids que la app) ─────────
+const CATALOGO = [
+  ["Plantas", [["bamboo1","Bambú"],["bamboo2","Bambusal"],["lotus1","Loto rosa"],["lotus2","Loto blanco"],["willow","Sauce llorón"],["peony","Peonía"],["cherry","Cerezo"],["lily","Lirio azul"]]],
+  ["Agua", [["pond","Estanque"],["koi1","Koi rojo"],["koi2","Koi dorado"],["lotus_pad","Hoja de loto"]]],
+  ["Cielo", [["sun","Sol"],["rainbow","Arcoíris"],["swallow1","Golondrina"],["swallow2","Par de golondrinas"],["clouds","Nubes"]]],
+  ["Deco", [["lantern","Farolito"],["lantern2","Farolitos"],["heart","Corazón"],["bridge","Puente"],["pagoda","Pagoda"]]],
+  ["Especiales", [["firefly","Luciérnagas"],["moongate","Luna llena"]]],
+  ["Solo por cofre", [["love_stone","Piedra del amor"],["wishing_tree","Árbol de los deseos"],["heart_gate","Arco del amor"]]],
+];
+
+// ───────── Objetos sobre la isla: y = punto donde tocan el piso (ordena qué va delante) ─────────
+const OBJETOS = {
+  willow: { y: 318, svg: () => `
+    ${sh(88,318,44,13)}
+    <path d="M80 318 q4 -26 0 -52 h14 q-4 26 2 52 q-8 4 -16 0z" fill="#b47a4e"/>
+    <path d="M44 270 c-8 -34 22 -58 46 -52 c22 -14 56 0 54 28 c4 14 -2 22 -8 26" fill="#8fc46a"/>
+    <g fill="none" stroke="#5fae68" stroke-width="3">
+      <path d="M50 262 q-6 26 -2 46"/><path d="M62 258 q-4 30 0 52"/><path d="M76 256 q-2 26 2 44"/>
+      <path d="M104 254 q4 28 0 46"/><path d="M118 258 q6 26 4 44"/><path d="M132 262 q4 20 2 34"/>
+    </g>
+    <path d="M60 236 c8 -10 22 -14 32 -10" fill="none" stroke="#c9ebb0" stroke-width="5" opacity=".9"/>` },
+
+  bamboo2: { y: 300, svg: () => `
+    ${sh(152,300,46,13)}
+    <g fill="#a3d67c">
+      <rect x="122" y="196" width="12" height="104" rx="6"/><rect x="138" y="170" width="13" height="132" rx="6"/>
+      <rect x="155" y="186" width="12" height="116" rx="6"/><rect x="170" y="214" width="11" height="86" rx="5"/>
+    </g>
+    <path d="M122 232 h12 M122 266 h12 M138 206 h13 M138 244 h13 M138 280 h13 M155 222 h12 M155 260 h12 M170 248 h11 M170 278 h11" fill="none" stroke-width="2"/>
+    <g fill="#8fd07a">
+      <path d="M151 176 q16 -14 32 -8 q-16 12 -32 8z"/><path d="M138 196 q-18 -12 -32 -2 q16 8 32 2z"/>
+      <path d="M167 200 q16 -10 30 -4 q-14 10 -30 4z"/><path d="M122 214 q-16 -6 -26 4 q14 4 26 -4z"/>
+      <path d="M181 230 q14 -6 24 2 q-14 6 -24 -2z"/>
+    </g>` },
+
+  pagoda: { y: 292, svg: () => `
+    ${sh(232,294,40,11)}
+    <rect x="206" y="282" width="52" height="12" rx="2" fill="#ddd3c4"/>
+    <rect x="214" y="246" width="36" height="38" fill="#fdf4dc"/>
+    <rect x="226" y="262" width="12" height="22" rx="5" fill="#8a6a5a"/>
+    <path d="M198 252 q34 -12 68 0 l-6 -12 q-28 -8 -56 0z" fill="#ee8b8b"/>
+    <rect x="220" y="222" width="24" height="20" fill="#fdf4dc"/>
+    <path d="M208 226 q24 -10 48 0 l-6 -12 q-18 -6 -36 0z" fill="#ee8b8b"/>
+    <path d="M232 214 v-12" fill="none"/><circle cx="232" cy="200" r="3" fill="#f8d35e" stroke-width="2"/>` },
+
+  cherry: { y: 322, svg: () => `
+    ${sh(306,322,44,14)}
+    <path d="M298 322 q4 -30 2 -58 h14 q-2 28 4 58 q-10 5 -20 0z" fill="#b47a4e"/>
+    <path d="M306 296 q-10 -6 -14 -16" fill="none" stroke-width="2"/>
+    <path d="M258 246 c-12 -26 8 -54 34 -50 c8 -26 50 -26 58 0 c26 0 36 32 18 50 c8 22 -14 40 -34 32 c-14 16 -48 14 -56 -2 c-22 4 -32 -20 -20 -30z" fill="#f9cddc"/>
+    <path d="M276 222 c6 -12 22 -16 32 -10" fill="none" stroke="#fff" stroke-width="5" opacity=".9"/>
+    <g fill="#f6a3bd" stroke-width="1.8"><circle cx="288" cy="246" r="5"/><circle cx="328" cy="228" r="5"/><circle cx="344" cy="258" r="5"/><circle cx="312" cy="262" r="4"/></g>
+    <g fill="#f9cddc" stroke-width="1.5"><circle cx="276" cy="318" r="3"/><circle cx="334" cy="314" r="3"/></g>` },
+
+  bamboo1: { y: 352, svg: () => `
+    ${sh(128,352,26,9)}
+    <g fill="#a3d67c"><rect x="114" y="276" width="12" height="76" rx="6"/><rect x="130" y="292" width="11" height="60" rx="5"/></g>
+    <path d="M114 304 h12 M114 330 h12 M130 318 h11" fill="none" stroke-width="2"/>
+    <g fill="#8fd07a"><path d="M126 284 q16 -12 30 -4 q-16 10 -30 4z"/><path d="M114 296 q-16 -10 -28 0 q14 6 28 0z"/></g>` },
+
+  wishing_tree: { y: 410, svg: () => `
+    ${sh(58,410,30,10)}
+    <path d="M52 410 q3 -22 0 -40 h12 q-2 20 3 40 q-8 4 -15 0z" fill="#b47a4e"/>
+    <path d="M26 362 c-8 -22 12 -40 30 -34 c12 -16 44 -8 42 14 c12 12 4 30 -10 30 c-10 10 -32 10 -40 0 c-14 2 -24 -6 -22 -10z" fill="#8fd07a"/>
+    <g stroke-width="1.6">
+      ${[[38,364],[58,370],[78,364],[48,380],[70,380]].map(([x,y]) => `<path d="M${x} ${y} v6" fill="none"/><path d="M${x} ${y+8} c-3 -3 -6 0 0 5 c6 -5 3 -8 0 -5z" fill="#f6a3bd"/>`).join("")}
+    </g>` },
+
+  lantern2: { y: 384, svg: () => `
+    ${sh(156,384,8,3)}${sh(262,378,8,3)}
+    <rect x="152" y="316" width="7" height="68" rx="3" fill="#8a6a5a"/><rect x="258" y="310" width="7" height="68" rx="3" fill="#8a6a5a"/>
+    <path d="M156 320 q53 26 106 -6" fill="none" stroke-width="2"/>
+    ${[[180,336,"#ee8b8b"],[208,342,"#f8d35e"],[236,334,"#c9b3ea"]].map(([x,y,c]) => `<path d="M${x} ${y-4} v4" fill="none" stroke-width="1.6"/><ellipse cx="${x}" cy="${y+8}" rx="8" ry="10" fill="${c}"/><path d="M${x-8} ${y+8} h16" fill="none" stroke-width="1.4" opacity=".6"/>`).join("")}` },
+
+  heart_gate: { y: 440, svg: () => `
+    ${sh(136,440,10,4)}${sh(278,440,10,4)}
+    <path d="M136 440 V340 q0 -50 71 -50 q71 0 71 50 V440" fill="none" stroke="${INK}" stroke-width="12"/>
+    <path d="M136 440 V340 q0 -50 71 -50 q71 0 71 50 V440" fill="none" stroke="#f9cddc" stroke-width="7"/>
+    ${[[140,420],[136,380],[142,344],[160,312],[190,296],[226,296],[256,312],[274,344],[280,380],[276,420]].map(([x,y],i) => flor(x, y, 5, i % 2 ? "#fff" : "#f6a3bd")).join("")}
+    <path d="M207 300 c-4 -6 -14 -4 -12 4 c2 6 12 12 12 12 c0 0 10 -6 12 -12 c2 -8 -8 -10 -12 -4z" fill="#ee6b8b"/>` },
+
+  pond: { y: 456, svg: (g) => `
+    <ellipse cx="122" cy="456" rx="58" ry="25" fill="#7fb8d6"/>
+    <ellipse cx="118" cy="452" rx="46" ry="18" fill="#a9d6ea" stroke="none"/>
+    <path d="M94 448 q10 -5 22 -2 M124 460 q10 -4 18 0" fill="none" stroke="#fff" stroke-width="2.2"/>
+    ${g.koi1 ? `<g transform="translate(100 458) rotate(-15)"><ellipse rx="9" ry="4" fill="#f08a6a" stroke-width="1.8"/><path d="M8 0 l6 -4 v8z" fill="#f08a6a" stroke-width="1.6"/><circle cx="-5" cy="-1" r="1" fill="${INK}" stroke="none"/></g>` : ""}
+    ${g.koi2 ? `<g transform="translate(140 448) rotate(170)"><ellipse rx="9" ry="4" fill="#f8d35e" stroke-width="1.8"/><path d="M8 0 l6 -4 v8z" fill="#f8d35e" stroke-width="1.6"/><circle cx="-5" cy="-1" r="1" fill="${INK}" stroke="none"/></g>` : ""}
+    ${g.lotus_pad ? `<path d="M150 460 a11 5 0 1 1 -2 -6 l-9 4z" fill="#8fd07a" stroke-width="2"/><path d="M84 446 a9 4 0 1 1 -2 -5 l-7 3z" fill="#8fd07a" stroke-width="2"/>` : ""}
+    ${g.lotus1 ? flor(112, 444, 6, "#f6a3bd") : ""}
+    ${g.lotus2 ? flor(132, 462, 6, "#fffdf8") : ""}
+    <g fill="#ddd3c4" stroke-width="2">
+      <ellipse cx="70" cy="462" rx="9" ry="6"/><ellipse cx="86" cy="476" rx="10" ry="6"/>
+      <ellipse cx="164" cy="470" rx="10" ry="6"/><ellipse cx="176" cy="454" rx="8" ry="5"/>
+    </g>` },
+
+  // Lotos sin estanque: viven en un tazón de piedra en el mismo lugar
+  lotusBowl: { y: 462, svg: (g) => `
+    ${sh(122,464,30,9)}
+    <path d="M94 448 q2 18 28 18 q26 0 28 -18z" fill="#ddd3c4"/>
+    <ellipse cx="122" cy="448" rx="28" ry="9" fill="#ece3d3"/>
+    <ellipse cx="122" cy="448" rx="21" ry="5.5" fill="#a9d6ea" stroke-width="1.8"/>
+    ${g.lotus1 ? flor(g.lotus2 ? 114 : 122, 445, 5.5, "#f6a3bd") : ""}
+    ${g.lotus2 ? flor(g.lotus1 ? 131 : 122, 447, 5.5, "#fffdf8") : ""}` },
+
+  lantern: { y: 430, svg: (g, n) => `
+    ${n ? `<circle cx="330" cy="372" r="54" fill="url(#luzFarol)" stroke="none"/>` : `<circle cx="330" cy="372" r="40" fill="url(#luzFarol)" stroke="none" opacity=".6"/>`}
+    ${sh(330,428,20,7)}
+    <rect x="325" y="382" width="10" height="46" rx="3" fill="#8a6a5a"/>
+    <ellipse cx="330" cy="428" rx="12" ry="5" fill="#8a6a5a"/>
+    <path d="M314 360 h32 l-4 24 h-24z" fill="#ffe7a3"/>
+    <path d="M330 360 v24" fill="none" stroke-width="2"/>
+    <path d="M310 362 l20 -14 l20 14z" fill="#ee8b8b"/>
+    <circle cx="330" cy="346" r="3.5" fill="#ee8b8b" stroke-width="2"/>` },
+
+  pandas: { y: 452, svg: () => `${sh(206,446,74,14)}` },
+
+  heart: { y: 500, svg: () => `
+    ${sh(326,500,26,8)}
+    <rect x="322" y="482" width="8" height="18" rx="2" fill="#b47a4e"/>
+    <path d="M326 486 c-14 -10 -30 -20 -30 -36 c0 -14 18 -20 30 -6 c12 -14 30 -8 30 6 c0 16 -16 26 -30 36z" fill="#8fd07a"/>
+    <path d="M306 448 c2 -6 8 -8 12 -6" fill="none" stroke="#c9ebb0" stroke-width="4"/>
+    ${flor(314,458,4,"#f6a3bd")}${flor(340,464,4,"#f6a3bd")}${flor(326,474,3.5,"#fff")}` },
+
+  peony: { y: 506, svg: () => `
+    ${sh(62,506,28,8)}
+    <path d="M38 504 c-4 -14 8 -22 18 -18 c6 -10 22 -8 26 2 c10 0 12 14 4 18 q-24 6 -48 -2z" fill="#8fc46a"/>
+    ${flor(50,486,7,"#f6a3bd")}${flor(70,480,8,"#f9cddc")}${flor(74,498,6,"#f6a3bd")}` },
+
+  bridge: { y: 528, svg: () => `
+    <path d="M150 476 q-6 30 12 50 q14 18 10 40 l26 0 q6 -24 -10 -42 q-16 -20 -8 -48z" fill="#a9d6ea" stroke-width="2.2"/>
+    <path d="M164 506 q4 8 12 12" fill="none" stroke="#fff" stroke-width="2"/>
+    ${sh(178,534,40,8)}
+    <path d="M140 530 q38 -34 76 0 l0 6 q-38 -30 -76 0z" fill="#c79a6a"/>
+    <path d="M140 518 q38 -34 76 0" fill="none" stroke-width="2.6"/>
+    <path d="M142 516 v16 M160 504 v12 M178 500 v12 M196 504 v12 M214 516 v16" fill="none" stroke-width="2.4"/>` },
+
+  lily: { y: 540, svg: () => `
+    ${sh(102,540,20,6)}
+    <g fill="none" stroke="#5fae68" stroke-width="2.4"><path d="M96 540 q-2 -14 -6 -24"/><path d="M104 540 q0 -16 4 -28"/><path d="M110 540 q4 -10 10 -16"/></g>
+    <path d="M92 540 q-10 -12 -6 -20 q6 6 10 20z" fill="#8fd07a" stroke-width="2"/>
+    ${flor(90,514,5.5,"#8fb8e8")}${flor(108,510,6,"#8fb8e8")}${flor(121,522,5,"#b5d2f2")}` },
+
+  love_stone: { y: 552, svg: () => `
+    ${sh(286,552,20,6)}
+    <path d="M272 550 l-4 -18 l14 -14 l12 4 l6 16 l-8 14z" fill="#f6c6d6"/>
+    <path d="M282 518 l2 16 l-16 -2 M284 534 l14 -2 M284 534 l8 18" fill="none" stroke-width="1.8"/>
+    <path d="M276 528 l4 -6" fill="none" stroke="#fff" stroke-width="2.4"/>
+    <path d="M300 516 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z" fill="#fff" stroke-width="1.4"/>` },
+};
+
+// ───────── Cielo ─────────
+function cielo(g, n) {
+  let s = "";
+  if (n) {
+    s += [[24,22],[58,160],[96,118],[132,44],[170,94],[214,36],[248,162],[262,96],[300,230],[352,188],[372,72],[40,96],[150,184],[228,206],[318,104],[110,220],[30,250]]
+      .map(([x,y],i) => `<circle cx="${x}" cy="${y+60}" r="${i % 3 ? 1.4 : 2}" fill="#fff" opacity=".85"/>`).join("");
+    s += g.moongate
+      ? `<circle cx="300" cy="150" r="60" fill="#fff4cc" opacity=".18"/><circle cx="300" cy="150" r="30" fill="#fff4cc" stroke="${INK}" stroke-width="2.4"/><circle cx="292" cy="144" r="5" fill="#f3e3a8"/><circle cx="308" cy="160" r="3.5" fill="#f3e3a8"/>`
+      : `<path d="M310 128 a22 22 0 1 0 14 36 a18 18 0 1 1 -14 -36z" fill="#fff4cc" stroke="${INK}" stroke-width="2.4"/>`;
+  } else {
+    if (g.moongate) s += `<circle cx="80" cy="150" r="18" fill="#fff" opacity=".7"/>`;
+    if (g.sun) s += `<g stroke="${INK}" stroke-width="2.4"><g stroke="#f8c94a" stroke-width="4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a => `<path d="M${(320+Math.cos(a*Math.PI/180)*34).toFixed(1)} ${(140+Math.sin(a*Math.PI/180)*34).toFixed(1)} L${(320+Math.cos(a*Math.PI/180)*44).toFixed(1)} ${(140+Math.sin(a*Math.PI/180)*44).toFixed(1)}"/>`).join("")}</g><circle cx="320" cy="140" r="26" fill="#f8d35e"/><circle cx="312" cy="138" r="2" fill="${INK}" stroke="none"/><circle cx="328" cy="138" r="2" fill="${INK}" stroke="none"/><path d="M314 146 q6 5 12 0" fill="none" stroke-width="2"/><circle cx="306" cy="146" r="3.5" fill="#f6a3bd" stroke="none" opacity=".7"/><circle cx="334" cy="146" r="3.5" fill="#f6a3bd" stroke="none" opacity=".7"/></g>`;
+  }
+  if (g.rainbow) s += `<g fill="none" opacity="${n ? .35 : .85}" stroke-linecap="round">${["#ee8b8b","#f6b26e","#f8d35e","#9dd07a","#8fb8e8","#c9b3ea"].map((c,i) => `<path d="M${40+i*8} 300 a${156-i*8} ${150-i*8} 0 0 1 ${312-i*16} 0" stroke="${c}" stroke-width="8"/>`).join("")}</g>`;
+  const nube = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${n ? "#8c86b8" : "#fff"}" stroke="${INK}" stroke-width="2.2"><path d="M-40 10 c-14 0 -14 -18 0 -18 c2 -14 22 -18 30 -6 c8 -12 30 -8 30 8 c14 -2 18 16 4 16z"/></g>`;
+  if (g.clouds) s += nube(84, 150, 1) + nube(250, 200, .8) + nube(330, 250, .6);
+  else s += `<g fill="#fff" opacity="${n ? .15 : .8}"><ellipse cx="70" cy="180" rx="38" ry="14"/><ellipse cx="92" cy="170" rx="22" ry="14"/></g>`;
+  const ave = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" stroke="${INK}" stroke-width="2.2"><path d="M-14 -4 q7 -8 14 2 q7 -10 14 -2 q-7 -2 -14 6 q-7 -8 -14 -6z" fill="#5a6b8c"/><path d="M0 2 l-3 8 l3 -2 l3 2z" fill="#5a6b8c" stroke-width="1.6"/><path d="M-3 3 q3 3 6 0" fill="none" stroke="#fff" stroke-width="1.6"/></g>`;
+  if (g.swallow1) s += ave(150, 200);
+  if (g.swallow2) s += ave(220, 170, .9) + ave(250, 186, .8) + `<path d="M234 162 c-2 -4 -8 -3 -7 1 c1 3 7 6 7 6 c0 0 6 -3 7 -6 c1 -4 -5 -5 -7 -1z" fill="#f6a3bd" stroke="${INK}" stroke-width="1.6"/>`;
+  return s;
+}
+
+// ───────── Piso según el agua ─────────
+const NIVELES = [
+  { nombre: "🏜️ Seco",        pasto: "#d6c98a", luz: "#e4d9a2", sombra: "#c4b776", sat: .55, flores: 0 },
+  { nombre: "🌱 Sediento",    pasto: "#bccf86", luz: "#cfe0a0", sombra: "#aac077", sat: .75, flores: 2 },
+  { nombre: "🌿 Sano",        pasto: "#9dd07a", luz: "#b6de93", sombra: "#8cc36a", sat: 1,   flores: 5 },
+  { nombre: "🌸 Floreciendo", pasto: "#94cc70", luz: "#b2dd8e", sombra: "#84bf62", sat: 1.05,flores: 9 },
+  { nombre: "🌺 Radiante",    pasto: "#8ac866", luz: "#addc88", sombra: "#7cba5a", sat: 1.12,flores: 14 },
+];
+const FLORES = [[44,452,"#fff"],[240,300,"#c9b3ea"],[356,470,"#fff"],[168,384,"#f6a3bd"],[300,540,"#f8d35e"],[64,390,"#f6a3bd"],[350,400,"#c9b3ea"],[230,480,"#fff"],[140,560,"#f6a3bd"],[110,300,"#fff"],[200,268,"#f6a3bd"],[270,450,"#c9b3ea"],[40,420,"#f8d35e"],[320,560,"#fff"]];
+
+function piso(nv) {
+  const L = NIVELES[nv];
+  const isla = "M22 418 C14 330 80 258 196 252 C312 246 378 318 370 412 C364 486 300 560 196 566 C88 572 28 500 22 418 Z";
+  let s = `<g filter="url(#grano)">
+    <path d="${isla} M22 418 L22 452 C28 534 88 606 196 600 C300 594 364 520 370 446 L370 412" fill="#c79a6a"/>
+    <path d="M22 452 C28 534 88 606 196 600 C300 594 364 520 370 446" fill="none"/>
+    <path d="M40 486 C70 540 130 572 196 574 M270 566 C320 548 350 516 360 480" fill="none" stroke="#a87c52" stroke-width="2"/>
+    <ellipse cx="96" cy="560" rx="7" ry="4" fill="#a87c52" stroke-width="1.8"/><ellipse cx="300" cy="566" rx="9" ry="4.5" fill="#a87c52" stroke-width="1.8"/>
+    <path d="${isla}" fill="${L.pasto}"/>
+    <ellipse cx="130" cy="320" rx="70" ry="28" fill="${L.luz}" stroke="none"/>
+    <ellipse cx="250" cy="300" rx="40" ry="14" fill="${L.luz}" stroke="none"/>
+    <ellipse cx="300" cy="500" rx="55" ry="20" fill="${L.sombra}" stroke="none"/>
+  </g>`;
+  if (nv === 0) s += `<g fill="none" stroke="#a89060" stroke-width="2"><path d="M70 470 l12 6 l-4 10 l10 6"/><path d="M250 330 l10 4 l-2 8"/><path d="M300 470 l-8 8 l6 6"/><path d="M180 540 l10 -4 l6 8"/></g>`;
+  // camino de piedras
+  s += `<g fill="#ece3d3" stroke-width="2"><ellipse cx="240" cy="552" rx="16" ry="6.5"/><ellipse cx="226" cy="530" rx="14" ry="5.5"/><ellipse cx="238" cy="508" rx="13" ry="5"/></g>`;
+  // pastito
+  s += `<g fill="none" stroke="${nv === 0 ? "#b0a066" : "#5fae68"}" stroke-width="2.2"><path d="M60 400 l2 -9 M66 401 l4 -8"/><path d="M250 548 l1 -8 M256 549 l4 -7"/><path d="M340 360 l1 -8 M346 361 l4 -7"/><path d="M190 290 l1 -7 M195 291 l3 -6"/><path d="M286 400 l1 -7 M291 401 l3 -6"/></g>`;
+  s += FLORES.slice(0, L.flores).map(([x,y,c]) => `<g transform="translate(${x} ${y})" stroke-width="1.6"><circle r="3.5" fill="${c}"/><circle r="1.6" fill="#f8d35e" stroke="none"/></g>`).join("");
+  if (nv === 4) s += [[60,330],[150,420],[260,380],[330,470],[120,520]].map(([x,y]) => `<path d="M${x} ${y-5} l1.4 3.6 l3.6 1.4 l-3.6 1.4 l-1.4 3.6 l-1.4 -3.6 l-3.6 -1.4 l3.6 -1.4z" fill="#fff" stroke="none" opacity=".9"/>`).join("");
+  return s;
+}
+
+// ───────── Escena ─────────
+const PANDAS_SRC = "__PANDAS_SENTADOS__";
+const estado = { g: { bamboo1:1, cherry:1, pond:1, lotus_pad:1, lantern:1, peony:1, clouds:1, sun:1 }, agua: 70, noche: false };
+
+function nivelDe(a) { return a < 20 ? 0 : a < 40 ? 1 : a < 60 ? 2 : a < 80 ? 3 : 4; }
+
+function dibujar() {
+  const { g, noche: n } = estado;
+  const nv = nivelDe(estado.agua);
+  const L = NIVELES[nv];
+  const capas = [];
+  for (const [id, o] of Object.entries(OBJETOS)) {
+    if (id === "pandas") { capas.push([o.y, "pandas"]); continue; }
+    if (id === "lotusBowl") { if (!g.pond && (g.lotus1 || g.lotus2)) capas.push([o.y, `<g filter="url(#crayon)" style="filter:url(#crayon) saturate(${L.sat})">${o.svg(g, n)}</g>`]); continue; }
+    if (!g[id]) continue;
+    capas.push([o.y, `<g style="filter:url(#crayon) saturate(${L.sat})">${o.svg(g, n)}</g>`]);
+  }
+  capas.sort((a, b) => a[0] - b[0]);
+
+  const cuerpo = capas.map(([y, c]) => c === "pandas"
+    ? `<g style="filter:url(#crayon)">${OBJETOS.pandas.svg()}</g><image href="${PANDAS_SRC}" x="${206 - 107}" y="${452 - 151 * .81}" width="214" height="151"/>`
+    : c).join("");
+
+  const luciernagas = g.firefly ? [[60,300],[120,380],[200,330],[290,360],[350,300],[150,480],[260,470],[90,250],[320,520]]
+    .map(([x,y],i) => `<g class="luz" style="animation-delay:${i * .37}s"><circle cx="${x}" cy="${y}" r="${n ? 9 : 5}" fill="#fff6a8" opacity="${n ? .35 : .25}"/><circle cx="${x}" cy="${y}" r="2.4" fill="${n ? "#fff6a8" : "#f8d35e"}" stroke="${INK}" stroke-width="${n ? 0 : 1.2}"/></g>`).join("") : "";
+
+  // De noche todo se oscurece, menos las luces (farolitos, luna, luciérnagas)
+  const luces = n ? [
+    g.lantern ? `<circle cx="330" cy="372" r="16" fill="#ffe7a3" opacity=".9"/>` : "",
+    g.lantern2 ? [[180,344],[208,350],[236,342]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#ffe7a3" opacity=".45"/>`).join("") : "",
+    g.pagoda ? `<rect x="226" y="262" width="12" height="22" rx="5" fill="#ffe7a3" opacity=".85"/>` : "",
+  ].join("") : "";
+
+  document.getElementById("scene").innerHTML = `
+  <defs>
+    <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+    <filter id="grano"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .10 0" result="ga"/><feComposite in="ga" in2="SourceGraphic" operator="in" result="gc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge></filter>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">${n ? `<stop offset="0" stop-color="#2a2650"/><stop offset="1" stop-color="#5a4f86"/>` : `<stop offset="0" stop-color="#e6ddf5"/><stop offset="1" stop-color="#fdf6e8"/>`}</linearGradient>
+    <radialGradient id="luzFarol"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".75"/><stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/></radialGradient>
+  </defs>
+  <style>.luz{animation:titila 2.4s ease-in-out infinite}@keyframes titila{50%{opacity:.35}}</style>
+  <rect width="390" height="720" fill="url(#cielo)"/>
+  ${cielo(g, n)}
+  <g stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round">
+    <g style="filter:url(#crayon)">${piso(nv)}</g>
+    ${cuerpo}
+  </g>
+  ${n ? `<rect width="390" height="720" fill="#2a2650" opacity=".38" style="mix-blend-mode:multiply" pointer-events="none"/>` : ""}
+  ${luces}
+  ${luciernagas}
+  <text x="195" y="52" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="26" fill="${n ? "#fdf4dc" : INK}">El Jardín</text>
+  <text x="195" y="74" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="${n ? "#d8d0f0" : "#7a6e6e"}">${L.nombre.toUpperCase()}</text>`;
+
+  document.getElementById("nivel").textContent = `${estado.agua}% · ${L.nombre}`;
+  document.querySelectorAll(".chip[data-id]").forEach(c => c.classList.toggle("on", !!g[c.dataset.id]));
+  document.getElementById("bNoche").classList.toggle("on", n);
+}
+
+// ───────── Panel ─────────
+const grupos = document.getElementById("grupos");
+for (const [nombre, items] of CATALOGO) {
+  grupos.insertAdjacentHTML("beforeend", `<h2>${nombre}</h2><div class="items">${items.map(([id, t]) => `<span class="chip${nombre === "Solo por cofre" ? " cofre" : ""}" data-id="${id}">${t}</span>`).join("")}</div>`);
+}
+grupos.addEventListener("click", e => {
+  const id = e.target.dataset?.id; if (!id) return;
+  estado.g[id] = !estado.g[id];
+  if (["koi1","koi2","lotus_pad"].includes(id) && estado.g[id]) estado.g.pond = true; // igual que en la tienda: requieren estanque
+  if (id === "pond" && !estado.g.pond) { estado.g.koi1 = estado.g.koi2 = estado.g.lotus_pad = false; }
+  dibujar();
+});
+document.getElementById("agua").oninput = e => { estado.agua = +e.target.value; dibujar(); };
+document.getElementById("bNoche").onclick = () => { estado.noche = !estado.noche; dibujar(); };
+document.getElementById("bTodo").onclick = () => { CATALOGO.forEach(([, it]) => it.forEach(([id]) => estado.g[id] = true)); dibujar(); };
+document.getElementById("bNada").onclick = () => { estado.g = {}; dibujar(); };
+dibujar();
+</script>
+</body>
+</html>

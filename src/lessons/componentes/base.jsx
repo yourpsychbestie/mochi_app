@@ -4,6 +4,8 @@ import { T, titleStyle, LockIcon } from "../ui";
 
 export const Titulo = ({ children, size = 26, style, id }) => <h1 id={id} style={{ ...titleStyle, fontSize: size, ...style }}>{children}</h1>;
 
+export const conNombre = (t, pareja) => String(t || "").replace("{pareja}", pareja);
+
 // Candado + "Esto solo lo verás tú"
 export const NotaPrivada = ({ children }) => (
   <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, color: T.text2, fontSize: 13, fontWeight: 700, textAlign: "center" }}>

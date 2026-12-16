@@ -14,9 +14,9 @@ export default function ElegirUna({ p, respuestas, setResp }) {
       <Titulo size={24} style={{ marginTop: 12 }}>{p.titulo}</Titulo>
       {p.privado && <NotaPrivada>{p.privado}</NotaPrivada>}
       <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
-        {p.opciones.map(o => <OptionRow key={o.id} label={o.label} modo="radio" selected={v === o.id} onClick={() => setResp({ [p.campo]: o.id })} />)}
+        {p.opciones.map(o => <OptionRow key={o.id} label={o.label} imagen={o.imagen} modo="radio" selected={v === o.id} onClick={() => setResp({ [p.campo]: o.id })} />)}
       </div>
-      <TarjetaRetro texto={retro?.texto} cita={retro?.cita} />
+      <TarjetaRetro texto={retro?.texto} cita={retro?.cita} titulo={retro?.titulo} />
     </>
   );
 }

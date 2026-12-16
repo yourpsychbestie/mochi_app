@@ -1,0 +1,88 @@
+<meta charset="utf-8">
+<title>Jardín de Mochi</title>
+<meta name="claude:search" content="Jardín ilustrado grande que se recorre arrastrando con el dedo, en pantalla de celular. Al tocar el sol se hace de noche, con luna y luciérnagas. Tiene dos pandas vestidos, un lago con peces, un puente rojo, pagoda, cerezo y faroles, en estilo plano y delineado.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday; IDEA un jardín que se camina con el dedo; PICTURE el jardín ocupa todo; COLOUR pasto, lila, crema; TYPE Baloo 2 + Nunito; LAYOUT celular: pantalla completa; laptop: marco de celular */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#d9cdee;font-family:Nunito,system-ui,sans-serif;font-weight:800;color:#3e3c3e;display:grid;place-items:center}
+#tel{position:relative;width:100%;height:100%;overflow:hidden;background:#abcb78}
+#vista{position:absolute;z-index:0;isolation:isolate;inset:0;overflow:scroll;overscroll-behavior:none;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+#vista::-webkit-scrollbar{display:none}
+#vista.tomado{cursor:grabbing}
+#mapa{position:relative;width:__W__px;height:__H__px;overflow:hidden}
+#mapa img{position:absolute;max-width:none;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.sombra{position:absolute;background:#86ab58;border-radius:50%}
+.a{animation:nada 7s ease-in-out infinite alternate}
+.b{animation:nada 9s ease-in-out infinite alternate-reverse}
+@keyframes nada{from{transform:translate(45px,-50px) rotate(4deg)}to{transform:translate(-55px,55px) rotate(-5deg)}}
+.panda{animation:respira 2.6s ease-in-out infinite alternate;transform-origin:50% 96%}
+@keyframes respira{to{transform:scale(1.012,.985)}}
+#pista,#volver{position:absolute;z-index:2;left:50%;transform:translateX(-50%);border:3px solid #3e3c3e;border-radius:99px;background:#fffdf8;color:#3e3c3e;font:800 15px Nunito,system-ui,sans-serif;white-space:nowrap}
+#pista{top:calc(env(safe-area-inset-top,0px) + 112px);padding:8px 16px;pointer-events:none;transition:opacity .4s}
+#volver[hidden]{display:none}
+#volver{bottom:calc(env(safe-area-inset-bottom,0px) + 20px);min-height:46px;padding:8px 20px;background:#d9cdee;cursor:pointer}
+#volver:focus-visible{outline:3px solid #3e3c3e;outline-offset:3px}
+.nube,.ave{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.nube{z-index:5000;animation:pasa linear infinite}
+.ave{z-index:5001;animation:vuela linear infinite}
+@keyframes pasa{from{transform:translateX(-420px)}to{transform:translateX(2760px)}}
+@keyframes vuela{0%{transform:translate(2760px,0)}25%{transform:translate(2000px,-70px)}50%{transform:translate(1300px,30px)}75%{transform:translate(560px,-60px)}100%{transform:translate(-320px,10px)}}
+.nube img,.ave img{left:0;top:0}
+#mapa .suelo{filter:brightness(0);opacity:.1}
+#noche{position:absolute;inset:0;z-index:4000;background:#1c2768;opacity:0;transition:opacity 1s;pointer-events:none}
+.luz,.bicho{position:absolute;border-radius:50%;z-index:4500;opacity:0;transition:opacity 1s;pointer-events:none}
+.luz{background:radial-gradient(circle,#ffe7a0cc 0,#ffcf7a4d 40%,#ffcf7a00 70%)}
+.bicho{width:46px;height:46px;background:radial-gradient(circle,#fffbd0 0 9%,#f9f08b 12%,#f3ee8a55 30%,#f3ee8a00 65%)}
+.noche #noche{opacity:.54}
+.noche .panda{z-index:4400!important;filter:brightness(.87)}
+.noche .luz{opacity:1}
+.noche .bicho{opacity:1;animation:brilla 3s ease-in-out infinite alternate}
+.noche .ave{display:none}
+.noche .nube{opacity:.55}
+@keyframes brilla{0%{opacity:.15;transform:translate(0,0)}100%{opacity:1;transform:translate(16px,-26px)}}
+#astro{position:absolute;z-index:2;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);width:96px;height:96px;padding:0;border:0;background:none;cursor:pointer}
+#astro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .6s,transform .6s}
+#astro .luna,.noche #astro .sol{opacity:0;transform:translateY(-40px)}
+.noche #astro .luna{opacity:1;transform:none}
+#astro:focus-visible{outline:3px solid #3e3c3e;border-radius:50%}
+@media(min-width:600px){#tel{width:390px;height:min(96vh,780px);border:9px solid #3e3c3e;border-radius:46px}}
+@media(prefers-reduced-motion:reduce){.a,.b,.panda,.nube,.ave,.noche .bicho{animation:none}.ave{transform:translate(1850px,0)}.nube{transform:translateX(900px)}}
+</style>
+<div id="tel"><div id="vista" tabindex="0" aria-label="Jardín: arrastra para recorrerlo"><div id="mapa"></div></div>
+<button id="astro" aria-label="Cambiar a noche"><img class="sol" alt=""><img class="luna" alt=""></button><div id="pista">Arrastra para pasear y toca el sol</div><button id="volver" hidden>Volver con los pandas</button></div>
+<script>
+{
+const SRC=__SRC__,EL=__EL__,W=__W__,H=__H__,mapa=document.getElementById('mapa'),v=document.getElementById('vista'),pista=document.getElementById('pista'),volver=document.getElementById('volver');
+const pon=(n,x,y,w,h,z,c)=>{const i=new Image();i.alt='';i.draggable=false;i.src=SRC[n];i.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${z}`;if(c)i.className=c;mapa.append(i)};
+pon('fondo',0,0,W,H,0);
+for(const e of EL){
+  if(e.s){const r=e.w*e.s,s=document.createElement('div');s.className='sombra';const b=e.p?e.y-14:e.y-6;s.style.cssText=`left:${e.x-r}px;top:${b-r*.22}px;width:${2*r}px;height:${r*.44}px;z-index:${e.z}`;mapa.append(s)}
+  pon(e.n,e.x-e.w/2,e.y-e.h,e.w,e.h,e.z,e.p?'panda':e.c);
+}
+const tel=document.getElementById('tel'),astro=document.getElementById('astro');
+const div=(c,css,d=mapa)=>{const e=document.createElement('div');e.className=c;e.style.cssText=css;d.append(e);return e};
+const vuelo=(c,n,w,h,y,s,d,alto,aves=[[0,0,1]])=>{const e=div(c,`top:${y}px;animation-duration:${s}s;animation-delay:${d}s`);for(const[suelo,op]of[[1,0],[0,1]])for(const[ax,ay,k]of aves){const i=new Image();i.alt='';i.src=SRC[n];if(suelo)i.className='suelo';i.style.cssText=`left:${ax}px;top:${ay+(suelo?alto:0)}px;width:${w*k}px;height:${h*k}px`;e.append(i)}};
+vuelo('nube','clouds',290,188,70,120,-70,170);vuelo('nube','clouds',220,143,300,150,-95,150);vuelo('nube','clouds',260,169,1180,135,-20,140);
+vuelo('ave','swallow',108,86,440,30,-12,120);vuelo('ave','swallow',96,76,170,36,-15,130,[[0,0,1],[120,52,.88]]);
+div('','').id='noche';
+for(const[x,y,r]of[[1290,850,170],[1552,1285,150],[1690,1300,150],[1828,1285,150],[345,900,120],[450,900,120]])div('luz',`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px`);
+let q=7;const az=()=>(q=q*16807%2147483647)/2147483647;
+for(let i=0;i<52;i++){const x=60+az()*(W-120),y=300+az()*(H-380);if(x>1420&&x<1850&&y>680&&y<1080)continue;div('bicho',`left:${x}px;top:${y}px;animation-delay:${-az()*6}s;animation-duration:${2.4+az()*2.4}s`)}
+astro.children[0].src=SRC.sun;astro.children[1].src=SRC.moongate;
+astro.onclick=()=>{const n=tel.classList.toggle('noche');astro.setAttribute('aria-label',n?'Cambiar a día':'Cambiar a noche')};
+const meta=()=>[1649-v.clientWidth/2,890-v.clientHeight/2];
+const inicio=()=>{const[x,y]=meta();v.scrollLeft=x;v.scrollTop=y};
+inicio();requestAnimationFrame(inicio);addEventListener('resize',inicio);
+v.addEventListener('scroll',()=>{const[x,y]=meta(),d=Math.hypot(v.scrollLeft-x,v.scrollTop-y);if(d>30)pista.style.opacity=0;volver.hidden=d<260},{passive:true});
+volver.onclick=()=>{const[x,y]=meta();v.scrollTo({left:x,top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+let t=null,vx=0,vy=0,raf=0;
+v.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;cancelAnimationFrame(raf);t=[e.clientX,e.clientY];vx=vy=0;v.setPointerCapture(e.pointerId);v.classList.add('tomado')});
+v.addEventListener('pointermove',e=>{if(!t)return;vx=t[0]-e.clientX;vy=t[1]-e.clientY;v.scrollLeft+=vx;v.scrollTop+=vy;t=[e.clientX,e.clientY]});
+const suelta=()=>{if(!t)return;t=null;v.classList.remove('tomado');const f=()=>{vx*=.94;vy*=.94;v.scrollLeft+=vx;v.scrollTop+=vy;if(Math.hypot(vx,vy)>.6)raf=requestAnimationFrame(f)};f()};
+v.addEventListener('pointerup',suelta);v.addEventListener('pointercancel',suelta);
+}
+</script>

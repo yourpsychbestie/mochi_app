@@ -1,8 +1,10 @@
 // Lección en tarjetas que se deslizan, una por bloque, con su ilustración arriba.
+// Una tarjeta puede llevar `lista` = [{ id, label, detalle, imagen }] debajo del texto.
 // `idx` / `onIdx`: tarjeta actual (se guarda para retomar). El botón "Siguiente" lo pone LessonFlow,
 // así también se puede avanzar sin deslizar (lector de pantalla, teclado).
 import React, { useEffect, useRef } from "react";
 import { T, titleStyle, PandaArt } from "../ui";
+import { FilaIlustrada } from "./Autoevaluar";
 
 export default function Lectura({ p, idx = 0, onIdx }) {
   const ref = useRef(null);
@@ -43,7 +45,13 @@ export default function Lectura({ p, idx = 0, onIdx }) {
             {c.etiqueta && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 20 }}>{c.etiqueta}</div>}
             <h1 style={{ ...titleStyle, fontSize: i === 0 ? 32 : 27, marginTop: c.etiqueta ? 4 : 20 }}>{c.titulo}</h1>
             {c.autor && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 6 }}>{c.autor}</div>}
+            {c.subtitulo && <h2 style={{ ...titleStyle, fontSize: 22, marginTop: 18 }}>{c.subtitulo}</h2>}
             <p style={{ textAlign: "center", color: T.text, fontSize: 17, fontWeight: 600, lineHeight: 1.5, margin: "14px 0 0" }}>{c.texto}</p>
+            {c.lista && (
+              <ul style={{ listStyle: "none", margin: "18px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 16, textAlign: "left" }}>
+                {c.lista.map(f => <li key={f.id}><FilaIlustrada f={f} /></li>)}
+              </ul>
+            )}
           </section>
         ))}
       </div>
