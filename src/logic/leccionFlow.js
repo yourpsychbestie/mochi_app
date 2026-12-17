@@ -63,6 +63,9 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
       return textoListo(respuestas[pantalla.campo]?.[pantalla.clave]?.mia);
     case "clasificar":
       return respuestas[pantalla.campo]?.terminado === true;
+    // Práctica en vivo (Semilla no.11): se puede seguir cuando la terminó; si no quiere, "Saltar"
+    case "practica":
+      return respuestas[pantalla.campo] === "hecho";
     // Con `escala` (Semilla no.10) también hay que elegir el nivel
     case "escribir":
       return textoListo(respuestas[pantalla.campo]?.texto) && (!pantalla.escala || !!respuestas[pantalla.escala.campo]);
@@ -243,7 +246,8 @@ export function reprogramarReto(reto, cuando, { vence, ahora = Date.now() } = {}
   return { ...reto, cuando, fechaLimite, ...(vence ? { venceEn: fechaLimite } : {}), estado: "pendiente" };
 }
 
-export const textoReto = r => r?.idea ?? r?.accion ?? r?.texto ?? "";
+// `accionPropia` (Semilla no.11): lo que escribió en "Una acción que cuesta"
+export const textoReto = r => r?.accionPropia || (r?.idea ?? r?.accion ?? r?.texto ?? "");
 
 // Qué retos se ven en la rutina de hoy:
 //  - pendiente antes de la fecha → fila para marcar como hecho

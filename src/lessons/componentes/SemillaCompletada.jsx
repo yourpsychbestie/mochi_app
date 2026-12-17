@@ -4,11 +4,14 @@
 // Opcionales (Semilla no.8): `saldo` = { pantalla, botonHoy, historial } muestra las dos escalas y deja volver a
 // contestar solo ese paso; `horas` = { pantalla, botonHoy, historial, anterior } hace lo mismo con un paso "autoevaluar" (Semilla no.9);
 // `mapas` = pantallas de tipo "mapa". Los cambios se guardan con `onActualizar`.
+// `practicar` = { boton, inicio, pantallas } (Semilla no.11): repite unas pantallas de la semilla cuando quiera. No guarda nada
+// en la cuenta: lo que haya que guardar lo hace cada pantalla con `alContinuar` (la defusión, solo en este teléfono).
 import React, { useState } from "react";
 import { T, titleStyle, PrimaryButton, SecondaryButton, LessonScreen } from "../ui";
 import { MochiSVG } from "../../components/MochiSVG";
 import { NotaPrivada, conNombre } from "./base";
 import Escala from "./Escala";
+import LessonFlow from "../LessonFlow";
 import Autoevaluar, { FilasJuntas } from "./Autoevaluar";
 import { EscalasJuntas, MapaJunto } from "./MochiCompartido";
 import { opcionesElegidas, textoListo, valor, respuestaEnPaso, suyaVisible, conSaldoHoy, pantallaResuelta, compararFilas, conteoAnterior, respuestasAlTerminar, puedeContinuar } from "../../logic/leccionFlow";
@@ -21,11 +24,22 @@ export function textoRespuesta(p, r = {}) {
   const v = r[p.campo];
   if (p.tipo === "escala") return v ? `${p.niveles[v - 1]} ${v === 1 ? p.extremos[0] : v === p.niveles.length ? p.extremos[1] : ""}`.trim() : null;
   if (p.tipo === "elegir_una") return p.opciones.find(o => o.id === v)?.label || null;
-  if (p.tipo === "escribir") return textoListo(v?.texto) ? v.texto : null;
+  if (p.tipo === "escribir") { const t = typeof v === "string" ? v : v?.texto; return textoListo(t) ? t : null; }
   return opcionesElegidas(p, r).map(o => o.label).join(" · ") || null;
 }
 
-export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombrePareja, onActualizar, onCerrar }) {
+// Recorrido corto para practicar: sin "Saltar", la última pantalla termina y nada se guarda como avance
+export function configPractica(config) {
+  const { inicio, pantallas } = config.completada.practicar;
+  const ids = Object.keys(pantallas);
+  const sinSaltar = Object.fromEntries(ids.map((id, i) => {
+    const { saltar, ...p } = pantallas[id];
+    return [id, { ...p, siguiente: ids[i + 1] || null, ...(i === ids.length - 1 ? { fin: true } : {}) }];
+  }));
+  return { ...config, id: `${config.id}_practica`, inicio, pantallas: sinSaltar, puntos: false, totalPasos: undefined, resultado: () => null };
+}
+
+export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombrePareja, onActualizar, onCerrar, claveLocal }) {
   const { completada: c, mochi: m, pantallas } = config;
   const { mia, suya, abierto } = mochi;
   const estado = abierto ? "" : conNombre(m.esperando, nombrePareja);
@@ -39,10 +53,17 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
   const misHoras = horas ? mias[horas.campo] : null;
   const susHoras = horas ? visible(horas) : null;
   const vezPasada = susHoras ? conteoAnterior(horas, mias[c.horas.historial], suya[c.horas.historial]) : null;
+  const [practicando, setPracticando] = useState(false); // "Practicar defusión" (Semilla no.11)
   const [horasHoy, setHorasHoy] = useState(null); // respuestas de "¿Cómo vamos con las 6 horas?" mientras contesta
   // Lo que eligió se lee con las horas que tenía al terminar la semilla, aunque después las haya vuelto a contestar
   const alTerminar = horas ? respuestasAlTerminar(mias, horas.campo, c.horas.historial) : mias;
   const propias = c.propias.map(id => pantallaResuelta(pantallas[id], alTerminar)).map(p => [p, textoRespuesta(p, mias)]).filter(([, t]) => t);
+
+  if (practicando) {
+    const salir = () => setPracticando(false);
+    return <LessonFlow config={configPractica(config)} guardado={null} onGuardarProgreso={() => {}} onTerminar={salir} onCerrar={salir}
+      onAtrasInicio={salir} nombreYo={nombreYo} nombrePareja={nombrePareja} claveLocal={claveLocal} />;
+  }
 
   if (hoy) {
     const guardar = () => {
@@ -128,6 +149,10 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
           {!compartidos.includes(p.campo) && <NotaPrivada>{c.notaPrivada}</NotaPrivada>}
         </section>
       ))}
+
+      {c.practicar && (
+        <SecondaryButton onClick={() => setPracticando(true)} style={{ marginTop: 26 }}>{c.practicar.boton}</SecondaryButton>
+      )}
     </LessonScreen>
   );
 }

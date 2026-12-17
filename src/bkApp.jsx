@@ -32,6 +32,7 @@ import { disponible } from "./content/tests";
 import { getDateKeyLocal } from "./dailySeed";
 import LessonCardWizard from "./components/LessonCardWizard";
 import LenguajesSerie from "./lessons/LenguajesSerie";
+import { borrarDefusion } from "./logic/defusion";
 import CheckinReto, { CheckinPlan } from "./lessons/CheckinReto";
 import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
@@ -8599,6 +8600,7 @@ export default function App() {
       localStorage.removeItem(`mochi_yo_${yoKey}`);
       localStorage.removeItem(`mochi_lenguajes_${yoKey}`);
     } catch (e) {}
+    borrarDefusion(yoKey); // Semilla no.11: el pensamiento que solo vivía en este teléfono
     toast("Cuenta eliminada correctamente");
     await logout();
   };
@@ -8631,7 +8633,7 @@ export default function App() {
           onDecidirSemilla={decidirHabitoSemillaNos} onToast={toast}/>}
         {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} onPractice={ex => abrirJuntos(ex, "camino")} bamboo={bamboo}
           renderStep={(step, close) =>
-            step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes}
+            step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
                 onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}

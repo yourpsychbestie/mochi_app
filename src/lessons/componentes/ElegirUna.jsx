@@ -1,13 +1,15 @@
 // Opciones grandes de selección única. La tarjeta de retroalimentación puede ser la misma
-// para todas (p.retro) o distinta por opción (opcion.retro).
+// para todas (p.retro) o distinta por opción (opcion.retro); una opción con `sinRetro` no muestra tarjeta.
+// Una opción con `abreCampo` abre un campo corto guardado en p.campoOtro (Semilla no.11).
 import React from "react";
-import { OptionRow, PandaArt } from "../ui";
+import { T, OptionRow, PandaArt } from "../ui";
 import { Titulo, NotaPrivada } from "./base";
 import TarjetaRetro from "./TarjetaRetro";
 
 export default function ElegirUna({ p, respuestas, setResp }) {
   const v = respuestas[p.campo];
-  const retro = v ? p.opciones.find(o => o.id === v)?.retro || p.retro : null;
+  const elegida = p.opciones.find(o => o.id === v);
+  const retro = elegida && !elegida.sinRetro ? elegida.retro || p.retro : null;
   return (
     <>
       <PandaArt img={p.imagen} maxH={130} />
@@ -16,6 +18,11 @@ export default function ElegirUna({ p, respuestas, setResp }) {
       <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
         {p.opciones.map(o => <OptionRow key={o.id} label={o.label} imagen={o.imagen} modo="radio" selected={v === o.id} onClick={() => setResp({ [p.campo]: o.id })} />)}
       </div>
+      {elegida?.abreCampo && (
+        <input value={respuestas[p.campoOtro] || ""} onChange={e => setResp({ [p.campoOtro]: e.target.value })} aria-label={elegida.label} maxLength={p.maxOtro}
+          style={{ width: "100%", boxSizing: "border-box", marginTop: 12, minHeight: 52, padding: "0 16px", borderRadius: T.radius, border: `1.5px solid ${T.purple}`, background: T.white,
+            color: T.text, fontSize: 16, fontWeight: 600, fontFamily: T.font, outline: "none", animation: `mlIn ${T.anim}` }} />
+      )}
       <TarjetaRetro texto={retro?.texto} cita={retro?.cita} titulo={retro?.titulo} />
     </>
   );

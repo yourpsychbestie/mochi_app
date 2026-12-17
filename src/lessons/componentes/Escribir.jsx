@@ -15,7 +15,7 @@ export default function Escribir({ p, respuestas, setResp }) {
   const texto = v.texto || "";
   const cambiar = patch => setResp({ [p.campo]: { texto, compartido: !!v.compartido, ...patch } });
   const pista = x => {
-    cambiar({ texto: insertarPista(texto, x.inserta, p.pistas) });
+    cambiar({ texto: insertarPista(texto, x.inserta, p.pistas || []) });
     setTimeout(() => { const el = ref.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0);
   };
   return (
