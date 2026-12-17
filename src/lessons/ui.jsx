@@ -103,14 +103,15 @@ export function SecondaryButton({ children, onClick, ariaLabel, style }) {
 
 // ── Chip ── variante "pista" (borde rosa) y "canal" (seleccionado = relleno rosa)
 // `estirar` reparte el ancho entre los chips de la fila (¿Cuándo?); con "texto", según lo largo de cada uno
-export function Chip({ label, selected, onClick, ariaLabel, role = "button", estirar = false }) {
+// `disabled`: se ve apagado y no responde (Semilla no.10: "¿Cuándo?" fijo)
+export function Chip({ label, selected, onClick, ariaLabel, role = "button", estirar = false, disabled = false }) {
   return (
-    <button type="button" className="ml-press" onClick={onClick} aria-label={ariaLabel || label}
+    <button type="button" className="ml-press" onClick={disabled ? undefined : onClick} disabled={disabled} aria-disabled={disabled || undefined} aria-label={ariaLabel || label}
       role={role} {...(role === "radio" ? { "aria-checked": !!selected } : { "aria-pressed": !!selected })}
       style={{ minHeight: 44, padding: "0 12px", borderRadius: 999, ...(estirar ? { flex: estirar === "texto" ? "1 1 auto" : "1 1 0", minWidth: 0, padding: "0 6px" } : {}), border: `1.5px solid ${T.pink}`,
         background: selected ? T.pink : T.white, color: selected ? T.white : T.text,
-        fontSize: 13.5, fontWeight: selected ? 800 : 600, cursor: "pointer", whiteSpace: "nowrap",
-        transition: `background ${T.anim}, color ${T.anim}, transform ${T.anim}` }}>
+        fontSize: 13.5, fontWeight: selected ? 800 : 600, cursor: disabled ? "default" : "pointer", whiteSpace: "nowrap", opacity: disabled ? 0.45 : 1,
+        transition: `background ${T.anim}, color ${T.anim}, opacity ${T.anim}, transform ${T.anim}` }}>
       {label}
     </button>
   );

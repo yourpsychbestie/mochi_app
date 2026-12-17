@@ -1,5 +1,6 @@
 // Escenas en serie, una por pantalla: en cada una se elige entre las mismas opciones (ilustración y nombre).
 // Al contestar se ve cuál era, sin puntos ni marcador; el botón para seguir lo pone LessonFlow.
+// Opcionales (Semilla no.10): `p.imagen` arriba del título; opciones sin `imagen` se ven solo con su nombre.
 import React from "react";
 import { T, PandaArt } from "../ui";
 import { Titulo, NotaPrivada } from "./base";
@@ -11,7 +12,8 @@ export default function ElegirEnSerie({ p, respuestas, setResp }) {
   const correcta = p.opciones.find(o => o.id === escena.correcta);
   return (
     <>
-      <Titulo size={26}>{p.titulo}</Titulo>
+      <PandaArt img={p.imagen} maxH={110} />
+      <Titulo size={26} style={{ marginTop: p.imagen ? 12 : 0 }}>{p.titulo}</Titulo>
       {p.privado && <NotaPrivada>{p.privado}</NotaPrivada>}
       <div id="escena" style={{ background: T.white, border: `1.5px solid ${T.border}`, borderRadius: 20, padding: "18px 18px", marginTop: 18, textAlign: "center",
         color: T.text, fontSize: 18, fontWeight: 800, lineHeight: 1.4 }}>{escena.texto}</div>
@@ -22,11 +24,11 @@ export default function ElegirEnSerie({ p, respuestas, setResp }) {
           return (
             <button key={o.id} type="button" role="radio" aria-checked={mia} aria-disabled={!!elegida || undefined} className="ml-press"
               onClick={elegida ? undefined : () => setResp(responderEscena(p, respuestas, o.id))}
-              style={{ minHeight: 104, padding: "10px 8px", borderRadius: T.radius, border: `1.5px solid ${bien ? T.ok : mia ? T.pink : T.border}`,
+              style={{ minHeight: o.imagen ? 104 : 60, padding: "10px 8px", borderRadius: T.radius, border: `1.5px solid ${bien ? T.ok : mia ? T.pink : T.border}`,
                 background: bien ? T.okBg : mia ? T.pinkBg : T.white, color: T.text, fontSize: 14, fontWeight: 800, lineHeight: 1.25,
                 display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, cursor: elegida ? "default" : "pointer",
                 transition: `background ${T.anim}, border-color ${T.anim}, transform ${T.anim}` }}>
-              <span style={{ width: 48 }}><PandaArt img={o.imagen} letra={7} /></span>
+              {o.imagen && <span style={{ width: 48 }}><PandaArt img={o.imagen} letra={7} /></span>}
               {o.label}
             </button>
           );

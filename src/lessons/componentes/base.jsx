@@ -13,6 +13,14 @@ export const NotaPrivada = ({ children }) => (
   </div>
 );
 
+// Tarjeta pequeña con una respuesta anterior arriba de la pantalla (Semilla no.10: el pensamiento que investiga)
+export const TarjetaCita = ({ children }) => (
+  <div style={{ background: T.selBg, border: `1.5px solid ${T.purple}`, borderRadius: 16, padding: "10px 14px", marginBottom: 14,
+    color: T.text, fontSize: 15, fontWeight: 800, lineHeight: 1.35, textAlign: "center", whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+    {children}
+  </div>
+);
+
 // Botón de solo texto ("Saltar")
 export const BotonTexto = ({ children, onClick }) => (
   <button type="button" onClick={onClick}

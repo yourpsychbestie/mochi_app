@@ -48,6 +48,7 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
     }
     case "opcion_grande":
     case "escala":
+    case "triangulo_camino":
       return !!respuestas[pantalla.campo];
     // Con opciones que dependen de otra respuesta (Semilla no.9), la elegida debe seguir en la lista
     case "elegir_una":
@@ -62,8 +63,9 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
       return textoListo(respuestas[pantalla.campo]?.[pantalla.clave]?.mia);
     case "clasificar":
       return respuestas[pantalla.campo]?.terminado === true;
+    // Con `escala` (Semilla no.10) también hay que elegir el nivel
     case "escribir":
-      return textoListo(respuestas[pantalla.campo]?.texto);
+      return textoListo(respuestas[pantalla.campo]?.texto) && (!pantalla.escala || !!respuestas[pantalla.escala.campo]);
     case "elegir_frase":
       return !!eleccion.fraseId && frases.some(f => f.id === eleccion.fraseId) && !!eleccion.canal;
     case "pensamiento":

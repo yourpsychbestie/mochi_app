@@ -19,6 +19,7 @@ import DosCampos from "./componentes/DosCampos";
 import Autoevaluar from "./componentes/Autoevaluar";
 import ElegirEnSerie from "./componentes/ElegirEnSerie";
 import MochiCompartido from "./componentes/MochiCompartido";
+import Triangulo from "./componentes/Triangulo";
 import { PantallaHerramienta, PantallaOrden, PantallaRespiracion, PantallaValidar, PantallaQuiz, PantallaFrase, PantallaReflexion } from "./PantallasDBT";
 import { PantallaTriangulo, PantallaGafas, PantallaPensamiento, PantallaDetective, PantallaAlternativas, PantallaCuidado, PantallaJuntos, PantallaListoReto } from "./PantallasTCC";
 
@@ -118,14 +119,15 @@ export function ElegirFrase({ titulo, canalTitulo, canales, frases, eleccion, se
 }
 
 // Grupo de chips de selección única. Con `opcional`, tocar el elegido lo deselecciona.
-export function ChipGroup({ titulo, opciones, valor: actual, onChange, opcional = false }) {
+// Con `fijo` (id), solo esa opción queda elegida y las demás se desactivan (Semilla no.10: el diario es de una semana).
+export function ChipGroup({ titulo, opciones, valor: actual, onChange, opcional = false, fijo = null }) {
   return (
     <>
       <div style={{ marginTop: 28, fontSize: 17, fontWeight: 800, color: T.text }}>{titulo}</div>
       <div role="radiogroup" aria-label={titulo} style={{ display: "flex", gap: 8, marginTop: 12 }}>
         {opciones.map(o => (
-          <Chip key={o.id} label={o.label} role="radio" estirar selected={actual === o.id}
-            onClick={() => onChange(opcional && actual === o.id ? null : o.id)} />
+          <Chip key={o.id} label={o.label} role="radio" estirar selected={fijo ? fijo === o.id : actual === o.id} disabled={!!fijo && fijo !== o.id}
+            onClick={() => (fijo ? null : onChange(opcional && actual === o.id ? null : o.id))} />
         ))}
       </div>
     </>
@@ -135,8 +137,10 @@ export function ChipGroup({ titulo, opciones, valor: actual, onChange, opcional 
 // Elegir un plan / detalle: radio entre opciones, grupos de chips y un interruptor opcional.
 // Lo usan la Semilla no.2 (plan) y las siguientes (detalle, etc.).
 // `sugerido`: id de la opción con la etiqueta p.etiquetaSugerido (no se preselecciona)
+// Una opción con `fija` ({ campo: id }) deja fijos esos grupos de chips mientras esté elegida (Semilla no.10)
 export function ElegirPlan({ p, opciones, eleccion, setEleccion, sugerido = null }) {
   const set = patch => setEleccion({ ...eleccion, ...patch });
+  const fija = opciones.find(o => o.id === eleccion[p.campo])?.fija || {};
   return (
     <>
       {p.imagen && <div style={{ marginBottom: 12 }}><PandaArt img={p.imagen} maxH={130} /></div>}
@@ -144,11 +148,11 @@ export function ElegirPlan({ p, opciones, eleccion, setEleccion, sugerido = null
       <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: p.imagen ? 16 : 28 }}>
         {opciones.map(o => (
           <OptionRow key={o.id} label={o.label} detalle={o.detalle} nota={o.nota} etiqueta={o.etiqueta || (o.id === sugerido ? p.etiquetaSugerido : undefined)}
-            modo="radio" selected={eleccion[p.campo] === o.id} onClick={() => set({ [p.campo]: o.id })} />
+            modo="radio" selected={eleccion[p.campo] === o.id} onClick={() => set({ [p.campo]: o.id, ...(o.fija || {}) })} />
         ))}
       </div>
       {(p.grupos || []).map(g => (
-        <ChipGroup key={g.campo} titulo={g.titulo} opciones={g.opciones} opcional={g.opcional}
+        <ChipGroup key={g.campo} titulo={g.titulo} opciones={g.opciones} opcional={g.opcional} fijo={fija[g.campo] || null}
           valor={eleccion[g.campo] || null} onChange={v => set({ [g.campo]: v })} />
       ))}
       {p.toggle && (
@@ -295,7 +299,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       if (config.reto?.rutina) {
         // Reto personal: va a la rutina privada de quien hizo la semilla
         const extras = Object.fromEntries((p.grupos || []).map(g => [g.campo, eleccion[g.campo] || undefined]));
-        setReto(onCrearRetoRutina(config, { texto: op.label, gesto: op.id, extra: config.reto.extra?.(op), ...extras }));
+        setReto(onCrearRetoRutina(config, { texto: op.label, gesto: op.id, extra: config.reto.extra?.(op), ...extras, ...(op.fija || {}) }));
       } else {
         setPlan(onCrearPlan({ actividad: op.label, cuando: eleccion.cuando, sinCelulares: !!valorToggle(p, eleccion) }));
       }
@@ -325,6 +329,8 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     // Con `clave` (mapas del amor) solo se salta esa pregunta
     const r = { ...respuestas, [p.campo]: p.clave ? { ...(respuestas[p.campo] || {}), [p.clave]: null } : null };
     setRespuestas(r);
+    // Última pantalla de un recorrido corto (Semilla no.10: "Investigar otro pensamiento"): saltarla también termina
+    if (p.fin) { onTerminar(config.resultado(r, { eleccion }), reto); return; }
     ir(r);
   };
 
@@ -589,6 +595,10 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     // ── Semilla no.8 ──
     case "mapa":
       contenido = <DosCampos p={p} respuestas={respuestas} setResp={setResp} nombrePareja={nombrePareja} />;
+      break;
+    // ── Semilla no.10 ──
+    case "triangulo_camino":
+      contenido = <Triangulo p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     // ── Semilla no.9 ──
     case "autoevaluar":

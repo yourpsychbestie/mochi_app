@@ -37,7 +37,7 @@ import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
 import { LECCION_PALABRAS } from "./lessons/leccion1.config";
 import { SEMILLA_TIEMPO } from "./lessons/semilla2.config";
-import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
+import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, SEMILLAS_RETIRADAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
 import RetoDiarioTCC, { ResumenRetoDiario } from "./lessons/RetoDiarioTCC";
 import Libreta from "./lessons/Libreta";
 import { CajaEmergencia } from "./lessons/PantallasDBT";
@@ -3798,7 +3798,8 @@ function TestStatsSection({ testScores, onRetakeTest, lastTestDate, streakInfo }
 // DIARIO PERSONAL — Con técnicas ABCD y registro de conflictos
 // ═══════════════════════════════════════════════════════
 
-function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
+// `semillasHechas`: ids de las semillas terminadas (el tipo "La técnica del detective" aparece con la Semilla no.10)
+function DiarioPersonal({ entries, onSave, user, onBack, initialType = null, semillasHechas = [] }) {
   const [view, setView] = useState(initialType ? "new" : "list"); // "list" | "new" | "detail"
   const [selType, setSelType] = useState(initialType);
   const [draft, setDraft] = useState({});
@@ -3924,7 +3925,7 @@ function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
           <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>¿Qué tipo de entrada?</div>
         </div>
         <div style={{ padding: "10px 14px 0" }}>
-          {DIARIO_TYPES.map(t => (
+          {DIARIO_TYPES.filter(t => !t.soloConSemilla || semillasHechas.includes(t.soloConSemilla)).map(t => (
             <div key={t.id} onClick={() => { setSelType(t.id); setErr(""); }}
               style={{ background:C.white, borderRadius:16, padding:"14px 16px", marginBottom:10, cursor:"pointer", border:`1.5px solid ${C.border}`, boxShadow:`0 3px 0 ${C.border}` }}>
               <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.05rem", color:C.dark }}>{t.label}</div>
@@ -4225,7 +4226,7 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
 }
 
 // PROFILE — Enhanced with more info fields
-function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onToggleMomentoHeart, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
+function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onToggleMomentoHeart, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
   const [frasquitoView, setFrasquitoView] = useState(false);
@@ -4407,6 +4408,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         entries={diarioEntries}
         onSave={onSaveDiarioEntry}
         user={user}
+        semillasHechas={semillasHechas}
         onBack={() => setDiarioView(false)}
       />
     );
@@ -6703,6 +6705,7 @@ export default function App() {
   const [testsPrivados, setTestsPrivados] = useState(TESTS_PRIVADOS_VACIO);
   const [checkinRetoId, setCheckinRetoId] = useState(null);
   const [retoDiarioId, setRetoDiarioId] = useState(null); // reto diario de una semilla abierto desde la rutina
+  const [diarioTipoAbierto, setDiarioTipoAbierto] = useState(null); // Diario privado abierto desde un reto de la rutina (Semilla no.10)
   const [planAbiertoId, setPlanAbiertoId] = useState(null);   // invitación / propuesta de plan abierta
   const [checkinPlanId, setCheckinPlanId] = useState(null);
   const [streakInteractions, setStreakInteractions] = useState([]);
@@ -7795,7 +7798,8 @@ export default function App() {
     actualizarLenguajes(l => ({ ...l, retosRutina: [...(l.retosRutina || []).filter(r => r.id !== reto.id), reto] }));
     return reto;
   };
-  const configDeReto = r => TODAS_SEMILLAS.find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
+  // Con las semillas reemplazadas, para los retos que alguien ya tenía en curso (reto diario de la TCC anterior)
+  const configDeReto = r => [...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
   const marcarRetoRutina = (id, estado) => {
     const ahora = new Date();
     actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(r => (r.id === id
@@ -7818,6 +7822,8 @@ export default function App() {
   // Tocar un reto diario abre su ejercicio corto; los demás se marcan como hechos
   const tocarRetoRutina = (id, estado) => {
     const r = (lenguajes.retosRutina || []).find(x => x.id === id);
+    // Semilla no.10 ("Diario del detective"): tocar el reto abre el Diario privado en ese tipo; el check-in llega al vencer
+    if (r?.abreDiario && estado === "hecho") { setDiarioTipoAbierto(r.abreDiario); return; }
     if (r?.diario && estado === "hecho") {
       // Semilla DBT: el día se marca con un check, sin ejercicio extra ni rachas
       if (configDeReto(r)?.reto?.sinEjercicio) {
@@ -8638,7 +8644,7 @@ export default function App() {
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="juntos" && <Juntos onBack={() => { setJuntosEx(null); setTab(juntosDesde); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
           renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
-        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onToggleMomentoHeart={toggleMomentoHeart} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry}
+        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onToggleMomentoHeart={toggleMomentoHeart} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
           tieneFrasquito={lenguajes.frasquito.length > 0}
           renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}
@@ -8688,6 +8694,12 @@ export default function App() {
             <div style={{ fontSize:"0.84rem", color:C.ink, lineHeight:1.55, fontWeight:700 }}>{TAB_TIPS[tab]}</div>
             <div onClick={() => dismissTabTip(tab)} style={{ marginTop:8, fontSize:"0.8rem", fontWeight:800, color:C.olive, cursor:"pointer" }}>Entendido ✓</div>
           </div>
+        </div>
+      )}
+      {diarioTipoAbierto && (
+        <div style={{ position:"fixed", inset:0, zIndex:2000, overflowY:"auto", background:C.sandL }}>
+          <DiarioPersonal entries={diarioEntries} onSave={saveDiarioEntry} user={user} initialType={diarioTipoAbierto}
+            semillasHechas={Object.keys(lenguajes.lecciones || {})} onBack={() => setDiarioTipoAbierto(null)} />
         </div>
       )}
       {retoDiarioAbierto && configDeReto(retoDiarioAbierto) && (

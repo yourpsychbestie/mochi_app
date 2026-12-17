@@ -16,13 +16,19 @@ import { SEMILLA_APEGO } from "./semilla6.config";
 import { SEMILLA_OFERTAS } from "./semilla7.config";
 import { SEMILLA_BANCO } from "./semilla8.config";
 import { SEMILLA_REGLA } from "./semilla9.config";
+import { SEMILLA_TCC10 } from "./semilla10.config";
 import SemillaCompletada from "./componentes/SemillaCompletada";
+import SemillaCompletadaPrivada from "./componentes/SemillaCompletadaPrivada";
 
 // Serie "Los 5 Lenguajes del Amor" (en orden)
 export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO, SEMILLA_REGALOS, SEMILLA_SERVICIO, SEMILLA_CONTACTO];
 // Semillas que no son de la serie: cada una ocupa una parada vieja del Camino (`caminoId`)
-export const SEMILLAS_SUELTAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SEMILLA_APEGO, SEMILLA_OFERTAS, SEMILLA_BANCO, SEMILLA_REGLA];
+// La Semilla no.10 ocupa la parada de la semilla TCC anterior ("cognitive_restructuring")
+export const SEMILLAS_SUELTAS = [SEMILLA_TCC10, SEMILLA_DBT, SEMILLA_APEGO, SEMILLA_OFERTAS, SEMILLA_BANCO, SEMILLA_REGLA];
 export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
+// Semillas reemplazadas: ya no se abren, pero sus retos en curso (reto diario de la TCC anterior) siguen funcionando
+// en la rutina, y sus respuestas se quedan guardadas en los datos privados de cada quien.
+export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
 
@@ -65,11 +71,19 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   const fija = semillaId ? TODAS_SEMILLAS.find(s => s.id === semillaId) : null;
   const leccion = fija || semillaActual(datos);
   // Semilla con respuestas compartidas ya terminada, abierta desde el Camino → su mochi
-  const verMochi = !!(fija && leccion.mochi && datos?.lecciones?.[leccion.id]);
+  // (o, si es totalmente privada, sus respuestas sin mochi: Semilla no.10)
+  const verMochi = !!(fija && (leccion.mochi || leccion.completada?.privada) && datos?.lecciones?.[leccion.id]);
   // La portada de la serie solo va antes de la Semilla no.1
   const [vista, setVista] = useState(vistaInicial || (verMochi ? "mochi" : leccion.id === SEMILLAS[0].id ? "serie" : leccion.sinPortada ? "flujo" : "portada"));
 
   const mochi = mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja);
+
+  if (vista === "mochi" && leccion.completada?.privada) {
+    const clave = `${leccion.id}_repetir`;
+    return <SemillaCompletadaPrivada config={leccion} mias={datos.lecciones[leccion.id]} progreso={datos?.progreso?.[clave]}
+      onGuardarProgreso={prog => onGuardarProgreso(clave, prog)}
+      onActualizar={cambios => onActualizarLeccion(leccion.id, cambios)} onCerrar={onCerrar} />;
+  }
 
   if (vista === "mochi" && leccion.completada) {
     return <SemillaCompletada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochi}

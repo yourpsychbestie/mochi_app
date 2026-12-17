@@ -1,18 +1,25 @@
 // Escala de 5 niveles con un dibujo por nivel (p.niveles: emoji o ilustración { src, w, h }) y textos en los extremos.
 // `p.retro` es la tarjeta al contestar; con `p.mochi` la tarjeta sale al juntar las dos respuestas (MochiCompartido).
+// `p.retro` también puede ser una función de las respuestas que da { titulo, texto } o null (Semilla no.10).
+// Opcionales: `p.citar` (lo que escribió en otro campo, arriba) y `p.tamTitulo`. Un extremo con TODO_TEXTO no se muestra.
 import React from "react";
 import { T, PandaArt } from "../ui";
-import { Titulo, NotaPrivada } from "./base";
+import { Titulo, NotaPrivada, TarjetaCita } from "./base";
+import { valor, textoListo } from "../../logic/leccionFlow";
 import TarjetaRetro from "./TarjetaRetro";
 
 export default function Escala({ p, respuestas, setResp }) {
   const v = respuestas[p.campo];
   const n = p.niveles.length;
-  const etiqueta = i => [`${i + 1} de ${n}`, i === 0 ? p.extremos[0] : i === n - 1 ? p.extremos[1] : null].filter(Boolean).join(". ");
+  const extremos = (p.extremos || []).map(x => (textoListo(x) ? x : ""));
+  const etiqueta = i => [`${i + 1} de ${n}`, i === 0 ? extremos[0] : i === n - 1 ? extremos[1] : null].filter(Boolean).join(". ");
+  const retro = v ? valor(p.retro, respuestas) : null;
+  const cita = p.citar ? respuestas[p.citar]?.texto : null;
   return (
     <>
+      {textoListo(cita) && <TarjetaCita>{cita.trim()}</TarjetaCita>}
       <PandaArt img={p.imagen} maxH={150} />
-      <Titulo style={{ marginTop: 14 }}>{p.titulo}</Titulo>
+      <Titulo size={p.tamTitulo} style={{ marginTop: 14 }}>{p.titulo}</Titulo>
       {p.privado && <NotaPrivada>{p.privado}</NotaPrivada>}
       <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", justifyContent: "space-between", gap: 6, marginTop: 22 }}>
         {p.niveles.map((dibujo, i) => {
@@ -27,9 +34,9 @@ export default function Escala({ p, respuestas, setResp }) {
         })}
       </div>
       <div aria-hidden="true" style={{ display: "flex", justifyContent: "space-between", marginTop: 8, color: T.text2, fontSize: 13.5, fontWeight: 800 }}>
-        {p.extremos.map(x => <span key={x}>{x}</span>)}
+        {extremos.map((x, i) => <span key={i}>{x}</span>)}
       </div>
-      <TarjetaRetro texto={v ? p.retro?.texto : null} />
+      <TarjetaRetro texto={retro?.texto} titulo={retro?.titulo} />
     </>
   );
 }
