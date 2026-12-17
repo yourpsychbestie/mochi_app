@@ -21,6 +21,8 @@ import ElegirEnSerie from "./componentes/ElegirEnSerie";
 import MochiCompartido from "./componentes/MochiCompartido";
 import PracticaEnVivo from "./componentes/PracticaEnVivo";
 import Triangulo from "./componentes/Triangulo";
+import JuegoOrdenar from "./componentes/JuegoOrdenar";
+import ElegirYEscribir from "./componentes/ElegirYEscribir";
 import { PantallaHerramienta, PantallaOrden, PantallaRespiracion, PantallaValidar, PantallaQuiz, PantallaFrase, PantallaReflexion } from "./PantallasDBT";
 import { PantallaTriangulo, PantallaGafas, PantallaPensamiento, PantallaDetective, PantallaAlternativas, PantallaCuidado, PantallaJuntos, PantallaListoReto } from "./PantallasTCC";
 
@@ -342,6 +344,8 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     // Con `clave` (mapas del amor) solo se salta esa pregunta
     // `valorSaltar`: lo que se guarda al saltar (Semilla no.11: "saltado"); si no, null
     const r = { ...respuestas, [p.campo]: p.clave ? { ...(respuestas[p.campo] || {}), [p.clave]: null } : p.valorSaltar ?? null };
+    // `camposSaltar` (Semilla no.12): una pantalla con varias partes las deja todas vacías
+    for (const c of p.camposSaltar || []) r[c] = null;
     setRespuestas(r);
     // Última pantalla de un recorrido corto (Semilla no.10: "Investigar otro pensamiento"): saltarla también termina
     if (p.fin) { onTerminar(config.resultado(r, { eleccion }), reto); return; }
@@ -349,7 +353,8 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   };
 
   const canalLabel = id => config.pantallas.elige_una?.canales.find(c => c.id === id)?.label || id;
-  let contenido, boton = <PrimaryButton onClick={continuar} disabled={!habilitado}>{p.boton}</PrimaryButton>, centrado = false;
+  // El texto del botón puede depender de la respuesta (Semilla no.12: "Entendido" después de una precaución)
+  let contenido, boton = <PrimaryButton onClick={continuar} disabled={!habilitado}>{valor(p.boton, respuestas)}</PrimaryButton>, centrado = false;
 
   switch (p.tipo) {
     case "lista_frases":
@@ -613,6 +618,15 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     // ── Semilla no.11 ──
     case "practica":
       contenido = <PracticaEnVivo p={p} respuestas={respuestas} setResp={setResp} />;
+      // Semilla no.12: antes de terminar la práctica solo se ven "Empezar" (dentro) y "Luego"
+      if (p.ocultarBotonHastaHecho && !habilitado) boton = null;
+      break;
+    // ── Semilla no.12 ──
+    case "ordenar":
+      contenido = <JuegoOrdenar p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "elegir_y_escribir":
+      contenido = <ElegirYEscribir p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     // ── Semilla no.10 ──
     case "triangulo_camino":
@@ -643,7 +657,8 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     </>
   );
 
-  if (p.saltar && !juntas) boton = <>{boton}<BotonTexto onClick={saltar}>{p.saltar}</BotonTexto></>;
+  // `saltarSoloAntes`: el "Saltar" (o "Luego") desaparece cuando ya puede continuar
+  if (p.saltar && !juntas && !(p.saltarSoloAntes && habilitado)) boton = <>{boton}<BotonTexto onClick={saltar}>{p.saltar}</BotonTexto></>;
 
   // En la lectura, la flecha regresa a la tarjeta anterior; en la primera no hay a dónde regresar
   const enLectura = p.tipo === "lectura";

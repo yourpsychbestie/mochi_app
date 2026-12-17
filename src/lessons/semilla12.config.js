@@ -1,0 +1,371 @@
+// Semilla no.12: Regulación emocional (DBT · Terapia Dialéctica Conductual).
+// Objetivo: armar su caja de emergencia: saber qué hace cada quien cuando se desborda y qué le ayuda.
+//
+// Textos: copiados del encargo de la Semilla 12. Lo marcado // PROPUESTO lo escribió Claude porque el encargo
+// no lo traía o porque la autora le pidió decidir; necesita su visto bueno antes de publicar.
+// Decisiones de Claude (16 dic 2026), a petición de la autora:
+//   - Ocupa la parada "emotional_regulation" del Camino; la semilla DBT anterior pasa a SEMILLAS_RETIRADAS.
+//     La "Caja de emergencia" de Perfil se queda para quien ya la tenía.
+//   - Precaución de TIPP: texto de la lección + ampliación PROPUESTA; también en "Intenso ejercicio".
+//   - La respiración: la ilustración fija del panda dentro de un círculo que crece y se encoge.
+//   - "REFLEXIONEN JUNTOS" también aparece en la semilla completada (como en la no.11).
+//
+// Privacidad:
+//   - COMPARTIBLE (mochi, cuando los dos terminan): solo el plan de emergencia (paso 6): meAyuda,
+//     palabraPropuesta y la palabra que cada quien tocó como "Nuestra palabra".
+//   - PRIVADO (solo su cuenta): cuandoExploto, stop, respiración, tipp, validar y el reto.
+//   - Los tableros de los juegos no se guardan en la cuenta (soloLocal).
+import { venceReto } from "../logic/fechas";
+import { subio } from "../logic/semilla12";
+
+// Ilustraciones de la autora: van en public/lessons/semilla12/ con estos nombres.
+// Mientras falte el archivo, la pantalla deja el espacio con su nombre.
+const img = (nombre, w = 300, h = 200) => ({ src: `/lessons/semilla12/${nombre}.png`, w, h });
+
+const PRIVADO = "Esto solo lo verás tú";
+const COMPARTIDO = "Tu pareja lo verá cuando los dos contesten.";
+const TITULO = "Regulación Emocional";
+const AUTOR = "DBT · Terapia Dialéctica Conductual";
+
+const CUANDO_12 = [
+  { id: "hoy", label: "Hoy" },
+  { id: "este_fin", label: "Este finde" },
+  { id: "esta_semana", label: "Esta semana" },
+];
+
+// ── Texto de la lección (no cambiar nada) ──
+export const STOP = {
+  titulo: "🛑 STOP",
+  subtitulo: "Para cuando sientes que vas a explotar",
+  letras: [
+    { id: "S", letra: "S", nombre: "Para", texto: "detente. No digas ni hagas nada todavía." },
+    { id: "T", letra: "T", nombre: "Toma distancia", texto: "da un paso atrás, respira y date unos segundos." },
+    { id: "O", letra: "O", nombre: "Observa", texto: "¿qué estás sintiendo? ¿Qué está pasando realmente?" },
+    { id: "P", letra: "P", nombre: "Procede con consciencia", texto: "pregúntate qué respuesta te ayudaría a cuidar la relación y actúa desde ahí." },
+  ],
+};
+const CUIDADO_CORAZON = "Si tienes algún problema del corazón, consulta antes con tu médico.";
+export const TIPP = {
+  titulo: "🧊 TIPP",
+  subtitulo: "Para cuando la emoción es muy intensa",
+  letras: [
+    { id: "temperatura", letra: "T", nombre: "Temperatura", texto: `mojarte la cara con agua fría ayuda al cuerpo a calmarse rápido. ${CUIDADO_CORAZON}` },
+    { id: "ejercicio", letra: "I", nombre: "Intenso ejercicio", texto: "unos minutos de saltos, correr o subir escaleras ayudan a descargar la energía del enojo." },
+    { id: "respiracion", letra: "P", nombre: "Pausar la respiración", texto: "respira lento, haciendo la exhalación más larga que la inhalación. Por ejemplo, inhala en 4 y exhala en 6." },
+    { id: "musculos", letra: "P", nombre: "Progresiva relajación muscular", texto: "tensa un grupo de músculos al inhalar y suéltalo al exhalar, poco a poco por todo el cuerpo." },
+  ],
+};
+export const VALIDAR = {
+  titulo: "💚 Validar antes de solucionar",
+  texto: 'Cuando tu pareja está molesta, antes de buscar soluciones, reconoce lo que siente: "Entiendo que estés molesto, tiene sentido después de lo que pasó". Validar significa reconocer que sus emociones tienen una razón de ser, aunque tú lo veas diferente. Sentirse comprendido baja mucho la defensiva.',
+};
+export const REFLEXIONEN = {
+  titulo: "🤔 REFLEXIONEN JUNTOS",
+  preguntas: [
+    "¿Qué técnica creen que les serviría más?",
+    "¿En qué momento de la semana podrían practicarla?",
+    "¿Cómo se sienten cuando el otro valida lo que sienten?",
+  ],
+};
+
+// Precauciones de TIPP. La de Temperatura empieza con el texto de la lección; lo demás es PROPUESTO
+// (basado en las precauciones del manual de habilidades DBT de Linehan para el agua fría y el ejercicio intenso).
+const PRECAUCION = {
+  temperatura: {
+    texto: CUIDADO_CORAZON,
+    cita: "Si tomas medicamento para la presión o el corazón (como betabloqueadores), tienes alergia al frío o vives con un trastorno de la conducta alimentaria, consulta también antes de probarla.", // PROPUESTO
+  },
+  ejercicio: {
+    texto: "Guárdala para cuando la emoción esté muy alta.",
+    cita: "Si tienes alguna condición médica o vives con un trastorno de la conducta alimentaria, consulta antes con tu médico.", // PROPUESTO
+  },
+};
+const RETRO_TIPP = { texto: "Guárdala para cuando la emoción esté muy alta." };
+
+// Respiración pausada: 4 s inhala, 6 s exhala, 6 respiraciones (1 minuto). Se reusa en "Respirar ahora".
+const respiracion = {
+  tipo: "practica",
+  animacion: "respiracion",
+  paso: 3,
+  titulo: "Respiración pausada",
+  imagen: img("04_panda_respira", 200, 200),
+  campo: "respiracion",
+  inhala: 4,
+  exhala: 6,
+  rondas: 6,
+  textos: {
+    empezar: "Empezar",
+    inhala: "Inhala",
+    exhala: "Exhala",
+    contador: "Respiración {n} de {total}", // PROPUESTO
+    listo: "¡Listo! Un minuto completo.", // PROPUESTO
+  },
+  ocultarBotonHastaHecho: true, // antes de empezar solo se ven "Empezar" y "Luego"
+  boton: "Continuar",
+  saltar: "Luego",
+  saltarSoloAntes: true,
+  valorSaltar: "luego",
+  // "Luego": se salta la segunda escala
+  siguiente: r => (r.respiracion === "luego" ? "tipp" : "respira_despues"),
+};
+
+const CARITAS = ["😣", "😟", "😐", "🙂", "😌"];
+
+export const MISIONES_12 = [
+  { id: "respirar", label: "Respirar 1 minuto al día", detalle: '"Inhala en 4, exhala en 6."', fija: { cuando: "esta_semana" } },
+  { id: "stop", label: "Usar STOP una vez", detalle: '"La próxima vez que sientas que vas a explotar."' },
+  { id: "validar", label: "Validar antes de solucionar", detalle: '"Tiene sentido que te sientas así."' },
+];
+
+export const ME_AYUDA = [
+  { id: "espacio", label: "Que me des espacio un rato" },
+  { id: "abrazo", label: "Un abrazo" },
+  { id: "suave", label: "Que me hables suave" },
+  { id: "respirar", label: "Que respiremos juntos" },
+  { id: "seguimos", label: "Que me digas que seguimos bien" },
+];
+
+export const SEMILLA_12 = {
+  id: "semilla12",
+  caminoId: "emotional_regulation", // ocupa la parada de la semilla DBT anterior
+  totalPasos: 6,
+  puntos: true,
+  bambu: 5,
+  premiarSiYaLeida: true,
+  atras: true,
+  sinPortada: true,
+  inicio: "lectura",
+
+  compartir: ["meAyuda", "palabraPropuesta", "palabraElegida", "palabraElegidaEn"],
+  soloLocal: ["tablero", "stopJuego"],
+
+  portada: { etiqueta: "Semilla no.12", titulo: TITULO },
+
+  pantallas: {
+    // 01 · Lectura
+    lectura: {
+      tipo: "lectura",
+      botonSiguiente: "Siguiente",
+      boton: "Empezar",
+      tarjetas: [
+        {
+          etiqueta: "Semilla no.12",
+          titulo: `🧘 ${TITULO}`,
+          autor: AUTOR,
+          imagen: img("01_lectura_intro"),
+          texto: "Las emociones intensas pueden llevarnos a decir o hacer cosas que dañan la relación. La DBT, creada por Marsha Linehan, nos da herramientas concretas para bajar la intensidad y responder con más calma. Piensen en esta lección como su caja de emergencia.",
+        },
+        { titulo: STOP.titulo, subtitulo: STOP.subtitulo, imagen: img("01_lectura_stop"), letras: STOP.letras },
+        { titulo: TIPP.titulo, subtitulo: TIPP.subtitulo, imagen: img("01_lectura_tipp"), letras: TIPP.letras },
+        { titulo: VALIDAR.titulo, imagen: img("01_lectura_validar"), texto: VALIDAR.texto },
+        { titulo: REFLEXIONEN.titulo, texto: REFLEXIONEN.preguntas.join("\n") },
+      ],
+      siguiente: "cuandoExploto",
+    },
+
+    // 02 · Paso 1 · PRIVADO
+    cuandoExploto: {
+      tipo: "elegir_una",
+      paso: 1,
+      titulo: "Cuando sientes que vas a explotar, ¿qué haces casi siempre?",
+      imagen: img("02_explotar"),
+      campo: "cuandoExploto",
+      opciones: [
+        { id: "digo_cosas", label: "Digo cosas de las que luego me arrepiento" },
+        { id: "me_voy", label: "Me encierro o me voy sin decir nada" },
+        { id: "silencio", label: "Me quedo en silencio pero hirviendo por dentro" },
+        { id: "manejo", label: "Lo puedo manejar casi siempre" },
+        { id: "prefiero_no", label: "Prefiero no contestar", sinRetro: true },
+      ],
+      retro: { texto: "Lo que hagas hoy tiene sentido. Aquí vas a sumar herramientas." },
+      privado: PRIVADO,
+      boton: "Continuar",
+      siguiente: "stop",
+    },
+
+    // 03 · Paso 2 · PRIVADO
+    stop: {
+      tipo: "ordenar",
+      paso: 2,
+      titulo: "Pon en orden el STOP", // PROPUESTO (el mismo de la semilla DBT anterior)
+      campo: "stop",
+      campoJuego: "stopJuego",
+      tarjetas: STOP.letras, // en el orden correcto
+      revueltas: ["O", "S", "P", "T"],
+      equivocada: "Esa va más adelante. ¿Cuál va primero?", // PROPUESTO
+      retro: { texto: "Ya tienes tu STOP." },
+      boton: "Continuar",
+      siguiente: "respira_antes",
+    },
+
+    // 04 · Paso 3 · PRIVADO (escala → respiración → escala)
+    respira_antes: {
+      tipo: "escala",
+      paso: 3,
+      titulo: "¿Qué tan tranquilo te sientes ahorita?",
+      campo: "respiraAntes",
+      niveles: CARITAS,
+      extremos: ["Nada", "Mucho"],
+      privado: PRIVADO,
+      boton: "Continuar",
+      siguiente: "respira",
+    },
+    respira: respiracion,
+    respira_despues: {
+      tipo: "escala",
+      paso: 3,
+      titulo: "¿Y ahora?",
+      campo: "respiraDespues",
+      niveles: CARITAS,
+      extremos: ["Nada", "Mucho"],
+      privado: PRIVADO,
+      retro: r => (!r.respiraDespues ? null : subio(r.respiraAntes, r.respiraDespues)
+        ? { texto: "Eso hace tu cuerpo cuando exhalas más largo." }
+        : { texto: "A veces toma más de un minuto. Puedes repetirlo cuando quieras." }),
+      boton: "Continuar",
+      siguiente: "tipp",
+    },
+
+    // 05 · Paso 4 · PRIVADO
+    tipp: {
+      tipo: "elegir_una",
+      paso: 4,
+      titulo: "¿Qué parte de TIPP te late probar?",
+      campo: "tipp",
+      opciones: TIPP.letras.map(l => ({
+        id: l.id,
+        label: `${l.letra} · ${l.nombre}`,
+        detalle: l.texto,
+        imagen: img(`05_tipp_${l.id}`, 120, 120),
+        retro: PRECAUCION[l.id] || RETRO_TIPP,
+      })),
+      privado: PRIVADO,
+      // Con precaución (Temperatura, Intenso ejercicio), el botón es "Entendido"
+      boton: r => (PRECAUCION[r.tipp] ? "Entendido" : "Continuar"),
+      siguiente: "validar",
+    },
+
+    // 06 · Paso 5 · PRIVADO
+    validar: {
+      tipo: "clasificar",
+      paso: 5,
+      titulo: "¿Valida o no valida?",
+      imagen: img("06_validar"),
+      etiquetaGlobo: "Tu pareja dice:", // PROPUESTO
+      globo: '"Me sentí muy mal cuando no llegaste a la cena"',
+      campo: "validar",
+      cajas: [
+        { id: "valida", label: "Valida" },
+        { id: "no_valida", label: "No valida" },
+      ],
+      tarjetas: [
+        { id: "entiendo", texto: '"Entiendo que te hayas sentido mal, tiene sentido después de lo que pasó"', caja: "valida", retro: "Reconoce que su emoción tiene una razón de ser.", equivocada: "Reconoce que su emoción tiene una razón de ser." },
+        { id: "no_es_para_tanto", texto: '"No es para tanto"', caja: "no_valida", retro: "Minimiza lo que siente.", equivocada: "Minimiza lo que siente." },
+        { id: "no_esperarme", texto: '"Lo que tienes que hacer es no esperarme"', caja: "no_valida", retro: "Busca la solución antes de escuchar.", equivocada: "Busca la solución antes de escuchar." },
+        { id: "te_dolio", texto: '"Te dolió que no llegara, ¿verdad?"', caja: "valida", retro: "Nombra lo que siente.", equivocada: "Nombra lo que siente." },
+      ],
+      final: VALIDAR,
+      boton: "Continuar",
+      siguiente: "plan",
+    },
+
+    // 07 · Paso 6 · COMPARTIBLE (mochi)
+    plan: {
+      tipo: "elegir_y_escribir",
+      paso: 6,
+      titulo: "Nuestro plan de emergencia",
+      imagen: img("07_plan"),
+      chips: {
+        titulo: "Cuando me desbordo, lo que me ayuda es…",
+        campo: "meAyuda",
+        max: 2,
+        contador: "{n} de {max}",
+        opciones: ME_AYUDA,
+      },
+      corto: {
+        titulo: "Nuestra palabra para pedir pausa",
+        campo: "palabraPropuesta",
+        max: 30, // PROPUESTO
+        pistas: ["Pausa panda", "Tiempo"],
+      },
+      // El mochi se junta con las dos partes; la palabra elegida también viaja en la mitad de cada quien
+      campos: ["meAyuda", "palabraPropuesta", "palabraElegida", "palabraElegidaEn"],
+      camposSaltar: ["meAyuda", "palabraPropuesta"],
+      mochi: {
+        titulo: "Nuestro plan de emergencia",
+        leAyuda: "Cuando {nombre} se desborda, le ayuda…",
+        palabraTitulo: "Nuestra palabra",
+        palabraInstruccion: "Toquen una para elegirla. La pueden cambiar cuando quieran.", // PROPUESTO
+        propuso: "La propuso {nombre}", // PROPUESTO
+      },
+      nota: COMPARTIDO,
+      boton: "Continuar",
+      saltar: "Saltar",
+      siguiente: "mision",
+    },
+
+    // 08 · Misión
+    mision: {
+      tipo: "elegir_plan",
+      titulo: "Elige tu misión",
+      imagen: img("08_mision"),
+      campo: "accion",
+      opciones: MISIONES_12,
+      grupos: [{ campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO_12 }],
+      boton: "Agregar a mi rutina",
+      siguiente: "sembrada",
+    },
+
+    // 09
+    sembrada: {
+      tipo: "sembrada",
+      mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 09_sembrada.png
+      sinAtras: true,
+      titulo: "¡Semilla sembrada!",
+      premio: "+5 bambú",
+      texto: "Tus retos se han agregado a tus retos diarios",
+      planTitulo: "Reto de la semana",
+      boton: "Terminar",
+      siguiente: null,
+    },
+  },
+
+  mochi: { esperando: "Esperando a {pareja}", boton: "Volver a mis semillas" },
+
+  // Al volver a abrirla
+  completada: {
+    plan: { pantalla: "plan" },
+    practicar: { boton: "Respirar ahora", arriba: true, inicio: "respira", pantallas: { respira: { ...respiracion, paso: undefined } } },
+    consulta: [STOP, TIPP],
+    bloques: [],
+    platicar: { titulo: REFLEXIONEN.titulo, preguntas: REFLEXIONEN.preguntas },
+    propias: ["cuandoExploto", "tipp"],
+    notaPrivada: PRIVADO,
+  },
+
+  // Reto personal: rutina privada de quien hizo la semilla. No va a Burbuja.
+  reto: { rutina: true, tipo: "dbt", campoTexto: "accion", vence: venceReto },
+
+  // Check-in en la rutina cuando vence: mismos textos de las Semillas no.7 a no.11
+  checkinRutina: {
+    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    si: "Lo hice",
+    no: "No pude",
+    noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",
+    reprogramar: { titulo: "¿Cuándo?", opciones: CUANDO_12 },
+  },
+
+  // Lo que se guarda en la cuenta al terminar (sin undefined: Firestore no los acepta)
+  resultado: (r = {}) => ({
+    cuandoExploto: r.cuandoExploto ?? null,
+    stop: { terminado: r.stop?.terminado === true },
+    respiracion: { antes: r.respiraAntes ?? null, despues: r.respiracion === "hecho" ? r.respiraDespues ?? null : null, estado: r.respiracion === "hecho" ? "hecho" : "luego" },
+    tipp: r.tipp ?? null,
+    validar: { terminado: r.validar?.terminado === true },
+    meAyuda: Array.isArray(r.meAyuda) ? r.meAyuda : [],
+    palabraPropuesta: typeof r.palabraPropuesta === "string" && r.palabraPropuesta.trim() ? r.palabraPropuesta.trim() : null,
+    palabraElegida: r.palabraElegida ?? null,
+    palabraElegidaEn: r.palabraElegidaEn ?? null,
+    completadaEn: new Date().toISOString(),
+  }),
+};

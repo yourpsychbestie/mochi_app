@@ -5,6 +5,8 @@ import { T, titleStyle, Chip, PandaArt } from "../ui";
 import { MochiSVG } from "../../components/MochiSVG";
 import { Titulo, conNombre } from "./base";
 import TarjetaRetro from "./TarjetaRetro";
+import PlanJunto from "./PlanJunto";
+import { elegirPalabra } from "../../logic/semilla12";
 import { FilasJuntas } from "./Autoevaluar";
 import { opcionesElegidas, textoListo, compararFilas } from "../../logic/leccionFlow";
 
@@ -64,6 +66,10 @@ export default function MochiCompartido({ p, respuestas, setResp, suya, nombreYo
   } else if (p.tipo === "autoevaluar") {
     titulo = p.mochi.conteo(compararFilas(p, respuestas[p.campo], suya).n);
     cuerpo = <FilasJuntas p={p} mia={respuestas[p.campo]} suya={suya} nombreYo={nombreYo} nombrePareja={nombrePareja} />;
+  } else if (p.tipo === "elegir_y_escribir") {
+    // Semilla no.12: el plan de emergencia de los dos y "Nuestra palabra" (tocar una la elige)
+    cuerpo = <PlanJunto p={p} mias={respuestas} suya={suya} nombreYo={nombreYo} nombrePareja={nombrePareja}
+      onElegir={t => setResp(elegirPalabra(t))} />;
   } else cuerpo = opcionesElegidas(p, { [p.campo]: suya }).map(o => (
     <div key={o.id} style={{ ...tarjeta, background: T.pinkBg, borderColor: T.pink, ...titleStyle, fontSize: 17 }}>{o.label}</div>
   ));

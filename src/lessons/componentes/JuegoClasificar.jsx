@@ -1,6 +1,6 @@
 // Tarjetas que se arrastran o se tocan (tarjeta y luego caja) hacia 2 o 3 cajas.
 // Cada tarjeta muestra su retroalimentación al soltarla. En la caja equivocada tiembla y se intenta otra vez.
-// Sin puntos ni marcador. Reutilizable: p = { titulo, imagen, globo (opcional), cajas: [{id,label,imagen}], tarjetas: [{id,texto,caja,retro,equivocada}] }
+// Sin puntos ni marcador. Reutilizable: p = { titulo, imagen, globo y etiquetaGlobo (opcionales), final (opcional: { titulo, texto }), cajas: [{id,label,imagen}], tarjetas: [{id,texto,caja,retro,equivocada}] }
 import React, { useRef, useState } from "react";
 import { T, PandaArt } from "../ui";
 import { Titulo } from "./base";
@@ -64,6 +64,7 @@ export default function JuegoClasificar({ p, tablero = {}, onTablero }) {
       {p.globo && (
         <div style={{ position: "relative", margin: "14px auto 0", width: "fit-content", maxWidth: "100%", boxSizing: "border-box", padding: "12px 20px", background: T.white, border: `1.5px solid ${T.border}`,
           borderRadius: 20, color: T.text, fontSize: 16.5, fontWeight: 800, textAlign: "center" }}>
+          {p.etiquetaGlobo && <div style={{ color: T.text2, fontSize: 12.5, fontWeight: 800, marginBottom: 2 }}>{p.etiquetaGlobo}</div>}
           {p.globo}
           <span aria-hidden="true" style={{ position: "absolute", bottom: -8, left: 28, width: 13, height: 13, background: T.white, borderRight: `1.5px solid ${T.border}`, borderBottom: `1.5px solid ${T.border}`, transform: "rotate(45deg)" }} />
         </div>
@@ -114,6 +115,8 @@ export default function JuegoClasificar({ p, tablero = {}, onTablero }) {
       </div>
 
       <TarjetaRetro id={intento} texto={tarjetaUltima ? (ultima.ok ? tarjetaUltima.retro : tarjetaUltima.equivocada) : null} />
+      {/* `p.final` (Semilla no.12): una tarjeta de la lección cuando ya están todas en su caja */}
+      {p.final && <TarjetaRetro titulo={pendientes.length ? null : p.final.titulo} texto={pendientes.length ? null : p.final.texto} />}
     </>
   );
 }

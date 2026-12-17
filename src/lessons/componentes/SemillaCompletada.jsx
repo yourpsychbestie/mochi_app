@@ -6,6 +6,8 @@
 // `mapas` = pantallas de tipo "mapa". Los cambios se guardan con `onActualizar`.
 // `practicar` = { boton, inicio, pantallas } (Semilla no.11): repite unas pantallas de la semilla cuando quiera. No guarda nada
 // en la cuenta: lo que haya que guardar lo hace cada pantalla con `alContinuar` (la defusión, solo en este teléfono).
+// Semilla no.12: `plan` = { pantalla } muestra el plan de emergencia de los dos y deja cambiar "Nuestra palabra";
+// `practicar.arriba` pone el botón justo debajo del plan; `consulta` = [{ titulo, subtitulo, letras }] tarjetas para consultar.
 import React, { useState } from "react";
 import { T, titleStyle, PrimaryButton, SecondaryButton, LessonScreen } from "../ui";
 import { MochiSVG } from "../../components/MochiSVG";
@@ -14,6 +16,9 @@ import Escala from "./Escala";
 import LessonFlow from "../LessonFlow";
 import Autoevaluar, { FilasJuntas } from "./Autoevaluar";
 import { EscalasJuntas, MapaJunto } from "./MochiCompartido";
+import PlanJunto from "./PlanJunto";
+import { ListaLetras } from "./Lectura";
+import { elegirPalabra } from "../../logic/semilla12";
 import { opcionesElegidas, textoListo, valor, respuestaEnPaso, suyaVisible, conSaldoHoy, pantallaResuelta, compararFilas, conteoAnterior, respuestasAlTerminar, puedeContinuar } from "../../logic/leccionFlow";
 
 const tarjeta = { background: T.white, border: `1.5px solid ${T.border}`, borderRadius: T.radius, padding: "14px 16px", color: T.text, fontSize: 15.5, fontWeight: 800, lineHeight: 1.4, marginTop: 10 };
@@ -99,6 +104,28 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
       </div>
       {estado && <p aria-live="polite" style={{ textAlign: "center", color: T.text2, fontSize: 14.5, fontWeight: 700, margin: "14px 0 0" }}>{estado}</p>}
 
+      {c.plan && (
+        <section style={{ marginTop: 26 }}>
+          <h2 style={h2}>{pantallas[c.plan.pantalla].mochi.titulo}</h2>
+          <PlanJunto p={pantallas[c.plan.pantalla]} mias={mias} suya={visible(pantallas[c.plan.pantalla])} nombreYo={nombreYo} nombrePareja={nombrePareja}
+            onElegir={t => onActualizar(elegirPalabra(t))} />
+        </section>
+      )}
+
+      {c.practicar?.arriba && (
+        <SecondaryButton onClick={() => setPracticando(true)} style={{ marginTop: 22 }}>{c.practicar.boton}</SecondaryButton>
+      )}
+
+      {(c.consulta || []).map(x => (
+        <section key={x.titulo} style={{ marginTop: 26 }}>
+          <div style={{ ...tarjeta, marginTop: 0 }}>
+            <h2 style={h2}>{x.titulo}</h2>
+            {x.subtitulo && <div style={{ color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 4 }}>{x.subtitulo}</div>}
+            <ListaLetras letras={x.letras} />
+          </div>
+        </section>
+      ))}
+
       {saldo && (
         <section style={{ marginTop: 26 }}>
           <h2 style={h2}>{saldo.titulo}</h2>
@@ -150,7 +177,7 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
         </section>
       ))}
 
-      {c.practicar && (
+      {c.practicar && !c.practicar.arriba && (
         <SecondaryButton onClick={() => setPracticando(true)} style={{ marginTop: 26 }}>{c.practicar.boton}</SecondaryButton>
       )}
     </LessonScreen>

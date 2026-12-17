@@ -62,7 +62,11 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
     case "mapa":
       return textoListo(respuestas[pantalla.campo]?.[pantalla.clave]?.mia);
     case "clasificar":
+    case "ordenar":
       return respuestas[pantalla.campo]?.terminado === true;
+    // Semilla no.12: chips y un campo corto en la misma pantalla; basta con una de las dos partes
+    case "elegir_y_escribir":
+      return (respuestas[pantalla.chips.campo] || []).length > 0 || textoListo(respuestas[pantalla.corto.campo]);
     // Práctica en vivo (Semilla no.11): se puede seguir cuando la terminó; si no quiere, "Saltar"
     case "practica":
       return respuestas[pantalla.campo] === "hecho";
@@ -279,7 +283,12 @@ export function mochiSemilla(doc = {}, miRol, rolPareja) {
 }
 
 // Respuesta en una pantalla del mochi (o en una parte de ella: `clave`); null si la saltó
+// Con `campos` (Semilla no.12: dos partes en un mismo mochi) da un objeto con las partes contestadas, o null
 export function respuestaEnPaso(p, r) {
+  if (Array.isArray(p?.campos)) {
+    const partes = Object.fromEntries(p.campos.map(c => [c, respuestaEnPaso({ campo: c }, r)]).filter(([, x]) => x !== null));
+    return Object.keys(partes).length ? partes : null;
+  }
   const v = p?.clave ? r?.[p.campo]?.[p.clave]?.mia : r?.[p?.campo];
   if (typeof v === "string") return textoListo(v) ? v : null;
   return Array.isArray(v) ? (v.length ? v : null) : v ?? null;
@@ -461,6 +470,17 @@ export function soltarTarjeta(p, tablero = {}, tarjetaId, cajaId) {
 export const juegoTerminado = (p, tablero = {}) => p.tarjetas.every(t => !!tablero.colocadas?.[t.id]);
 // Al volver a un juego ya terminado, todas las tarjetas están en su caja
 export const tableroCompleto = p => ({ colocadas: Object.fromEntries(p.tarjetas.map(t => [t.id, t.caja])) });
+
+// ── Juego de ordenar (Semilla no.12) ──
+// estado = { puestas: [ids en orden], ultima: { id, ok } }. Solo entra la tarjeta que sigue; otra se queda
+// en su lugar para volver a intentar (sin puntos ni marcador). p.tarjetas viene en el orden correcto.
+export function tocarEnOrden(p, estado = {}, id) {
+  const puestas = estado.puestas || [];
+  if (puestas.includes(id) || !p.tarjetas.some(t => t.id === id)) return estado;
+  const ok = p.tarjetas[puestas.length].id === id;
+  return { puestas: ok ? [...puestas, id] : puestas, ultima: { id, ok } };
+}
+export const ordenTerminado = (p, estado = {}) => (estado.puestas || []).length === p.tarjetas.length;
 
 // Quita del avance guardado los campos que deben quedarse solo en el teléfono
 export const sinCamposLocales = (respuestas = {}, campos = []) =>

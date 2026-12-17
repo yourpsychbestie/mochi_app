@@ -90,11 +90,11 @@ export function PrimaryButton({ children, onClick, disabled, ariaLabel }) {
   );
 }
 
-// ── SecondaryButton ── píldora blanca con borde, misma medida que el principal
+// ── SecondaryButton ── píldora blanca con borde, misma medida que el principal (no se encoge dentro de una columna flex)
 export function SecondaryButton({ children, onClick, ariaLabel, style }) {
   return (
     <button type="button" className="ml-press" onClick={onClick} aria-label={ariaLabel || (typeof children === "string" ? children : undefined)}
-      style={{ width: "100%", height: 56, borderRadius: 999, border: `1.5px solid ${T.border}`, background: T.white, color: T.text,
+      style={{ width: "100%", height: 56, flexShrink: 0, borderRadius: 999, border: `1.5px solid ${T.border}`, background: T.white, color: T.text,
         fontSize: 17, fontWeight: 800, cursor: "pointer", transition: `transform ${T.anim}`, ...style }}>
       {children}
     </button>

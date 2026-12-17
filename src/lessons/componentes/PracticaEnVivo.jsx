@@ -1,5 +1,5 @@
 // Práctica en vivo: un ejercicio que se hace con el cuerpo, en la pantalla (Semilla no.11 en adelante).
-// Por ahora tiene una animación: p.animacion = "pelota" (la pelota bajo el agua de ACT).
+// Animaciones: p.animacion = "pelota" (la pelota bajo el agua de ACT) o "respiracion" (Semilla no.12).
 // Guarda "hecho" en p.campo al terminar. El botón "Saltar" lo pone LessonFlow (guarda p.valorSaltar).
 //
 // La pelota: mantener presionado la hunde (tiembla, el borde de la pantalla se oscurece y, si el teléfono puede,
@@ -7,7 +7,8 @@
 // y aparece la tarjeta p.retro. Si suelta antes de tiempo, la pelota vuelve a flotar y puede intentar otra vez.
 // Con "Reducir movimiento": dos ilustraciones fijas (hundida / flotando) que cambian solo con opacidad.
 import React, { useEffect, useRef, useState } from "react";
-import { T, PandaArt } from "../ui";
+import { T, titleStyle, PandaArt, PrimaryButton } from "../ui";
+import { momentoRespiracion } from "../../logic/leccionFlow";
 import { Titulo } from "./base";
 import TarjetaRetro from "./TarjetaRetro";
 
@@ -104,7 +105,67 @@ function Pelota({ p, respuestas, setResp }) {
   );
 }
 
+// ── Respiración pausada (Semilla no.12) ──
+// "Empezar" → la ilustración fija del panda dentro de un círculo que crece p.inhala s ("Inhala") y se encoge
+// p.exhala s ("Exhala"), p.rondas veces, con la cuenta y "Respiración n de total" abajo. Al terminar guarda "hecho".
+// Con "Reducir movimiento": el círculo no se mueve; solo cambian el texto y los números.
+function Respiracion({ p, respuestas, setResp }) {
+  const t = p.textos;
+  const hecho = respuestas[p.campo] === "hecho";
+  const [inicio, setInicio] = useState(null);
+  const [ahora, setAhora] = useState(() => Date.now());
+  const [sinMovimiento] = useState(quieto);
+  const m = inicio ? momentoRespiracion((ahora - inicio) / 1000, { inhala: p.inhala, exhala: p.exhala, rondas: p.rondas }) : null;
+  const corriendo = !!m && !m.terminado;
+  const fase = m?.fase;
+
+  useEffect(() => {
+    if (!corriendo) return undefined;
+    const id = setInterval(() => setAhora(Date.now()), 200);
+    return () => clearInterval(id);
+  }, [corriendo]);
+  useEffect(() => { if (m?.terminado && !hecho) setResp({ [p.campo]: "hecho" }); }, [m?.terminado]);
+  // Vibración suave al cambiar de fase (si el teléfono la soporta)
+  useEffect(() => { if (corriendo) vibrar(25); }, [fase]);
+
+  const empezar = () => { const x = Date.now(); setInicio(x); setAhora(x); };
+  const grande = corriendo && fase === "inhala";
+  const escala = sinMovimiento ? 0.86 : grande ? 1 : 0.72;
+  const dur = corriendo ? (fase === "inhala" ? p.inhala : p.exhala) : 0.6;
+  const textoFase = fase === "inhala" ? t.inhala : t.exhala;
+
+  return (
+    <>
+      <Titulo size={26}>{p.titulo}</Titulo>
+      <div aria-hidden="true" style={{ position: "relative", width: 260, height: 260, maxWidth: "100%", margin: "22px auto 0", borderRadius: "50%", background: T.track,
+        display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 216, height: 216, borderRadius: "50%", border: `2px solid ${T.purple}`, background: T.bg, transform: `scale(${escala})`,
+          transition: sinMovimiento ? "none" : `transform ${dur}s ease-in-out`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: 150 }}><PandaArt img={p.imagen} maxH={150} /></div>
+        </div>
+      </div>
+      {corriendo ? (
+        <>
+          <div aria-hidden="true" style={{ ...titleStyle, fontSize: sinMovimiento ? 34 : 28, marginTop: 18 }}>
+            {textoFase} <span style={{ color: T.pinkTexto }}>{m.cuenta}</span>
+          </div>
+          {/* Para lectores de pantalla: solo se anuncia el cambio de fase, no cada segundo */}
+          <span aria-live="polite" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{textoFase}</span>
+          <div style={{ textAlign: "center", color: T.text2, fontSize: 15, fontWeight: 800, marginTop: 8 }}>
+            {t.contador.replace("{n}", m.ronda).replace("{total}", p.rondas)}
+          </div>
+        </>
+      ) : hecho ? (
+        <p aria-live="polite" style={{ ...titleStyle, fontSize: 20, marginTop: 18 }}>{t.listo}</p>
+      ) : (
+        <div style={{ marginTop: 22 }}><PrimaryButton onClick={empezar}>{t.empezar}</PrimaryButton></div>
+      )}
+    </>
+  );
+}
+
 export default function PracticaEnVivo(props) {
   if (props.p.animacion === "pelota") return <Pelota {...props} />;
+  if (props.p.animacion === "respiracion") return <Respiracion {...props} />;
   return null;
 }

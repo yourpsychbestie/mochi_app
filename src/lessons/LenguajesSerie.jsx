@@ -18,6 +18,7 @@ import { SEMILLA_BANCO } from "./semilla8.config";
 import { SEMILLA_REGLA } from "./semilla9.config";
 import { SEMILLA_TCC10 } from "./semilla10.config";
 import { SEMILLA_ACT } from "./semilla11.config";
+import { SEMILLA_12 } from "./semilla12.config";
 import SemillaCompletada from "./componentes/SemillaCompletada";
 import SemillaCompletadaPrivada from "./componentes/SemillaCompletadaPrivada";
 
@@ -25,11 +26,13 @@ import SemillaCompletadaPrivada from "./componentes/SemillaCompletadaPrivada";
 export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO, SEMILLA_REGALOS, SEMILLA_SERVICIO, SEMILLA_CONTACTO];
 // Semillas que no son de la serie: cada una ocupa una parada vieja del Camino (`caminoId`)
 // La Semilla no.10 ocupa la parada de la semilla TCC anterior ("cognitive_restructuring")
-export const SEMILLAS_SUELTAS = [SEMILLA_TCC10, SEMILLA_DBT, SEMILLA_APEGO, SEMILLA_OFERTAS, SEMILLA_BANCO, SEMILLA_REGLA, SEMILLA_ACT];
+// La Semilla no.12 ocupa la parada de la semilla DBT anterior ("emotional_regulation")
+export const SEMILLAS_SUELTAS = [SEMILLA_TCC10, SEMILLA_APEGO, SEMILLA_OFERTAS, SEMILLA_BANCO, SEMILLA_REGLA, SEMILLA_ACT, SEMILLA_12];
 export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 // Semillas reemplazadas: ya no se abren, pero sus retos en curso (reto diario de la TCC anterior) siguen funcionando
 // en la rutina, y sus respuestas se quedan guardadas en los datos privados de cada quien.
-export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA];
+// La semilla DBT anterior: su Caja de emergencia en Perfil se queda para quien ya la tenía.
+export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA, SEMILLA_DBT];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
 
