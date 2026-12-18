@@ -21,7 +21,11 @@ import {
   fbSaveStreakProfile, fbListenStreakProfile,
   fbSaveDailyAnswer,
   fbSaveRaicesNos, fbNotarRaiz, fbListenRaicesNos, fbAgregarRaizSemilla,
+  fbCrearVentanita, fbResponderVentanita, fbListenVentanitas,
 } from "./firebase";
+import { SEMILLA_14 } from "./lessons/semilla14.config";
+import { AvisoVentanita, VentanitaRecibida } from "./lessons/componentes/VentanitasJardin";
+import { guardarVentanita as guardarEnLista, ocultarVentanita, conRespuestas, visibles as ventanitasVisibles, porResponder, respuestasNuevas, marcarRespuestaVista, docCompartido } from "./logic/ventanitas";
 import Raices from "./components/Raices";
 import MomentosSection from "./components/Momentos";
 import { RAICES_VACIO, toggleRaiz, rutinaRaices, marcadosRaices, crearHabitoSemilla, agregarHabitoSemilla, decidirHabitoSemilla } from "./logic/raices";
@@ -1873,7 +1877,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
                     : <GardenItemIcon id={item.id} size={38}/>}
                 </div>
                 <div style={{ fontSize:"0.67rem", fontWeight:800, color:C.ink, marginBottom:2, lineHeight:1.2 }}>{item.name}</div>
-                {locked && <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>🔒 Requiere Estanque</div>}
+                {locked && <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>🔒 Necesita el estanque</div>}
                 {!locked && <div style={{ marginBottom:3 }}/>}
                 {shopTab !== "accesorios" ? (
                   owned === true
@@ -2424,7 +2428,7 @@ function ChatEx({ ex, onDone, nameA = "Persona A", nameB = "Persona B", user }) 
           Cualquiera puede empezar el ejercicio
         </div>
         <Btn onClick={startSession} style={{ width:"100%" }}>Empezar ejercicio 🌿</Btn>
-        <div style={{ fontSize:"0.75rem", color:C.inkL, marginTop:8, textAlign:"center" }}>La pantalla se actualizará automáticamente ✨</div>
+        <div style={{ fontSize:"0.75rem", color:C.inkL, marginTop:8, textAlign:"center" }}>Cuando uno empiece, al otro se le abre solito ✨</div>
       </div>
     );
   }
@@ -2467,7 +2471,7 @@ function ChatEx({ ex, onDone, nameA = "Persona A", nameB = "Persona B", user }) 
               <div style={{ fontSize:"0.82rem", fontWeight:700 }}>
                 Esperando a {mappedTurnRole === 0 ? nameA : nameB}...
               </div>
-              <div style={{ fontSize:"0.72rem", marginTop:4 }}>La pantalla se actualiza automáticamente ✨</div>
+              <div style={{ fontSize:"0.72rem", marginTop:4 }}>Se actualiza solito cuando le toque a ti ✨</div>
             </div>
           )}
         </div>
@@ -2617,7 +2621,7 @@ function ExModal({ ex, onClose, onComplete, nameA, nameB, user, onGoToGarden }) 
         <div style={{ background: C.sandL, borderRadius: 14, padding: 14, marginBottom: 14, border: `1.5px solid ${C.border}` }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" }}
             onClick={() => setShowInstructions(!showInstructions)}>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "0.95rem", color: C.dark }}>📋 Cómo hacerlo</div>
+            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "0.95rem", color: C.dark }}>📋 CÓMO HACERLO</div>
             <div style={{ color: C.inkL, transition: "transform 0.2s", transform: showInstructions ? "rotate(180deg)" : "none", fontSize: "0.8rem" }}>▼</div>
           </div>
           {showInstructions && (
@@ -3064,7 +3068,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
               Cuando estén en el mismo lugar, prueben esto para llevar la lección a la vida real. ⏱ {practice.time}
             </div>
             <Btn onClick={() => { const ex = practice; setPractice(null); onPractice?.(ex); }} style={{ width: "100%", marginBottom: 8 }}>Hacerlo ahora →</Btn>
-            <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Después, en Juntos (Jardín)</button>
+            <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Mejor después (está en Jardín › Juntos)</button>
           </div>
         </div>
       )}
@@ -3078,7 +3082,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
 const BURBUJA_EVENT_META = {
   proposal:    { label: "envió una propuesta ✉️",     dot: C.sky,   toast: "Propuesta enviada ✉️",     notif: me => `${me} te envió una propuesta de acuerdo ✉️` },
   counter:     { label: "propuso un ajuste 🌿",       dot: C.gold,  toast: "Ajuste propuesto 🌿",       notif: me => `${me} propuso un ajuste para un acuerdo 🌿` },
-  renegotiate: { label: "abrió una re-negociación ↺", dot: C.rose,  toast: "Re-negociación enviada ↺", notif: me => `${me} quiere re-negociar un acuerdo ↺` },
+  renegotiate: { label: "quiere renegociar un acuerdo ↺", dot: C.rose,  toast: "Propuesta de cambio enviada ↺", notif: me => `${me} quiere renegociar un acuerdo ↺` },
   approved:    { label: "aprobó el acuerdo ✅",       dot: C.olive, toast: "Acuerdo aprobado ✓",       notif: me => `${me} aprobó su acuerdo ✅` },
   pause:       { label: "pidió una pausa 🕊️",         dot: C.inkL,  toast: "Pausa de 24h activada 🕊️",  notif: me => `${me} pidió pausar la negociación 24h 🕊️` },
 };
@@ -3872,7 +3876,7 @@ function DiarioPersonal({ entries, onSave, user, onBack, initialType = null, sem
               </div>
               <div style={{ background:C.white, borderRadius:10, padding:"9px 10px", border:`1px solid ${C.border}`, fontSize:"0.75rem", color:C.inkM, lineHeight:1.55 }}>
                 <b>Ejemplo:</b> A: "No respondió en 2 horas". B: "Seguro ya no le importo".
-                C: "Ansiedad, me cerré". D: "Puede estar ocupado/a; cuando pueda, pregunto con calma".
+                C: "Ansiedad, me cerré". D: "Puede traer mucho encima; cuando pueda, pregunto con calma".
               </div>
             </div>
           )}
@@ -4354,7 +4358,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", sub: "🔒 Solo tú", bg: "#f5e1f5", ink: "#9a4a96" }] : []),
     { id: "logros", label: "Logros", sub: "Sus habilidades", bg: MOCHI_COLORS.rosa, ink: "#b0406a" },
     { id: "diario", label: "Mi diario", sub: "🔒 Solo tú", bg: "#e2e6fb", ink: "#4f5aa0" },
-    ...(diagnostico ? [{ id: "test", label: "Diagnóstico", sub: diagnostico.label || "Su test", bg: MOCHI_COLORS.lavanda, ink: "#6a4aa8" }] : []),
+    ...(diagnostico ? [{ id: "test", label: "Punto de partida", sub: diagnostico.label || "Su test", bg: MOCHI_COLORS.lavanda, ink: "#6a4aa8" }] : []),
   ];
   const catActual = seccion === "mensajes"
     ? { id: "mensajes", label: "Mensajes de amor", bg: MOCHI_COLORS.rosa, ink: "#b0406a" }
@@ -4383,7 +4387,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
               <div style={{ marginTop:12, background:C.cream, borderRadius:12, padding:12, border:`1px solid ${C.border}` }}>
                 <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.88rem", color:C.dark, marginBottom:6 }}>💌 Mensajes de tu pareja</div>
                 {!partnerMsgs.length ? (
-                  <div style={{ fontSize:"0.8rem", color:C.inkL, lineHeight:1.6 }}>Aquí aparecerán los mensajes que te envíe. Solo tú los ves; los tuyos son privados para él/ella.</div>
+                  <div style={{ fontSize:"0.8rem", color:C.inkL, lineHeight:1.6 }}>Aquí verás los mensajes que te mande tu pareja. Solo tú los ves, y los tuyos solo los ve tu pareja.</div>
                 ) : (
                   partnerMsgs.slice(0, 20).map((msg, i, arr) => (
                     <div key={msg.id || i} style={{ background:C.white, borderRadius:10, padding:"9px 10px", border:`1px solid ${C.border}`, marginBottom:i === arr.length - 1 ? 0 : 8 }}>
@@ -4732,7 +4736,7 @@ function TestDiagnosisCards({ diagnosis, compact }) {
         <div style={{ fontSize:fs, color:C.inkM, lineHeight:1.5 }}>{diagnosis.toGrow}</div>
       </div>
       <div style={{ fontSize:"0.7rem", color:C.inkL, textAlign:"center", lineHeight:1.5, marginBottom:compact ? 4 : 16 }}>
-        🔒 Las respuestas de cada quien son privadas. Solo ven el diagnóstico en conjunto.
+        🔒 Las respuestas de cada quien son privadas. Solo ven el resultado de los dos.
       </div>
     </>
   );
@@ -4894,7 +4898,7 @@ function RelTest({ user, onDone, onLater }) {
       <div style={{ minHeight:"100vh", background:C.sandL, padding:"calc(var(--margen-arriba, 0px) + 32px) 20px 80px", fontFamily:"'Nunito',sans-serif" }}>
         <div style={{ textAlign:"center", marginBottom:24 }}>
           <div style={{ fontSize:"3rem", marginBottom:8 }}>{diagnosis.emoji}</div>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.7rem", color:C.dark, marginBottom:6 }}>Su diagnóstico inicial</div>
+          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.7rem", color:C.dark, marginBottom:6 }}>Su punto de partida</div>
           <div style={{ background:diagnosis.color, color:"white", borderRadius:50, padding:"6px 20px", display:"inline-block", fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", marginBottom:12 }}>
             {diagnosis.label}
           </div>
@@ -5120,75 +5124,49 @@ function Onboarding({ onDone }) {
   const [i, setI] = useState(0);
   const current = OB[i];
   const isLast = i === OB.length - 1;
+  const baloo = { fontFamily: "'Baloo 2',sans-serif", fontWeight: 800 };
 
   return (
-    <div style={{ minHeight: "100vh", background: "linear-gradient(180deg, #f5edd8 0%, #e8dcb8 100%)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "28px 20px" }}>
-      <div style={{ textAlign: "center", maxWidth: 340, width: "100%" }}>
-        {/* Icono grande */}
-        <div style={{ animation: "float 3s ease-in-out infinite", marginBottom: 20, fontSize: "5rem" }}>
-          {current.icon}
-        </div>
+    <div data-ob style={{ height: "100dvh", background: C.cream2, display: "flex", flexDirection: "column", alignItems: "center",
+      padding: "calc(env(safe-area-inset-top, 0px) + 18px) 28px calc(env(safe-area-inset-bottom, 0px) + 24px)", boxSizing: "border-box" }}>
+      <div style={{ width: "100%", maxWidth: 360, flex: 1, display: "flex", flexDirection: "column" }}>
+        <button onClick={onDone} style={{ alignSelf: "flex-end", visibility: isLast ? "hidden" : "visible", background: "none", border: "none",
+          color: C.inkL, fontWeight: 800, fontFamily: "'Nunito',sans-serif", fontSize: "0.95rem", padding: "8px 0", cursor: "pointer" }}>
+          Saltar
+        </button>
 
-        {/* Título */}
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.dark, marginBottom: 12 }}>
-          {current.title}
+        {/* Dibujo y texto juntos al centro; el título queda a la misma altura en todas */}
+        <div key={i} style={{ marginTop: "auto", marginBottom: 14, height: "min(300px, 38dvh)", display: "flex", alignItems: "flex-end", justifyContent: "center", animation: "obEntra .35s ease-out" }}>
+          {current.jardin ? (
+            <div style={{ position: "relative", width: 330, height: 300, transform: "scale(.93)", transformOrigin: "50% 100%" }}>
+              <img src="/onboarding/jardin-bambu.webp" alt="" style={{ position: "absolute", left: 0, top: 118, width: 118 }} />
+              <img src="/onboarding/jardin-panda-a.webp" alt="" style={{ position: "absolute", left: 84, top: 50, width: 150 }} />
+              <img src="/onboarding/jardin-panda-b.webp" alt="" style={{ position: "absolute", left: 186, top: 50, width: 150 }} />
+              <div style={{ ...baloo, position: "absolute", right: 10, top: 4, background: C.olive, color: C.cream2, fontSize: "1.1rem",
+                borderRadius: 14, padding: "5px 14px", boxShadow: "0 3px 0 rgba(0,0,0,0.2)", animation: "obLate 1.6s ease-in-out infinite alternate" }}>+10 🌿</div>
+            </div>
+          ) : (
+            <img src={current.img} alt="" style={{ maxWidth: "93%", maxHeight: "100%", animation: "obFlota 3s ease-in-out infinite alternate" }} />
+          )}
         </div>
+        <div style={{ ...baloo, fontSize: "2rem", lineHeight: 1.1, color: C.dark, textAlign: "center", marginBottom: 10 }}>{current.title}</div>
+        <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 700, color: C.inkM, fontSize: "1.08rem", lineHeight: 1.45,
+          textAlign: "center", maxWidth: 280, minHeight: 52, margin: "0 auto", marginBottom: "auto" }}>{current.body}</div>
 
-        {/* Body */}
-        <div style={{ color: C.inkM, lineHeight: 1.7, marginBottom: 28, fontFamily: "'Nunito',sans-serif", fontSize: "1rem" }}>
-          {current.body}
-        </div>
-        {current.nota && (
-          <div style={{ color: C.inkL, lineHeight: 1.5, margin: "-16px 0 24px", fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: "0.85rem" }}>
-            {current.nota}
-          </div>
-        )}
-
-        {/* Indicadores de progreso */}
-        <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 32 }}>
+        <div style={{ display: "flex", gap: 7, justifyContent: "center", margin: "26px 0 24px" }}>
           {OB.map((_, j) => (
-            <div key={j} style={{
-              width: j === i ? 28 : 8,
-              height: 8,
-              borderRadius: 50,
-              background: j === i ? C.dark : C.border,
-              transition: "all 0.3s"
-            }} />
+            <div key={j} style={{ width: j === i ? 26 : 8, height: 8, borderRadius: 9, background: j === i ? C.dark : C.border, transition: "all 0.3s" }} />
           ))}
         </div>
-
-        {/* Botones */}
-        {!isLast ? (
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <button onClick={onDone} style={{
-              background: "none", border: "none", color: C.inkL, fontWeight: 700,
-              cursor: "pointer", fontFamily: "'Nunito',sans-serif", fontSize: "0.9rem", padding: "10px 0"
-            }}>
-              Saltar
-            </button>
-            <button onClick={() => setI(i + 1)} style={{
-              background: C.dark, color: C.cream2, border: "none", borderRadius: 14,
-              padding: "14px 28px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1rem",
-              cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.2)"
-            }}>
-              Siguiente →
-            </button>
-          </div>
-        ) : (
-          <button onClick={onDone} style={{
-            width: "100%", background: C.olive, color: C.cream2, border: "none",
-            borderRadius: 14, padding: "16px", fontFamily: "'Baloo 2',sans-serif",
-            fontSize: "1.15rem", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.2)"
-          }}>
-            Comenzar juntos 💜
-          </button>
-        )}
-
-        {/* Progreso numérico */}
-        <div style={{ marginTop: 20, fontSize: "0.8rem", color: C.inkL, fontWeight: 600 }}>
-          {i + 1} de {OB.length}
+        <button onClick={isLast ? onDone : () => setI(i + 1)} style={{ ...baloo, width: "100%", background: isLast ? C.olive : C.dark, color: C.cream2,
+          border: "none", borderRadius: 16, padding: 16, fontSize: "1.15rem", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.2)" }}>
+          {isLast ? "Empezar" : "Siguiente"}
+        </button>
+        <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 700, color: C.inkL, fontSize: "0.78rem", textAlign: "center", marginTop: 14, height: 16 }}>
+          {current.nota || ""}
         </div>
       </div>
+      <style>{`@keyframes obFlota{to{transform:translateY(-8px)}}@keyframes obLate{to{transform:scale(1.08)}}@keyframes obEntra{from{opacity:0;transform:translateX(18px)}}@media(prefers-reduced-motion:reduce){[data-ob] *{animation:none!important}}`}</style>
     </div>
   );
 }
@@ -5198,10 +5176,10 @@ function Onboarding({ onDone }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 const LISTA_JUEGOS = [
   { id: "esto", emoji: "⚖️", nombre: "Esto o aquello", mins: 5, desc: "Elijan en secreto entre dos opciones y descubran cuánto coinciden.", Componente: JuegoEstoOAquello },
-  { id: "tres", emoji: "❤️", nombre: "Tres en raya", mins: 5, desc: "Corazones contra pandas. ¡Tres en línea gana la partida!", Componente: JuegoTresEnRaya },
-  { id: "memoria", emoji: "🧠", nombre: "Memoria sincronizada", mins: 10, desc: "Encuentra pares de cartas juntos. ¡Quien encuentre más gana!", Componente: JuegoMemoria },
+  { id: "tres", emoji: "❤️", nombre: "Gato", mins: 5, desc: "Corazones contra pandas. ¡Quien haga tres en línea gana!", Componente: JuegoTresEnRaya },
+  { id: "memoria", emoji: "🧠", nombre: "Memoria", mins: 10, desc: "Volteen cartas por turnos y encuentren pares. ¡Gana quien junte más!", Componente: JuegoMemoria },
   { id: "sopa", emoji: "🔍", nombre: "Sopa de letras", mins: 10, desc: "Encuentren juntos las palabras de amor antes de que acabe el tiempo.", Componente: JuegoSopaLetras },
-  { id: "scrabble", emoji: "🔤", nombre: "Scrabble de parejas", mins: 15, desc: "Forma palabras con letras limitadas. ¡Más puntos por palabras románticas!", Componente: JuegoScrabble },
+  { id: "scrabble", emoji: "🔤", nombre: "Palabritas", mins: 15, desc: "Armen palabras con pocas letras. ¡Las románticas valen más!", Componente: JuegoScrabble },
 ];
 
 // ═══════════════════════════════════════════════
@@ -5290,7 +5268,7 @@ function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, in
       <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 18px" }}>
         <button onClick={onBack} aria-label="Volver" style={{ background: "rgba(255,255,255,0.14)", border: "none", borderRadius: 50, padding: "7px 16px", minHeight: 44, color: C.cream2, fontFamily: "'Nunito',sans-serif", fontSize: "0.88rem", fontWeight: 800, cursor: "pointer", marginBottom: 8 }}>← Volver</button>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Juntos</div>
-        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Para cuando estén en el mismo lugar, con un solo teléfono</div>
+        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Para cuando estén juntos, con un solo celular</div>
       </div>
 
       <div style={{ padding: "14px 14px 4px" }}>
@@ -5452,11 +5430,11 @@ function JuegoMemoria({ onBack, user, onTerminar }) {
               📋 Cómo jugar
             </div>
             <div style={{ fontSize: "0.9rem", color: C.inkM, lineHeight: 1.7 }}>
-              <p>1. <strong>Juegan juntos:</strong> Este juego es para jugar los dos en el mismo celular, cuando estén juntos.</p>
-              <p>2. <strong>Turnos alternados:</strong> {nameA} y {nameB} se turnan para voltear cartas.</p>
-              <p>3. <strong>Encuentra pares:</strong> Voltea dos cartas. Si son iguales, ¡sumas punto y sigues!</p>
-              <p>4. <strong>Cambia turno:</strong> Si no coinciden, pasa el celular a tu pareja.</p>
-              <p>5. <strong>Gana:</strong> Quien encuentre más pares al final.</p>
+              <p>1. <strong>Un solo celular:</strong> juegan los dos en el mismo, cuando estén juntos.</p>
+              <p>2. <strong>Por turnos:</strong> {nameA} y {nameB} se turnan para voltear cartas.</p>
+              <p>3. <strong>Pares:</strong> volteen dos cartas. Si son iguales, ¡suman punto y siguen!</p>
+              <p>4. <strong>Cambio:</strong> si no coinciden, le pasan el celular al otro.</p>
+              <p>5. <strong>Gana:</strong> quien junte más pares al final.</p>
             </div>
           </div>
 
@@ -5746,7 +5724,7 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
       <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
         <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
           <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Scrabble</div>
+          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Palabritas</div>
         </div>
 
         <div style={{ padding: "20px 16px" }}>
@@ -5755,11 +5733,11 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
               📋 Cómo jugar
             </div>
             <div style={{ fontSize: "0.9rem", color: C.inkM, lineHeight: 1.7 }}>
-              <p>1. <strong>Turnos alternados:</strong> {nameA} y {nameB} juegan por turnos.</p>
-              <p>2. <strong>Forma palabras:</strong> Toca las letras para formar una palabra válida.</p>
-              <p>3. <strong>Valida:</strong> Si la palabra existe en el diccionario, sumas puntos.</p>
-              <p>4. <strong>Cambia letras:</strong> Tienes 3 cambios para obtener nuevas letras.</p>
-              <p>5. <strong>Gana:</strong> Quien tenga más puntos al final.</p>
+              <p>1. <strong>Por turnos:</strong> {nameA} y {nameB} juegan uno y uno.</p>
+              <p>2. <strong>Palabras:</strong> toquen las letras para armar una palabra.</p>
+              <p>3. <strong>Puntos:</strong> si la palabra existe en el diccionario, suma.</p>
+              <p>4. <strong>Cambios:</strong> cada quien tiene 3 cambios para pedir letras nuevas.</p>
+              <p>5. <strong>Gana:</strong> quien tenga más puntos al final.</p>
             </div>
           </div>
 
@@ -5788,7 +5766,7 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
         <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Scrabble</div>
+        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Palabritas</div>
         <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>
           Turno de: {turno === 0 ? nameA : nameB}
         </div>
@@ -6092,7 +6070,7 @@ function JuegoEstoOAquello({ onBack, user, onTerminar }) {
         onBack={onBack}
         onStart={() => setShowInstrucciones(false)}
         pasos={[
-          <><strong>En secreto:</strong> uno elige su opción sin que el otro mire.</>,
+          <><strong>En secreto:</strong> uno elige sin que el otro vea.</>,
           <><strong>Pasa el celular:</strong> tu pareja elige la suya.</>,
           <><strong>Revelen:</strong> ¿coincidieron? ¡Cada coincidencia suma!</>,
           <><strong>{RONDAS_ESTO_AQUELLO} rondas:</strong> al final verán qué tan sincronizados están.</>,
@@ -6257,13 +6235,13 @@ function JuegoTresEnRaya({ onBack, user, onTerminar }) {
   if (showInstrucciones) {
     return (
       <JuegoIntro
-        titulo="❤️ Tres en raya"
+        titulo="❤️ Gato"
         onBack={onBack}
         onStart={() => setShowInstrucciones(false)}
         pasos={[
           <><strong>{nombres[0]}</strong> juega con {FICHAS_TRES[0]} y <strong>{nombres[1]}</strong> con {FICHAS_TRES[1]}.</>,
           <><strong>Por turnos:</strong> toquen una casilla vacía para poner su ficha.</>,
-          <><strong>Gana</strong> quien forme una línea de tres: horizontal, vertical o diagonal.</>,
+          <><strong>Gana:</strong> quien forme una línea de tres, en horizontal, vertical o diagonal.</>,
           <><strong>Revancha:</strong> en cada partida nueva empieza el otro.</>,
         ]}
       />
@@ -6276,7 +6254,7 @@ function JuegoTresEnRaya({ onBack, user, onTerminar }) {
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <JuegoHeader titulo="❤️ Tres en raya" subtitulo={`Empates: ${historial.empates}`} onBack={onBack} />
+      <JuegoHeader titulo="❤️ Gato" subtitulo={`Empates: ${historial.empates}`} onBack={onBack} />
       <div style={{ padding: "16px 14px" }}>
         <MarcadorDos
           etiquetas={nombres.map((n, i) => `${FICHAS_TRES[i]} ${n}`)}
@@ -6440,9 +6418,9 @@ function JuegoSopaLetras({ onBack, user, onTerminar }) {
         onStart={() => setShowInstrucciones(false)}
         pasos={[
           <><strong>Juntos contra el reloj:</strong> tienen {SOPA_SEGUNDOS / 60} minutos.</>,
-          <><strong>Encuentra {SOPA_PALABRAS_POR_PARTIDA} palabras</strong> de amor escondidas en la sopa.</>,
-          <><strong>Toca la primera letra</strong> y después la última de la palabra.</>,
-          <><strong>Pueden estar</strong> en horizontal, vertical, diagonal o al revés.</>,
+          <><strong>{SOPA_PALABRAS_POR_PARTIDA} palabras:</strong> encuentren las palabras de amor escondidas.</>,
+          <><strong>Cómo marcar:</strong> toquen la primera letra y luego la última.</>,
+          <><strong>Ojo:</strong> pueden estar en horizontal, vertical, diagonal o al revés.</>,
         ]}
         extra={mejorTiempo && (
           <div style={{ background: C.cream, borderRadius: 16, padding: "14px 16px", marginBottom: 16, border: `1.5px solid ${C.border}`, textAlign: "center", color: C.dark }}>
@@ -6607,7 +6585,7 @@ function DailyGratitudeModal({ user, onSubmit, onClose }) {
                 <textarea
                   value={custom}
                   onChange={(e) => setCustom(e.target.value)}
-                  placeholder={`¿Qué hizo ${partnerName} que te hizo sentir querido/a?`}
+                  placeholder={`¿Qué hizo ${partnerName} que te hizo sentir amor?`}
                   rows={4}
                   maxLength={280}
                   style={{ width: "100%", borderRadius: 18, border: `1.5px solid ${C.border}`, padding: "14px 16px 28px", fontFamily: "'Nunito',sans-serif", fontSize: "1rem", resize: "none", boxSizing: "border-box", background: C.white, color: C.ink, lineHeight: 1.5, outline: "none", transition: "border-color 0.2s, box-shadow 0.2s", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}
@@ -6694,6 +6672,11 @@ export default function App() {
   const [lessonsDone, setLessonsDone] = useState({});
   const [gratitud, setGratitud] = useState([]);
   const [momentos, setMomentos] = useState([]);
+  // Ventanitas enviadas de los dos (Semilla no.14). Las guardadas "solo para mí" están en lenguajes.ventanitas.
+  const [ventanitasPareja, setVentanitasPareja] = useState([]);
+  const [ventanitaAbiertaId, setVentanitaAbiertaId] = useState(null);
+  // "Luego": se esconde solo hasta que vuelva a abrir la app (no se guarda en ningún lado)
+  const [ventanitasLuego, setVentanitasLuego] = useState([]);
   const [diarioEntries, setDiarioEntries] = useState({});
   const [yo, setYo] = useState({ checkins: {}, longestStreak: 0 });
   // Raíces: "yo" es privado (progress/{uid}); "nosotros" se comparte por pareja ({ owner, partner })
@@ -6948,6 +6931,9 @@ export default function App() {
 
     // Momentos entries (real-time both ways)
     unsubs.push(fbListenMomentos(code, items => setMomentos(items)));
+
+    // Ventanitas enviadas (Semilla no.14): solo se leen; abrirlas no escribe nada
+    unsubs.push(fbListenVentanitas(code, items => setVentanitasPareja(items)));
 
     // Conocete answers (real-time both ways)
     unsubs.push(fbListenConoce(code, map => setConoce(map)));
@@ -7653,6 +7639,31 @@ export default function App() {
   // Si la pareja no está vinculada, el plan queda guardado en la copia privada y se envía al vincularse.
   const S2 = SEMILLA_TIEMPO;
   const vinculada = !!(user?.code && !user?.isGuest && partnerConnected);
+
+  // ─── VENTANITAS (Semilla no.14) ───
+  // La lista propia es privada (lenguajes.ventanitas); una enviada también va a la colección compartida.
+  const misVentanitas = conRespuestas(lenguajes.ventanitas || [], ventanitasPareja);
+  const guardarVentanitaPropia = v => {
+    const yaEnviada = (lenguajes.ventanitas || []).some(x => x.id === v.id && x.enviada);
+    if (yaEnviada) return;
+    const enviar = v.enviada && vinculada;
+    actualizarLenguajes(l => ({ ...l, ventanitas: guardarEnLista(l.ventanitas || [], { ...v, enviada: enviar }) }));
+    if (enviar) fbCrearVentanita(user.code, docCompartido(v, { autorUid: user.uid, autorRol: raicesRole })).catch(() => {});
+  };
+  const ventanitasProps = {
+    lista: ventanitasVisibles(misVentanitas),
+    puedeEnviar: vinculada,
+    onGuardar: guardarVentanitaPropia,
+    onOcultar: id => actualizarLenguajes(l => ({ ...l, ventanitas: ocultarVentanita(l.ventanitas || [], id) })),
+  };
+  const ventanitaPorResponder = porResponder(ventanitasPareja, user?.uid).find(v => !ventanitasLuego.includes(v.id)) || null;
+  const ventanitaAbierta = ventanitasPareja.find(v => v.id === ventanitaAbiertaId) || null;
+  const respuestaNueva = respuestasNuevas(misVentanitas)[0] || null;
+  const responderVentanita = (id, respuesta) => {
+    setVentanitasPareja(prev => prev.map(v => (v.id === id ? { ...v, respuesta } : v)));
+    fbResponderVentanita(id, respuesta).catch(() => {});
+  };
+  const verRespuestaVentanita = id => actualizarLenguajes(l => ({ ...l, ventanitas: marcarRespuestaVista(l.ventanitas || [], id) }));
   const keyPlan = id => `plan_${id}`;
   const planes = useMemo(() => {
     const mapa = new Map();
@@ -8646,6 +8657,7 @@ export default function App() {
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
                 onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}
                 onTerminarLeccion={terminarLeccionLenguajes} onActualizarLeccion={actualizarLeccionTerminada} onCerrar={close}
+                ventanitas={ventanitasProps}
                 lessonsDone={lessonsDone} miRol={raicesRole} rolPareja={raicesPartnerRole}
                 nombreYo={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
                 nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/>
@@ -8723,6 +8735,25 @@ export default function App() {
             style={{ minHeight:44, padding:"0 16px", borderRadius:999, border:"none", background:"#F28DA8", color:"#fff", fontWeight:800, fontSize:"0.88rem", cursor:"pointer", fontFamily:"inherit", whiteSpace:"nowrap" }}>
             {LECCION_PALABRAS.checkin.loNote}
           </button>
+        </div>
+      )}
+      {/* Ventanitas (Semilla no.14): la que le llegó o la respuesta a la suya, encima del aviso de "Lo noté" si lo hay */}
+      {tab === "jardin" && !ventanitaAbierta && (ventanitaPorResponder || respuestaNueva) && (
+        <div style={{ position:"fixed", left:"50%", transform:"translateX(-50%)", bottom: retoDeParejaSinNotar && !retoEnCheckin ? 160 : 84,
+          width:"calc(100% - 28px)", maxWidth:452, zIndex:1500 }}>
+          {ventanitaPorResponder
+            ? <AvisoVentanita t={SEMILLA_14.jardin} tipo="recibida" nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}
+                onAbrir={() => setVentanitaAbiertaId(ventanitaPorResponder.id)} onLuego={() => setVentanitasLuego(l => [...l, ventanitaPorResponder.id])} />
+            : <AvisoVentanita t={SEMILLA_14.jardin} tipo="respuesta" respuesta={respuestaNueva.respuesta}
+                nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}
+                onCerrar={() => verRespuestaVentanita(respuestaNueva.id)} />}
+        </div>
+      )}
+      {ventanitaAbierta && (
+        <div style={{ position:"fixed", inset:0, zIndex:2000, overflowY:"auto", background:"#F4EEFA" }}>
+          <VentanitaRecibida key={ventanitaAbierta.id} t={SEMILLA_14.jardin} ventanita={ventanitaAbierta}
+            nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}
+            onResponder={r => responderVentanita(ventanitaAbierta.id, r)} onCerrar={() => setVentanitaAbiertaId(null)} />
         </div>
       )}
       {planAbierto && (
@@ -8861,7 +8892,7 @@ function LogrosSection({ exDone }) {
   return (
     <div style={{ background:C.white, borderRadius:20, boxShadow:`0 3px 0 ${C.border}`, border:`1.5px solid ${C.border}`, padding:16 }}>
       <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.05rem", color:C.dark }}>🏆 Galería de logros</div>
-      <div style={{ fontSize:"0.75rem", color:C.inkL, fontWeight:700, marginTop:2, marginBottom:12 }}>Habilidades de pareja que ganan con los ejercicios</div>
+      <div style={{ fontSize:"0.75rem", color:C.inkL, fontWeight:700, marginTop:2, marginBottom:12 }}>Las habilidades que ganan con cada ejercicio</div>
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
         {Object.entries(EXERCISE_SKILLS).map(([skillKey, meta]) => {
           const data = skillLevels[skillKey];

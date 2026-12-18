@@ -298,12 +298,12 @@ function Detalle({ ref_, entry, nombres, volver, onVolver, acciones, onRenegocia
   const revisado = entry.revisadoEn ? ` · Revisado el ${fmtDia(entry.revisadoEn)}` : "";
 
   const abajo = reneg ? <>
-    <Boton onClick={async () => { const t = draft.trim(); if (!t) return; await acciones.proponer(item.id, t, "renegotiate"); onRenegociado(); }} disabled={!draft.trim()}>Enviar re-negociación</Boton>
+    <Boton onClick={async () => { const t = draft.trim(); if (!t) return; await acciones.proponer(item.id, t, "renegotiate"); onRenegociado(); }} disabled={!draft.trim()}>Enviar cambios</Boton>
     <Boton tipo="blanco" onClick={() => setReneg(false)}>Cancelar</Boton>
   </> : <>
     <div style={{ textAlign: "center", fontFamily: K.title, fontWeight: 800, fontSize: 19 }}>¿Sigue funcionando para los dos?</div>
     <Boton onClick={async () => { await acciones.revisar(item.id); onVolver(); }}>Sí, sigue igual</Boton>
-    <Boton tipo="lila" onClick={() => { setDraft(texto); setReneg(true); }}>Re-negociar <span aria-hidden="true">↺</span></Boton>
+    <Boton tipo="lila" onClick={() => { setDraft(texto); setReneg(true); }}>Renegociar <span aria-hidden="true">↺</span></Boton>
   </>;
 
   return (
@@ -487,7 +487,7 @@ export default function Acuerdos({ burbuja, rol, nombres: nombresAB, secciones, 
       {tab === "acuerdos" && (
         <div style={{ ...cardStyle, margin: "20px 20px 0" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 8 }}>
-            <h2 style={{ fontFamily: K.title, fontWeight: 800, fontSize: 19, margin: 0 }}>Sus mochis de acuerdos</h2>
+            <h2 style={{ fontFamily: K.title, fontWeight: 800, fontSize: 19, margin: 0 }}>Sus acuerdos firmados</h2>
             <Pill style={{ padding: "6px 14px", fontSize: 14, whiteSpace: "nowrap" }}>{firmados.length} de {total}</Pill>
           </div>
           <div role="img" aria-label={`${firmados.length} de ${total} acuerdos firmados`}

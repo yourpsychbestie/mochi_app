@@ -44,7 +44,7 @@ export default function Investigacion({ consentimiento, onGuardar, onBack }) {
         </ul>
         <div style={{ ...titulo, fontSize: "1rem", marginTop: 12 }}>🚫 Lo que nunca se dona</div>
         <ul style={lista}>
-          <li>Tu nombre, correo, cuenta ni el de tu pareja.</li>
+          <li>Ni tu nombre, ni tu correo, ni tu cuenta, ni los de tu pareja.</li>
           <li>Nada de lo que escribes: diario, frasquito, respuestas abiertas.</li>
           <li>Nada que diga quiénes son tú y tu pareja. Sus respuestas se juntan con un número al azar que no lleva a sus cuentas.</li>
         </ul>

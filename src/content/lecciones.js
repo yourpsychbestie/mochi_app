@@ -192,7 +192,7 @@ export const DAILY_LESSONS = [
   tag:"TCC · Terapia Cognitivo-Conductual",
   intro:"Lo que piensas de una situación pesa tanto como la situación. Si aprendes a cuestionar tus pensamientos automáticos, muchas peleas se desinflan antes de empezar.",
   sections:[
-    { title:"El triángulo TCC", icon:"🔺", body:"Pensamientos → Emociones → Comportamientos. Si cambias el pensamiento, cambia todo lo demás. Ejemplo: 'No me respondió' → 'Me ignora' → Enojo. Versión alternativa: 'No me respondió' → 'Está ocupado/a' → Calma." },
+    { title:"El triángulo TCC", icon:"🔺", body:"Pensamientos → Emociones → Comportamientos. Si cambias el pensamiento, cambia todo lo demás. Ejemplo: 'No me respondió' → 'Me ignora' → Enojo. Versión alternativa: 'No me respondió' → 'Tiene mucho trabajo' → Calma." },
     { title:"Las distorsiones comunes", icon:"👓", body:"Lectura de mente: 'Sé lo que piensa'. Generalización: 'Siempre/Nunca'. Personalización: 'Es mi culpa'. Catastrofismo: 'Esto es un desastre'. Etiquetado: 'Es un egoísta'." },
     { title:"La técnica del detective", icon:"🔍", body:"Cuando tengas un pensamiento negativo, pregúntate: ¿Qué evidencia tengo a favor? ¿Y en contra? ¿Qué le diría a un amigo en esta situación? ¿Hay otra explicación posible?" },
     { title:"La práctica diaria", icon:"✍️", body:"Durante una semana, anota un pensamiento negativo que tengas sobre tu pareja. Luego busca 3 explicaciones alternativas más benevolentes. Observa cómo cambia tu emoción." },
@@ -234,7 +234,7 @@ export const DAILY_LESSONS = [
     { title:"La técnica STOP", icon:"🛑", body:"S - Stop (detente). T - Take a breath (respira). O - Observe (observa qué pasa en ti). P - Proceed mindfully (actúa con consciencia). Úsala cuando sientas que vas a explotar." },
     { title:"La regla de los 20 minutos", icon:"⏱️", body:"Cuando estás emocionalmente activado, tu cuerpo necesita 20 minutos para volver a la normalidad. No intentes resolver nada antes. Sal, camina, respira. Vuelve cuando puedas pensar claro." },
     { title:"La técnica TIPP", icon:"🧊", body:"T - Temperatura (agua fría en la cara activa el buceo reflejo y calma). I - Intenso ejercicio (30 saltos, correr). P - Paced breathing (4-7-8). P - Progressive muscle relaxation (tensar y soltar músculos)." },
-    { title:"La validación primero", icon:"💚", body:"Antes de intentar solucionar, valida: 'Entiendo que estés molesto/a, tiene sentido'. Puedes validar sin estar de acuerdo. La defensiva baja al instante." },
+    { title:"La validación primero", icon:"💚", body:"Antes de intentar solucionar, valida: 'Entiendo que te moleste, tiene sentido'. Puedes validar sin estar de acuerdo. La defensiva baja al instante." },
   ],
   reflect:"¿Qué técnica de regulación crees que te serviría más? ¿Puedes practicarla esta semana?",
     illustrations:[

@@ -111,7 +111,7 @@ export const SEMILLA_BANCO = {
         {
           titulo: "Lo que dicen los estudios",
           imagen: img("01_lectura_estudios"),
-          texto: "Gottman observó a muchas parejas mientras hablaban de un tema en el que no estaban de acuerdo. Encontró que las parejas estables tenían, en promedio, 5 interacciones positivas por cada interacción negativa durante esas conversaciones difíciles. En las parejas que terminaron divorciándose, la proporción era casi de una a una.",
+          texto: "Gottman observó a muchas parejas hablando de un tema en el que no estaban de acuerdo. Las parejas estables tenían, en promedio, 5 interacciones positivas por cada negativa. En las que terminaron separándose, era casi de una a una.",
         },
         {
           titulo: "La proporción 5 a 1",
@@ -231,8 +231,8 @@ export const SEMILLA_BANCO = {
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
       premio: "+5 bambú",
-      texto: "Tus retos se han agregado a tus retos diarios",
-      planTitulo: "Reto de la semana",
+      texto: "Tu misión ya está en tu rutina de Raíces 🌱",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },
@@ -262,7 +262,7 @@ export const SEMILLA_BANCO = {
 
   // Check-in en la rutina cuando vence: mismos textos de la Semilla no.7
   checkinRutina: {
-    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
     si: "Lo hice",
     no: "No pude",
     noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",

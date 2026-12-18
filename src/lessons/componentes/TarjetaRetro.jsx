@@ -23,7 +23,7 @@ export default function TarjetaRetro({ texto, cita, id, titulo, imagen }) {
           {imagen && <div style={{ width: 64, margin: "0 auto 8px" }}><PandaArt img={imagen} letra={8} /></div>}
           {textoListo(titulo) && <div style={{ marginBottom: 4, fontSize: 17, fontWeight: 800 }}>{titulo}</div>}
           {texto}
-          {textoListo(cita) && <div style={{ marginTop: 8, fontWeight: 800 }}>{cita}</div>}
+          {textoListo(cita) && <div style={{ marginTop: 8, fontWeight: 800, whiteSpace: "pre-line" }}>{cita}</div>}
         </div>
       )}
     </div>

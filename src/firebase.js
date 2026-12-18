@@ -77,6 +77,7 @@ export const fbCleanupBeforeAccountDelete = async ({ uid, code, isOwner }) => {
       "burbuja",
       "notifs",
       "streakInteractions",
+      "ventanitas",
     ];
 
     for (const name of coupleCollections) {
@@ -442,6 +443,18 @@ export const fbListenBurbuja = (coupleCode, cb) => {
     });
     cb(map);
   }, () => cb({}));
+};
+
+// ─── VENTANITAS (Semilla no.14) ─────────────────────────
+// Solo las ENVIADAS viven aquí (las guardadas "solo para mí" están en progress/{uid}). Nunca se guarda si la
+// pareja la abrió o la leyó, ni si quien la envió la ocultó. La pareja solo puede poner una de las tres respuestas.
+export const fbCrearVentanita = (coupleCode, v) =>
+  setDoc(doc(db, "ventanitas", v.id), { ...v, coupleCode });
+export const fbResponderVentanita = (id, respuesta) =>
+  updateDoc(doc(db, "ventanitas", id), { respuesta, respondidaEn: new Date().toISOString() });
+export const fbListenVentanitas = (coupleCode, cb) => {
+  const q = query(collection(db, "ventanitas"), where("coupleCode", "==", coupleCode));
+  return onSnapshot(q, snap => cb(snap.docs.map(d => ({ ...d.data(), id: d.id }))), () => cb([]));
 };
 
 // ─── NOTIFICATIONS ─────────────────────────────────────

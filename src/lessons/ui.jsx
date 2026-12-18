@@ -91,11 +91,13 @@ export function PrimaryButton({ children, onClick, disabled, ariaLabel }) {
 }
 
 // ── SecondaryButton ── píldora blanca con borde, misma medida que el principal (no se encoge dentro de una columna flex)
-export function SecondaryButton({ children, onClick, ariaLabel, style }) {
+// `disabled` (Semilla no.14): se ve apagado y no responde
+export function SecondaryButton({ children, onClick, ariaLabel, style, disabled = false }) {
   return (
-    <button type="button" className="ml-press" onClick={onClick} aria-label={ariaLabel || (typeof children === "string" ? children : undefined)}
+    <button type="button" className="ml-press" onClick={disabled ? undefined : onClick} disabled={disabled} aria-disabled={disabled}
+      aria-label={ariaLabel || (typeof children === "string" ? children : undefined)}
       style={{ width: "100%", height: 56, flexShrink: 0, borderRadius: 999, border: `1.5px solid ${T.border}`, background: T.white, color: T.text,
-        fontSize: 17, fontWeight: 800, cursor: "pointer", transition: `transform ${T.anim}`, ...style }}>
+        fontSize: 17, fontWeight: 800, cursor: "pointer", opacity: disabled ? 0.45 : 1, transition: `opacity ${T.anim}, transform ${T.anim}`, ...style }}>
       {children}
     </button>
   );

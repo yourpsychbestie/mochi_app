@@ -20,6 +20,7 @@ import { SEMILLA_TCC10 } from "./semilla10.config";
 import { SEMILLA_ACT } from "./semilla11.config";
 import { SEMILLA_12 } from "./semilla12.config";
 import { SEMILLA_13 } from "./semilla13.config";
+import { SEMILLA_14 } from "./semilla14.config";
 import SemillaCompletada from "./componentes/SemillaCompletada";
 import SemillaCompletadaPrivada from "./componentes/SemillaCompletadaPrivada";
 
@@ -28,7 +29,7 @@ export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO, SEMILLA_REGALOS, SEMI
 // Semillas que no son de la serie: cada una ocupa una parada vieja del Camino (`caminoId`)
 // La Semilla no.10 ocupa la parada de la semilla TCC anterior ("cognitive_restructuring")
 // La Semilla no.12 ocupa la parada de la semilla DBT anterior ("emotional_regulation")
-export const SEMILLAS_SUELTAS = [SEMILLA_TCC10, SEMILLA_APEGO, SEMILLA_OFERTAS, SEMILLA_BANCO, SEMILLA_REGLA, SEMILLA_ACT, SEMILLA_12, SEMILLA_13];
+export const SEMILLAS_SUELTAS = [SEMILLA_TCC10, SEMILLA_APEGO, SEMILLA_OFERTAS, SEMILLA_BANCO, SEMILLA_REGLA, SEMILLA_ACT, SEMILLA_12, SEMILLA_13, SEMILLA_14];
 export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 // Semillas reemplazadas: ya no se abren, pero sus retos en curso (reto diario de la TCC anterior) siguen funcionando
 // en la rutina, y sus respuestas se quedan guardadas en los datos privados de cada quien.
@@ -71,7 +72,8 @@ export function PortadaSemilla({ p, total, onEmpezar, onCerrar }) {
 }
 
 export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminarLeccion, onActualizarLeccion, onCerrar, semillaId, vistaInicial,
-  lessonsDone, miRol, rolPareja, nombreYo, nombrePareja, claveLocal }) {
+  lessonsDone, miRol, rolPareja, nombreYo, nombrePareja, claveLocal, ventanitas = null }) {
+  // `ventanitas` (Semilla no.14): { lista, puedeEnviar, onGuardar, onOcultar }
   // Con semillaId se abre esa semilla (desde su parada del Camino); sin él, la primera pendiente
   const fija = semillaId ? TODAS_SEMILLAS.find(s => s.id === semillaId) : null;
   const leccion = fija || semillaActual(datos);
@@ -92,7 +94,7 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   }
 
   if (vista === "mochi" && leccion.completada) {
-    return <SemillaCompletada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochi} claveLocal={claveLocal} otras={otras}
+    return <SemillaCompletada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochi} claveLocal={claveLocal} otras={otras} ventanitas={ventanitas}
       onActualizar={cambios => onActualizarLeccion(leccion.id, cambios)} nombreYo={nombreYo} nombrePareja={nombrePareja} onCerrar={onCerrar} />;
   }
 
@@ -120,6 +122,7 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
     <LessonFlow
       // Datos de otras semillas de esta persona (Semilla no.13: la investigación de la no.10). Solo se le muestran a ella.
       otras={otras}
+      ventanitas={ventanitas}
       key={leccion.id}
       config={leccion}
       // Lo que compartió la pareja, si ya terminó esta semilla

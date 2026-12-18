@@ -26,13 +26,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        // iOS 26 difumina a blanco el borde superior de lo que se desliza; Mochi ya tiene su propia franja.
-        #if compiler(>=6.2)
-        if #available(iOS 26.0, *), let bridgeVC = window?.rootViewController as? CAPBridgeViewController {
-            bridgeVC.webView?.scrollView.topEdgeEffect.isHidden = true
-        }
-        #endif
-        // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        // Restart any tasks that were paused (or not yet started) while the application was inactive.
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
@@ -52,4 +46,40 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+// iOS 27 ya no abre apps sin ciclo de vida por escenas (UIScene).
+// La ventana la crea UIKit a partir de Main.storyboard (ver UIApplicationSceneManifest en Info.plist).
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard scene is UIWindowScene else { return }
+        if let url = connectionOptions.urlContexts.first?.url {
+            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: url, options: [:])
+        }
+        if let activity = connectionOptions.userActivities.first {
+            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, continue: activity, restorationHandler: { _ in })
+        }
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        // iOS 26 difumina a blanco el borde superior de lo que se desliza; Mochi ya tiene su propia franja.
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), let bridgeVC = window?.rootViewController as? CAPBridgeViewController {
+            bridgeVC.webView?.scrollView.topEdgeEffect.isHidden = true
+        }
+        #endif
+    }
+
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        for context in URLContexts {
+            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
+        }
+    }
+
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
+    }
 }

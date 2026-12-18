@@ -160,7 +160,7 @@ export const SEMILLA_CONTACTO = {
     elige: {
       tipo: "elegir_plan",
       paso: 5,
-      titulo: "Elige algo para esta semana",
+      titulo: "Elige tu misión",
       campo: "accion",
       // Lista fija: siempre ofrecer o preguntar, nunca imponer
       opciones: [
@@ -179,7 +179,7 @@ export const SEMILLA_CONTACTO = {
       paso: 5,
       imagen: IMG.abrazo,
       titulo: "¡Semilla sembrada!",
-      planTitulo: "Reto de la semana",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },
@@ -197,7 +197,7 @@ export const SEMILLA_CONTACTO = {
   // Check-in en la rutina cuando pasa la fecha (sin notificaciones)
   // noPude = mensaje amable al tocar "No pude".
   checkinRutina: {
-    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
     si: "Sí, lo hice",
     no: "No pude",
     noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",

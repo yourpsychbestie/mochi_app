@@ -83,7 +83,7 @@ const pantallasDefusion = {
   pensamiento: {
     tipo: "escribir",
     paso: 3,
-    titulo: "Escribe el pensamiento que más te atrapa.",
+    titulo: "Escribe el pensamiento que más te atrapa",
     imagen: img("04_defusion"),
     campo: "defusionPensamiento",
     pistas: [],
@@ -304,8 +304,8 @@ export const SEMILLA_ACT = {
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
       premio: "+5 bambú",
-      texto: "Tus retos se han agregado a tus retos diarios",
-      planTitulo: "Reto de la semana",
+      texto: "Tu misión ya está en tu rutina de Raíces 🌱",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },
@@ -331,7 +331,7 @@ export const SEMILLA_ACT = {
 
   // Check-in en la rutina cuando vence: mismos textos de las Semillas no.7 a no.9
   checkinRutina: {
-    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
     si: "Lo hice",
     no: "No pude",
     noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",

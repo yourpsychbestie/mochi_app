@@ -61,7 +61,7 @@ export const SEMILLA_SERVICIO = {
       pistasTitulo: "Inspiración",
       pistas: ["Algo de la casa", "Algo que siempre le toca", "Algo del trabajo", "Un trámite"],
       placeholder: "Escribe otra cosa…",
-      boton: "Listo",
+      boton: "Continuar",
       siguiente: "reparto",
     },
 
@@ -146,7 +146,7 @@ export const SEMILLA_SERVICIO = {
     elige: {
       tipo: "elegir_plan",
       paso: 5,
-      titulo: "Elige algo para hacer esta semana",
+      titulo: "Elige tu misión",
       opcionesDe: "libreta",
       campo: "accion",
       grupos: [{ campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO }],
@@ -160,7 +160,7 @@ export const SEMILLA_SERVICIO = {
       paso: 5,
       imagen: IMG.abrazo,
       titulo: "¡Semilla sembrada!",
-      planTitulo: "Reto de la semana",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },

@@ -63,7 +63,12 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
       return textoListo(respuestas[pantalla.campo]?.[pantalla.clave]?.mia);
     case "clasificar":
     case "ordenar":
+    // Semilla no.14: el ciclo de la intimidad, cuando cerró el círculo
+    case "ciclo":
       return respuestas[pantalla.campo]?.terminado === true;
+    // Semilla no.14: la ventanita sigue con "Continuar" cuando ya la guardó o la envió
+    case "ventanita":
+      return !!respuestas[pantalla.campoId];
     // Semilla no.13: la frase armada (o editada a mano) no puede quedar vacía
     case "frase_final":
       return textoListo(fraseActual(pantalla, respuestas));
@@ -112,9 +117,10 @@ export function alternarOpcion(pantalla, actual, id) {
   if (pantalla.modo === "checkbox") {
     const lista = Array.isArray(actual) ? actual : [];
     if (lista.includes(id)) return lista.filter(x => x !== id);
-    if (pantalla.max && lista.length >= pantalla.max) return lista;
     const excluyentes = (pantalla.opciones || []).filter(o => o.excluyente).map(o => o.id);
+    // Una opción excluyente ("Nada, me sale fácil") se puede tocar aunque ya esté el máximo: desmarca las demás
     if (excluyentes.includes(id)) return [id];
+    if (pantalla.max && lista.length >= pantalla.max) return lista;
     return [...lista.filter(x => !excluyentes.includes(x)), id];
   }
   return id;
@@ -124,6 +130,7 @@ export function alternarOpcion(pantalla, actual, id) {
 export function opcionDesactivada(pantalla, actual, id) {
   if (pantalla.modo !== "checkbox" || !pantalla.max) return false;
   const lista = Array.isArray(actual) ? actual : [];
+  if (pantalla.opciones?.find(o => o.id === id)?.excluyente) return false;
   return lista.length >= pantalla.max && !lista.includes(id);
 }
 

@@ -33,7 +33,7 @@ export const IMG_DBT = {
 };
 
 // Frase de ejemplo de Johana (pantallas 7 y 9)
-const FRASE_EJEMPLO = "Entiendo que estés molesto, tiene sentido después de lo que pasó";
+const FRASE_EJEMPLO = "Entiendo que te moleste, tiene sentido después de lo que pasó";
 
 const PREGUNTAS = [
   { campo: "reflexionTecnica", titulo: "¿Qué técnica creen que les serviría más?" },
@@ -87,7 +87,7 @@ export const SEMILLA_DBT = {
   portada: {
     etiqueta: "DBT · Terapia Dialéctica Conductual",
     titulo: "Regulación emocional",
-    texto: "Las emociones intensas pueden llevarnos a decir o hacer cosas que dañan la relación. La DBT, creada por Marsha Linehan, nos da herramientas concretas para bajar la intensidad y responder con más calma. Piensen en esta lección como su caja de emergencia.",
+    texto: "Las emociones intensas pueden llevarnos a decir o hacer cosas que dañan la relación. La DBT, creada por Marsha Linehan, nos da herramientas concretas para bajar la intensidad y responder con más calma. Piensen en esta semilla como su caja de emergencia.",
     imagen: IMG_DBT.portada,
     boton: "Empezar",
   },
@@ -191,7 +191,7 @@ export const SEMILLA_DBT = {
       antes: "Cuando tu pareja está molesta, antes de buscar soluciones, reconoce lo que siente:",
       etiqueta: "Prueba decir", // PROPUESTO
       frase: FRASE_EJEMPLO,
-      despues: "Validar significa reconocer que sus emociones tienen una razón de ser, aunque tú lo veas diferente. Sentirse comprendido baja mucho la defensiva.",
+      despues: "Validar significa reconocer que sus emociones tienen una razón de ser, aunque tú lo veas diferente. Cuando alguien siente que le entienden, baja mucho la guardia.",
       boton: "Continuar",
       siguiente: "quiz",
     },
@@ -265,8 +265,8 @@ export const SEMILLA_DBT = {
       sinAtras: true, // la semilla ya quedó terminada
       imagen: IMG_DBT.celebrando,
       titulo: "¡Semilla sembrada!",
-      texto: "+5 bambú 🎋 Tu reto se agregó a tus retos diarios.",
-      planTitulo: "Reto de la semana",
+      texto: "+5 bambú 🎋 Tu misión ya está en tu rutina de Raíces.",
+      planTitulo: "Misión de la semana",
       planTexto: "Practica tu técnica (STOP o TIPP) la próxima vez que sientas que la emoción sube, y valida una vez al día algo que sienta tu pareja.", // PROPUESTO
       planDetalles: ["1 práctica al día", "7 días"],
       boton: "Terminar",

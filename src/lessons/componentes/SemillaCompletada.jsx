@@ -8,7 +8,9 @@
 // en la cuenta: lo que haya que guardar lo hace cada pantalla con `alContinuar` (la defusión, solo en este teléfono).
 // Semilla no.12: `plan` = { pantalla } muestra el plan de emergencia de los dos y deja cambiar "Nuestra palabra";
 // `practicar.arriba` pone el botón justo debajo del plan; `consulta` = [{ titulo, subtitulo, letras }] tarjetas para consultar.
-// Semilla no.13: `mensajes` = { titulo, dicho, editar, borrar, guardar, cancelar, armar: { boton, inicio, pantallas } } muestra
+// Semilla no.14: `ventanitas` = { titulo, …, abrir: { boton, inicio, pantallas } } muestra "Mis ventanitas" y deja abrir
+// otra con la pantalla del paso 5. La lista viene de la prop `ventanitas` ({ lista, puedeEnviar, onGuardar, onOcultar }).
+// Semilla no.13: `mensajes` ={ titulo, dicho, editar, borrar, guardar, cancelar, armar: { boton, inicio, pantallas } } muestra
 // "Mis mensajes" (privados) y deja armar otro con las pantallas del constructor; el nuevo se agrega a mias.mensajes.
 import React, { useState } from "react";
 import { T, titleStyle, PrimaryButton, SecondaryButton, LessonScreen } from "../ui";
@@ -20,6 +22,7 @@ import Autoevaluar, { FilasJuntas } from "./Autoevaluar";
 import { EscalasJuntas, MapaJunto } from "./MochiCompartido";
 import PlanJunto from "./PlanJunto";
 import MisMensajes from "./MisMensajes";
+import MisVentanitas from "./MisVentanitas";
 import { cambiarMensaje, borrarMensaje } from "../../logic/semilla13";
 import { ListaLetras } from "./Lectura";
 import { elegirPalabra } from "../../logic/semilla12";
@@ -54,7 +57,12 @@ export const configArmar = config => ({
   resultado: r => (r.mensajes || []).slice(-1)[0] || null,
 });
 
-export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombrePareja, onActualizar, onCerrar, claveLocal, otras = null }) {
+// "Abrir otra ventanita" (Semilla no.14): la pantalla del paso 5 sola; al guardarla o enviarla, termina
+export const configAbrirVentanita = config => ({
+  ...configPractica(config, config.completada.ventanitas.abrir), id: `${config.id}_ventanita`, atras: false,
+});
+
+export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombrePareja, onActualizar, onCerrar, claveLocal, otras = null, ventanitas = null }) {
   const { completada: c, mochi: m, pantallas } = config;
   const { mia, suya, abierto } = mochi;
   const estado = abierto ? "" : conNombre(m.esperando, nombrePareja);
@@ -70,6 +78,7 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
   const vezPasada = susHoras ? conteoAnterior(horas, mias[c.horas.historial], suya[c.horas.historial]) : null;
   const [practicando, setPracticando] = useState(false); // "Practicar defusión" (Semilla no.11)
   const [armando, setArmando] = useState(false); // "Armar otro mensaje" (Semilla no.13)
+  const [abriendo, setAbriendo] = useState(false); // "Abrir otra ventanita" (Semilla no.14)
   const mensajes = Array.isArray(mias.mensajes) ? mias.mensajes : [];
   const [horasHoy, setHorasHoy] = useState(null); // respuestas de "¿Cómo vamos con las 6 horas?" mientras contesta
   // Lo que eligió se lee con las horas que tenía al terminar la semilla, aunque después las haya vuelto a contestar
@@ -87,6 +96,12 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
     return <LessonFlow config={configArmar(config)} guardado={null} onGuardarProgreso={() => {}} onCerrar={salir} onAtrasInicio={salir}
       onTerminar={m => { if (m) onActualizar({ mensajes: [...mensajes, m] }); salir(); }}
       nombreYo={nombreYo} nombrePareja={nombrePareja} claveLocal={claveLocal} otras={otras} />;
+  }
+
+  if (abriendo) {
+    const salir = () => setAbriendo(false);
+    return <LessonFlow config={configAbrirVentanita(config)} guardado={null} onGuardarProgreso={() => {}} onCerrar={salir} onAtrasInicio={salir}
+      onTerminar={salir} ventanitas={ventanitas} nombreYo={nombreYo} nombrePareja={nombrePareja} claveLocal={claveLocal} />;
   }
 
   if (hoy) {
@@ -131,6 +146,15 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
               onBorrar={id => onActualizar({ mensajes: borrarMensaje(mensajes, id) })} />
           )}
           <SecondaryButton onClick={() => setArmando(true)} style={{ marginTop: 16 }}>{c.mensajes.armar.boton}</SecondaryButton>
+        </>
+      )}
+
+      {c.ventanitas && ventanitas && (
+        <>
+          {ventanitas.lista.length > 0 && (
+            <MisVentanitas t={c.ventanitas} ventanitas={ventanitas.lista} nombrePareja={nombrePareja} onOcultar={ventanitas.onOcultar} />
+          )}
+          <SecondaryButton onClick={() => setAbriendo(true)} style={{ marginTop: 16 }}>{c.ventanitas.abrir.boton}</SecondaryButton>
         </>
       )}
 

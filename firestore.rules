@@ -158,6 +158,22 @@ service cloud.firestore {
       allow update: if canAccessStoredCoupleScoped() && keepsCoupleCodeStable();
     }
 
+    // Ventanitas (Semilla no.14): las crea su autor sin respuesta; la pareja solo puede responder una vez,
+    // con una de las tres respuestas listas, y no puede cambiar nada más. Su autor no la puede editar.
+    // El borrado solo lo usa "Eliminar cuenta" (en la app no hay botón para borrar una ventanita).
+    match /ventanitas/{docId} {
+      allow create: if canCreateCoupleScoped()
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.respuesta == null
+        && request.resource.data.texto is string && request.resource.data.texto.size() <= 2000;
+      allow read, delete: if canAccessStoredCoupleScoped();
+      allow update: if canAccessStoredCoupleScoped() && keepsCoupleCodeStable()
+        && resource.data.autorUid != request.auth.uid
+        && resource.data.respuesta == null
+        && request.resource.data.respuesta in ["gracias", "aqui_estoy", "cuentame_mas"]
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["respuesta", "respondidaEn"]);
+    }
+
     match /notifs/{docId} {
       allow create: if canCreateCoupleScoped();
       allow read, delete: if canAccessStoredCoupleScoped();

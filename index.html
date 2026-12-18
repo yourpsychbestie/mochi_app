@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#3f2f5a" />
     <meta name="description" content="Mochi, app de bienestar para parejas" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,6 +12,9 @@
     <title>Mochi</title>
     <style>
       :root { --margen-arriba: env(safe-area-inset-top, 0px); }
+      /* Se siente como app: sin pellizcar para hacer zoom, sin zoom al tocar un campo de texto,
+         sin que la pantalla se corra de lado ni rebote al deslizar */
+      html, body { width: 100%; overflow-x: clip; overscroll-behavior: none; -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }
       /* Franja sólida bajo la barra de estado, encima de TODAS las pantallas: evita el difuminado claro de iOS */
       #franja-arriba { position: fixed; top: 0; left: 0; right: 0; height: var(--margen-arriba); background: #3f2f5a; z-index: 10000; pointer-events: none; }
     </style>

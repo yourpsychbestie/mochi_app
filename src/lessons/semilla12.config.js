@@ -57,7 +57,7 @@ export const TIPP = {
 };
 export const VALIDAR = {
   titulo: "💚 Validar antes de solucionar",
-  texto: 'Cuando tu pareja está molesta, antes de buscar soluciones, reconoce lo que siente: "Entiendo que estés molesto, tiene sentido después de lo que pasó". Validar significa reconocer que sus emociones tienen una razón de ser, aunque tú lo veas diferente. Sentirse comprendido baja mucho la defensiva.',
+  texto: 'Cuando tu pareja está molesta, antes de buscar soluciones, reconoce lo que siente: "Entiendo que te moleste, tiene sentido después de lo que pasó". Validar significa reconocer que sus emociones tienen una razón de ser, aunque tú lo veas diferente. Sentirse comprendido baja mucho la defensiva.',
 };
 export const REFLEXIONEN = {
   titulo: "🤔 REFLEXIONEN JUNTOS",
@@ -153,7 +153,7 @@ export const SEMILLA_12 = {
           titulo: `🧘 ${TITULO}`,
           autor: AUTOR,
           imagen: img("01_lectura_intro"),
-          texto: "Las emociones intensas pueden llevarnos a decir o hacer cosas que dañan la relación. La DBT, creada por Marsha Linehan, nos da herramientas concretas para bajar la intensidad y responder con más calma. Piensen en esta lección como su caja de emergencia.",
+          texto: "Las emociones intensas pueden llevarnos a decir o hacer cosas que dañan la relación. La DBT, creada por Marsha Linehan, nos da herramientas concretas para bajar la intensidad y responder con más calma. Piensen en esta semilla como su caja de emergencia.",
         },
         { titulo: STOP.titulo, subtitulo: STOP.subtitulo, imagen: img("01_lectura_stop"), letras: STOP.letras },
         { titulo: TIPP.titulo, subtitulo: TIPP.subtitulo, imagen: img("01_lectura_tipp"), letras: TIPP.letras },
@@ -202,7 +202,7 @@ export const SEMILLA_12 = {
     respira_antes: {
       tipo: "escala",
       paso: 3,
-      titulo: "¿Qué tan tranquilo te sientes ahorita?",
+      titulo: "¿Cuánta calma sientes ahorita?",
       campo: "respiraAntes",
       niveles: CARITAS,
       extremos: ["Nada", "Mucho"],
@@ -323,8 +323,8 @@ export const SEMILLA_12 = {
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
       premio: "+5 bambú",
-      texto: "Tus retos se han agregado a tus retos diarios",
-      planTitulo: "Reto de la semana",
+      texto: "Tu misión ya está en tu rutina de Raíces 🌱",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },
@@ -348,7 +348,7 @@ export const SEMILLA_12 = {
 
   // Check-in en la rutina cuando vence: mismos textos de las Semillas no.7 a no.11
   checkinRutina: {
-    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
     si: "Lo hice",
     no: "No pude",
     noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",

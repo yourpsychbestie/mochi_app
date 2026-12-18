@@ -1,5 +1,5 @@
 // Chips de selección múltiple con máximo (p.max) y contador "N de 3". Una opción con `abreCampo` abre un campo corto.
-// `p.retro` (opcional): tarjeta que aparece en cuanto elige al menos una (Semilla no.10).
+// `p.retro` (opcional): tarjeta que aparece en cuanto elige al menos una (Semilla no.10); con `titulo` (Semilla no.14).
 import React from "react";
 import { T, Chip, PandaArt } from "../ui";
 import { Titulo } from "./base";
@@ -29,7 +29,7 @@ export default function ElegirVarias({ p, respuestas, setResp }) {
           style={{ width: "100%", boxSizing: "border-box", marginTop: 16, minHeight: 52, padding: "0 16px", borderRadius: T.radius, border: `1.5px solid ${T.purple}`, background: T.white,
             color: T.text, fontSize: 16, fontWeight: 600, fontFamily: T.font, outline: "none", animation: `mlIn ${T.anim}` }} />
       )}
-      {p.retro && <TarjetaRetro texto={v.length ? p.retro.texto : null} />}
+      {p.retro && <TarjetaRetro texto={v.length ? p.retro.texto : null} titulo={p.retro.titulo} />}
       {p.nota && !p.mochi && <p style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 700, margin: "18px 0 0" }}>{p.nota}</p>}
     </>
   );

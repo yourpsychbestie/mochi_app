@@ -103,9 +103,9 @@ export const SEMILLA_REGLA = {
           texto: 'Gottman encontró que lo que mantiene unidas a las parejas felices son los pequeños gestos de cariño repetidos día tras día. Él lo resume en una frase muy sencilla: "las cosas pequeñas, seguido". Un "que te vaya bonito" al salir de casa o un "¿cómo te fue?" dicho con interés pueden parecer poca cosa, pero sumados le dan a la relación una base firme para los momentos difíciles.',
         },
         {
-          titulo: "Recordando la proporción 5:1",
+          titulo: "La proporción 5 a 1",
           imagen: img("01_lectura_5a1"),
-          texto: "En sus estudios, las parejas estables tenían alrededor de 5 interacciones positivas por cada negativa cuando discutían un conflicto. Fuera de las peleas, en la vida diaria, esa proporción debería ser todavía más alta. Pelear es parte de cualquier relación. Lo que hace la diferencia es todo el cariño y la buena voluntad que se construye en los demás momentos, como un colchón que amortigua las caídas.",
+          texto: "Las parejas estables tenían unas 5 interacciones positivas por cada negativa, incluso discutiendo. En la vida diaria, esa proporción debería ser todavía más alta. Pelear es normal; lo que hace la diferencia es el cariño de los demás momentos, que funciona como un colchón para las caídas.",
         },
         {
           titulo: "Las 6 horas mágicas",
@@ -211,8 +211,8 @@ export const SEMILLA_REGLA = {
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
       premio: "+5 bambú",
-      texto: "Tus retos se han agregado a tus retos diarios",
-      planTitulo: "Reto de la semana",
+      texto: "Tu misión ya está en tu rutina de Raíces 🌱",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },
@@ -245,7 +245,7 @@ export const SEMILLA_REGLA = {
 
   // Check-in en la rutina cuando vence: mismos textos de las Semillas no.7 y no.8
   checkinRutina: {
-    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
     si: "Lo hice",
     no: "No pude",
     noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",

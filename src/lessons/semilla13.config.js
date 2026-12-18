@@ -39,7 +39,7 @@ const CUANDO_13 = [
 const PETICION_ESPACIO = "Una petición deja espacio para que el otro diga que sí, que no o que propongan otra cosa juntos.";
 export const TODO_JUNTO = {
   titulo: "✨ Todo junto",
-  texto: '"Esta semana los platos se quedaron en el fregadero tres noches. Me siento cansada, porque necesito sentir que somos equipo en la casa. ¿Podríamos hacer un plan para repartirnos las tareas?"',
+  texto: '"Esta semana los platos se quedaron en el fregadero tres noches. Me siento sin energía, porque necesito sentir que somos equipo en la casa. ¿Podríamos hacer un plan para repartirnos las tareas?"',
 };
 export const REFLEXIONEN = {
   titulo: "🤔 REFLEXIONEN JUNTOS",
@@ -70,7 +70,7 @@ const constructor = {
     campo: "cPaso",
     pistas: [],
     placeholder: "Como lo grabaría una cámara: esta semana…",
-    aviso: r => (tieneAbsolutos(r.cPaso?.texto) ? "¿Puedes decirlo con lo que pasó, sin 'siempre' o 'nunca'?" : null),
+    aviso: r => (tieneAbsolutos(r.cPaso?.texto) ? "¿Puedes decirlo con lo que pasó, sin “siempre” ni “nunca”?" : null),
     privado: PRIVADO,
     boton: "Continuar",
     saltar: "Saltar",
@@ -208,7 +208,7 @@ export const SEMILLA_13 = {
           numero: "2",
           titulo: "💙 Identificar sentimientos",
           imagen: img("01_lectura_sentir"),
-          texto: 'Di cómo te sientes. Rosenberg llamaba "falsos sentimientos" a palabras como "ignorado", "rechazado" o "manipulado", porque hablan de lo que el otro hizo más que de lo que sentimos. En lugar de "Me siento ignorada", prueba con "Me siento sola" o "Me siento triste".',
+          texto: 'Di cómo te sientes. Rosenberg llamaba "falsos sentimientos" a palabras como "ignorado", "rechazado" o "manipulado", porque hablan de lo que el otro hizo más que de lo que sentimos. En lugar de "Siento que me ignoras", prueba con "Me siento triste" o "Me da miedo".',
         },
         {
           numero: "3",
@@ -339,8 +339,8 @@ export const SEMILLA_13 = {
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
       premio: "+5 bambú",
-      texto: "Tus retos se han agregado a tus retos diarios",
-      planTitulo: "Reto de la semana",
+      texto: "Tu misión ya está en tu rutina de Raíces 🌱",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },
@@ -377,7 +377,7 @@ export const SEMILLA_13 = {
 
   // Check-in en la rutina cuando vence: mismos textos de las Semillas no.7 a no.12
   checkinRutina: {
-    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
     si: "Lo hice",
     no: "No pude",
     noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",

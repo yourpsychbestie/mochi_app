@@ -114,7 +114,7 @@ export const SEMILLA_TIEMPO = {
     plan: {
       tipo: "elegir_plan",
       paso: 4,
-      titulo: "Elige un plan para esta semana",
+      titulo: "Elige tu misión: un plan",
       opcionesDe: "momentos",
       campo: "plan",
       grupos: [{ campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO }],

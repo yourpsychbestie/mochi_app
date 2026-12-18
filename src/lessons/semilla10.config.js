@@ -194,7 +194,7 @@ export const SEMILLA_TCC10 = {
         { id: "ignorando", label: "Me está ignorando", camino: ["Me está ignorando", "Enojo", "Le contesto seco"] },
         { id: "ocupado", label: "Seguro está ocupado", camino: ["Seguro está ocupado", "Calma", "Le escribo más tarde"] },
       ],
-      otro: { boton: "Ver el otro camino", titulo: "Misma situación, otro final." },
+      otro: { boton: "Ver el otro camino", titulo: "Misma situación, otro final" },
       texto: "También funciona al revés: cuando ya estamos enojados, la mente busca pensamientos que confirmen ese enojo.",
       boton: CONTINUAR,
       siguiente: "distorsion",
@@ -241,7 +241,7 @@ export const SEMILLA_TCC10 = {
     pensamiento: {
       tipo: "escribir",
       paso: 4,
-      titulo: "Escribe un pensamiento negativo reciente sobre tu pareja.",
+      titulo: "Escribe un pensamiento negativo reciente sobre tu pareja",
       imagen: IMG.detective,
       placeholder: "Por ejemplo: no le importa lo que siento.",
       campo: "pensamiento",
@@ -308,8 +308,8 @@ export const SEMILLA_TCC10 = {
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
       premio: "+5 bambú",
-      texto: "Tus retos se han agregado a tus retos diarios",
-      planTitulo: "Reto de la semana",
+      texto: "Tu misión ya está en tu rutina de Raíces 🌱",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },
@@ -335,7 +335,7 @@ export const SEMILLA_TCC10 = {
 
   // Check-in en la rutina cuando vence: mismos textos de las Semillas no.7 a no.9
   checkinRutina: {
-    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
     si: "Lo hice",
     no: "No pude",
     noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",

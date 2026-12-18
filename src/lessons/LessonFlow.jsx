@@ -1,7 +1,7 @@
 // Motor genérico de las semillas: dibuja la pantalla actual según la config
 // (leccion1.config.js, semilla2.config.js…) y guarda el avance para retomar donde se quedó.
 import React, { useEffect, useRef, useState } from "react";
-import { T, titleStyle, LockIcon, PrimaryButton, Chip, OptionRow, PhraseCard, ReasonCarousel, PandaArt, LessonScreen, ToggleCard, PlanCard } from "./ui";
+import { T, titleStyle, LockIcon, PrimaryButton, SecondaryButton, Chip, OptionRow, PhraseCard, ReasonCarousel, PandaArt, LessonScreen, ToggleCard, PlanCard } from "./ui";
 import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales, suyaVisible, juegoTerminado, tableroCompleto, pantallaResuelta, estadoEscenas, fraseActual } from "../logic/leccionFlow";
 import { AcuerdoContenido, AcuerdoBotones } from "./AcuerdoOpcional";
 import CierreSinReto from "./CierreSinReto";
@@ -24,6 +24,9 @@ import Triangulo from "./componentes/Triangulo";
 import JuegoOrdenar from "./componentes/JuegoOrdenar";
 import ElegirYEscribir from "./componentes/ElegirYEscribir";
 import FraseFinal from "./componentes/FraseFinal";
+import CicloTocar from "./componentes/CicloTocar";
+import Ventanita from "./componentes/Ventanita";
+import { nuevaVentanita, textoVentanitaListo } from "../logic/ventanitas";
 import { PantallaHerramienta, PantallaOrden, PantallaRespiracion, PantallaValidar, PantallaQuiz, PantallaFrase, PantallaReflexion } from "./PantallasDBT";
 import { PantallaTriangulo, PantallaGafas, PantallaPensamiento, PantallaDetective, PantallaAlternativas, PantallaCuidado, PantallaJuntos, PantallaListoReto } from "./PantallasTCC";
 
@@ -211,7 +214,8 @@ export function detallesPlan(config, plan) {
 export const estadoPlanTexto = (config, plan) =>
   !plan ? null : plan.pendienteEnvio ? config.sinPareja : config.estados?.[plan.estado] ?? null;
 
-export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar, onAtrasInicio, suyas = null, nombreYo, nombrePareja, claveLocal, otras = null }) {
+export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar, onAtrasInicio, suyas = null, nombreYo, nombrePareja, claveLocal, otras = null, ventanitas = null }) {
+  // `ventanitas` (Semilla no.14): { puedeEnviar, onGuardar(ventanita) } para guardar o enviar una ventanita al momento
   // `otras`: datos de otras semillas de esta misma persona (config.deOtras; Semilla no.13 lee la no.10). Solo se muestran.
   const [pantalla, setPantalla] = useState(guardado?.pantalla && config.pantallas[guardado.pantalla] ? guardado.pantalla : config.inicio);
   const [respuestas, setRespuestas] = useState(guardado?.respuestas || {});
@@ -648,6 +652,41 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       };
       contenido = <FraseFinal p={p} respuestas={respuestas} setResp={setResp} />;
       boton = <PrimaryButton onClick={guardar} disabled={!habilitado}>{valor(p.boton, respuestas)}</PrimaryButton>;
+      break;
+    }
+    // ── Semilla no.14 ──
+    case "ciclo":
+      contenido = <CicloTocar p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "ventanita": {
+      // Se guarda (o se envía) en cuanto toca el botón; si regresa, la guardada se puede cambiar o enviar,
+      // y la enviada ya no se puede tocar
+      const prof = respuestas[p.profundidad.campo];
+      const listo = !!prof && textoVentanitaListo(respuestas[p.campo], p.profundidad.opciones.map(o => o.inicio));
+      const puedeEnviar = !!ventanitas?.puedeEnviar;
+      const accion = enviar => {
+        if (!listo || avanzando.current) return;
+        avanzando.current = true;
+        const id = respuestas[p.campoId] || nuevoId();
+        ventanitas?.onGuardar(nuevaVentanita({ id, profundidad: prof, texto: respuestas[p.campo], enviada: enviar }));
+        const r = { ...respuestas, [p.campoId]: id, ventanitaEnviada: enviar };
+        setRespuestas(r);
+        if (p.fin) { onTerminar(config.resultado(r, { eleccion }), reto); return; }
+        ir(r);
+      };
+      contenido = <Ventanita p={p} respuestas={respuestas} setResp={setResp} />;
+      if (!respuestas.ventanitaEnviada) {
+        const nota = puedeEnviar ? p.avisoEnviar : p.sinPareja;
+        boton = (
+          <>
+            {puedeEnviar && <PrimaryButton onClick={() => accion(true)} disabled={!listo}>{p.enviar}</PrimaryButton>}
+            {puedeEnviar
+              ? <SecondaryButton onClick={() => accion(false)} disabled={!listo} style={{ marginTop: 10 }}>{p.guardar}</SecondaryButton>
+              : <PrimaryButton onClick={() => accion(false)} disabled={!listo}>{p.guardar}</PrimaryButton>}
+            <p style={{ textAlign: "center", color: T.text2, fontSize: 13, fontWeight: 700, lineHeight: 1.4, margin: "8px 0 0" }}>{nota}</p>
+          </>
+        );
+      }
       break;
     }
     case "elegir_y_escribir":
