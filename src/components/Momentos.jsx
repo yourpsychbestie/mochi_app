@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { C } from "../constants/colors";
 import {
   STICKERS_MOMENTO, SENTIMIENTOS_MOMENTO, IDEAS_MOMENTO,
-  agruparPorMes, momentosDelMes, semanasSeguidas, momentoParaRevivir,
+  agruparPorMes, momentoParaRevivir,
   stickerDe, fechaMomento, contarCorazones, leDiCorazon,
 } from "../logic/momentos";
 
@@ -155,7 +155,7 @@ function HojaNuevo({ inicial, onCerrar, onGuardar }) {
         </div>
 
         <button onClick={guardar} disabled={!listo} style={{ width: "100%", marginTop: 18, border: "none", borderRadius: 18, padding: "14px", fontFamily: FONT, fontWeight: 800, fontSize: "1.1rem", cursor: listo ? "pointer" : "default", color: "#fff", background: listo ? "linear-gradient(180deg,#f07aa0,#e8608c)" : "#d9c9e6", boxShadow: listo ? `0 5px 0 ${ROSA_SOMBRA}` : "none", transition: "background .2s" }}>
-          {listo ? "Colgar en el tendedero 📌" : !sticker ? "Elige un sticker 👆" : "Ponle nombre ✍️"}
+          {listo ? "Agregar momento 📌" : !sticker ? "Elige un sticker 👆" : "Ponle nombre ✍️"}
         </button>
       </div>
     </div>
@@ -163,7 +163,7 @@ function HojaNuevo({ inicial, onCerrar, onGuardar }) {
 }
 
 // ── La recompensa: la polaroid cae al hilo entre confeti ──
-function Celebracion({ momento, total, semanas, pareja, onCerrar }) {
+function Celebracion({ momento, total, pareja, onCerrar }) {
   const confeti = useMemo(() => Array.from({ length: 26 }, (_, k) => ({
     left: `${(k * 37) % 100}%`,
     color: ["#e8608c", "#d9a441", "#8b6fc9", "#A8CF8E", "#8b9fe0", "#f6c6d4"][k % 6],
@@ -184,13 +184,12 @@ function Celebracion({ momento, total, semanas, pareja, onCerrar }) {
           <Polaroid m={momento} ancho={176} grande />
         </div>
       </div>
-      <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: "1.8rem", color: C.dark, marginTop: 6, animation: "momPop .45s ease .7s both" }}>¡Momento colgado!</div>
+      <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: "1.8rem", color: C.dark, marginTop: 6, animation: "momPop .45s ease .7s both" }}>¡Momento agregado!</div>
       <div style={{ fontWeight: 800, color: ROSA_INK, fontSize: "0.92rem", textAlign: "center", padding: "0 34px", lineHeight: 1.4, animation: "momPop .45s ease .85s both" }}>
         {total === 1 ? "¡Su primer recuerdo juntos!" : `Ya van ${total} recuerdos juntos.`}<br />Este se queda para siempre 💗
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 14, animation: "momPop .45s ease 1s both" }}>
         <div style={{ background: "#fff", borderRadius: 50, padding: "7px 13px", fontWeight: 900, fontSize: "0.84rem", boxShadow: "0 3px 0 #d996ae", color: C.dark }}>+5 🌿 bambú</div>
-        {semanas > 0 && <div style={{ background: "#fff", borderRadius: 50, padding: "7px 13px", fontWeight: 900, fontSize: "0.84rem", boxShadow: "0 3px 0 #d996ae", color: C.dark }}>🔥 {semanas} semana{semanas === 1 ? "" : "s"}</div>}
       </div>
       {pareja && (
         <div style={{ margin: "14px 22px 0", background: "rgba(255,255,255,0.85)", borderRadius: 16, padding: "10px 14px", fontSize: "0.78rem", fontWeight: 800, color: C.inkM, animation: "momPop .45s ease 1.15s both" }}>
@@ -249,45 +248,50 @@ export default function MomentosSection({ user, momentos = [], onAddMomento, onT
 
   const grupos = useMemo(() => agruparPorMes(momentos), [momentos]);
   const revivir = useMemo(() => momentoParaRevivir(momentos), [momentos]);
-  const delMes = momentosDelMes(momentos);
-  const semanas = semanasSeguidas(momentos);
   const momentoAbierto = abierto && momentos.find(m => m.id === abierto.id);
 
   const guardar = (entry) => {
     setHoja(null);
     onAddMomento(entry, { quiet: true });
-    // La racha incluye el que se acaba de guardar
-    const conNuevo = [...momentos, { ...entry, time: new Date().toISOString() }];
-    setCelebrando({ momento: { ...entry, time: new Date().toISOString() }, total: momentos.length + 1, semanas: semanasSeguidas(conNuevo) });
+    setCelebrando({ momento: { ...entry, time: new Date().toISOString() }, total: momentos.length + 1 });
   };
-
-  const stat = (n, t) => (
-    <div style={{ flex: 1, background: "#fff", borderRadius: 14, padding: "7px 6px", textAlign: "center", boxShadow: "0 3px 0 #e7a9bc" }}>
-      <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: "1.3rem", lineHeight: 1, color: ROSA }}>{n}</div>
-      <div style={{ fontSize: "0.64rem", fontWeight: 800, color: C.inkM, marginTop: 2 }}>{t}</div>
-    </div>
-  );
 
   let offset = 0;
   return (
     <div>
       <style>{CSS}</style>
 
-      <div style={{ display: "flex", gap: 7 }}>
-        {stat(momentos.length, momentos.length === 1 ? "recuerdo" : "recuerdos")}
-        {stat(delMes, "este mes")}
-        {stat(semanas > 0 ? `🔥 ${semanas}` : "🔥 0", semanas === 1 ? "semana seguida" : "semanas seguidas")}
-      </div>
-
       {/* Botón principal */}
-      <button onClick={() => setHoja({})} aria-label="Colgar un momento" style={{ position: "relative", width: "100%", marginTop: 14, border: "none", textAlign: "left", background: "linear-gradient(180deg,#f07aa0,#e8608c)", borderRadius: 22, padding: "16px 16px 16px 18px", color: "#fff", boxShadow: `0 5px 0 ${ROSA_SOMBRA}`, display: "flex", alignItems: "center", cursor: "pointer", minHeight: 84 }}>
+      <button onClick={() => setHoja({})} aria-label="Agregar un momento" style={{ position: "relative", width: "100%", marginTop: 0, border: "none", textAlign: "left", background: "linear-gradient(180deg,#f07aa0,#e8608c)", borderRadius: 22, padding: "16px 16px 16px 18px", color: "#fff", boxShadow: `0 5px 0 ${ROSA_SOMBRA}`, display: "flex", alignItems: "center", cursor: "pointer", minHeight: 84 }}>
         <span style={{ width: 40, height: 40, borderRadius: "50%", background: "#fff", color: ROSA, fontFamily: FONT, fontWeight: 800, fontSize: "1.7rem", display: "grid", placeItems: "center", marginRight: 12, flex: "none", lineHeight: 1 }}>+</span>
         <span style={{ position: "relative", zIndex: 1 }}>
-          <span style={{ display: "block", fontFamily: FONT, fontWeight: 800, fontSize: "1.25rem", lineHeight: 1.05 }}>Colgar un<br />momento</span>
+          <span style={{ display: "block", fontFamily: FONT, fontWeight: 800, fontSize: "1.25rem", lineHeight: 1.05 }}>Agregar un<br />momento</span>
           <span style={{ display: "block", fontSize: "0.74rem", fontWeight: 800, marginTop: 4 }}>Que no se les olvide <span style={{ background: "rgba(255,255,255,0.25)", borderRadius: 50, padding: "1px 7px", marginLeft: 3 }}>+5 🌿</span></span>
         </span>
         <img src="/lessons/lenguajes/pandas_corazon.png" alt="" style={{ position: "absolute", right: -2, bottom: -2, width: 128, pointerEvents: "none" }} />
       </button>
+
+      {/* El tendedero */}
+      {grupos.length === 0 ? (
+        <div style={{ textAlign: "center", marginTop: 18, background: "#fff", borderRadius: 22, padding: "18px 18px 0", border: `1.5px solid ${C.border}`, overflow: "hidden" }}>
+          <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: "1.1rem", color: C.dark }}>Su tendedero está vacío</div>
+          <div style={{ fontSize: "0.84rem", fontWeight: 700, color: C.inkM, lineHeight: 1.5, marginTop: 4 }}>Agreguen su primer recuerdo: los tacos de anoche, una risa, una primera vez. Lo pequeño también cuenta.</div>
+          <img src="/lessons/lenguajes/pandas_sentados.png" alt="" style={{ width: 200, marginTop: 8, display: "block", marginLeft: "auto", marginRight: "auto" }} />
+        </div>
+      ) : grupos.map(g => {
+        const bloque = (
+          <div key={g.clave} style={{ marginTop: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: FONT, fontWeight: 800, color: ROSA_INK, fontSize: "0.92rem", margin: "0 2px 4px" }}>
+              <span>{g.titulo}</span>
+              <span style={{ flex: 1, height: 2, background: "repeating-linear-gradient(90deg,#e7a9bc 0 6px,transparent 6px 11px)" }} />
+              <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: "0.7rem", color: C.inkL }}>{g.items.length > 3 ? "Desliza →" : `${g.items.length} 📸`}</span>
+            </div>
+            <Tendedero grupo={g} offset={offset} autorDe={autorDe} onAbrir={(m, i) => setAbierto({ id: m.id, i })} />
+          </div>
+        );
+        offset += g.items.length;
+        return bloque;
+      })}
 
       {/* Revivir un recuerdo */}
       {revivir && (
@@ -314,34 +318,12 @@ export default function MomentosSection({ user, momentos = [], onAddMomento, onT
         })}
       </div>
 
-      {/* El tendedero */}
-      {grupos.length === 0 ? (
-        <div style={{ textAlign: "center", marginTop: 18, background: "#fff", borderRadius: 22, padding: "18px 18px 0", border: `1.5px solid ${C.border}`, overflow: "hidden" }}>
-          <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: "1.1rem", color: C.dark }}>Su tendedero está vacío</div>
-          <div style={{ fontSize: "0.84rem", fontWeight: 700, color: C.inkM, lineHeight: 1.5, marginTop: 4 }}>Cuelguen su primer recuerdo: los tacos de anoche, una risa, una primera vez. Lo pequeño también cuenta.</div>
-          <img src="/lessons/lenguajes/pandas_sentados.png" alt="" style={{ width: 200, marginTop: 8, display: "block", marginLeft: "auto", marginRight: "auto" }} />
-        </div>
-      ) : grupos.map(g => {
-        const bloque = (
-          <div key={g.clave} style={{ marginTop: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: FONT, fontWeight: 800, color: ROSA_INK, fontSize: "0.92rem", margin: "0 2px 4px" }}>
-              <span>{g.titulo}</span>
-              <span style={{ flex: 1, height: 2, background: "repeating-linear-gradient(90deg,#e7a9bc 0 6px,transparent 6px 11px)" }} />
-              <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: "0.7rem", color: C.inkL }}>{g.items.length > 3 ? "Desliza →" : `${g.items.length} 📸`}</span>
-            </div>
-            <Tendedero grupo={g} offset={offset} autorDe={autorDe} onAbrir={(m, i) => setAbierto({ id: m.id, i })} />
-          </div>
-        );
-        offset += g.items.length;
-        return bloque;
-      })}
-
       {hoja && <HojaNuevo inicial={hoja} onCerrar={() => setHoja(null)} onGuardar={guardar} />}
       {momentoAbierto && (
         <Detalle m={momentoAbierto} i={abierto.i} autor={autorDe(momentoAbierto)} uid={user?.uid || "yo"} onCerrar={() => setAbierto(null)} onCorazon={onToggleHeart} />
       )}
       {celebrando && (
-        <Celebracion momento={celebrando.momento} total={celebrando.total} semanas={celebrando.semanas} pareja={!user?.isGuest && user?.code ? pareja : ""} onCerrar={() => setCelebrando(null)} />
+        <Celebracion momento={celebrando.momento} total={celebrando.total} pareja={!user?.isGuest && user?.code ? pareja : ""} onCerrar={() => setCelebrando(null)} />
       )}
     </div>
   );
