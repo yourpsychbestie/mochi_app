@@ -19,6 +19,7 @@ import { SEMILLA_REGLA } from "./semilla9.config";
 import { SEMILLA_TCC10 } from "./semilla10.config";
 import { SEMILLA_ACT } from "./semilla11.config";
 import { SEMILLA_12 } from "./semilla12.config";
+import { SEMILLA_13 } from "./semilla13.config";
 import SemillaCompletada from "./componentes/SemillaCompletada";
 import SemillaCompletadaPrivada from "./componentes/SemillaCompletadaPrivada";
 
@@ -27,7 +28,7 @@ export const SEMILLAS = [LECCION_PALABRAS, SEMILLA_TIEMPO, SEMILLA_REGALOS, SEMI
 // Semillas que no son de la serie: cada una ocupa una parada vieja del Camino (`caminoId`)
 // La Semilla no.10 ocupa la parada de la semilla TCC anterior ("cognitive_restructuring")
 // La Semilla no.12 ocupa la parada de la semilla DBT anterior ("emotional_regulation")
-export const SEMILLAS_SUELTAS = [SEMILLA_TCC10, SEMILLA_APEGO, SEMILLA_OFERTAS, SEMILLA_BANCO, SEMILLA_REGLA, SEMILLA_ACT, SEMILLA_12];
+export const SEMILLAS_SUELTAS = [SEMILLA_TCC10, SEMILLA_APEGO, SEMILLA_OFERTAS, SEMILLA_BANCO, SEMILLA_REGLA, SEMILLA_ACT, SEMILLA_12, SEMILLA_13];
 export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 // Semillas reemplazadas: ya no se abren, pero sus retos en curso (reto diario de la TCC anterior) siguen funcionando
 // en la rutina, y sus respuestas se quedan guardadas en los datos privados de cada quien.
@@ -80,6 +81,7 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   // La portada de la serie solo va antes de la Semilla no.1
   const [vista, setVista] = useState(vistaInicial || (verMochi ? "mochi" : leccion.id === SEMILLAS[0].id ? "serie" : leccion.sinPortada ? "flujo" : "portada"));
 
+  const otras = leccion.deOtras ? leccion.deOtras(datos?.lecciones || {}) : null;
   const mochi = mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja);
 
   if (vista === "mochi" && leccion.completada?.privada) {
@@ -90,7 +92,7 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   }
 
   if (vista === "mochi" && leccion.completada) {
-    return <SemillaCompletada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochi} claveLocal={claveLocal}
+    return <SemillaCompletada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochi} claveLocal={claveLocal} otras={otras}
       onActualizar={cambios => onActualizarLeccion(leccion.id, cambios)} nombreYo={nombreYo} nombrePareja={nombrePareja} onCerrar={onCerrar} />;
   }
 
@@ -116,6 +118,8 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
 
   return (
     <LessonFlow
+      // Datos de otras semillas de esta persona (Semilla no.13: la investigación de la no.10). Solo se le muestran a ella.
+      otras={otras}
       key={leccion.id}
       config={leccion}
       // Lo que compartió la pareja, si ya terminó esta semilla

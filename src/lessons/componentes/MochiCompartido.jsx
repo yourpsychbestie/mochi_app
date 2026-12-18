@@ -78,6 +78,8 @@ export default function MochiCompartido({ p, respuestas, setResp, suya, nombreYo
       <div style={{ display: "flex", justifyContent: "center" }}><MochiSVG color="lavanda" expression="feliz" size={110} title="" /></div>
       <Titulo size={24} style={{ margin: "14px 0 8px" }}>{conNombre(titulo, nombrePareja)}</Titulo>
       {cuerpo}
+      {/* Semilla no.13: una tarjeta fija debajo de las respuestas juntas */}
+      {p.mochi.retroTexto && <TarjetaRetro texto={p.mochi.retroTexto} />}
     </>
   );
 }

@@ -15,8 +15,11 @@ export default function ElegirUna({ p, respuestas, setResp }) {
     <>
       <PandaArt img={p.imagen} maxH={130} />
       <Titulo size={24} style={{ marginTop: 12 }}>{p.titulo}</Titulo>
+      {/* Semilla no.13: una frase en tarjeta debajo del título */}
+      {p.frase && <div id={`frase_${p.campo}`} style={{ background: T.white, border: `1.5px solid ${T.border}`, borderRadius: 20, padding: "16px 18px", marginTop: 14,
+        textAlign: "center", color: T.text, fontSize: 18, fontWeight: 800, lineHeight: 1.4 }}>{p.frase}</div>}
       {p.privado && <NotaPrivada>{p.privado}</NotaPrivada>}
-      <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
+      <div role="radiogroup" aria-label={p.frase ? `${p.titulo} ${p.frase}` : p.titulo} style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
         {p.opciones.map(o => <OptionRow key={o.id} label={o.label} detalle={o.detalle} imagen={o.imagen} modo="radio" selected={v === o.id} onClick={() => setResp({ [p.campo]: o.id })} />)}
       </div>
       {elegida?.abreCampo && (

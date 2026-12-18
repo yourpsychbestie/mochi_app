@@ -8,6 +8,8 @@
 // en la cuenta: lo que haya que guardar lo hace cada pantalla con `alContinuar` (la defusión, solo en este teléfono).
 // Semilla no.12: `plan` = { pantalla } muestra el plan de emergencia de los dos y deja cambiar "Nuestra palabra";
 // `practicar.arriba` pone el botón justo debajo del plan; `consulta` = [{ titulo, subtitulo, letras }] tarjetas para consultar.
+// Semilla no.13: `mensajes` = { titulo, dicho, editar, borrar, guardar, cancelar, armar: { boton, inicio, pantallas } } muestra
+// "Mis mensajes" (privados) y deja armar otro con las pantallas del constructor; el nuevo se agrega a mias.mensajes.
 import React, { useState } from "react";
 import { T, titleStyle, PrimaryButton, SecondaryButton, LessonScreen } from "../ui";
 import { MochiSVG } from "../../components/MochiSVG";
@@ -17,6 +19,8 @@ import LessonFlow from "../LessonFlow";
 import Autoevaluar, { FilasJuntas } from "./Autoevaluar";
 import { EscalasJuntas, MapaJunto } from "./MochiCompartido";
 import PlanJunto from "./PlanJunto";
+import MisMensajes from "./MisMensajes";
+import { cambiarMensaje, borrarMensaje } from "../../logic/semilla13";
 import { ListaLetras } from "./Lectura";
 import { elegirPalabra } from "../../logic/semilla12";
 import { opcionesElegidas, textoListo, valor, respuestaEnPaso, suyaVisible, conSaldoHoy, pantallaResuelta, compararFilas, conteoAnterior, respuestasAlTerminar, puedeContinuar } from "../../logic/leccionFlow";
@@ -34,8 +38,8 @@ export function textoRespuesta(p, r = {}) {
 }
 
 // Recorrido corto para practicar: sin "Saltar", la última pantalla termina y nada se guarda como avance
-export function configPractica(config) {
-  const { inicio, pantallas } = config.completada.practicar;
+export function configPractica(config, recorrido = config.completada.practicar) {
+  const { inicio, pantallas } = recorrido;
   const ids = Object.keys(pantallas);
   const sinSaltar = Object.fromEntries(ids.map((id, i) => {
     const { saltar, ...p } = pantallas[id];
@@ -44,7 +48,13 @@ export function configPractica(config) {
   return { ...config, id: `${config.id}_practica`, inicio, pantallas: sinSaltar, puntos: false, totalPasos: undefined, resultado: () => null };
 }
 
-export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombrePareja, onActualizar, onCerrar, claveLocal }) {
+// "Armar otro mensaje" (Semilla no.13): el recorrido del constructor; al guardar, termina con el mensaje nuevo
+export const configArmar = config => ({
+  ...configPractica(config, config.completada.mensajes.armar), id: `${config.id}_armar`,
+  resultado: r => (r.mensajes || []).slice(-1)[0] || null,
+});
+
+export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombrePareja, onActualizar, onCerrar, claveLocal, otras = null }) {
   const { completada: c, mochi: m, pantallas } = config;
   const { mia, suya, abierto } = mochi;
   const estado = abierto ? "" : conNombre(m.esperando, nombrePareja);
@@ -59,6 +69,8 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
   const susHoras = horas ? visible(horas) : null;
   const vezPasada = susHoras ? conteoAnterior(horas, mias[c.horas.historial], suya[c.horas.historial]) : null;
   const [practicando, setPracticando] = useState(false); // "Practicar defusión" (Semilla no.11)
+  const [armando, setArmando] = useState(false); // "Armar otro mensaje" (Semilla no.13)
+  const mensajes = Array.isArray(mias.mensajes) ? mias.mensajes : [];
   const [horasHoy, setHorasHoy] = useState(null); // respuestas de "¿Cómo vamos con las 6 horas?" mientras contesta
   // Lo que eligió se lee con las horas que tenía al terminar la semilla, aunque después las haya vuelto a contestar
   const alTerminar = horas ? respuestasAlTerminar(mias, horas.campo, c.horas.historial) : mias;
@@ -68,6 +80,13 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
     const salir = () => setPracticando(false);
     return <LessonFlow config={configPractica(config)} guardado={null} onGuardarProgreso={() => {}} onTerminar={salir} onCerrar={salir}
       onAtrasInicio={salir} nombreYo={nombreYo} nombrePareja={nombrePareja} claveLocal={claveLocal} />;
+  }
+
+  if (armando) {
+    const salir = () => setArmando(false);
+    return <LessonFlow config={configArmar(config)} guardado={null} onGuardarProgreso={() => {}} onCerrar={salir} onAtrasInicio={salir}
+      onTerminar={m => { if (m) onActualizar({ mensajes: [...mensajes, m] }); salir(); }}
+      nombreYo={nombreYo} nombrePareja={nombrePareja} claveLocal={claveLocal} otras={otras} />;
   }
 
   if (hoy) {
@@ -103,6 +122,17 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
         <MochiSVG left={!!mia} right={!!suya && abierto} color="lavanda" expression={abierto ? "feliz" : "contento"} size={140} title={estado || config.portada.titulo} />
       </div>
       {estado && <p aria-live="polite" style={{ textAlign: "center", color: T.text2, fontSize: 14.5, fontWeight: 700, margin: "14px 0 0" }}>{estado}</p>}
+
+      {c.mensajes && (
+        <>
+          {mensajes.length > 0 && (
+            <MisMensajes t={c.mensajes} mensajes={mensajes}
+              onCambiar={(id, cambios) => onActualizar({ mensajes: cambiarMensaje(mensajes, id, cambios) })}
+              onBorrar={id => onActualizar({ mensajes: borrarMensaje(mensajes, id) })} />
+          )}
+          <SecondaryButton onClick={() => setArmando(true)} style={{ marginTop: 16 }}>{c.mensajes.armar.boton}</SecondaryButton>
+        </>
+      )}
 
       {c.plan && (
         <section style={{ marginTop: 26 }}>

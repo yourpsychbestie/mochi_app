@@ -1,5 +1,6 @@
 // Lección en tarjetas que se deslizan, una por bloque, con su ilustración arriba.
 // Una tarjeta puede llevar `lista` = [{ id, label, detalle, imagen }] debajo del texto,
+// `numero` (Semilla no.13): número grande arriba del título.
 // `letras` = [{ letra, nombre, texto }] (Semilla no.12: cada letra de STOP y TIPP en grande),
 // y `nota` = línea chiquita con candado debajo del título (Semilla no.10). El texto respeta los saltos de línea.
 // `idx` / `onIdx`: tarjeta actual (se guarda para retomar). El botón "Siguiente" lo pone LessonFlow,
@@ -60,6 +61,8 @@ export default function Lectura({ p, idx = 0, onIdx }) {
           <section key={i} aria-label={`Tarjeta ${i + 1} de ${p.tarjetas.length}`} aria-hidden={i !== idx}
             style={{ flex: "0 0 100%", scrollSnapAlign: "center", scrollSnapStop: "always", boxSizing: "border-box", padding: `0 ${T.side}px` }}>
             <PandaArt img={c.imagen} maxH={200} />
+            {/* `numero` (Semilla no.13): el número grande de cada paso */}
+            {c.numero && <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}><LetraGrande letra={c.numero} size={56} /></div>}
             {c.etiqueta && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 20 }}>{c.etiqueta}</div>}
             <h1 style={{ ...titleStyle, fontSize: i === 0 ? 32 : 27, marginTop: c.etiqueta ? 4 : 20 }}>{c.titulo}</h1>
             {c.autor && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 6 }}>{c.autor}</div>}

@@ -2,7 +2,7 @@
 // (leccion1.config.js, semilla2.config.js…) y guarda el avance para retomar donde se quedó.
 import React, { useEffect, useRef, useState } from "react";
 import { T, titleStyle, LockIcon, PrimaryButton, Chip, OptionRow, PhraseCard, ReasonCarousel, PandaArt, LessonScreen, ToggleCard, PlanCard } from "./ui";
-import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales, suyaVisible, juegoTerminado, tableroCompleto, pantallaResuelta, estadoEscenas } from "../logic/leccionFlow";
+import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales, suyaVisible, juegoTerminado, tableroCompleto, pantallaResuelta, estadoEscenas, fraseActual } from "../logic/leccionFlow";
 import { AcuerdoContenido, AcuerdoBotones } from "./AcuerdoOpcional";
 import CierreSinReto from "./CierreSinReto";
 import TestLikert from "./TestLikert";
@@ -23,6 +23,7 @@ import PracticaEnVivo from "./componentes/PracticaEnVivo";
 import Triangulo from "./componentes/Triangulo";
 import JuegoOrdenar from "./componentes/JuegoOrdenar";
 import ElegirYEscribir from "./componentes/ElegirYEscribir";
+import FraseFinal from "./componentes/FraseFinal";
 import { PantallaHerramienta, PantallaOrden, PantallaRespiracion, PantallaValidar, PantallaQuiz, PantallaFrase, PantallaReflexion } from "./PantallasDBT";
 import { PantallaTriangulo, PantallaGafas, PantallaPensamiento, PantallaDetective, PantallaAlternativas, PantallaCuidado, PantallaJuntos, PantallaListoReto } from "./PantallasTCC";
 
@@ -210,7 +211,8 @@ export function detallesPlan(config, plan) {
 export const estadoPlanTexto = (config, plan) =>
   !plan ? null : plan.pendienteEnvio ? config.sinPareja : config.estados?.[plan.estado] ?? null;
 
-export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar, onAtrasInicio, suyas = null, nombreYo, nombrePareja, claveLocal }) {
+export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar, onAtrasInicio, suyas = null, nombreYo, nombrePareja, claveLocal, otras = null }) {
+  // `otras`: datos de otras semillas de esta misma persona (config.deOtras; Semilla no.13 lee la no.10). Solo se muestran.
   const [pantalla, setPantalla] = useState(guardado?.pantalla && config.pantallas[guardado.pantalla] ? guardado.pantalla : config.inicio);
   const [respuestas, setRespuestas] = useState(guardado?.respuestas || {});
   // La libreta empieza con lo que ya tenía guardado (se puede releer y editar)
@@ -349,6 +351,13 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     setRespuestas(r);
     // Última pantalla de un recorrido corto (Semilla no.10: "Investigar otro pensamiento"): saltarla también termina
     if (p.fin) { onTerminar(config.resultado(r, { eleccion }), reto); return; }
+    // `saltarA` (Semilla no.13): saltar el constructor completo lleva directo a esa pantalla
+    if (p.saltarA && config.pantallas[p.saltarA]) {
+      if (config.atras) setHistorial(h => [...h, pantalla]);
+      setPantalla(p.saltarA);
+      avanzando.current = false;
+      return;
+    }
     ir(r);
   };
 
@@ -595,8 +604,9 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     }
     case "clasificar":
       contenido = (
-        <JuegoClasificar p={p} tablero={respuestas.tablero || (respuestas[p.campo]?.terminado ? tableroCompleto(p) : {})}
-          onTablero={tablero => setResp({ tablero, ...(juegoTerminado(p, tablero) ? { [p.campo]: { terminado: true } } : {}) })} />
+        // `campoTablero` (Semilla no.13): cada juego guarda su propio tablero cuando hay varios en la semilla
+        <JuegoClasificar p={p} tablero={respuestas[p.campoTablero || "tablero"] || (respuestas[p.campo]?.terminado ? tableroCompleto(p) : {})}
+          onTablero={tablero => setResp({ [p.campoTablero || "tablero"]: tablero, ...(juegoTerminado(p, tablero) ? { [p.campo]: { terminado: true } } : {}) })} />
       );
       break;
     case "elegir_varias":
@@ -609,7 +619,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = <Escala p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     case "escribir":
-      contenido = <Escribir p={p} respuestas={respuestas} setResp={setResp} />;
+      contenido = <Escribir p={p.deOtras ? { ...p, pistaOtra: valor(p.deOtras, otras) } : p} respuestas={respuestas} setResp={setResp} />;
       break;
     // ── Semilla no.8 ──
     case "mapa":
@@ -625,6 +635,21 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     case "ordenar":
       contenido = <JuegoOrdenar p={p} respuestas={respuestas} setResp={setResp} />;
       break;
+    // ── Semilla no.13 ──
+    case "frase_final": {
+      // "Guardar para decírselo": p.guardar da lo que se agrega a las respuestas (el mensaje) y sigue
+      const guardar = () => {
+        if (!habilitado || avanzando.current) return;
+        avanzando.current = true;
+        const r = { ...respuestas, ...p.guardar(respuestas, fraseActual(p, respuestas).trim()) };
+        setRespuestas(r);
+        if (p.fin) { onTerminar(config.resultado(r, { eleccion }), reto); return; }
+        ir(r);
+      };
+      contenido = <FraseFinal p={p} respuestas={respuestas} setResp={setResp} />;
+      boton = <PrimaryButton onClick={guardar} disabled={!habilitado}>{valor(p.boton, respuestas)}</PrimaryButton>;
+      break;
+    }
     case "elegir_y_escribir":
       contenido = <ElegirYEscribir p={p} respuestas={respuestas} setResp={setResp} />;
       break;

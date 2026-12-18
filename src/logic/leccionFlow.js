@@ -64,6 +64,9 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
     case "clasificar":
     case "ordenar":
       return respuestas[pantalla.campo]?.terminado === true;
+    // Semilla no.13: la frase armada (o editada a mano) no puede quedar vacía
+    case "frase_final":
+      return textoListo(fraseActual(pantalla, respuestas));
     // Semilla no.12: chips y un campo corto en la misma pantalla; basta con una de las dos partes
     case "elegir_y_escribir":
       return (respuestas[pantalla.chips.campo] || []).length > 0 || textoListo(respuestas[pantalla.corto.campo]);
@@ -470,6 +473,15 @@ export function soltarTarjeta(p, tablero = {}, tarjetaId, cajaId) {
 export const juegoTerminado = (p, tablero = {}) => p.tarjetas.every(t => !!tablero.colocadas?.[t.id]);
 // Al volver a un juego ya terminado, todas las tarjetas están en su caja
 export const tableroCompleto = p => ({ colocadas: Object.fromEntries(p.tarjetas.map(t => [t.id, t.caja])) });
+
+// ── Frase final (Semilla no.13) ──
+// La frase se arma con p.armar(respuestas). Si la editó a mano, se guarda { texto, base }: la edición vale mientras
+// lo armado no cambie (si regresa y cambia una parte, se vuelve a armar).
+export function fraseActual(p, respuestas = {}) {
+  const armada = p.armar(respuestas);
+  const v = respuestas[p.campo];
+  return v && v.base === armada && typeof v.texto === "string" ? v.texto : armada;
+}
 
 // ── Juego de ordenar (Semilla no.12) ──
 // estado = { puestas: [ids en orden], ultima: { id, ok } }. Solo entra la tarjeta que sigue; otra se queda

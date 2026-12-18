@@ -7803,9 +7803,17 @@ export default function App() {
   const configDeReto = r => [...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
   const marcarRetoRutina = (id, estado) => {
     const ahora = new Date();
-    actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(r => (r.id === id
-      ? { ...r, estado, [estado === "hecho" ? "hechoEn" : "noPudeEn"]: ahora.toISOString(), ...(estado === "hecho" ? { hechoFecha: getDateKeyLocal() } : {}) }
-      : r)) }));
+    actualizarLenguajes(l => {
+      const retosRutina = (l.retosRutina || []).map(r => (r.id === id
+        ? { ...r, estado, [estado === "hecho" ? "hechoEn" : "noPudeEn"]: ahora.toISOString(), ...(estado === "hecho" ? { hechoFecha: getDateKeyLocal() } : {}) }
+        : r));
+      // `reto.alHecho` (Semilla no.13): "Lo hice" también cambia las respuestas privadas de su semilla
+      // (el mensaje que armó queda como dicho)
+      const reto = retosRutina.find(r => r.id === id);
+      const cfg = reto && estado === "hecho" ? configDeReto(reto) : null;
+      if (!cfg?.reto.alHecho || !l.lecciones?.[cfg.id]) return { ...l, retosRutina };
+      return { ...l, retosRutina, lecciones: { ...l.lecciones, [cfg.id]: cfg.reto.alHecho(l.lecciones[cfg.id], reto) } };
+    });
     if (estado === "hecho") { regarPorRaiz(); ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿"); }
   };
   // "No pude" → elegir otra fecha (semillas con checkinRutina.reprogramar)
