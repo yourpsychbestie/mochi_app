@@ -106,11 +106,7 @@ Pegar en inglés en "Notes":
 
 > Mochi is a private app for couples. Two users each create an account and link their accounts with a pairing code; most features (shared garden, couple exercises, games, agreements) only work once two accounts are linked.
 >
-> To make review easier we prepared two demo accounts that are ALREADY LINKED to each other, with some progress:
-> - Account A: [correo-demo-a] / [contraseña]
-> - Account B: [correo-demo-b] / [contraseña]
->
-> You can log in with Account A on one device and Account B on another to see the shared features update for both partners.
+> The demo account in the Sign-In Information fields is ALREADY LINKED to a second demo account and has some progress, so you can see the shared features with a single login. If you would like to test with both partners at the same time, please contact us and we will send you the second account.
 >
 > Mochi offers self-help exercises inspired by evidence-based couples therapy. It does not diagnose or treat any condition and it says so in the onboarding and in the support page. Questionnaires are for self-reflection only.
 >
