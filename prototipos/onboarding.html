@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mochi · Onboarding (muestra)</title>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;src:url(/prototipos/fuentes/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:'Nunito';font-weight:700;src:url(/prototipos/fuentes/nunito-latin-700-normal.woff2)}
+@font-face{font-family:'Nunito';font-weight:800;src:url(/prototipos/fuentes/nunito-latin-800-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{background:#e9e2f3;min-height:100vh;display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;padding:30px;font-family:'Nunito',sans-serif}
+.tel{width:390px;height:844px;border-radius:44px;background:#f8f3fc;overflow:hidden;position:relative;box-shadow:0 20px 60px rgba(63,47,90,.22);display:flex;flex-direction:column;padding:58px 28px 34px}
+.saltar{align-self:flex-end;font-weight:800;color:#9c8cb5;font-size:.95rem;height:22px}
+.dibujo{margin-top:auto;margin-bottom:14px;height:300px;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.dibujo img{max-width:93%;max-height:308px;animation:flota 3s ease-in-out infinite alternate}
+@keyframes flota{to{transform:translateY(-8px)}}
+.jardin{position:relative;width:330px;height:300px;transform:scale(.93)}
+.jardin img{position:absolute;max-height:none;animation:none}
+.jardin .pa{left:84px;top:50px;width:150px}
+.jardin .pb{left:186px;top:50px;width:150px}
+.jardin .bam{left:0;top:118px;width:118px}
+.jardin .chip{position:absolute;right:10px;top:4px;background:#8b6fc9;color:#f8f3fc;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.1rem;border-radius:14px;padding:5px 14px;box-shadow:0 3px 0 rgba(0,0,0,.2);animation:late 1.6s ease-in-out infinite alternate}
+@keyframes late{to{transform:scale(1.08)}}
+h1{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:2rem;line-height:1.1;color:#3f2f5a;text-align:center;margin-bottom:10px}
+p{font-weight:700;color:#6b5a87;font-size:1.08rem;line-height:1.45;text-align:center;margin:0 auto 26px;max-width:280px;min-height:52px;margin-bottom:auto}
+.puntos{display:flex;gap:7px;justify-content:center;margin-bottom:24px}
+.puntos i{display:block;width:8px;height:8px;border-radius:9px;background:rgba(58,42,82,.16)}
+.puntos i.on{width:26px;background:#3f2f5a}
+.btn{width:100%;border:0;border-radius:16px;padding:16px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.15rem;background:#3f2f5a;color:#f8f3fc;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.btn.final{background:#8b6fc9}
+.nota{font-weight:700;color:#9c8cb5;font-size:.78rem;text-align:center;margin-top:14px;height:16px}
+</style>
+</head>
+<body>
+<script>
+const P = [
+  { img: '/onboarding/bienvenida.webp', t: 'Quiéranse mejor', p: 'Ejercicios cortitos para hacer juntos, cada día.', nota: 'Mochi no sustituye la terapia.' },
+  { img: '/onboarding/semillas.webp', t: 'Basado en ciencia', p: 'Todo viene de terapias de pareja probadas.' },
+  { jardin: true, t: 'Cuiden su jardín', p: 'Cada reto les da bambú para decorarlo.' },
+  { img: '/onboarding/privado.webp', t: 'Solo entre ustedes', p: 'Nadie verá lo que escriben.' },
+];
+P.forEach((s, i) => {
+  const fin = i === P.length - 1;
+  const dib = s.jardin
+    ? `<div class="jardin"><img class="bam" src="/jardin/obj/bamboo1.webp" alt=""><img class="pa" src="/jardin/panda-a.webp" alt=""><img class="pb" src="/jardin/panda-b.webp" alt=""><div class="chip">+10 🌿</div></div>`
+    : `<img src="${s.img}" alt="">`;
+  document.body.insertAdjacentHTML('beforeend', `
+  <div class="tel">
+    <div class="saltar">${fin ? '' : 'Saltar'}</div>
+    <div class="dibujo">${dib}</div>
+    <h1>${s.t}</h1>
+    <p>${s.p}</p>
+    <div class="puntos">${P.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
+    <button class="btn${fin ? ' final' : ''}">${fin ? 'Empezar' : 'Siguiente'}</button>
+    <div class="nota">${s.nota || ''}</div>
+  </div>`);
+});
+</script>
+</body>
+</html>

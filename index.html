@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#3f2f5a" />
     <meta name="description" content="Mochi, app de bienestar para parejas" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -22,6 +22,14 @@
     <div id="franja-arriba" aria-hidden="true"></div>
     <script type="module" src="/src/index.jsx"></script>
     <script>
+      // La app no se agranda entera: ni al pellizcar ni al tocar un campo de texto.
+      // Solo el jardín y la casita tienen su propio zoom.
+      (function () {
+        var sinZoom = function (e) { e.preventDefault(); };
+        document.addEventListener("gesturestart", sinZoom, { passive: false });
+        document.addEventListener("wheel", function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+        document.addEventListener("touchmove", function (e) { if (e.touches.length > 1 && !(e.target.closest && e.target.closest(".jm-vista"))) e.preventDefault(); }, { passive: false });
+      })();
       (function () {
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.getRegistrations().then(function (regs) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { capasRopa } from "../logic/jardin";
-import { anclar, limitesZoom, medir } from "../logic/zoom";
+import { anclar, limitesZoom, medir, suavizar } from "../logic/zoom";
 
 // Piezas que comparten el jardín y la casita: deslizar, zoom, pandas, globitos, sombras y luces.
 
@@ -96,7 +96,24 @@ export function useDeslizar(mapa, grande) {
     };
     cuadro.current = requestAnimationFrame(paso);
   };
-  const iniciarZoom = () => { parar(); escalar(limites().inicial); };
+  // `lejos`: entra viendo lo más posible del mapa (para luego `presentar`)
+  const iniciarZoom = (lejos = false) => { parar(); const l = limites(); escalar(lejos ? l.min : l.inicial); };
+  // De lejos a la escala de entrada, llevando el punto `p` del mapa al centro de la vista.
+  // Cualquier toque, pellizco o arrastre la detiene.
+  const presentar = (p, ms = 1600) => {
+    parar();
+    const v = vista.current, de = z.current, a = limites().inicial;
+    const x1 = v.clientWidth / 2, y1 = v.clientHeight / 2;
+    if (suave() === "auto") return zoomEn(a, p, x1, y1);
+    const x0 = p.x * de - v.scrollLeft, y0 = p.y * de - v.scrollTop + margen.current;
+    const t0 = performance.now();
+    const paso = t => {
+      const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = suavizar(k);
+      zoomEn(de * (a / de) ** e, p, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e);
+      if (k < 1) cuadro.current = requestAnimationFrame(paso);
+    };
+    cuadro.current = requestAnimationFrame(paso);
+  };
 
   useEffect(() => {
     const v = vista.current;
@@ -138,10 +155,11 @@ export function useDeslizar(mapa, grande) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
-    vista, lienzo, z, tope, acercar, iniciarZoom,
+    vista, lienzo, z, tope, acercar, iniciarZoom, presentar,
     siFueToque: fn => () => { if (!movido.current) fn?.(); },
     gestos: {
       onPointerDown: e => {
+        parar();
         movido.current = false;
         if (e.pointerType === "mouse") arrastre.current = { x: e.clientX, y: e.clientY, l: vista.current.scrollLeft, t: vista.current.scrollTop };
       },

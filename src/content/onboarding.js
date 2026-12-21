@@ -1,19 +1,26 @@
-// Pantallas de bienvenida.
+// Pantallas de bienvenida: una idea por pantalla, título corto y una sola línea.
+// Los pandas salen recortados (sin fondo) de las ilustraciones oficiales de Canva.
 
 export const OB = [
   {
-    title: "Bienvenidos a Mochi 🐼",
-    body: "Un espacio privado para ustedes dos, basado en 40 años de investigación del psicólogo John Gottman sobre parejas.",
-    icon: "🐼"
+    title: "Quiéranse mejor",
+    body: "Ejercicios cortitos para hacer juntos, cada día.",
+    nota: "Mochi no sustituye la terapia.",
+    img: "/onboarding/bienvenida.webp",
   },
   {
-    title: "Ganen bambú juntos 🌿",
-    body: "Cada consejo, pregunta o ejercicio les da bambú. Con él decoran su jardín.",
-    icon: "🌿"
+    title: "Basado en ciencia",
+    body: "Todo viene de terapias de pareja probadas.",
+    img: "/onboarding/semillas.webp",
   },
   {
-    title: "Todo queda entre ustedes 🔒",
-    body: "Sus respuestas, mensajes y acuerdos son privados. Solo ustedes dos pueden verlos. No hay anuncios y nunca vendemos sus datos.",
-    icon: "🔒"
+    title: "Cuiden su jardín",
+    body: "Cada reto les da bambú para decorarlo.",
+    jardin: true,
+  },
+  {
+    title: "Solo entre ustedes",
+    body: "Nadie verá lo que escriben.",
+    img: "/onboarding/privado.webp",
   },
 ];

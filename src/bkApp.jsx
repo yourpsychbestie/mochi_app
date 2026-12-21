@@ -4186,70 +4186,49 @@ function Onboarding({ onDone }) {
   const [i, setI] = useState(0);
   const current = OB[i];
   const isLast = i === OB.length - 1;
+  const baloo = { fontFamily: "'Baloo 2',sans-serif", fontWeight: 800 };
 
   return (
-    <div style={{ minHeight: "100vh", background: "linear-gradient(180deg, #f5edd8 0%, #e8dcb8 100%)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "28px 20px" }}>
-      <div style={{ textAlign: "center", maxWidth: 340, width: "100%" }}>
-        {/* Icono grande */}
-        <div style={{ animation: "float 3s ease-in-out infinite", marginBottom: 20, fontSize: "5rem" }}>
-          {current.icon}
-        </div>
+    <div data-ob style={{ height: "100dvh", background: C.cream2, display: "flex", flexDirection: "column", alignItems: "center",
+      padding: "calc(env(safe-area-inset-top, 0px) + 18px) 28px calc(env(safe-area-inset-bottom, 0px) + 24px)", boxSizing: "border-box" }}>
+      <div style={{ width: "100%", maxWidth: 360, flex: 1, display: "flex", flexDirection: "column" }}>
+        <button onClick={onDone} style={{ alignSelf: "flex-end", visibility: isLast ? "hidden" : "visible", background: "none", border: "none",
+          color: C.inkL, fontWeight: 800, fontFamily: "'Nunito',sans-serif", fontSize: "0.95rem", padding: "8px 0", cursor: "pointer" }}>
+          Saltar
+        </button>
 
-        {/* Título */}
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.dark, marginBottom: 12 }}>
-          {current.title}
+        {/* Dibujo y texto juntos al centro; el título queda a la misma altura en todas */}
+        <div key={i} style={{ marginTop: "auto", marginBottom: 14, height: "min(300px, 38dvh)", display: "flex", alignItems: "flex-end", justifyContent: "center", animation: "obEntra .35s ease-out" }}>
+          {current.jardin ? (
+            <div style={{ position: "relative", width: 330, height: 300, transform: "scale(.93)", transformOrigin: "50% 100%" }}>
+              <img src="/onboarding/jardin-bambu.webp" alt="" style={{ position: "absolute", left: 0, top: 118, width: 118 }} />
+              <img src="/onboarding/jardin-panda-a.webp" alt="" style={{ position: "absolute", left: 84, top: 50, width: 150 }} />
+              <img src="/onboarding/jardin-panda-b.webp" alt="" style={{ position: "absolute", left: 186, top: 50, width: 150 }} />
+              <div style={{ ...baloo, position: "absolute", right: 10, top: 4, background: C.olive, color: C.cream2, fontSize: "1.1rem",
+                borderRadius: 14, padding: "5px 14px", boxShadow: "0 3px 0 rgba(0,0,0,0.2)", animation: "obLate 1.6s ease-in-out infinite alternate" }}>+10 🌿</div>
+            </div>
+          ) : (
+            <img src={current.img} alt="" style={{ maxWidth: "93%", maxHeight: "100%", animation: "obFlota 3s ease-in-out infinite alternate" }} />
+          )}
         </div>
+        <div style={{ ...baloo, fontSize: "2rem", lineHeight: 1.1, color: C.dark, textAlign: "center", marginBottom: 10 }}>{current.title}</div>
+        <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 700, color: C.inkM, fontSize: "1.08rem", lineHeight: 1.45,
+          textAlign: "center", maxWidth: 280, minHeight: 52, margin: "0 auto", marginBottom: "auto" }}>{current.body}</div>
 
-        {/* Body */}
-        <div style={{ color: C.inkM, lineHeight: 1.7, marginBottom: 28, fontFamily: "'Nunito',sans-serif", fontSize: "1rem" }}>
-          {current.body}
-        </div>
-
-        {/* Indicadores de progreso */}
-        <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 32 }}>
+        <div style={{ display: "flex", gap: 7, justifyContent: "center", margin: "26px 0 24px" }}>
           {OB.map((_, j) => (
-            <div key={j} style={{
-              width: j === i ? 28 : 8,
-              height: 8,
-              borderRadius: 50,
-              background: j === i ? C.dark : C.border,
-              transition: "all 0.3s"
-            }} />
+            <div key={j} style={{ width: j === i ? 26 : 8, height: 8, borderRadius: 9, background: j === i ? C.dark : C.border, transition: "all 0.3s" }} />
           ))}
         </div>
-
-        {/* Botones */}
-        {!isLast ? (
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <button onClick={onDone} style={{
-              background: "none", border: "none", color: C.inkL, fontWeight: 700,
-              cursor: "pointer", fontFamily: "'Nunito',sans-serif", fontSize: "0.9rem", padding: "10px 0"
-            }}>
-              Saltar
-            </button>
-            <button onClick={() => setI(i + 1)} style={{
-              background: C.dark, color: C.cream2, border: "none", borderRadius: 14,
-              padding: "14px 28px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1rem",
-              cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.2)"
-            }}>
-              Siguiente →
-            </button>
-          </div>
-        ) : (
-          <button onClick={onDone} style={{
-            width: "100%", background: C.olive, color: C.cream2, border: "none",
-            borderRadius: 14, padding: "16px", fontFamily: "'Baloo 2',sans-serif",
-            fontSize: "1.15rem", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.2)"
-          }}>
-            Comenzar juntos 💜
-          </button>
-        )}
-
-        {/* Progreso numérico */}
-        <div style={{ marginTop: 20, fontSize: "0.8rem", color: C.inkL, fontWeight: 600 }}>
-          {i + 1} de {OB.length}
+        <button onClick={isLast ? onDone : () => setI(i + 1)} style={{ ...baloo, width: "100%", background: isLast ? C.olive : C.dark, color: C.cream2,
+          border: "none", borderRadius: 16, padding: 16, fontSize: "1.15rem", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.2)" }}>
+          {isLast ? "Empezar" : "Siguiente"}
+        </button>
+        <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 700, color: C.inkL, fontSize: "0.78rem", textAlign: "center", marginTop: 14, height: 16 }}>
+          {current.nota || ""}
         </div>
       </div>
+      <style>{`@keyframes obFlota{to{transform:translateY(-8px)}}@keyframes obLate{to{transform:scale(1.08)}}@keyframes obEntra{from{opacity:0;transform:translateX(18px)}}@media(prefers-reduced-motion:reduce){[data-ob] *{animation:none!important}}`}</style>
     </div>
   );
 }

@@ -30,6 +30,10 @@ const BICHOS = (() => {
     .filter(b => !(b.x > 1130 && b.x < 1490 && b.y > 540 && b.y < 870));
 })();
 
+const CLAVE_INTRO = "mochi-jardin-intro";
+const leer = k => { try { return localStorage.getItem(k); } catch { return "1"; } };
+const guardar = k => { try { localStorage.setItem(k, "1"); } catch { /* sin guardado */ } };
+
 const Dibujo = ({ id, x, y, w, h, z, filtro, className, style }) => (
   <img src={`${RUTA}obj/${ARCHIVO[id] || id}.webp`} alt="" draggable={false} className={className}
     style={{ left: x - w / 2, top: y - h, width: w, height: h, zIndex: z, filter: filtro === "none" ? undefined : filtro, ...style }} />
@@ -49,7 +53,7 @@ function Vuelo({ tipo, id, w, h, y, dur, desde, alto, pares = [[0, 0, 1]], opaci
 
 export default function JardinMapa({ garden, accessories, water, night, feliz, burbuja, onPet, onEntrar }) {
   const [grande, setGrande] = useState(false);
-  const { vista, lienzo, z, tope, acercar, iniciarZoom, gestos, siFueToque } = useDeslizar(MAPA, grande);
+  const { vista, lienzo, z, tope, acercar, iniciarZoom, presentar, gestos, siFueToque } = useDeslizar(MAPA, grande);
   const [lejos, setLejos] = useState(false);
 
   const nivel = nivelAgua(water);
@@ -64,7 +68,19 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
   };
   const centrar = conAnimacion => vista.current?.scrollTo({ ...meta(), behavior: conAnimacion ? suave() : "auto" });
 
-  useEffect(() => { iniciarZoom(); centrar(false); }, [grande]); // eslint-disable-line react-hooks/exhaustive-deps
+  // La primera vez que entran se ve todo el jardín y luego se acerca a los pandas, para que noten que hay más
+  useEffect(() => {
+    const primera = !grande && !leer(CLAVE_INTRO);
+    iniciarZoom(primera);
+    if (!primera) return centrar(false);
+    const v = vista.current;
+    v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2;
+    const t = setTimeout(() => { guardar(CLAVE_INTRO); presentar(CENTRO); }, 900);
+    const quieto = () => { clearTimeout(t); guardar(CLAVE_INTRO); }; // si ya empezaron a moverlo, no se les quita el control
+    const eventos = ["pointerdown", "touchstart", "wheel"];
+    eventos.forEach(n => v.addEventListener(n, quieto, { passive: true }));
+    return () => { clearTimeout(t); eventos.forEach(n => v.removeEventListener(n, quieto)); };
+  }, [grande]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Al colocar algo nuevo, el jardín lleva a verlo (no al abrir, cuando llega todo lo guardado)
   const antes = useRef(null);
@@ -94,7 +110,7 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
   return (
     <div style={grande
       ? { position: "fixed", inset: 0, zIndex: 1002, background: night ? "#5e726f" : "#abcb78", transition: "background 1s" } // de noche, el pasto con el velo azul
-      : { position: "relative", height: ALTO_RECUADRO, overflow: "hidden", background: "#abcb78" }}>
+      : { position: "relative", height: ALTO_RECUADRO, overflow: "hidden", background: night ? "#5e726f" : "#abcb78", transition: "background 1s" }}>
       <style>{CSS}</style>
       <div ref={vista} className="jm-vista" tabIndex={0} aria-label="Jardín: desliza para recorrerlo" onScroll={alDeslizar} {...gestos}>
         <div ref={lienzo} className="jm-lienzo"><div className="jm-mapa" style={{ width: MAPA.w, height: MAPA.h }}>

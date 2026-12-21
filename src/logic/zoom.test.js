@@ -1,27 +1,31 @@
 import { describe, it, expect } from "vitest";
-import { anclar, limitesZoom, medir } from "./zoom";
+import { anclar, limitesZoom, medir, suavizar } from "./zoom";
+
+const MAPAS = [{ w: 2160, h: 1214 }, { w: 5320, h: 748 }];
 
 describe("zoom de los mapas", () => {
-  it("en el recuadro, el mapa siempre llena la vista y así se entra", () => {
-    for (const mapa of [{ w: 2160, h: 1214 }, { w: 5320, h: 748 }]) for (const [w, h] of [[375, 337], [375, 471], [1280, 800]]) {
-      const { min, max, inicial, llena } = limitesZoom(w, h, mapa);
+  it("se entra alejado y se puede alejar más, sin huecos a los lados", () => {
+    for (const mapa of MAPAS) for (const holgado of [false, true]) for (const [w, h] of [[375, 337], [375, 471], [375, 812], [1280, 800]]) {
+      const { min, max, inicial, llena } = limitesZoom(w, h, mapa, holgado);
       expect(mapa.w * min).toBeGreaterThanOrEqual(w - 0.01);
-      expect(mapa.h * min).toBeGreaterThanOrEqual(h - 0.01);
-      expect(inicial).toBe(llena);
-      expect(max).toBeGreaterThan(min);
+      expect(min).toBeLessThanOrEqual(inicial);
+      expect(inicial).toBeLessThanOrEqual(llena);
+      expect(max).toBeGreaterThan(llena);
     }
   });
-  it("en pantalla completa se puede alejar más y se entra de lejos, sin huecos a los lados", () => {
-    for (const mapa of [{ w: 2160, h: 1214 }, { w: 5320, h: 748 }]) {
-      const a = limitesZoom(375, 812, mapa), b = limitesZoom(375, 812, mapa, true);
-      expect(b.min).toBeLessThan(a.min);
-      expect(b.inicial).toBeLessThan(a.inicial);
-      expect(b.inicial).toBeGreaterThanOrEqual(b.min);
-      expect(mapa.w * b.min).toBeGreaterThanOrEqual(375);
-    }
+  it("en pantalla completa se entra más lejos que en el recuadro", () => {
+    for (const mapa of MAPAS) expect(limitesZoom(375, 812, mapa, true).inicial / limitesZoom(375, 812, mapa, true).llena)
+      .toBeLessThan(limitesZoom(375, 812, mapa).inicial / limitesZoom(375, 812, mapa).llena);
   });
-  it("en el celular, al entrar al jardín ya no se ve a tamaño real", () => {
-    expect(limitesZoom(375, 337, { w: 2160, h: 1214 }).inicial).toBeLessThan(0.3);
+  it("en el celular, el recuadro del jardín deja ver casi todo a lo ancho y se puede ver completo", () => {
+    const j = { w: 2160, h: 1214 }, { inicial, min } = limitesZoom(375, 337, j);
+    expect(375 / inicial).toBeGreaterThan(j.w * 0.7);
+    expect(375 / min).toBeCloseTo(j.w);
+  });
+  it("la curva empieza en 0 y acaba en 1", () => {
+    expect(suavizar(0)).toBe(0);
+    expect(suavizar(1)).toBe(1);
+    expect(suavizar(0.5)).toBeCloseTo(0.5);
   });
   it("el punto bajo los dedos no se mueve al cambiar la escala", () => {
     const scroll = 300, dedo = 120, p = (scroll + dedo) / 1;
