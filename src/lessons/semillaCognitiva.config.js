@@ -19,15 +19,15 @@ import { alternativasListas, textoListo } from "../logic/leccionFlow";
 // w × h = proporción del original en Canva.
 const DIR = "/lessons/tcc";
 export const IMG_TCC = {
-  portada: { src: `${DIR}/tcc_portada.png`, w: 300, h: 200 }, // MAHdNBPmqws · detective + signo de interrogación
-  celular: { src: `${DIR}/tcc_celular.png`, w: 260, h: 194 }, // MAHdNCT16j4 · panda mirando su celular
-  triangulo: { src: `${DIR}/tcc_triangulo.png`, w: 230, h: 186 }, // MAHdNPPbBsM · panda en el triángulo
-  gafas: { src: `${DIR}/tcc_gafas.png`, w: 300, h: 151 }, // MAHdNFLAVz0 · gafas chistosas
-  detective: { src: `${DIR}/tcc_detective.png`, w: 300, h: 151 }, // MAHdNDXQTQw · detective con lupa
-  caminos: { src: `${DIR}/tcc_caminos.png`, w: 260, h: 194 }, // MAHdNFnFoes · frente a dos caminos
-  abrazo: { src: `${DIR}/tcc_abrazo.png`, w: 240, h: 194 }, // MAHdNPlqWI0 · pandas abrazados
-  te: { src: `${DIR}/tcc_te.png`, w: 240, h: 194 }, // MAHdNOlCkQk · té y mochi rosa
-  celebrando: { src: `${DIR}/tcc_celebrando.png`, w: 260, h: 210 }, // MAHdNGkpR3o · pandas celebrando
+  portada: { src: `${DIR}/tcc_portada.png`, w: 300, h: 200 }, // MAHdfgYDh_I · detective + signo de interrogación
+  celular: { src: `${DIR}/tcc_celular.png`, w: 260, h: 194 }, // MAHdfowj3X4 · panda mirando su celular
+  triangulo: { src: `${DIR}/tcc_triangulo.png`, w: 230, h: 186 }, // MAHdfg6ZgB4 · panda en el triángulo
+  gafas: { src: `${DIR}/tcc_gafas.png`, w: 300, h: 151 }, // MAHdfmmJNHw · gafas chistosas
+  detective: { src: `${DIR}/tcc_detective.png`, w: 300, h: 151 }, // MAHdfo-yXo8 · detective con lupa
+  caminos: { src: `${DIR}/tcc_caminos.png`, w: 260, h: 194 }, // MAHdfg4aRs4 · frente a dos caminos
+  abrazo: { src: `${DIR}/tcc_abrazo.png`, w: 240, h: 194 }, // MAHdfh4r8NU · pandas abrazados
+  te: { src: `${DIR}/tcc_te.png`, w: 240, h: 194 }, // MAHdfpyj-ag · té y mochi rosa
+  celebrando: { src: `${DIR}/tcc_celebrando.png`, w: 260, h: 210 }, // MAHdfg0ay3g · pandas celebrando
 };
 
 // Qué se comparte según la elección de la pantalla 10 (por defecto: solo las alternativas)
@@ -247,8 +247,8 @@ export const SEMILLA_COGNITIVA = {
       paso: 11,
       imagen: IMG_TCC.celebrando,
       titulo: "¡Semilla sembrada!",
-      texto: "+5 bambú 🎋 Tu reto se agregó a tus retos diarios.",
-      planTitulo: "Reto de la semana",
+      texto: "+5 bambú 🎋 Tu misión ya está en tu rutina de Raíces.",
+      planTitulo: "Misión de la semana",
       planTexto: "Durante una semana, anota un pensamiento negativo que tengas sobre tu pareja. Luego busca tres explicaciones alternativas y observa cómo cambia lo que sientes.",
       planDetalles: ["1 pensamiento al día", "7 días"],
       boton: "Terminar",

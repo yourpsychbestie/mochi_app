@@ -53,7 +53,7 @@ export const SEMILLA_OFERTAS = {
           titulo: TITULO,
           autor: "John Gottman",
           imagen: img("01_lectura_portada"),
-          texto: "Gottman observó a muchas parejas en su laboratorio y encontró algo sorprendente: lo que más distingue a las parejas felices son los pequeños momentos de todos los días. La forma en que responden cuando el otro busca su atención dice mucho sobre el futuro de la relación.",
+          texto: "Gottman observó a muchas parejas y encontró algo sorprendente: lo que más distingue a las felices son los momentos pequeños de todos los días. Cómo responden cuando el otro busca su atención dice mucho del futuro de la relación.",
         },
         {
           titulo: "🌱 ¿Qué es una oferta?",
@@ -73,7 +73,7 @@ export const SEMILLA_OFERTAS = {
         {
           titulo: "😶 Girar lejos",
           imagen: img("01_lectura_lejos"),
-          texto: "Es ignorar la oferta, no responder o seguir en el teléfono como si nada. Muchas veces ni siquiera nos damos cuenta de que lo hacemos. Por eso es tan dañino: poco a poco el otro se siente invisible y la distancia crece sin que haya una pelea de por medio.",
+          texto: "Es ignorar la oferta, no responder o seguir en el celular como si nada. Muchas veces ni siquiera nos damos cuenta de que lo hacemos. Por eso es tan dañino: poco a poco el otro se siente invisible y la distancia crece sin que haya una pelea de por medio.",
         },
         {
           titulo: "💛 Cómo empezar a girar hacia",
@@ -218,8 +218,8 @@ export const SEMILLA_OFERTAS = {
       sinAtras: true, // la misión ya está en la rutina: regresar la duplicaría
       titulo: "¡Semilla sembrada!",
       premio: "+5 bambú",
-      texto: "Tus retos se han agregado a tus retos diarios",
-      planTitulo: "Reto de la semana",
+      texto: "Tu misión ya está en tu rutina de Raíces 🌱",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },
@@ -251,7 +251,7 @@ export const SEMILLA_OFERTAS = {
 
   // Check-in en la rutina cuando vence (sin notificaciones). Título y mensaje: los mismos de las Semillas no.5 y no.6.
   checkinRutina: {
-    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
     si: "Lo hice",
     no: "No pude",
     noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",

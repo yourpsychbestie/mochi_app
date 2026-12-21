@@ -12,7 +12,7 @@ import {
   fbListenBamboo, fbIncrementBamboo, fbSpendBamboo, fbGetBamboo,
   fbSaveGardenState, fbListenGardenState, fbPurchaseGardenUpdate, fbRevertirJardinMochi,
   fbAddGratitud, fbListenGratitud,
-  fbAddMomento, fbListenMomentos,
+  fbAddMomento, fbListenMomentos, fbSaveMomentoEntry,
   fbSaveConoce, fbListenConoce,
   fbSaveLessonRead, fbListenLessons, fbSaveLessonRespuestas,
   fbSaveBurbuja, fbListenBurbuja,
@@ -21,8 +21,13 @@ import {
   fbSaveStreakProfile, fbListenStreakProfile,
   fbSaveDailyAnswer,
   fbSaveRaicesNos, fbNotarRaiz, fbListenRaicesNos, fbAgregarRaizSemilla,
+  fbCrearVentanita, fbResponderVentanita, fbListenVentanitas,
 } from "./firebase";
+import { SEMILLA_14 } from "./lessons/semilla14.config";
+import { AvisoVentanita, VentanitaRecibida } from "./lessons/componentes/VentanitasJardin";
+import { guardarVentanita as guardarEnLista, ocultarVentanita, conRespuestas, visibles as ventanitasVisibles, porResponder, respuestasNuevas, marcarRespuestaVista, docCompartido } from "./logic/ventanitas";
 import Raices from "./components/Raices";
+import MomentosSection from "./components/Momentos";
 import { RAICES_VACIO, toggleRaiz, rutinaRaices, marcadosRaices, crearHabitoSemilla, agregarHabitoSemilla, decidirHabitoSemilla } from "./logic/raices";
 import Cuestionarios, { QUIZZES } from "./Cuestionarios";
 import TestsPrivados, { TESTS_PRIVADOS_VACIO } from "./TestsPrivados";
@@ -31,12 +36,13 @@ import { disponible } from "./content/tests";
 import { getDateKeyLocal } from "./dailySeed";
 import LessonCardWizard from "./components/LessonCardWizard";
 import LenguajesSerie from "./lessons/LenguajesSerie";
+import { borrarDefusion } from "./logic/defusion";
 import CheckinReto, { CheckinPlan } from "./lessons/CheckinReto";
 import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
 import { LECCION_PALABRAS } from "./lessons/leccion1.config";
 import { SEMILLA_TIEMPO } from "./lessons/semilla2.config";
-import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
+import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, SEMILLAS_RETIRADAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
 import RetoDiarioTCC, { ResumenRetoDiario } from "./lessons/RetoDiarioTCC";
 import Libreta from "./lessons/Libreta";
 import { CajaEmergencia } from "./lessons/PantallasDBT";
@@ -988,7 +994,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
                   <img src={item.mini || `/jardin/mini/${item.id}.webp`} alt="" loading="lazy" style={{ width:52, height:52, objectFit:"contain" }}/>
                 </div>
                 <div style={{ fontSize:"0.67rem", fontWeight:800, color:C.ink, marginBottom:2, lineHeight:1.2 }}>{item.name}</div>
-                {sinEstanque && <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>🔒 Requiere Estanque</div>}
+                {sinEstanque && <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>🔒 Necesita el estanque</div>}
                 {!locked && <div style={{ marginBottom:3 }}/>}
                 {shopTab !== "accesorios" ? (
                   owned === true
@@ -1022,6 +1028,68 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
           </span>
           <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>›</span>
         </button>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════
+// PORTADA (login) — mismo mundo que el camino: cielo lila, colina verde, pandas oficiales
+// ═══════════════════════════════════════════════
+const LOGIN_PASTO = "#d4ddba";
+// Mismos colores que las paradas del camino (PATH_TYPES): ejercicio verde, conócete rosa
+const LOGIN_OPCION = {
+  register: { icon: "sprout", color: "#5aa15f", light: "#eef7ea", edge: "#3f7a44" },
+  pair:     { icon: "letter", color: "#e46b9c", light: "#fdeef4", edge: "#c9578a" },
+};
+function LoginNube({ style }) {
+  return (
+    <div style={{ position: "absolute", width: 74, height: 26, ...style }}>
+      <div style={{ position: "absolute", left: 0, bottom: 0, width: 74, height: 20, borderRadius: 14, background: "#fff" }} />
+      <div style={{ position: "absolute", left: 14, bottom: 6, width: 30, height: 30, borderRadius: "50%", background: "#fff" }} />
+      <div style={{ position: "absolute", left: 34, bottom: 4, width: 26, height: 26, borderRadius: "50%", background: "#fff" }} />
+    </div>
+  );
+}
+function LoginArbol({ style, size = 1 }) {
+  return (
+    <svg width={56 * size} height={70 * size} viewBox="0 0 56 70" style={{ position: "absolute", ...style }}>
+      <path d="M28 66V36M28 48l-8-7M28 44l8-6" stroke="#a97e5c" strokeWidth="4" strokeLinecap="round" fill="none" />
+      <circle cx="18" cy="26" r="14" fill="#f6b7d3" /><circle cx="38" cy="26" r="14" fill="#f6b7d3" /><circle cx="28" cy="16" r="15" fill="#f9c6dd" />
+    </svg>
+  );
+}
+function LoginCielo() {
+  const brotes = [[8, 92], [30, 98], [70, 96], [90, 90]];
+  return (
+    <div style={{ position: "relative", width: "100%", height: "calc(352px + env(safe-area-inset-top))", flexShrink: 0,
+      background: "linear-gradient(to bottom, #d6ddfa 0%, #e6e4fb 60%, #efe9f9 100%)" }}>
+      <div style={{ position: "absolute", right: "9%", top: "calc(34px + env(safe-area-inset-top))", width: 54, height: 54, borderRadius: "50%", background: "#fbe3a3", boxShadow: "0 0 0 9px rgba(253,236,190,0.55)" }} />
+      <LoginNube style={{ left: "7%", top: "calc(48px + env(safe-area-inset-top))" }} />
+      <LoginNube style={{ right: "10%", top: "calc(150px + env(safe-area-inset-top))", transform: "scale(0.7)" }} />
+      <LoginNube style={{ left: "12%", top: "calc(176px + env(safe-area-inset-top))", transform: "scale(0.55)", opacity: 0.85 }} />
+
+      <div style={{ position: "absolute", left: 0, right: 0, top: "calc(42px + env(safe-area-inset-top))", textAlign: "center", zIndex: 2 }}>
+        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "3.3rem", color: C.dark, lineHeight: 1 }}>mochi</div>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, background: "rgba(255,255,255,0.9)", border: "2px solid #cdbdf0", borderRadius: 16, padding: "4px 12px", boxShadow: "0 3px 0 rgba(160,135,215,0.35)", fontSize: "0.74rem", fontWeight: 800, color: C.inkM, letterSpacing: "0.6px" }}>
+          <ConoceIcon name="sprout" size={15} color="#5aa15f" stroke={2.3} />TU JARDÍN DE PAREJA
+        </div>
+      </div>
+
+      {/* Colinas como las del camino */}
+      <svg viewBox="0 0 400 130" preserveAspectRatio="none" style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: 130 }}>
+        <path d="M0 70 C 90 20, 170 40, 230 55 S 360 30, 400 50 L400 130 L0 130z" fill="#e0e7cb" />
+        <path d="M0 95 C 110 45, 290 45, 400 90 L400 130 L0 130z" fill={LOGIN_PASTO} />
+      </svg>
+      <LoginArbol style={{ left: "3%", bottom: 64 }} size={0.9} />
+      <LoginArbol style={{ right: "2%", bottom: 50 }} size={1.15} />
+      {brotes.map(([x, b]) => (
+        <ConoceIcon key={x} name="sprout" size={18} color="#6fa57a" stroke={2.2} style={{ position: "absolute", left: `${x}%`, bottom: 130 - b }} />
+      ))}
+
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 14, display: "flex", justifyContent: "center", zIndex: 1 }}>
+        <img src="/lessons/lenguajes/pandas_corazon.png" alt="Dos pandas abrazando un corazón" draggable={false}
+          style={{ width: 270, maxWidth: "76%", animation: "float 3s ease-in-out infinite" }} />
       </div>
     </div>
   );
@@ -1277,13 +1345,9 @@ function Login({ onLogin }) {
   const LBL = { fontSize: "0.72rem", fontWeight: 800, color: C.inkM, marginBottom: 5, display: "block", letterSpacing: "0.6px", textTransform: "uppercase" };
 
   return (
-    <div style={{ minHeight: "100vh", background: C.sandL, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "28px 20px", fontFamily: "'Nunito',sans-serif" }}>
-      <div style={{ fontFamily: "'Fredoka',sans-serif", fontSize: "3.2rem", fontWeight: 700, color: C.dark, letterSpacing: "1px" }}>mochi</div>
-      <div style={{ color: C.inkL, fontWeight: 700, marginBottom: 12, fontSize: "0.85rem", letterSpacing: "0.6px" }}>TU JARDÍN DE PAREJA 🌿</div>
-      <div style={{ marginBottom: 18, animation: "float 3s ease-in-out infinite" }}>
-        <CouplePandaSVG size={160} happy={true} />
-      </div>
-      <div style={{ background: C.white, borderRadius: 24, padding: "22px 20px", width: "100%", maxWidth: 380, boxShadow: `0 4px 0 ${C.border}`, border: `1.5px solid ${C.border}` }}>
+    <div style={{ minHeight: "100vh", background: LOGIN_PASTO, display: "flex", flexDirection: "column", alignItems: "center", paddingBottom: "calc(28px + env(safe-area-inset-bottom))", fontFamily: "'Nunito',sans-serif", position: "relative", overflow: "hidden" }}>
+      <LoginCielo />
+      <div style={{ position: "relative", zIndex: 2, marginTop: -6, width: "calc(100% - 40px)", maxWidth: 380, background: "rgba(255,255,255,0.95)", borderRadius: 26, padding: "22px 20px", border: "2px solid #cdbdf0", boxShadow: "0 5px 0 rgba(160,135,215,0.45)" }}>
         {tab !== "login" && !newUser && (
           <div onClick={() => { setTab("login"); setErr(""); }} style={{ fontSize: "0.8rem", fontWeight: 800, color: C.inkL, cursor: "pointer", marginBottom: 12 }}>
             ← Volver a iniciar sesión
@@ -1315,15 +1379,17 @@ function Login({ onLogin }) {
           </div>
           <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
             {[["register", "🌱", "Crear jardín", "Empiezo yo"], ["pair", "💌", "Tengo código", "Mi pareja me invitó"]].map(([id, icon, title, sub]) => (
-              <div key={id} onClick={() => { setTab(id); setErr(""); }} style={{ flex: 1, background: C.cream, border: `1.5px solid ${C.border}`, borderRadius: 14, padding: "10px 8px", textAlign: "center", cursor: "pointer" }}>
-                <div style={{ fontSize: "1.3rem" }}>{icon}</div>
-                <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "0.92rem", color: C.dark }}>{title}</div>
+              <div key={id} onClick={() => { setTab(id); setErr(""); }} style={{ flex: 1, background: LOGIN_OPCION[id].light, border: `2px solid ${LOGIN_OPCION[id].color}55`, borderRadius: 18, padding: "12px 8px 10px", textAlign: "center", cursor: "pointer", boxShadow: `0 4px 0 ${LOGIN_OPCION[id].color}40` }}>
+                <div style={{ width: 44, height: 44, margin: "0 auto 6px", borderRadius: "50%", background: LOGIN_OPCION[id].color, boxShadow: `0 4px 0 ${LOGIN_OPCION[id].edge}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <ConoceIcon name={LOGIN_OPCION[id].icon} size={24} color="#fff" stroke={2.3} />
+                </div>
+                <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "0.95rem", color: C.dark }}>{title}</div>
                 <div style={{ fontSize: "0.68rem", fontWeight: 700, color: C.inkL }}>{sub}</div>
               </div>
             ))}
           </div>
           {!guestOpen ? (
-            <div onClick={() => setGuestOpen(true)} style={{ fontSize: "0.76rem", fontWeight: 700, color: C.inkL, textAlign: "center", cursor: "pointer", textDecoration: "underline" }}>Probar sin cuenta</div>
+            <div onClick={() => setGuestOpen(true)} style={{ fontSize: "0.8rem", fontWeight: 800, color: C.inkM, textAlign: "center", cursor: "pointer", padding: "6px 0", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}><ConoceIcon name="bear" size={16} color={C.inkM} stroke={2.2} />Probar sin cuenta</div>
           ) : (
             <div style={{ background: C.cream, borderRadius: 14, padding: 12, border: `1.5px solid ${C.border}` }}>
               <div style={{ fontSize: "0.76rem", color: C.inkM, fontWeight: 700, textAlign: "center", marginBottom: 8 }}>¿Cómo se llaman?</div>
@@ -1492,7 +1558,7 @@ function ChatEx({ ex, onDone, nameA = "Persona A", nameB = "Persona B", user }) 
           Cualquiera puede empezar el ejercicio
         </div>
         <Btn onClick={startSession} style={{ width:"100%" }}>Empezar ejercicio 🌿</Btn>
-        <div style={{ fontSize:"0.75rem", color:C.inkL, marginTop:8, textAlign:"center" }}>La pantalla se actualizará automáticamente ✨</div>
+        <div style={{ fontSize:"0.75rem", color:C.inkL, marginTop:8, textAlign:"center" }}>Cuando uno empiece, al otro se le abre solito ✨</div>
       </div>
     );
   }
@@ -1535,7 +1601,7 @@ function ChatEx({ ex, onDone, nameA = "Persona A", nameB = "Persona B", user }) 
               <div style={{ fontSize:"0.82rem", fontWeight:700 }}>
                 Esperando a {mappedTurnRole === 0 ? nameA : nameB}...
               </div>
-              <div style={{ fontSize:"0.72rem", marginTop:4 }}>La pantalla se actualiza automáticamente ✨</div>
+              <div style={{ fontSize:"0.72rem", marginTop:4 }}>Se actualiza solito cuando le toque a ti ✨</div>
             </div>
           )}
         </div>
@@ -1685,7 +1751,7 @@ function ExModal({ ex, onClose, onComplete, nameA, nameB, user, onGoToGarden }) 
         <div style={{ background: C.sandL, borderRadius: 14, padding: 14, marginBottom: 14, border: `1.5px solid ${C.border}` }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" }}
             onClick={() => setShowInstructions(!showInstructions)}>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "0.95rem", color: C.dark }}>📋 Cómo hacerlo</div>
+            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "0.95rem", color: C.dark }}>📋 CÓMO HACERLO</div>
             <div style={{ color: C.inkL, transition: "transform 0.2s", transform: showInstructions ? "rotate(180deg)" : "none", fontSize: "0.8rem" }}>▼</div>
           </div>
           {showInstructions && (
@@ -2132,7 +2198,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
               Cuando estén en el mismo lugar, prueben esto para llevar la lección a la vida real. ⏱ {practice.time}
             </div>
             <Btn onClick={() => { const ex = practice; setPractice(null); onPractice?.(ex); }} style={{ width: "100%", marginBottom: 8 }}>Hacerlo ahora →</Btn>
-            <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Después, en Juntos (Jardín)</button>
+            <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Mejor después (está en Jardín › Juntos)</button>
           </div>
         </div>
       )}
@@ -2146,7 +2212,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
 const BURBUJA_EVENT_META = {
   proposal:    { label: "envió una propuesta ✉️",     dot: C.sky,   toast: "Propuesta enviada ✉️",     notif: me => `${me} te envió una propuesta de acuerdo ✉️` },
   counter:     { label: "propuso un ajuste 🌿",       dot: C.gold,  toast: "Ajuste propuesto 🌿",       notif: me => `${me} propuso un ajuste para un acuerdo 🌿` },
-  renegotiate: { label: "abrió una re-negociación ↺", dot: C.rose,  toast: "Re-negociación enviada ↺", notif: me => `${me} quiere re-negociar un acuerdo ↺` },
+  renegotiate: { label: "quiere renegociar un acuerdo ↺", dot: C.rose,  toast: "Propuesta de cambio enviada ↺", notif: me => `${me} quiere renegociar un acuerdo ↺` },
   approved:    { label: "aprobó el acuerdo ✅",       dot: C.olive, toast: "Acuerdo aprobado ✓",       notif: me => `${me} aprobó su acuerdo ✅` },
   pause:       { label: "pidió una pausa 🕊️",         dot: C.inkL,  toast: "Pausa de 24h activada 🕊️",  notif: me => `${me} pidió pausar la negociación 24h 🕊️` },
 };
@@ -2867,7 +2933,8 @@ function TestStatsSection({ testScores, onRetakeTest, lastTestDate, streakInfo }
 // DIARIO PERSONAL — Con técnicas ABCD y registro de conflictos
 // ═══════════════════════════════════════════════════════
 
-function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
+// `semillasHechas`: ids de las semillas terminadas (el tipo "La técnica del detective" aparece con la Semilla no.10)
+function DiarioPersonal({ entries, onSave, user, onBack, initialType = null, semillasHechas = [] }) {
   const [view, setView] = useState(initialType ? "new" : "list"); // "list" | "new" | "detail"
   const [selType, setSelType] = useState(initialType);
   const [draft, setDraft] = useState({});
@@ -2939,7 +3006,7 @@ function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
               </div>
               <div style={{ background:C.white, borderRadius:10, padding:"9px 10px", border:`1px solid ${C.border}`, fontSize:"0.75rem", color:C.inkM, lineHeight:1.55 }}>
                 <b>Ejemplo:</b> A: "No respondió en 2 horas". B: "Seguro ya no le importo".
-                C: "Ansiedad, me cerré". D: "Puede estar ocupado/a; cuando pueda, pregunto con calma".
+                C: "Ansiedad, me cerré". D: "Puede traer mucho encima; cuando pueda, pregunto con calma".
               </div>
             </div>
           )}
@@ -2993,7 +3060,7 @@ function DiarioPersonal({ entries, onSave, user, onBack, initialType = null }) {
           <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>¿Qué tipo de entrada?</div>
         </div>
         <div style={{ padding: "10px 14px 0" }}>
-          {DIARIO_TYPES.map(t => (
+          {DIARIO_TYPES.filter(t => !t.soloConSemilla || semillasHechas.includes(t.soloConSemilla)).map(t => (
             <div key={t.id} onClick={() => { setSelType(t.id); setErr(""); }}
               style={{ background:C.white, borderRadius:16, padding:"14px 16px", marginBottom:10, cursor:"pointer", border:`1.5px solid ${C.border}`, boxShadow:`0 3px 0 ${C.border}` }}>
               <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.05rem", color:C.dark }}>{t.label}</div>
@@ -3294,7 +3361,7 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
 }
 
 // PROFILE — Enhanced with more info fields
-function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
+function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onToggleMomentoHeart, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
   const [frasquitoView, setFrasquitoView] = useState(false);
@@ -3421,7 +3488,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", sub: "🔒 Solo tú", bg: "#f5e1f5", ink: "#9a4a96" }] : []),
     { id: "logros", label: "Logros", sub: "Sus habilidades", bg: MOCHI_COLORS.rosa, ink: "#b0406a" },
     { id: "diario", label: "Mi diario", sub: "🔒 Solo tú", bg: "#e2e6fb", ink: "#4f5aa0" },
-    ...(diagnostico ? [{ id: "test", label: "Diagnóstico", sub: diagnostico.label || "Su test", bg: MOCHI_COLORS.lavanda, ink: "#6a4aa8" }] : []),
+    ...(diagnostico ? [{ id: "test", label: "Punto de partida", sub: diagnostico.label || "Su test", bg: MOCHI_COLORS.lavanda, ink: "#6a4aa8" }] : []),
   ];
   const catActual = seccion === "mensajes"
     ? { id: "mensajes", label: "Mensajes de amor", bg: MOCHI_COLORS.rosa, ink: "#b0406a" }
@@ -3438,7 +3505,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
           </div>
         </div>
         <div style={{ padding: "14px 14px 0", animation: "fadeIn 0.25s ease" }}>
-          {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} />}
+          {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} onToggleHeart={onToggleMomentoHeart} />}
           {seccion === "gratitud" && <GratitudSection user={user} gratitud={gratitud} onAddGratitud={onAddGratitud} gratitudeStreak={gratitudeStreak} />}
           {seccion === "logros" && <LogrosSection exDone={exDone} />}
           {seccion === "test" && <TestStatsSection testScores={testScores} onRetakeTest={onRetakeTest} lastTestDate={user?.lastTestDate} streakInfo={streakInfo} />}
@@ -3450,7 +3517,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
               <div style={{ marginTop:12, background:C.cream, borderRadius:12, padding:12, border:`1px solid ${C.border}` }}>
                 <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.88rem", color:C.dark, marginBottom:6 }}>💌 Mensajes de tu pareja</div>
                 {!partnerMsgs.length ? (
-                  <div style={{ fontSize:"0.8rem", color:C.inkL, lineHeight:1.6 }}>Aquí aparecerán los mensajes que te envíe. Solo tú los ves; los tuyos son privados para él/ella.</div>
+                  <div style={{ fontSize:"0.8rem", color:C.inkL, lineHeight:1.6 }}>Aquí verás los mensajes que te mande tu pareja. Solo tú los ves, y los tuyos solo los ve tu pareja.</div>
                 ) : (
                   partnerMsgs.slice(0, 20).map((msg, i, arr) => (
                     <div key={msg.id || i} style={{ background:C.white, borderRadius:10, padding:"9px 10px", border:`1px solid ${C.border}`, marginBottom:i === arr.length - 1 ? 0 : 8 }}>
@@ -3476,6 +3543,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         entries={diarioEntries}
         onSave={onSaveDiarioEntry}
         user={user}
+        semillasHechas={semillasHechas}
         onBack={() => setDiarioView(false)}
       />
     );
@@ -3798,7 +3866,7 @@ function TestDiagnosisCards({ diagnosis, compact }) {
         <div style={{ fontSize:fs, color:C.inkM, lineHeight:1.5 }}>{diagnosis.toGrow}</div>
       </div>
       <div style={{ fontSize:"0.7rem", color:C.inkL, textAlign:"center", lineHeight:1.5, marginBottom:compact ? 4 : 16 }}>
-        🔒 Las respuestas de cada quien son privadas. Solo ven el diagnóstico en conjunto.
+        🔒 Las respuestas de cada quien son privadas. Solo ven el resultado de los dos.
       </div>
     </>
   );
@@ -3960,7 +4028,7 @@ function RelTest({ user, onDone, onLater }) {
       <div style={{ minHeight:"100vh", background:C.sandL, padding:"calc(var(--margen-arriba, 0px) + 32px) 20px 80px", fontFamily:"'Nunito',sans-serif" }}>
         <div style={{ textAlign:"center", marginBottom:24 }}>
           <div style={{ fontSize:"3rem", marginBottom:8 }}>{diagnosis.emoji}</div>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.7rem", color:C.dark, marginBottom:6 }}>Su diagnóstico inicial</div>
+          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.7rem", color:C.dark, marginBottom:6 }}>Su punto de partida</div>
           <div style={{ background:diagnosis.color, color:"white", borderRadius:50, padding:"6px 20px", display:"inline-block", fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", marginBottom:12 }}>
             {diagnosis.label}
           </div>
@@ -4238,10 +4306,10 @@ function Onboarding({ onDone }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 const LISTA_JUEGOS = [
   { id: "esto", emoji: "⚖️", nombre: "Esto o aquello", mins: 5, desc: "Elijan en secreto entre dos opciones y descubran cuánto coinciden.", Componente: JuegoEstoOAquello },
-  { id: "tres", emoji: "❤️", nombre: "Tres en raya", mins: 5, desc: "Corazones contra pandas. ¡Tres en línea gana la partida!", Componente: JuegoTresEnRaya },
-  { id: "memoria", emoji: "🧠", nombre: "Memoria sincronizada", mins: 10, desc: "Encuentra pares de cartas juntos. ¡Quien encuentre más gana!", Componente: JuegoMemoria },
+  { id: "tres", emoji: "❤️", nombre: "Gato", mins: 5, desc: "Corazones contra pandas. ¡Quien haga tres en línea gana!", Componente: JuegoTresEnRaya },
+  { id: "memoria", emoji: "🧠", nombre: "Memoria", mins: 10, desc: "Volteen cartas por turnos y encuentren pares. ¡Gana quien junte más!", Componente: JuegoMemoria },
   { id: "sopa", emoji: "🔍", nombre: "Sopa de letras", mins: 10, desc: "Encuentren juntos las palabras de amor antes de que acabe el tiempo.", Componente: JuegoSopaLetras },
-  { id: "scrabble", emoji: "🔤", nombre: "Scrabble de parejas", mins: 15, desc: "Forma palabras con letras limitadas. ¡Más puntos por palabras románticas!", Componente: JuegoScrabble },
+  { id: "scrabble", emoji: "🔤", nombre: "Palabritas", mins: 15, desc: "Armen palabras con pocas letras. ¡Las románticas valen más!", Componente: JuegoScrabble },
 ];
 
 // ═══════════════════════════════════════════════
@@ -4330,7 +4398,7 @@ function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, in
       <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 18px" }}>
         <button onClick={onBack} aria-label="Volver" style={{ background: "rgba(255,255,255,0.14)", border: "none", borderRadius: 50, padding: "7px 16px", minHeight: 44, color: C.cream2, fontFamily: "'Nunito',sans-serif", fontSize: "0.88rem", fontWeight: 800, cursor: "pointer", marginBottom: 8 }}>← Volver</button>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Juntos</div>
-        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Para cuando estén en el mismo lugar, con un solo teléfono</div>
+        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Para cuando estén juntos, con un solo celular</div>
       </div>
 
       <div style={{ padding: "14px 14px 4px" }}>
@@ -4492,11 +4560,11 @@ function JuegoMemoria({ onBack, user, onTerminar }) {
               📋 Cómo jugar
             </div>
             <div style={{ fontSize: "0.9rem", color: C.inkM, lineHeight: 1.7 }}>
-              <p>1. <strong>Juegan juntos:</strong> Este juego es para jugar los dos en el mismo celular, cuando estén juntos.</p>
-              <p>2. <strong>Turnos alternados:</strong> {nameA} y {nameB} se turnan para voltear cartas.</p>
-              <p>3. <strong>Encuentra pares:</strong> Voltea dos cartas. Si son iguales, ¡sumas punto y sigues!</p>
-              <p>4. <strong>Cambia turno:</strong> Si no coinciden, pasa el celular a tu pareja.</p>
-              <p>5. <strong>Gana:</strong> Quien encuentre más pares al final.</p>
+              <p>1. <strong>Un solo celular:</strong> juegan los dos en el mismo, cuando estén juntos.</p>
+              <p>2. <strong>Por turnos:</strong> {nameA} y {nameB} se turnan para voltear cartas.</p>
+              <p>3. <strong>Pares:</strong> volteen dos cartas. Si son iguales, ¡suman punto y siguen!</p>
+              <p>4. <strong>Cambio:</strong> si no coinciden, le pasan el celular al otro.</p>
+              <p>5. <strong>Gana:</strong> quien junte más pares al final.</p>
             </div>
           </div>
 
@@ -4786,7 +4854,7 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
       <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
         <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
           <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Scrabble</div>
+          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Palabritas</div>
         </div>
 
         <div style={{ padding: "20px 16px" }}>
@@ -4795,11 +4863,11 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
               📋 Cómo jugar
             </div>
             <div style={{ fontSize: "0.9rem", color: C.inkM, lineHeight: 1.7 }}>
-              <p>1. <strong>Turnos alternados:</strong> {nameA} y {nameB} juegan por turnos.</p>
-              <p>2. <strong>Forma palabras:</strong> Toca las letras para formar una palabra válida.</p>
-              <p>3. <strong>Valida:</strong> Si la palabra existe en el diccionario, sumas puntos.</p>
-              <p>4. <strong>Cambia letras:</strong> Tienes 3 cambios para obtener nuevas letras.</p>
-              <p>5. <strong>Gana:</strong> Quien tenga más puntos al final.</p>
+              <p>1. <strong>Por turnos:</strong> {nameA} y {nameB} juegan uno y uno.</p>
+              <p>2. <strong>Palabras:</strong> toquen las letras para armar una palabra.</p>
+              <p>3. <strong>Puntos:</strong> si la palabra existe en el diccionario, suma.</p>
+              <p>4. <strong>Cambios:</strong> cada quien tiene 3 cambios para pedir letras nuevas.</p>
+              <p>5. <strong>Gana:</strong> quien tenga más puntos al final.</p>
             </div>
           </div>
 
@@ -4828,7 +4896,7 @@ function JuegoScrabble({ onBack, user, onTerminar }) {
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
         <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Scrabble</div>
+        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Palabritas</div>
         <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>
           Turno de: {turno === 0 ? nameA : nameB}
         </div>
@@ -5132,7 +5200,7 @@ function JuegoEstoOAquello({ onBack, user, onTerminar }) {
         onBack={onBack}
         onStart={() => setShowInstrucciones(false)}
         pasos={[
-          <><strong>En secreto:</strong> uno elige su opción sin que el otro mire.</>,
+          <><strong>En secreto:</strong> uno elige sin que el otro vea.</>,
           <><strong>Pasa el celular:</strong> tu pareja elige la suya.</>,
           <><strong>Revelen:</strong> ¿coincidieron? ¡Cada coincidencia suma!</>,
           <><strong>{RONDAS_ESTO_AQUELLO} rondas:</strong> al final verán qué tan sincronizados están.</>,
@@ -5297,13 +5365,13 @@ function JuegoTresEnRaya({ onBack, user, onTerminar }) {
   if (showInstrucciones) {
     return (
       <JuegoIntro
-        titulo="❤️ Tres en raya"
+        titulo="❤️ Gato"
         onBack={onBack}
         onStart={() => setShowInstrucciones(false)}
         pasos={[
           <><strong>{nombres[0]}</strong> juega con {FICHAS_TRES[0]} y <strong>{nombres[1]}</strong> con {FICHAS_TRES[1]}.</>,
           <><strong>Por turnos:</strong> toquen una casilla vacía para poner su ficha.</>,
-          <><strong>Gana</strong> quien forme una línea de tres: horizontal, vertical o diagonal.</>,
+          <><strong>Gana:</strong> quien forme una línea de tres, en horizontal, vertical o diagonal.</>,
           <><strong>Revancha:</strong> en cada partida nueva empieza el otro.</>,
         ]}
       />
@@ -5316,7 +5384,7 @@ function JuegoTresEnRaya({ onBack, user, onTerminar }) {
 
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <JuegoHeader titulo="❤️ Tres en raya" subtitulo={`Empates: ${historial.empates}`} onBack={onBack} />
+      <JuegoHeader titulo="❤️ Gato" subtitulo={`Empates: ${historial.empates}`} onBack={onBack} />
       <div style={{ padding: "16px 14px" }}>
         <MarcadorDos
           etiquetas={nombres.map((n, i) => `${FICHAS_TRES[i]} ${n}`)}
@@ -5480,9 +5548,9 @@ function JuegoSopaLetras({ onBack, user, onTerminar }) {
         onStart={() => setShowInstrucciones(false)}
         pasos={[
           <><strong>Juntos contra el reloj:</strong> tienen {SOPA_SEGUNDOS / 60} minutos.</>,
-          <><strong>Encuentra {SOPA_PALABRAS_POR_PARTIDA} palabras</strong> de amor escondidas en la sopa.</>,
-          <><strong>Toca la primera letra</strong> y después la última de la palabra.</>,
-          <><strong>Pueden estar</strong> en horizontal, vertical, diagonal o al revés.</>,
+          <><strong>{SOPA_PALABRAS_POR_PARTIDA} palabras:</strong> encuentren las palabras de amor escondidas.</>,
+          <><strong>Cómo marcar:</strong> toquen la primera letra y luego la última.</>,
+          <><strong>Ojo:</strong> pueden estar en horizontal, vertical, diagonal o al revés.</>,
         ]}
         extra={mejorTiempo && (
           <div style={{ background: C.cream, borderRadius: 16, padding: "14px 16px", marginBottom: 16, border: `1.5px solid ${C.border}`, textAlign: "center", color: C.dark }}>
@@ -5647,7 +5715,7 @@ function DailyGratitudeModal({ user, onSubmit, onClose }) {
                 <textarea
                   value={custom}
                   onChange={(e) => setCustom(e.target.value)}
-                  placeholder={`¿Qué hizo ${partnerName} que te hizo sentir querido/a?`}
+                  placeholder={`¿Qué hizo ${partnerName} que te hizo sentir amor?`}
                   rows={4}
                   maxLength={280}
                   style={{ width: "100%", borderRadius: 18, border: `1.5px solid ${C.border}`, padding: "14px 16px 28px", fontFamily: "'Nunito',sans-serif", fontSize: "1rem", resize: "none", boxSizing: "border-box", background: C.white, color: C.ink, lineHeight: 1.5, outline: "none", transition: "border-color 0.2s, box-shadow 0.2s", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}
@@ -5734,6 +5802,11 @@ export default function App() {
   const [lessonsDone, setLessonsDone] = useState({});
   const [gratitud, setGratitud] = useState([]);
   const [momentos, setMomentos] = useState([]);
+  // Ventanitas enviadas de los dos (Semilla no.14). Las guardadas "solo para mí" están en lenguajes.ventanitas.
+  const [ventanitasPareja, setVentanitasPareja] = useState([]);
+  const [ventanitaAbiertaId, setVentanitaAbiertaId] = useState(null);
+  // "Luego": se esconde solo hasta que vuelva a abrir la app (no se guarda en ningún lado)
+  const [ventanitasLuego, setVentanitasLuego] = useState([]);
   const [diarioEntries, setDiarioEntries] = useState({});
   const [yo, setYo] = useState({ checkins: {}, longestStreak: 0 });
   // Raíces: "yo" es privado (progress/{uid}); "nosotros" se comparte por pareja ({ owner, partner })
@@ -5746,6 +5819,7 @@ export default function App() {
   const [testsPrivados, setTestsPrivados] = useState(TESTS_PRIVADOS_VACIO);
   const [checkinRetoId, setCheckinRetoId] = useState(null);
   const [retoDiarioId, setRetoDiarioId] = useState(null); // reto diario de una semilla abierto desde la rutina
+  const [diarioTipoAbierto, setDiarioTipoAbierto] = useState(null); // Diario privado abierto desde un reto de la rutina (Semilla no.10)
   const [planAbiertoId, setPlanAbiertoId] = useState(null);   // invitación / propuesta de plan abierta
   const [checkinPlanId, setCheckinPlanId] = useState(null);
   const [streakInteractions, setStreakInteractions] = useState([]);
@@ -5987,6 +6061,9 @@ export default function App() {
 
     // Momentos entries (real-time both ways)
     unsubs.push(fbListenMomentos(code, items => setMomentos(items)));
+
+    // Ventanitas enviadas (Semilla no.14): solo se leen; abrirlas no escribe nada
+    unsubs.push(fbListenVentanitas(code, items => setVentanitasPareja(items)));
 
     // Conocete answers (real-time both ways)
     unsubs.push(fbListenConoce(code, map => setConoce(map)));
@@ -6608,12 +6685,23 @@ export default function App() {
     }
     // Mitad del mochi: solo los campos de `compartir` (lo privado, como comoSeSiente, no sale de aquí).
     // Va después de completeLesson para no pisar su actualización local (modo invitado).
-    if (sem.compartir) {
-      const mias = respuestasCompartibles(sem, resultado);
-      const rol = user?.isOwner !== false ? "owner" : "partner";
-      setLessonsDone(prev => ({ ...prev, [lessonId]: { ...(prev[lessonId] || {}), respuestas: { ...(prev[lessonId]?.respuestas || {}), [rol]: mias } } }));
-      if (user?.code && !user?.isGuest) fbSaveLessonRespuestas(user.code, lessonId, rol, mias).catch(() => {});
-    }
+    compartirSemilla(sem, resultado);
+  };
+  const compartirSemilla = (sem, resultado) => {
+    if (!sem.compartir) return;
+    const lessonId = leccionCaminoId(sem);
+    const mias = respuestasCompartibles(sem, resultado);
+    const rol = user?.isOwner !== false ? "owner" : "partner";
+    setLessonsDone(prev => ({ ...prev, [lessonId]: { ...(prev[lessonId] || {}), respuestas: { ...(prev[lessonId]?.respuestas || {}), [rol]: mias } } }));
+    if (user?.code && !user?.isGuest) fbSaveLessonRespuestas(user.code, lessonId, rol, mias).catch(() => {});
+  };
+  // Cambios en una semilla ya terminada (Semilla no.8: "¿Cómo está la cuenta hoy?" y "Le atiné"), sin volver a dar bambú
+  const actualizarLeccionTerminada = (id, cambios) => {
+    const sem = TODAS_SEMILLAS.find(s => s.id === id);
+    if (!sem || !lenguajes.lecciones?.[id]) return;
+    const resultado = { ...lenguajes.lecciones[id], ...cambios };
+    actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: resultado } }));
+    compartirSemilla(sem, resultado);
   };
 
   const retoEnCheckin = lenguajes.retos.find(r => r.id === checkinRetoId) || null;
@@ -6681,6 +6769,31 @@ export default function App() {
   // Si la pareja no está vinculada, el plan queda guardado en la copia privada y se envía al vincularse.
   const S2 = SEMILLA_TIEMPO;
   const vinculada = !!(user?.code && !user?.isGuest && partnerConnected);
+
+  // ─── VENTANITAS (Semilla no.14) ───
+  // La lista propia es privada (lenguajes.ventanitas); una enviada también va a la colección compartida.
+  const misVentanitas = conRespuestas(lenguajes.ventanitas || [], ventanitasPareja);
+  const guardarVentanitaPropia = v => {
+    const yaEnviada = (lenguajes.ventanitas || []).some(x => x.id === v.id && x.enviada);
+    if (yaEnviada) return;
+    const enviar = v.enviada && vinculada;
+    actualizarLenguajes(l => ({ ...l, ventanitas: guardarEnLista(l.ventanitas || [], { ...v, enviada: enviar }) }));
+    if (enviar) fbCrearVentanita(user.code, docCompartido(v, { autorUid: user.uid, autorRol: raicesRole })).catch(() => {});
+  };
+  const ventanitasProps = {
+    lista: ventanitasVisibles(misVentanitas),
+    puedeEnviar: vinculada,
+    onGuardar: guardarVentanitaPropia,
+    onOcultar: id => actualizarLenguajes(l => ({ ...l, ventanitas: ocultarVentanita(l.ventanitas || [], id) })),
+  };
+  const ventanitaPorResponder = porResponder(ventanitasPareja, user?.uid).find(v => !ventanitasLuego.includes(v.id)) || null;
+  const ventanitaAbierta = ventanitasPareja.find(v => v.id === ventanitaAbiertaId) || null;
+  const respuestaNueva = respuestasNuevas(misVentanitas)[0] || null;
+  const responderVentanita = (id, respuesta) => {
+    setVentanitasPareja(prev => prev.map(v => (v.id === id ? { ...v, respuesta } : v)));
+    fbResponderVentanita(id, respuesta).catch(() => {});
+  };
+  const verRespuestaVentanita = id => actualizarLenguajes(l => ({ ...l, ventanitas: marcarRespuestaVista(l.ventanitas || [], id) }));
   const keyPlan = id => `plan_${id}`;
   const planes = useMemo(() => {
     const mapa = new Map();
@@ -6821,18 +6934,27 @@ export default function App() {
     [nombre]: frases.map(f => ({ id: f.id, texto: f.texto.trim(), creadoEn: f.creadoEn || new Date().toISOString() })) }));
 
   // El reto va a los datos privados (lenguajes.retosRutina); se ve en "Nuestra rutina de hoy" solo en este teléfono
-  const crearRetoRutinaSemilla = (config, { texto, gesto, cuando, presupuesto }) => {
-    const reto = crearRetoRutina({ tipo: config.reto.tipo, campoTexto: config.reto.campoTexto, texto, gesto, cuando, presupuesto,
+  const crearRetoRutinaSemilla = (config, { texto, gesto, cuando, presupuesto, extra }) => {
+    const reto = crearRetoRutina({ tipo: config.reto.tipo, campoTexto: config.reto.campoTexto, texto, gesto, cuando, presupuesto, extra,
       vence: config.reto.vence, checkin: config.reto.checkin });
     actualizarLenguajes(l => ({ ...l, retosRutina: [...(l.retosRutina || []).filter(r => r.id !== reto.id), reto] }));
     return reto;
   };
-  const configDeReto = r => TODAS_SEMILLAS.find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
+  // Con las semillas reemplazadas, para los retos que alguien ya tenía en curso (reto diario de la TCC anterior)
+  const configDeReto = r => [...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
   const marcarRetoRutina = (id, estado) => {
     const ahora = new Date();
-    actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(r => (r.id === id
-      ? { ...r, estado, [estado === "hecho" ? "hechoEn" : "noPudeEn"]: ahora.toISOString(), ...(estado === "hecho" ? { hechoFecha: getDateKeyLocal() } : {}) }
-      : r)) }));
+    actualizarLenguajes(l => {
+      const retosRutina = (l.retosRutina || []).map(r => (r.id === id
+        ? { ...r, estado, [estado === "hecho" ? "hechoEn" : "noPudeEn"]: ahora.toISOString(), ...(estado === "hecho" ? { hechoFecha: getDateKeyLocal() } : {}) }
+        : r));
+      // `reto.alHecho` (Semilla no.13): "Lo hice" también cambia las respuestas privadas de su semilla
+      // (el mensaje que armó queda como dicho)
+      const reto = retosRutina.find(r => r.id === id);
+      const cfg = reto && estado === "hecho" ? configDeReto(reto) : null;
+      if (!cfg?.reto.alHecho || !l.lecciones?.[cfg.id]) return { ...l, retosRutina };
+      return { ...l, retosRutina, lecciones: { ...l.lecciones, [cfg.id]: cfg.reto.alHecho(l.lecciones[cfg.id], reto) } };
+    });
     if (estado === "hecho") { regarPorRaiz(); ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿"); }
   };
   // "No pude" → elegir otra fecha (semillas con checkinRutina.reprogramar)
@@ -6850,6 +6972,8 @@ export default function App() {
   // Tocar un reto diario abre su ejercicio corto; los demás se marcan como hechos
   const tocarRetoRutina = (id, estado) => {
     const r = (lenguajes.retosRutina || []).find(x => x.id === id);
+    // Semilla no.10 ("Diario del detective"): tocar el reto abre el Diario privado en ese tipo; el check-in llega al vencer
+    if (r?.abreDiario && estado === "hecho") { setDiarioTipoAbierto(r.abreDiario); return; }
     if (r?.diario && estado === "hecho") {
       // Semilla DBT: el día se marca con un check, sin ejercicio extra ni rachas
       if (configDeReto(r)?.reto?.sinEjercicio) {
@@ -7456,9 +7580,9 @@ export default function App() {
     ls.set(`mochi_gratitude_dismissed_${user?.email || user?.uid || "guest"}`, getDateKeyLocal());
   };
 
-  const addMomento = async (entry) => {
+  const addMomento = async (entry, { quiet = false } = {}) => {
     const myName = getMyName(user, "Yo");
-    const enriched = { ...entry, authorName: myName, authorUid: user?.uid, date: new Date().toLocaleDateString("es", {day:"numeric",month:"short",year:"numeric"}) };
+    const enriched = { ...entry, authorName: myName, authorUid: user?.uid || null, time: new Date().toISOString(), date: new Date().toLocaleDateString("es", {day:"numeric",month:"short",year:"numeric"}) };
     trigHappy();
     if (user?.code && !user?.isGuest) {
       await fbAddMomento(user.code, enriched).catch(() => {});
@@ -7472,7 +7596,22 @@ export default function App() {
       setBamboo(b => b + 5);
       trackDailyInteraction("moment");
     }
-    toast("✨ Guardado en el baúl de momentos +5 bambú 🌿");
+    if (!quiet) toast("✨ Guardado en el baúl de momentos +5 bambú 🌿");
+  };
+
+  // 💗 "Me acuerdo": cada quien puede ponerle (o quitarle) su corazón a un momento
+  const toggleMomentoHeart = (m) => {
+    if (!m) return;
+    const uid = user?.uid || "yo";
+    const dar = !m.hearts?.[uid];
+    const hearts = { ...(m.hearts || {}), [uid]: dar };
+    setMomentos(ms => ms.map(x => x.id === m.id ? { ...x, hearts } : x));
+    if (user?.code && !user?.isGuest && typeof m.id === "string") {
+      fbSaveMomentoEntry(m.id, user.code, { hearts: { [uid]: dar } }).catch(() => {});
+      if (dar && m.authorUid && m.authorUid !== user?.uid) {
+        fbSendNotif(user.code, { type:"momento", msg:`${getMyName(user, "Tu pareja")} le puso 💗 a “${m.title}”`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
+      }
+    }
   };
 
   const saveDiarioEntry = (entry) => {
@@ -7610,6 +7749,7 @@ export default function App() {
       localStorage.removeItem(`mochi_yo_${yoKey}`);
       localStorage.removeItem(`mochi_lenguajes_${yoKey}`);
     } catch (e) {}
+    borrarDefusion(yoKey); // Semilla no.11: el pensamiento que solo vivía en este teléfono
     toast("Cuenta eliminada correctamente");
     await logout();
   };
@@ -7642,11 +7782,12 @@ export default function App() {
           onDecidirSemilla={decidirHabitoSemillaNos} onToast={toast}/>}
         {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} onPractice={ex => abrirJuntos(ex, "camino")} bamboo={bamboo}
           renderStep={(step, close) =>
-            step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes}
+            step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
                 onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}
-                onTerminarLeccion={terminarLeccionLenguajes} onCerrar={close}
+                onTerminarLeccion={terminarLeccionLenguajes} onActualizarLeccion={actualizarLeccionTerminada} onCerrar={close}
+                ventanitas={ventanitasProps}
                 lessonsDone={lessonsDone} miRol={raicesRole} rolPareja={raicesPartnerRole}
                 nombreYo={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
                 nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/>
@@ -7655,7 +7796,7 @@ export default function App() {
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="juntos" && <Juntos onBack={() => { setJuntosEx(null); setTab(juntosDesde); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
           renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
-        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry}
+        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onToggleMomentoHeart={toggleMomentoHeart} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
           tieneFrasquito={lenguajes.frasquito.length > 0}
           renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}
@@ -7707,6 +7848,12 @@ export default function App() {
           </div>
         </div>
       )}
+      {diarioTipoAbierto && (
+        <div style={{ position:"fixed", inset:0, zIndex:2000, overflowY:"auto", background:C.sandL }}>
+          <DiarioPersonal entries={diarioEntries} onSave={saveDiarioEntry} user={user} initialType={diarioTipoAbierto}
+            semillasHechas={Object.keys(lenguajes.lecciones || {})} onBack={() => setDiarioTipoAbierto(null)} />
+        </div>
+      )}
       {retoDiarioAbierto && configDeReto(retoDiarioAbierto) && (
         <RetoDiarioTCC key={retoDiarioAbierto.id} config={configDeReto(retoDiarioAbierto)} onGuardar={guardarRetoDiario} onCerrar={() => setRetoDiarioId(null)}/>
       )}
@@ -7718,6 +7865,25 @@ export default function App() {
             style={{ minHeight:44, padding:"0 16px", borderRadius:999, border:"none", background:"#F28DA8", color:"#fff", fontWeight:800, fontSize:"0.88rem", cursor:"pointer", fontFamily:"inherit", whiteSpace:"nowrap" }}>
             {LECCION_PALABRAS.checkin.loNote}
           </button>
+        </div>
+      )}
+      {/* Ventanitas (Semilla no.14): la que le llegó o la respuesta a la suya, encima del aviso de "Lo noté" si lo hay */}
+      {tab === "jardin" && !ventanitaAbierta && (ventanitaPorResponder || respuestaNueva) && (
+        <div style={{ position:"fixed", left:"50%", transform:"translateX(-50%)", bottom: retoDeParejaSinNotar && !retoEnCheckin ? 160 : 84,
+          width:"calc(100% - 28px)", maxWidth:452, zIndex:1500 }}>
+          {ventanitaPorResponder
+            ? <AvisoVentanita t={SEMILLA_14.jardin} tipo="recibida" nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}
+                onAbrir={() => setVentanitaAbiertaId(ventanitaPorResponder.id)} onLuego={() => setVentanitasLuego(l => [...l, ventanitaPorResponder.id])} />
+            : <AvisoVentanita t={SEMILLA_14.jardin} tipo="respuesta" respuesta={respuestaNueva.respuesta}
+                nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}
+                onCerrar={() => verRespuestaVentanita(respuestaNueva.id)} />}
+        </div>
+      )}
+      {ventanitaAbierta && (
+        <div style={{ position:"fixed", inset:0, zIndex:2000, overflowY:"auto", background:"#F4EEFA" }}>
+          <VentanitaRecibida key={ventanitaAbierta.id} t={SEMILLA_14.jardin} ventanita={ventanitaAbierta}
+            nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}
+            onResponder={r => responderVentanita(ventanitaAbierta.id, r)} onCerrar={() => setVentanitaAbiertaId(null)} />
         </div>
       )}
       {planAbierto && (
@@ -7771,82 +7937,6 @@ function AllEntriesModal({ title, subtitle, onClose, children }) {
           </button>
         </div>
       </div>
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════
-// MOMENTOS — su historia de pareja
-// ═══════════════════════════════════════════════
-function MomentosSection({ user, momentos, onAddMomento }) {
-  const nameA = user?.names ? user.names.split("&")[0].trim() : "Panda A";
-  const nameB = user?.names ? user.names.split("&")[1]?.trim() || "Panda B" : "Panda B";
-  const [showForm, setShowForm] = useState(false);
-  const [mTitle, setMTitle] = useState(""); const [mText, setMText] = useState("");
-  const [showAll, setShowAll] = useState(false);
-
-  const getAuthorLabel = (entry) => {
-    if (entry?.authorName && entry.authorName !== "Tú") return entry.authorName;
-    if (entry?.authorUid && user?.uid) {
-      return entry.authorUid === user.uid ? nameA : nameB;
-    }
-    return nameA;
-  };
-
-  const allMomentos = [...momentos].sort((a, b) => getEntryTime(b) - getEntryTime(a));
-  const recentMomentos = allMomentos.slice(0, 3);
-
-  const submit = () => { if (!mTitle.trim()||!mText.trim()) return; onAddMomento({ title:mTitle.trim(), text:mText.trim() }); setMTitle(""); setMText(""); setShowForm(false); };
-
-  const renderMomento = (m, i, big) => (
-    <div key={m.id||i} style={{ background:"#f2f6e6", borderRadius:12, padding:big ? "12px 14px" : "10px 14px", marginBottom:big ? 10 : 8, border:`1px solid #a8d48830` }}>
-      <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-        <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:big ? "0.9rem" : "0.88rem", color:C.dark }}>✨ {m.title}</div>
-        <div style={{ fontSize:"0.68rem", color:C.inkL, fontWeight:700 }}>{m.date}</div>
-      </div>
-      <div style={{ fontSize:big ? "0.88rem" : "0.85rem", color:C.inkM, lineHeight:1.65 }}>{m.text}</div>
-      <div style={{ fontSize:"0.68rem", color:C.inkL, marginTop:6, fontWeight:700 }}>
-        Por {getAuthorLabel(m)}
-      </div>
-    </div>
-  );
-
-  return (
-    <div style={{ background:C.white, borderRadius:20, boxShadow:`0 3px 0 ${C.border}`, border:`1.5px solid ${C.border}`, overflow:"hidden" }}>
-      <div style={{ background:C.dark, padding:"16px 18px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-        <div>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.2rem", color:C.cream2 }}>✨ Nuestros momentos</div>
-          <div style={{ fontSize:"0.75rem", color:`${C.cream}88`, fontWeight:700, marginTop:2 }}>Su historia de pareja, escrita por ustedes</div>
-        </div>
-        <div style={{ textAlign:"center", minWidth:44 }}>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.6rem", color:C.gold, lineHeight:1 }}>{momentos.length}</div>
-          <div style={{ fontSize:"0.62rem", color:`${C.cream}88`, fontWeight:700 }}>guardados</div>
-        </div>
-      </div>
-
-      <div style={{ padding:16 }}>
-        {!showForm
-          ? <button onClick={() => setShowForm(true)} style={{ width:"100%", background:C.olive, color:C.cream2, border:"none", borderRadius:12, padding:"12px 0", fontFamily:"'Baloo 2',sans-serif", fontSize:"1rem", cursor:"pointer", boxShadow:"0 3px 0 rgba(0,0,0,0.18)", marginBottom:12 }}>+ Guardar un momento</button>
-          : <div style={{ background:C.sandL, borderRadius:14, padding:14, marginBottom:12, border:`1.5px solid ${C.border}` }}>
-              <input value={mTitle} onChange={e => setMTitle(e.target.value)} placeholder="Título del momento" style={{ width:"100%", border:`2px solid ${C.border}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito',sans-serif", fontSize:"0.88rem", outline:"none", color:C.ink, background:C.cream2, marginBottom:8, boxSizing:"border-box" }}/>
-              <TA value={mText} onChange={setMText} placeholder="¿Qué pasó? ¿Cómo se sintieron?" rows={3} style={{ marginBottom:10 }}/>
-              <div style={{ display:"flex", gap:8 }}><Btn onClick={submit} style={{ flex:1 }}>Guardar ✨</Btn><Btn onClick={() => { setShowForm(false); setMTitle(""); setMText(""); }} variant="ghost" style={{ padding:"10px 12px" }}>✕</Btn></div>
-            </div>}
-        {momentos.length === 0
-          ? <div style={{ textAlign:"center", padding:"20px 0", color:C.inkL, fontSize:"0.84rem" }}>✨ Todavía no hay momentos guardados</div>
-          : recentMomentos.map((m,i) => renderMomento(m, i, false))}
-        {momentos.length > 3 && (
-          <button onClick={() => setShowAll(true)} style={{ width:"100%", marginTop:8, padding:"10px", background:C.cream, border:`1.5px solid ${C.border}`, borderRadius:12, fontFamily:"'Baloo 2',sans-serif", fontSize:"0.85rem", color:C.dark, cursor:"pointer" }}>
-            Ver todos ({momentos.length})
-          </button>
-        )}
-      </div>
-
-      {showAll && (
-        <AllEntriesModal title="✨ Todos los momentos" subtitle={`${allMomentos.length} momentos`} onClose={() => setShowAll(false)}>
-          {allMomentos.map((m,i) => renderMomento(m, i, true))}
-        </AllEntriesModal>
-      )}
     </div>
   );
 }
@@ -7932,7 +8022,7 @@ function LogrosSection({ exDone }) {
   return (
     <div style={{ background:C.white, borderRadius:20, boxShadow:`0 3px 0 ${C.border}`, border:`1.5px solid ${C.border}`, padding:16 }}>
       <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.05rem", color:C.dark }}>🏆 Galería de logros</div>
-      <div style={{ fontSize:"0.75rem", color:C.inkL, fontWeight:700, marginTop:2, marginBottom:12 }}>Habilidades de pareja que ganan con los ejercicios</div>
+      <div style={{ fontSize:"0.75rem", color:C.inkL, fontWeight:700, marginTop:2, marginBottom:12 }}>Las habilidades que ganan con cada ejercicio</div>
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
         {Object.entries(EXERCISE_SKILLS).map(([skillKey, meta]) => {
           const data = skillLevels[skillKey];

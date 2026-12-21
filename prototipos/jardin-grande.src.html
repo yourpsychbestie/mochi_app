@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jardín grande · se desliza</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#efe9f6; font-family:'Nunito',sans-serif; color:#4a4040; display:flex; gap:28px; justify-content:center; align-items:flex-start; padding:22px 16px 40px; flex-wrap:wrap; }
+  h1,h2 { font-family:'Baloo 2',sans-serif; font-weight:800; margin:0; }
+  h1 { font-size:1.4rem; }
+  h2 { font-size:1rem; margin:14px 0 6px; }
+  .phone { width:390px; height:720px; border-radius:36px; overflow:hidden; box-shadow:0 12px 40px rgba(80,60,100,.25); background:#9dd07a; flex-shrink:0; position:relative; }
+  .mapa { width:100%; height:100%; overflow:auto; scrollbar-width:none; cursor:grab; touch-action:pan-x pan-y; overscroll-behavior:contain; }
+  .mapa::-webkit-scrollbar { display:none; }
+  .mapa.arrastrando { cursor:grabbing; }
+  .titulo { position:absolute; top:0; left:0; right:0; padding:26px 0 18px; text-align:center; pointer-events:none;
+            background:linear-gradient(to bottom, rgba(253,246,232,.92), rgba(253,246,232,0)); }
+  .titulo.noche { background:linear-gradient(to bottom, rgba(42,38,80,.92), rgba(42,38,80,0)); color:#fdf4dc; }
+  .titulo b { display:block; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.6rem; line-height:1.1; }
+  .titulo span { font-weight:800; font-size:.75rem; opacity:.75; }
+  .pista { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(255,253,248,.92); border:2px solid #4a4040; border-radius:999px;
+           padding:6px 14px; font-weight:800; font-size:.8rem; pointer-events:none; transition:opacity .6s; white-space:nowrap; }
+  .panel { width:330px; background:#fff; border-radius:22px; padding:16px 18px 18px; box-shadow:0 6px 20px rgba(80,60,100,.12); }
+  .panel p { margin:4px 0 0; font-weight:700; font-size:.8rem; color:#7a6e6e; }
+  .items { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font-weight:800; font-size:.76rem; border:2px solid #4a4040; background:#fff; color:#4a4040; border-radius:999px; padding:5px 10px; cursor:pointer; user-select:none; }
+  .chip.on { background:#9dd07a; }
+  .chip.cofre.on { background:#f6c6d6; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  input[type=range] { flex:1; accent-color:#7fb8d6; }
+  .nivel { font-weight:800; font-size:.8rem; min-width:110px; }
+  svg { display:block; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="mapa" id="mapa"><svg id="scene" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="titulo" id="titulo"><b>El Jardín</b><span id="estadoTxt"></span></div>
+  <div class="pista" id="pista">👆 Desliza para recorrer el jardín</div>
+</div>
+
+<div class="panel">
+  <h1>Jardín grande · vista previa</h1>
+  <p>Arrastra dentro del teléfono para recorrerlo. Toca cada objeto para ponerlo o quitarlo; cada uno tiene su lugar fijo.</p>
+
+  <h2>Agua del jardín</h2>
+  <div class="row"><input id="agua" type="range" min="0" max="100" value="70"><span class="nivel" id="nivel"></span></div>
+
+  <h2>Cielo</h2>
+  <div class="row">
+    <span class="chip" id="bNoche">🌙 Noche</span>
+    <span class="chip" id="bTodo">Poner todo</span>
+    <span class="chip" id="bNada">Quitar todo</span>
+  </div>
+
+  <div id="grupos"></div>
+</div>
+
+<script>
+// ───────── Reglas del estilo ─────────
+const INK = "#4a4040";
+const SW = 2.6;
+const W = 1170, H = 980, CIELO = 230; // el mapa mide tres pantallas de ancho
+const sh = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#2f5a2a" opacity=".2" stroke="none"/>`;
+const flor = (x, y, r, c, centro = "#f8d35e") => `<g transform="translate(${x} ${y})" stroke-width="1.8">` +
+  [0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos((a - 90) * Math.PI / 180) * r * .85).toFixed(1)}" cy="${(Math.sin((a - 90) * Math.PI / 180) * r * .85).toFixed(1)}" r="${(r * .6).toFixed(1)}" fill="${c}"/>`).join("") +
+  `<circle r="${(r * .42).toFixed(1)}" fill="${centro}"/></g>`;
+// Números al azar pero siempre iguales (para que el pasto no "salte" al redibujar)
+function azar(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+const CATALOGO = [
+  ["Plantas", [["bamboo1","Bambú"],["bamboo2","Bambusal"],["lotus1","Loto rosa"],["lotus2","Loto blanco"],["willow","Sauce llorón"],["peony","Peonía"],["cherry","Cerezo"],["lily","Lirio azul"]]],
+  ["Agua", [["pond","Estanque"],["koi1","Koi rojo"],["koi2","Koi dorado"],["lotus_pad","Hoja de loto"]]],
+  ["Cielo", [["sun","Sol"],["rainbow","Arcoíris"],["swallow1","Golondrina"],["swallow2","Par de golondrinas"],["clouds","Nubes"]]],
+  ["Deco", [["lantern","Farolito"],["lantern2","Farolitos"],["heart","Corazón"],["bridge","Puente"],["pagoda","Pagoda"]]],
+  ["Especiales", [["firefly","Luciérnagas"],["moongate","Luna llena"]]],
+  ["Solo por cofre", [["love_stone","Piedra del amor"],["wishing_tree","Árbol de los deseos"],["heart_gate","Arco del amor"]]],
+];
+
+/*__OBJETOS__*/
+
+// El puente ya no trae su arroyo: el arroyo es parte del jardín
+OBJETOS.bridge.svg = () => `
+    ${sh(178,536,42,8)}
+    <path d="M140 530 q38 -34 76 0 l0 6 q-38 -30 -76 0z" fill="#c79a6a"/>
+    <path d="M140 518 q38 -34 76 0" fill="none" stroke-width="2.6"/>
+    <path d="M142 516 v16 M160 504 v12 M178 500 v12 M196 504 v12 M214 516 v16" fill="none" stroke-width="2.4"/>`;
+
+// ───────── Dónde vive cada cosa en el jardín grande ─────────
+// a = punto de apoyo del dibujo original, p = su lugar en el mapa
+const LUGARES = {
+  // Izquierda: el rincón del agua
+  willow:       { a: [88,318],  p: [96,430] },
+  wishing_tree: { a: [58,410],  p: [250,380] },
+  pond:         { a: [122,456], p: [180,580] },
+  lotusBowl:    { a: [122,462], p: [180,586] },
+  peony:        { a: [62,506],  p: [70,740] },
+  lily:         { a: [102,540], p: [200,850] },
+  bridge:       { a: [178,534], p: [350,752] },
+  // Centro: los pandas
+  bamboo1:      { a: [128,352], p: [470,380] },
+  lantern2:     { a: [209,382], p: [585,470] },
+  heart_gate:   { a: [207,440], p: [585,610] },
+  pandas:       { a: [206,452], p: [585,622] },
+  love_stone:   { a: [286,552], p: [700,860] },
+  // Derecha: el rincón del bosque
+  bamboo2:      { a: [152,300], p: [800,350] },
+  pagoda:       { a: [232,294], p: [1050,350] },
+  cherry:       { a: [306,322], p: [920,470] },
+  lantern:      { a: [330,428], p: [790,640] },
+  heart:        { a: [326,500], p: [1020,700] },
+};
+const PANDAS_POS = LUGARES.pandas.p;
+
+// Arroyo que baja del bosque, pasa junto al estanque y sale por abajo
+const ARROYO = "M410 236 C400 380 300 460 310 580 C318 680 350 700 350 740 C350 800 330 880 380 980";
+
+// ───────── Cielo (franja de arriba) ─────────
+function cielo(g, n) {
+  let s = "";
+  if (n) {
+    const r = azar(7);
+    for (let i = 0; i < 40; i++) s += `<circle cx="${(r() * W).toFixed(0)}" cy="${(20 + r() * (CIELO - 60)).toFixed(0)}" r="${i % 3 ? 1.4 : 2}" fill="#fff" opacity=".85"/>`;
+    s += g.moongate
+      ? `<circle cx="760" cy="110" r="64" fill="#fff4cc" opacity=".18"/><circle cx="760" cy="110" r="32" fill="#fff4cc" stroke="${INK}" stroke-width="2.4"/><circle cx="752" cy="104" r="5" fill="#f3e3a8"/><circle cx="768" cy="120" r="3.5" fill="#f3e3a8"/>`
+      : `<path d="M770 88 a22 22 0 1 0 14 36 a18 18 0 1 1 -14 -36z" fill="#fff4cc" stroke="${INK}" stroke-width="2.4"/>`;
+  } else {
+    if (g.moongate) s += `<circle cx="300" cy="100" r="18" fill="#fff" opacity=".7"/>`;
+    if (g.sun) s += `<g stroke="${INK}" stroke-width="2.4" transform="translate(440 -20)"><g stroke="#f8c94a" stroke-width="4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a => `<path d="M${(320+Math.cos(a*Math.PI/180)*34).toFixed(1)} ${(140+Math.sin(a*Math.PI/180)*34).toFixed(1)} L${(320+Math.cos(a*Math.PI/180)*44).toFixed(1)} ${(140+Math.sin(a*Math.PI/180)*44).toFixed(1)}"/>`).join("")}</g><circle cx="320" cy="140" r="26" fill="#f8d35e"/><circle cx="312" cy="138" r="2" fill="${INK}" stroke="none"/><circle cx="328" cy="138" r="2" fill="${INK}" stroke="none"/><path d="M314 146 q6 5 12 0" fill="none" stroke-width="2"/><circle cx="306" cy="146" r="3.5" fill="#f6a3bd" stroke="none" opacity=".7"/><circle cx="334" cy="146" r="3.5" fill="#f6a3bd" stroke="none" opacity=".7"/></g>`;
+  }
+  if (g.rainbow) s += `<g fill="none" opacity="${n ? .35 : .85}" stroke-linecap="round">${["#ee8b8b","#f6b26e","#f8d35e","#9dd07a","#8fb8e8","#c9b3ea"].map((c,i) => `<path d="M${380+i*9} ${CIELO+10} a${205-i*9} ${170-i*9} 0 0 1 ${410-i*18} 0" stroke="${c}" stroke-width="9"/>`).join("")}</g>`;
+  const nube = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${n ? "#8c86b8" : "#fff"}" stroke="${INK}" stroke-width="2.2"><path d="M-40 10 c-14 0 -14 -18 0 -18 c2 -14 22 -18 30 -6 c8 -12 30 -8 30 8 c14 -2 18 16 4 16z"/></g>`;
+  if (g.clouds) s += nube(120, 120, 1) + nube(420, 150, .8) + nube(900, 100, 1.1) + nube(1080, 170, .7);
+  else s += `<g fill="#fff" opacity="${n ? .15 : .8}"><ellipse cx="160" cy="120" rx="38" ry="14"/><ellipse cx="182" cy="110" rx="22" ry="14"/><ellipse cx="980" cy="140" rx="44" ry="15"/><ellipse cx="958" cy="130" rx="24" ry="15"/></g>`;
+  const ave = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" stroke="${INK}" stroke-width="2.2"><path d="M-14 -4 q7 -8 14 2 q7 -10 14 -2 q-7 -2 -14 6 q-7 -8 -14 -6z" fill="#5a6b8c"/><path d="M0 2 l-3 8 l3 -2 l3 2z" fill="#5a6b8c" stroke-width="1.6"/><path d="M-3 3 q3 3 6 0" fill="none" stroke="#fff" stroke-width="1.6"/></g>`;
+  if (g.swallow1) s += ave(500, 170);
+  if (g.swallow2) s += ave(620, 140, .9) + ave(650, 156, .8) + `<path d="M634 132 c-2 -4 -8 -3 -7 1 c1 3 7 6 7 6 c0 0 6 -3 7 -6 c1 -4 -5 -5 -7 -1z" fill="#f6a3bd" stroke="${INK}" stroke-width="1.6"/>`;
+  return s;
+}
+
+// ───────── Piso según el agua ─────────
+const NIVELES = [
+  { nombre: "🏜️ Seco",        pasto: "#d6c98a", luz: "#e4d9a2", sombra: "#c4b776", seto: "#b9b877", sat: .55, flores: 0 },
+  { nombre: "🌱 Sediento",    pasto: "#bccf86", luz: "#cfe0a0", sombra: "#aac077", seto: "#9cbf74", sat: .75, flores: 8 },
+  { nombre: "🌿 Sano",        pasto: "#9dd07a", luz: "#b6de93", sombra: "#8cc36a", seto: "#7fbf68", sat: 1,   flores: 20 },
+  { nombre: "🌸 Floreciendo", pasto: "#94cc70", luz: "#b2dd8e", sombra: "#84bf62", seto: "#74b85e", sat: 1.05,flores: 34 },
+  { nombre: "🌺 Radiante",    pasto: "#8ac866", luz: "#addc88", sombra: "#7cba5a", seto: "#6cb256", sat: 1.12,flores: 50 },
+];
+
+function piso(nv) {
+  const L = NIVELES[nv];
+  let s = "";
+  // pasto: todo el mapa debajo del cielo
+  s += `<g filter="url(#grano)"><rect x="-10" y="${CIELO}" width="${W + 20}" height="${H - CIELO + 10}" fill="${L.pasto}" stroke="none"/>`;
+  // manchas de luz y sombra grandes para que el pasto no se vea plano
+  [[160,330,120,40],[640,420,160,46],[1000,560,130,40],[300,900,150,40],[820,860,140,38]].forEach(([x,y,rx,ry]) => s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${L.luz}" stroke="none"/>`);
+  [[460,760,140,40],[1080,880,110,34],[90,620,90,30],[760,300,120,30]].forEach(([x,y,rx,ry]) => s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${L.sombra}" stroke="none"/>`);
+  s += `</g>`;
+  // seto del fondo: una fila de arbustos redondos que cierra el jardín
+  let seto = "";
+  for (let x = -20; x < W + 40; x += 46) {
+    const y = CIELO + (x % 3 ? 4 : -4);
+    seto += `<circle cx="${x}" cy="${y}" r="${30 + (x % 5)}" fill="${L.seto}"/>`;
+  }
+  s += `<path d="M0 ${CIELO + 8} H${W} V${CIELO + 26} H0z" fill="${L.sombra}" stroke="none"/>${seto}`;
+  // grietas si está seco
+  if (nv === 0) s += `<g fill="none" stroke="#a89060" stroke-width="2">${[[120,480],[520,560],[880,420],[700,900],[260,700],[1040,800]].map(([x,y]) => `<path d="M${x} ${y} l12 6 l-4 10 l10 6"/>`).join("")}</g>`;
+  // arroyo
+  s += `<path d="${ARROYO}" fill="none" stroke="${INK}" stroke-width="40"/><path d="${ARROYO}" fill="none" stroke="${nv === 0 ? "#bcd6de" : "#a9d6ea"}" stroke-width="34"/>`;
+  s += `<path d="M330 560 q-6 20 0 34 M352 800 q-6 16 0 28 M398 330 q-8 14 -10 26" fill="none" stroke="#fff" stroke-width="2.2"/>`;
+  // caminos de piedras: del puente a los pandas y de los pandas al bosque
+  const piedras = [[400,760],[438,740],[478,724],[520,708],[648,700],[690,690],[734,676],[780,700],[585,700],[592,740],[580,780],[590,820]];
+  s += `<g fill="#ece3d3" stroke-width="2">${piedras.map(([x,y],i) => `<ellipse cx="${x}" cy="${y}" rx="${14 + (i % 3) * 2}" ry="${6 + (i % 2)}"/>`).join("")}</g>`;
+  // pastitos y florecitas repartidos por todo el jardín
+  const r = azar(42);
+  let pasto = "";
+  for (let i = 0; i < 70; i++) {
+    const x = r() * W, y = CIELO + 50 + r() * (H - CIELO - 70);
+    pasto += `<path d="M${x.toFixed(0)} ${y.toFixed(0)} l2 -9 M${(x + 6).toFixed(0)} ${(y + 1).toFixed(0)} l4 -8"/>`;
+  }
+  s += `<g fill="none" stroke="${nv === 0 ? "#b0a066" : "#5fae68"}" stroke-width="2.2">${pasto}</g>`;
+  const rf = azar(99), colores = ["#fff","#f6a3bd","#c9b3ea","#f8d35e","#fff"];
+  for (let i = 0; i < L.flores; i++) {
+    const x = rf() * W, y = CIELO + 60 + rf() * (H - CIELO - 80);
+    s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})" stroke-width="1.6"><circle r="3.5" fill="${colores[i % 5]}"/><circle r="1.6" fill="#f8d35e" stroke="none"/></g>`;
+  }
+  if (nv === 4) { const rd = azar(5); for (let i = 0; i < 16; i++) { const x = rd() * W, y = CIELO + 60 + rd() * (H - CIELO - 80); s += `<path d="M${x.toFixed(0)} ${(y - 5).toFixed(0)} l1.4 3.6 l3.6 1.4 l-3.6 1.4 l-1.4 3.6 l-1.4 -3.6 l-3.6 -1.4 l3.6 -1.4z" fill="#fff" stroke="none" opacity=".9"/>`; } }
+  return s;
+}
+
+// ───────── Escena ─────────
+const PANDAS_SRC = "__PANDAS_SENTADOS__";
+const estado = { g: { bamboo1:1, cherry:1, pond:1, lotus_pad:1, lantern:1, peony:1, clouds:1, sun:1, bridge:1 }, agua: 70, noche: false };
+const nivelDe = a => a < 20 ? 0 : a < 40 ? 1 : a < 60 ? 2 : a < 80 ? 3 : 4;
+const K = 1.25; // los objetos se ven un poco más grandes en el jardín grande
+const mover = id => { const { a, p } = LUGARES[id]; return `translate(${p[0]} ${p[1]}) scale(${K}) translate(${-a[0]} ${-a[1]})`; };
+
+// ───────── Decoración fija del jardín (no se compra; llena los espacios) ─────────
+const arbusto = (x, y, k = 1, bayas = false) => `<g transform="translate(${x} ${y}) scale(${k})">${sh(0,0,34,9)}<path d="M-30 0 c-8 -16 4 -30 18 -26 c4 -14 26 -16 32 -2 c14 -2 20 16 10 28z" fill="#7fbf68"/><path d="M-14 -18 c4 -5 10 -6 14 -4" fill="none" stroke="#b6de93" stroke-width="4"/>${bayas ? `<g fill="#ee8b8b" stroke-width="1.6"><circle cx="-12" cy="-8" r="3"/><circle cx="6" cy="-14" r="3"/><circle cx="16" cy="-4" r="3"/></g>` : ""}</g>`;
+const roca = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${sh(2,0,24,7)}<path d="M-20 0 q-4 -14 10 -18 q14 -6 26 4 q8 8 2 14z" fill="#ddd3c4"/><path d="M-8 -12 q6 -3 12 -1" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M14 2 q-2 -10 8 -10 q10 2 8 10z" fill="#cfc4b2"/></g>`;
+const hongo = (x, y) => `<g transform="translate(${x} ${y})">${sh(0,0,12,4)}<path d="M-4 0 v-10 h8 v10z" fill="#fdf4dc"/><path d="M-12 -9 q12 -18 24 0z" fill="#ee8b8b"/><circle cx="-4" cy="-13" r="2" fill="#fff" stroke="none"/><circle cx="4" cy="-11" r="1.6" fill="#fff" stroke="none"/><g transform="translate(14 2) scale(.6)"><path d="M-4 0 v-10 h8 v10z" fill="#fdf4dc"/><path d="M-12 -9 q12 -18 24 0z" fill="#f6b26e"/></g></g>`;
+const arbolito = (x, y, k = 1, c = "#8fd07a") => `<g transform="translate(${x} ${y}) scale(${k})">${sh(0,0,30,9)}<path d="M-6 0 q3 -22 0 -40 h12 q-3 18 0 40 q-6 3 -12 0z" fill="#b47a4e"/><path d="M-30 -48 c-6 -24 16 -38 30 -32 c14 -10 38 0 32 22 c10 12 0 30 -14 26 c-10 10 -30 8 -36 -2 c-12 -2 -16 -10 -12 -14z" fill="${c}"/><path d="M-16 -62 c6 -8 16 -10 22 -6" fill="none" stroke="#c9ebb0" stroke-width="4.5"/></g>`;
+const pastoAlto = (x, y) => `<g transform="translate(${x} ${y})" fill="#8fc46a">${sh(0,0,16,4)}<path d="M-12 0 q-2 -18 -6 -26 q10 10 12 26z"/><path d="M-4 0 q0 -24 4 -34 q4 14 2 34z"/><path d="M6 0 q4 -16 12 -22 q-4 12 -6 22z"/></g>`;
+const DECORACION = [
+  [300, () => arbusto(40,300,1,true)], [318, () => arbolito(690,318,.9)], [300, () => arbolito(1140,300,1,"#7fbf68")],
+  [470, () => arbusto(1130,470,.9)], [520, () => arbusto(520,520,.8,true)], [800, () => arbusto(880,800,1.1,true)],
+  [900, () => arbusto(470,900)], [930, () => arbusto(1120,930,1,true)], [920, () => arbusto(30,920,.9)],
+  [860, () => roca(60,860)], [560, () => roca(990,560,.9)], [560, () => roca(440,560,.7)], [330, () => roca(560,330,.8)],
+  [320, () => hongo(300,320)], [560, () => hongo(860,560)], [800, () => hongo(1090,800)], [900, () => hongo(620,900)], [470, () => hongo(150,500)],
+  [680, () => pastoAlto(160,680)], [780, () => pastoAlto(540,790)], [900, () => pastoAlto(1000,900)], [520, () => pastoAlto(740,520)], [500, () => pastoAlto(270,500)], [420, () => pastoAlto(1080,430)],
+];
+
+function dibujar() {
+  const { g, noche: n } = estado;
+  const nv = nivelDe(estado.agua);
+  const L = NIVELES[nv];
+  const capas = [];
+  for (const [id, o] of Object.entries(OBJETOS)) {
+    const y = LUGARES[id].p[1];
+    if (id === "pandas") { capas.push([y, "pandas"]); continue; }
+    if (id === "lotusBowl") { if (!g.pond && (g.lotus1 || g.lotus2)) capas.push([y, `<g transform="${mover(id)}"><g style="filter:url(#crayon) saturate(${L.sat})">${o.svg(g, n)}</g></g>`]); continue; }
+    if (!g[id]) continue;
+    capas.push([y, `<g transform="${mover(id)}"><g style="filter:url(#crayon) saturate(${L.sat})">${o.svg(g, n)}</g></g>`]);
+  }
+  for (const [y, f] of DECORACION) capas.push([y, `<g style="filter:url(#crayon) saturate(${L.sat})">${f()}</g>`]);
+  capas.sort((a, b) => a[0] - b[0]);
+
+  const [px, py] = PANDAS_POS;
+  const cuerpo = capas.map(([, c]) => c === "pandas"
+    ? `<g style="filter:url(#crayon)">${sh(px, py - 6, 74, 14)}</g><image href="${PANDAS_SRC}" x="${px - 107}" y="${py - 151 * .81}" width="214" height="151"/>`
+    : c).join("");
+
+  const rl = azar(11);
+  const luciernagas = g.firefly ? Array.from({ length: 26 }, (_, i) => [rl() * W, CIELO + 40 + rl() * (H - CIELO - 60), i])
+    .map(([x,y,i]) => `<g class="luz" style="animation-delay:${(i * .37 % 2.4).toFixed(2)}s"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${n ? 9 : 5}" fill="#fff6a8" opacity="${n ? .35 : .25}"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="2.4" fill="${n ? "#fff6a8" : "#f8d35e"}" stroke="${INK}" stroke-width="${n ? 0 : 1.2}"/></g>`).join("") : "";
+
+  // De noche todo se oscurece, menos las luces
+  const en = (id, x, y) => { const { a, p } = LUGARES[id]; return [p[0] + (x - a[0]) * K, p[1] + (y - a[1]) * K]; };
+  const luces = n ? [
+    g.lantern ? (([x, y]) => `<circle cx="${x}" cy="${y}" r="16" fill="#ffe7a3" opacity=".9"/><circle cx="${x}" cy="${y}" r="60" fill="url(#luzFarol)"/>`)(en("lantern", 330, 372)) : "",
+    g.lantern2 ? [[180,344],[208,350],[236,342]].map(([x,y]) => (([a, b]) => `<circle cx="${a}" cy="${b}" r="13" fill="#ffe7a3" opacity=".45"/>`)(en("lantern2", x, y))).join("") : "",
+    g.pagoda ? (([x, y]) => `<rect x="${x}" y="${y}" width="12" height="22" rx="5" fill="#ffe7a3" opacity=".85"/>`)(en("pagoda", 226, 262)) : "",
+  ].join("") : "";
+
+  const svg = document.getElementById("scene");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W); svg.setAttribute("height", H);
+  svg.innerHTML = `
+  <defs>
+    <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+    <filter id="grano"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .10 0" result="ga"/><feComposite in="ga" in2="SourceGraphic" operator="in" result="gc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge></filter>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">${n ? `<stop offset="0" stop-color="#2a2650"/><stop offset="1" stop-color="#5a4f86"/>` : `<stop offset="0" stop-color="#e6ddf5"/><stop offset="1" stop-color="#fdf6e8"/>`}</linearGradient>
+    <radialGradient id="luzFarol"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".75"/><stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/></radialGradient>
+  </defs>
+  <style>.luz{animation:titila 2.4s ease-in-out infinite}@keyframes titila{50%{opacity:.35}}</style>
+  <rect width="${W}" height="${CIELO + 20}" fill="url(#cielo)"/>
+  ${cielo(g, n)}
+  <g stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round">
+    <g style="filter:url(#crayon)">${piso(nv)}</g>
+    ${cuerpo}
+    <g style="filter:url(#crayon) saturate(${L.sat})">${Array.from({ length: 28 }, (_, i) => `<circle cx="${i * 44 - 10}" cy="${H + 6 + (i % 2) * 6}" r="${26 + (i % 3) * 3}" fill="${L.seto}"/>`).join("")}</g>
+  </g>
+  ${n ? `<rect width="${W}" height="${H}" fill="#2a2650" opacity=".38" style="mix-blend-mode:multiply" pointer-events="none"/>` : ""}
+  ${luces}
+  ${luciernagas}`;
+
+  document.getElementById("estadoTxt").textContent = L.nombre.toUpperCase();
+  document.getElementById("titulo").classList.toggle("noche", n);
+  document.getElementById("nivel").textContent = `${estado.agua}% · ${L.nombre}`;
+  document.querySelectorAll(".chip[data-id]").forEach(c => c.classList.toggle("on", !!g[c.dataset.id]));
+  document.getElementById("bNoche").classList.toggle("on", n);
+}
+
+// ───────── Deslizar: con el dedo es nativo; con el mouse, arrastrando ─────────
+const mapa = document.getElementById("mapa");
+let drag = null;
+mapa.addEventListener("pointerdown", e => {
+  if (e.pointerType !== "mouse") return;
+  drag = { x: e.clientX, y: e.clientY, l: mapa.scrollLeft, t: mapa.scrollTop };
+  mapa.classList.add("arrastrando");
+});
+window.addEventListener("pointermove", e => {
+  if (!drag) return;
+  mapa.scrollLeft = drag.l - (e.clientX - drag.x);
+  mapa.scrollTop = drag.t - (e.clientY - drag.y);
+});
+window.addEventListener("pointerup", () => { drag = null; mapa.classList.remove("arrastrando"); });
+
+
+// ───────── Panel ─────────
+const grupos = document.getElementById("grupos");
+for (const [nombre, items] of CATALOGO) {
+  grupos.insertAdjacentHTML("beforeend", `<h2>${nombre}</h2><div class="items">${items.map(([id, t]) => `<span class="chip${nombre === "Solo por cofre" ? " cofre" : ""}" data-id="${id}">${t}</span>`).join("")}</div>`);
+}
+grupos.addEventListener("click", e => {
+  const id = e.target.dataset?.id; if (!id) return;
+  estado.g[id] = !estado.g[id];
+  if (["koi1","koi2","lotus_pad"].includes(id) && estado.g[id]) estado.g.pond = true; // como en la tienda: requieren estanque
+  if (id === "pond" && !estado.g.pond) { estado.g.koi1 = estado.g.koi2 = estado.g.lotus_pad = false; }
+  dibujar();
+});
+document.getElementById("agua").oninput = e => { estado.agua = +e.target.value; dibujar(); };
+document.getElementById("bNoche").onclick = () => { estado.noche = !estado.noche; dibujar(); };
+document.getElementById("bTodo").onclick = () => { CATALOGO.forEach(([, it]) => it.forEach(([id]) => estado.g[id] = true)); dibujar(); };
+document.getElementById("bNada").onclick = () => { estado.g = {}; dibujar(); };
+dibujar();
+// Empieza con los pandas en el centro de la pantalla
+mapa.scrollLeft = PANDAS_POS[0] - 195;
+mapa.scrollTop = PANDAS_POS[1] - 430;
+setTimeout(() => mapa.addEventListener("scroll", () => { document.getElementById("pista").style.opacity = 0; }, { once: true }), 300);
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ const SCALE_COLORS = ["#f3ecff", "#eee2ff", "#e6d7ff", "#dccbff", "#d2bfff"];
 const SCALE_OPTIONS = [
   { id: "1", label: "Casi nunca", color: "#f3ecff" },
   { id: "2", label: "A veces", color: "#eee2ff" },
-  { id: "3", label: "Frecuente", color: "#e6d7ff" },
+  { id: "3", label: "Seguido", color: "#e6d7ff" },
   { id: "4", label: "Casi siempre", color: "#dccbff" },
   { id: "5", label: "Siempre", color: "#d2bfff" },
 ];
@@ -60,9 +60,9 @@ const ADVENTURE_QUESTIONS = [
 ];
 
 const ADVENTURE_PROFILES = {
-  aventura: { label: "Aventurero/a", desc: "La novedad te recarga. Te late improvisar, explorar y probar cosas." },
+  aventura: { label: "Team aventura", desc: "La novedad te recarga. Te late improvisar, explorar y probar cosas." },
   mixto: { label: "Mitad y mitad", desc: "Te gusta una aventura de vez en cuando, pero también tu sillón." },
-  hogar: { label: "Hogareño/a", desc: "Tu lugar feliz es lo conocido: casa, rituales y planes tranquilos." },
+  hogar: { label: "Team casa", desc: "Tu lugar feliz es lo conocido: casa, rituales y planes tranquilos." },
 };
 
 const ADVENTURE_DATES = {
@@ -85,7 +85,7 @@ const ATTACHMENT_STYLES = [
     key: "secure",
     label: "Seguro",
     emoji: "🌿",
-    desc: "Te sientes cómodo/a con la cercanía y también con la independencia. Confías en que la relación está bien.",
+    desc: "Te sientes a gusto con la cercanía y también con la independencia. Confías en que la relación está bien.",
   },
   {
     key: "anxious",
@@ -97,22 +97,22 @@ const ATTACHMENT_STYLES = [
     key: "avoidant",
     label: "Evitativo",
     emoji: "🛡️",
-    desc: "Valoras tu autonomía. La cercanía intensa puede hacerte sentir expuesto/a.",
+    desc: "Valoras tu autonomía. Cuando hay mucha cercanía, a veces sientes que te expones.",
   },
   {
     key: "fearful",
     label: "Temeroso",
     emoji: "🌊",
-    desc: "Deseas cercanía pero también te da miedo. Puedes sentirte atrapado/a entre ambas necesidades.",
+    desc: "Deseas cercanía pero también te da miedo. A veces sientes que te jalan las dos necesidades.",
   },
 ];
 
 const TODOS_LOS_QUIZZES = [
   {
     id: "bigfive",
-    title: "Big Five",
+    title: "Tu personalidad",
     emoji: "🌊",
-    subtitle: "Tus 5 rasgos de personalidad",
+    subtitle: "Tus 5 grandes rasgos",
     type: "scale",
     // catKey nuevo: las respuestas de la versión anterior (preguntas propias) no se mezclan
     catKey: "quizMiniIPIP",
@@ -287,7 +287,7 @@ function generateComparison(me, partner) {
     const myPrimary = LOVE_STYLE_LABELS[lsMe.primary].split(" (")[0];
     const theirPrimary = LOVE_STYLE_LABELS[lsPartner.primary].split(" (")[0];
     tips.push(
-      `Tus estilos de amor principales son ${myPrimary} y ${theirPrimary}. Lo que a uno le dice "te quiero" puede no ser lo mismo para el otro: pregúntense "¿cómo te sientes amado/a hoy?".`
+      `Tus estilos de amor principales son ${myPrimary} y ${theirPrimary}. Lo que a uno le dice "te quiero" puede no ser lo mismo para el otro: pregúntense "¿cómo sientes su amor hoy?".`
     );
   }
 
@@ -523,7 +523,7 @@ export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset,
             ) : showResults ? (
               <div style={{ fontSize: "0.74rem", color: "#32264a", lineHeight: 1.55 }}>
                 <div style={{ marginBottom: 6 }}>
-                  <strong>Big Five:</strong>{" "}
+                  <strong>Personalidad:</strong>{" "}
                   {Object.entries(p.results.bigfive).map(([k, v]) => `${BIGFIVE_LABELS[k]} ${v.score}%`).join(" · ")}
                 </div>
                 <div style={{ marginBottom: 6 }}>

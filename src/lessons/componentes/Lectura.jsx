@@ -1,8 +1,29 @@
 // Lección en tarjetas que se deslizan, una por bloque, con su ilustración arriba.
+// Una tarjeta puede llevar `lista` = [{ id, label, detalle, imagen }] debajo del texto,
+// `numero` (Semilla no.13): número grande arriba del título.
+// `letras` = [{ letra, nombre, texto }] (Semilla no.12: cada letra de STOP y TIPP en grande),
+// y `nota` = línea chiquita con candado debajo del título (Semilla no.10). El texto respeta los saltos de línea.
 // `idx` / `onIdx`: tarjeta actual (se guarda para retomar). El botón "Siguiente" lo pone LessonFlow,
 // así también se puede avanzar sin deslizar (lector de pantalla, teclado).
 import React, { useEffect, useRef } from "react";
 import { T, titleStyle, PandaArt } from "../ui";
+import { FilaIlustrada } from "./Autoevaluar";
+import { NotaPrivada } from "./base";
+import { LetraGrande } from "./JuegoOrdenar";
+
+// Letras de una técnica (Semilla no.12: STOP y TIPP): la letra grande, el nombre en bold y su texto
+export const ListaLetras = ({ letras }) => (
+  <ul style={{ listStyle: "none", margin: "16px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 12, textAlign: "left" }}>
+    {letras.map((l, i) => (
+      <li key={`${l.letra}${i}`} style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+        <LetraGrande letra={l.letra} />
+        <div style={{ color: T.text, fontSize: 15.5, fontWeight: 600, lineHeight: 1.45, paddingTop: 2 }}>
+          <span style={{ fontWeight: 800 }}>{l.nombre}:</span> {l.texto}
+        </div>
+      </li>
+    ))}
+  </ul>
+);
 
 export default function Lectura({ p, idx = 0, onIdx }) {
   const ref = useRef(null);
@@ -40,10 +61,20 @@ export default function Lectura({ p, idx = 0, onIdx }) {
           <section key={i} aria-label={`Tarjeta ${i + 1} de ${p.tarjetas.length}`} aria-hidden={i !== idx}
             style={{ flex: "0 0 100%", scrollSnapAlign: "center", scrollSnapStop: "always", boxSizing: "border-box", padding: `0 ${T.side}px` }}>
             <PandaArt img={c.imagen} maxH={200} />
+            {/* `numero` (Semilla no.13): el número grande de cada paso */}
+            {c.numero && <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}><LetraGrande letra={c.numero} size={56} /></div>}
             {c.etiqueta && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 20 }}>{c.etiqueta}</div>}
             <h1 style={{ ...titleStyle, fontSize: i === 0 ? 32 : 27, marginTop: c.etiqueta ? 4 : 20 }}>{c.titulo}</h1>
             {c.autor && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 6 }}>{c.autor}</div>}
-            <p style={{ textAlign: "center", color: T.text, fontSize: 17, fontWeight: 600, lineHeight: 1.5, margin: "14px 0 0" }}>{c.texto}</p>
+            {c.nota && <NotaPrivada>{c.nota}</NotaPrivada>}
+            {c.subtitulo && <h2 style={{ ...titleStyle, fontSize: 22, marginTop: 18 }}>{c.subtitulo}</h2>}
+            {c.texto && <p style={{ textAlign: "center", color: T.text, fontSize: 17, fontWeight: 600, lineHeight: 1.5, margin: "14px 0 0", whiteSpace: "pre-line" }}>{c.texto}</p>}
+            {c.letras && <ListaLetras letras={c.letras} />}
+            {c.lista && (
+              <ul style={{ listStyle: "none", margin: "18px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 16, textAlign: "left" }}>
+                {c.lista.map(f => <li key={f.id}><FilaIlustrada f={f} /></li>)}
+              </ul>
+            )}
           </section>
         ))}
       </div>

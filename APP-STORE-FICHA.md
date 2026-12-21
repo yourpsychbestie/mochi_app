@@ -1,190 +1,155 @@
 # 🍎 Mochi - Ficha para App Store
 
-## 📱 Información Básica
+> Todo lo que dice esta ficha tiene que existir en la app. Si se agrega o se quita una función, actualiza esta ficha antes de mandar una versión nueva a revisión (Apple rechaza por la regla 2.3, "metadatos que no corresponden").
 
-**Nombre de la app:** Mochi - Tu jardín de pareja
-**Nombre en icono:** Mochi
-**Subtítulo:** Fortalece tu relación día a día
-**Categoría:** Estilo de vida / Relaciones
-**Clasificación:** 4+ (Para todos)
+## 📱 Información básica
 
----
+| Campo | Valor |
+|---|---|
+| Nombre (máx. 30) | Mochi: Tu jardín de pareja |
+| Subtítulo (máx. 30) | Ejercicios para su relación |
+| Bundle ID | com.mochi.app |
+| Categoría principal | Estilo de vida |
+| Categoría secundaria | Salud y forma física (opcional; si se pone, Apple revisa con más cuidado lo de salud) |
+| Precio | Gratis, sin compras dentro de la app |
+| Idioma | Español (México) |
 
-## 📝 Descripción Corta (30 caracteres)
+### Clasificación por edad
 
-Tu espacio íntimo para conectar
+**No es 4+.** En App Store Connect se responde un cuestionario y Apple calcula la edad. Respuestas sugeridas:
 
----
+| Pregunta | Respuesta |
+|---|---|
+| Temas maduros o sugerentes | Poco frecuentes / leves (la app habla de relaciones de pareja, conflictos y apego) |
+| Información médica o de tratamiento | Poco frecuente / leve (ejercicios inspirados en terapia, tests de autoconocimiento) |
+| Contenido sexual o desnudez | Ninguno |
+| Violencia, lenguaje vulgar, alcohol, apuestas | Ninguno |
+| Contenido generado por usuarios visible a desconocidos | No (solo lo ve la pareja vinculada) |
+| Mensajes o chat con desconocidos | No |
 
-## 📝 Descripción Completa (4000 caracteres máx)
-
-🐼 **Mochi - Tu jardín de pareja**
-
-Un espacio íntimo y seguro para que tu amor florezca cada día.
-
-**¿Qué puedes hacer en Mochi?**
-
-🌱 **Cultiva tu jardín virtual**
-- Planta semillas juntos y observa cómo crece tu amor
-- Desbloquea flores y decoraciones especiales
-- Cada interacción fortalece tu jardín único
-
-💬 **Chatea en privado**
-- Mensajes directos solo entre tú y tu pareja
-- Stickers y reacciones especiales
-- Notificaciones instantáneas para no perderte nada
-
-🎮 **Juega y conecta**
-- Juego de memoria con adorables pandas
-- Retos divertidos para conocerse mejor
-- Preguntas para profundizar en la relación
-
-📊 **Conoce a tu pareja**
-- Cuestionarios interactivos y divertidos
-- Descubre qué piensa realmente
-- Consejos personalizados según tus respuestas
-
-🎋 **Sistema de bambú**
-- Gana bambú con cada interacción
-- Usa el bambú para mejorar tu jardín
-- Compite amistosamente
-
-🔥 **Racha semanal**
-- Mantén tu racha de conexión
-- Celebra cada semana juntos
-- No dejes que se apague la llama
-
-✨ **Características especiales:**
-- Funciona offline
-- Sincronización en tiempo real
-- Diseño adorable con pandas
-- Interfaz intuitiva
-- 100% gratis
-
-**Perfecto para:**
-💕 Parejas que quieren fortalecer su vínculo
-💕 Relaciones a distancia
-💕 Parejas buscando momentos de diversión
-💕 Cualquiera que quiera un espacio privado para su amor
+Resultado esperado: **13+**. Si el cuestionario da otra edad, usar la que dé.
 
 ---
 
-## 🏷️ Keywords (100 caracteres máx)
+## 📝 Texto promocional (máx. 170, se puede cambiar sin nueva versión)
 
-parejas,relación,amor,jardín,chat privado,retos,cuestionario,pandas,romance,conexión
-
----
-
-## 📧 Información de Contacto
-
-**Soporte:** soporte@mochi.app
-**Sitio web:** https://mochi.app
-**Política de privacidad:** https://mochi.app/privacidad
+Ejercicios cortos para practicar en pareja lo que se trabaja en terapia: escucharse, pedir sin culpar y cuidarse en el día a día. 🐼🌱
 
 ---
 
-## 📱 Screenshots Requeridos
+## 📝 Descripción (máx. 4000)
 
-### iPhone (6.5" - iPhone 14 Pro Max, etc.)
-- 1284 x 2778 px (portrait)
-- Máximo 10 screenshots
+Mochi es un espacio privado para ustedes dos. Cada uno se descarga la app, se vinculan con un código y desde ahí practican juntos.
 
-### iPhone (6.7" - iPhone 15 Pro Max)
-- 1290 x 2796 px (portrait)
+🌱 SEMILLAS: EJERCICIOS DE PAREJA
+Lecciones cortas basadas en terapias de pareja con evidencia científica: el método Gottman, la terapia cognitivo-conductual, la terapia dialéctico-conductual, la terapia de aceptación y compromiso y la teoría del apego. Cada semilla tiene lecturas breves, ejemplos, preguntas y un reto para practicar en la semana.
 
-### iPad (12.9" - iPad Pro)
-- 2048 x 2732 px (portrait)
-- Máximo 10 screenshots
+💧 RAÍCES: HÁBITOS DIARIOS
+Pequeños hábitos para cada uno y para los dos. Lo que aprenden en las semillas se vuelve rutina, con un check-in para ver cómo les fue.
 
----
+🎲 JUNTOS
+Juegos y ejercicios para pasarla bien o para platicar en serio: Esto o aquello, Tres en raya, Memoria, Sopa de letras y Scrabble de parejas.
 
-## 🎨 Guía de Screenshots
+💜 NOSOTROS
+Guarden sus momentos, dense las gracias, escriban acuerdos y mándense mensajes de amor. También tienen un diario privado que solo ve quien lo escribe.
 
-### Screenshot 1 - Pantalla principal/Jardín
-Muestra el jardín virtual con las flores y decoraciones
+🪞 CONÓCETE
+Tests de autoconocimiento sobre personalidad, apego en pareja y fortalezas. Los resultados son solo para conocerse mejor, no son un diagnóstico.
 
-### Screenshot 2 - Chat
-La pantalla de chat entre parejas
+🐼 SU JARDÍN
+Cada ejercicio les da bambú para decorar su jardín y la casita de los pandas. Mantengan su racha y vean crecer lo que cultivan.
 
-### Screenshot 3 - Juego de memoria
-El juego con los pandas
+🔒 PRIVACIDAD
+Sin anuncios. No vendemos sus datos. Pueden borrar su cuenta y todos sus datos desde la app.
 
-### Screenshot 4 - Cuestionarios
-Las preguntas para conocerse mejor
-
-### Screenshot 5 - Perfil/Racha
-La pantalla de perfil mostrando la racha semanal
+Mochi acompaña a la pareja en el día a día, pero no sustituye la terapia ni a un profesional de la salud mental.
 
 ---
 
-## 📝 Notas para Revisión de Apple
+## 🏷️ Palabras clave (máx. 100, separadas por coma, sin espacios)
 
-Estimados revisores de Apple,
+pareja,novios,relación,amor,terapia,gottman,hábitos,comunicación,apego,juegos,ejercicios
 
-Mochi es una aplicación diseñada exclusivamente para parejas. Requiere que dos usuarios se conecten mediante un código único para acceder a todas las funcionalidades.
-
-La app incluye:
-- Chat privado entre parejas
-- Jardín virtual compartido
-- Juegos y cuestionarios para fortalecer la relación
-- Sistema de recompensas (bambú)
-
-Todos los datos de los usuarios están protegidos y encriptados.
-
-Gracias por su revisión.
+> No repetir palabras que ya están en el nombre o subtítulo (Apple ya las cuenta). Revisa que no pase de 100 caracteres al pegarlo.
 
 ---
 
-## 🔐 Información de Privacidad
+## 📧 Enlaces
 
-**Datos recopilados:**
-- Correo electrónico (para autenticación)
-- Mensajes entre parejas (encriptados)
-- Datos de uso de la app
-
-**No compartimos datos con terceros.**
-
----
-
-## 💰 Precio
-
-**Gratis** con compras opcionales dentro de la app (si decides agregarlas en el futuro)
+| Campo | Valor |
+|---|---|
+| URL de soporte | https://mochi-app.netlify.app/soporte/ |
+| Política de privacidad | https://mochi-app.netlify.app/privacidad/ |
+| URL de marketing | (opcional, dejar vacío) |
 
 ---
 
-## 🌐 Idiomas
+## 📱 Capturas de pantalla
 
-- Español (principal)
-- Inglés (si decides traducir)
+Mínimo obligatorio: **iPhone 6.9"** (1320 × 2868 px). Apple escala esa misma serie a los otros tamaños de iPhone.
 
----
+La 1.0 sale **solo para iPhone** (`TARGETED_DEVICE_FAMILY = 1` en Xcode), así que no se piden capturas de iPad. En un iPad la app igual se puede instalar, pero se abre en modo iPhone. Si algún día se agrega iPad, se necesitan capturas de iPad 13" (2064 × 2752 px).
 
-## 📋 Checklist Pre-lanzamiento
-
-- [ ] Xcode instalado
-- [ ] Cuenta Apple Developer activa ($99/año pagado)
-- [ ] Íconos generados en todos los tamaños
-- [ ] Screenshots creados
-- [ ] Descripción completa
-- [ ] Política de privacidad publicada
-- [ ] App probada en dispositivo físico
-- [ ] Certificados de firma configurados
-- [ ] App archivada y subida
-- [ ] Información bancaria en App Store Connect
+Serie sugerida (solo pantallas que existen):
+1. Jardín con los pandas y la casita
+2. Una semilla abierta (lectura o ejercicio)
+3. Raíces: hábitos de "Yo" y "Nosotros"
+4. Juntos: los juegos
+5. Nosotros: acuerdos, gratitud y momentos
+6. Un test de Conócete con su resultado
 
 ---
 
-## 🚀 Proceso de Publicación
+## 📝 Notas para el revisor de Apple (App Review Information)
 
-1. **Crear app en App Store Connect**
-2. **Configurar información básica**
-3. **Subir screenshots e íconos**
-4. **Completar descripción y metadata**
-5. **Configurar precio y disponibilidad**
-6. **Subir build desde Xcode**
-7. **Enviar a revisión**
-8. **Esperar aprobación (1-3 días)**
+Pegar en inglés en "Notes":
+
+> Mochi is a private app for couples. Two users each create an account and link their accounts with a pairing code; most features (shared garden, couple exercises, games, agreements) only work once two accounts are linked.
+>
+> To make review easier we prepared two demo accounts that are ALREADY LINKED to each other, with some progress:
+> - Account A: [correo-demo-a] / [contraseña]
+> - Account B: [correo-demo-b] / [contraseña]
+>
+> You can log in with Account A on one device and Account B on another to see the shared features update for both partners.
+>
+> Mochi offers self-help exercises inspired by evidence-based couples therapy. It does not diagnose or treat any condition and it says so in the onboarding and in the support page. Questionnaires are for self-reflection only.
+>
+> There are no in-app purchases and no ads. "Bamboo" is an in-app reward earned by doing exercises; it cannot be bought.
+>
+> Account deletion: Nosotros tab → "Eliminar cuenta" → type ELIMINAR → confirm. This deletes the account and its data.
+>
+> The app requests notification permission only to remind the user about a weekly check-in they chose to schedule.
+
+Datos de contacto: nombre, teléfono y correo reales de quien responde a Apple.
+
+Inicio de sesión requerido: **Sí** → poner la cuenta A en los campos de usuario y contraseña.
 
 ---
 
-¡Éxito con tu publicación en App Store! 🐼💖🍎
+## 🔐 Privacidad de la app (etiquetas de App Store Connect)
+
+¿Se usan datos para rastrear (tracking)? **No.**
+
+| Tipo de dato (categoría de Apple) | ¿Se recopila? | Ligado a la persona | Uso |
+|---|---|---|---|
+| Información de contacto → Correo electrónico | Sí | Sí | Funcionalidad de la app (cuenta) |
+| Contenido del usuario → Otro contenido (respuestas a ejercicios y tests, diario, acuerdos, momentos, mensajes de amor) | Sí | Sí | Funcionalidad de la app |
+| Identificadores → ID de usuario | Sí | Sí | Funcionalidad de la app |
+| Datos de uso, ubicación, contactos, compras, diagnóstico | No | — | — |
+
+> Si más adelante se activa la donación anónima para investigación (`INVESTIGACION_ACTIVA` en `src/logic/investigacion.js`) o se agrega Crashlytics/Sentry, hay que actualizar esta tabla antes de publicar esa versión.
+
+---
+
+## 📋 Checklist antes de mandar a revisión
+
+- [ ] Todo el trabajo guardado en git y build nuevo (`npm run build` → `npx cap sync ios`)
+- [ ] Versión y build en Xcode (MARKETING_VERSION / CURRENT_PROJECT_VERSION)
+- [x] Decidido: solo iPhone
+- [ ] Dos cuentas demo vinculadas y con algo de progreso
+- [ ] Probado en un iPhone físico con las dos cuentas
+- [ ] Capturas de pantalla
+- [ ] Cuestionario de edad respondido
+- [ ] Etiquetas de privacidad llenadas
+- [ ] Enlaces de soporte y privacidad abren bien
+- [ ] Notas para el revisor con las cuentas demo

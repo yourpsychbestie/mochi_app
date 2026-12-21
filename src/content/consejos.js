@@ -15,7 +15,7 @@ export const CONSEJOS_DIARIOS = [
     explicacion: "Un agradecimiento con detalles se queda en la memoria de tu amor: \"gracias por traerme café esta mañana, me salvaste el día\".",
     practica: "Dile a tu pareja qué hizo, cuándo lo hizo y cómo te hizo sentir. Por ejemplo: \"Gracias por mandarme ese mensaje antes de mi junta, me dio mucha calma\".",
     autor: "Sara Algoe",
-    quienEs: "Psicóloga de la Universidad de Carolina del Norte. Estudia la gratitud en pareja y encontró que agradecer ayuda a notar a la otra persona, recordar por qué la elegiste y sentirte más unido/a."
+    quienEs: "Psicóloga de la Universidad de Carolina del Norte. Estudia la gratitud en pareja y encontró que agradecer ayuda a notar a la otra persona, recordar por qué la elegiste y sentir más unión."
   },
   {
     id: 3,
@@ -36,8 +36,8 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 5,
     texto: "Nombra tu emoción antes de reaccionar.",
-    explicacion: "Cuando estás enojado/a o ansioso/a, tu cerebro entra en modo \"supervivencia\" y dices cosas que no quieres. Ponerle nombre a lo que sientes ayuda a bajar la intensidad.",
-    practica: "Antes de responder en caliente, di (o piensa): \"Ahora mismo me siento [frustrado/a, asustado/a, triste...]\". Te da un momento para elegir qué decir.",
+    explicacion: "Cuando sientes enojo o ansiedad, tu cerebro entra en modo \"supervivencia\" y dices cosas que no quieres. Ponerle nombre a lo que sientes ayuda a bajar la intensidad.",
+    practica: "Antes de responder en caliente, di (o piensa): \"Ahora mismo siento [frustración, miedo, tristeza...]\". Te da un momento para elegir qué decir.",
     autor: "Dan Siegel",
     quienEs: "Psiquiatra que creó la frase \"nombrarlo para domarlo\". Estudios de imagen cerebral muestran que poner en palabras una emoción reduce la activación de la amígdala, la zona del miedo."
   },
@@ -68,7 +68,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 9,
     texto: "Respeta cuando tu pareja dice \"no tengo energía ahora\".",
-    explicacion: "A veces tu amor necesita espacio porque está saturado/a, aunque te quiera mucho. Con el cuerpo en modo \"supervivencia\" es muy difícil conectar.",
+    explicacion: "A veces tu amor necesita espacio porque trae la cabeza saturada, aunque te quiera mucho. Con el cuerpo en modo \"supervivencia\" es muy difícil conectar.",
     practica: "Si notas a tu pareja agotada, pregunta: \"¿Tienes energía para hablar de esto ahora o lo dejamos para después?\". Si eligen después, acuerden cuándo lo retoman.",
     autor: "Stephen Porges",
     quienEs: "Científico que propuso la teoría polivagal, que busca explicar por qué a veces el cuerpo necesita calmarse antes de poder conectar con otros."
@@ -76,7 +76,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 10,
     texto: "Cambia el \"pero\" por \"y\".",
-    explicacion: "La palabra \"pero\" borra lo que dijiste antes. \"Te amo, pero...\" se escucha como si no lo dijeras en serio. Con \"y\" caben las dos cosas: \"Entiendo que estás cansado/a y necesito hablar contigo\".",
+    explicacion: "La palabra \"pero\" borra lo que dijiste antes. \"Te amo, pero...\" se escucha como si no lo dijeras en serio. Con \"y\" caben las dos cosas: \"Sé que traes cansancio y necesito hablar contigo\".",
     practica: "Pon atención a tus conversaciones. Cuando vayas a decir \"pero\", cámbialo por \"y\" y fíjate cómo cambia la plática.",
     autor: "Marsha Linehan",
     quienEs: "Psicóloga creadora de la Terapia Dialéctica Conductual (DBT), que enseña a sostener dos verdades al mismo tiempo."
@@ -84,7 +84,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 11,
     texto: "Pregunta antes de asumir lo que piensa tu pareja.",
-    explicacion: "Tu mente inventa historias sobre lo que el otro quiso decir, y casi siempre son muy negativas. \"Seguro ya no le importo\" puede ser solo \"está distraído/a con el trabajo\".",
+    explicacion: "Tu mente inventa historias sobre lo que el otro quiso decir, y casi siempre son muy negativas. \"Seguro ya no le importo\" puede ser solo \"anda en mil cosas del trabajo\".",
     practica: "Cuando notes que estás asumiendo algo negativo, pregunta: \"¿Qué quisiste decir cuando...?\" o \"¿Cómo te sientes?\".",
     autor: "Aaron Beck",
     quienEs: "Padre de la Terapia Cognitiva. Identificó la \"lectura de mente\" como uno de los pensamientos que más daño hacen a las relaciones."
@@ -92,7 +92,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 12,
     texto: "Cumple las promesas pequeñas.",
-    explicacion: "Sentirte seguro/a con alguien nace de ver que cumple lo que dice: \"Te llamo después\", y llama. \"Llego temprano\", y llega temprano.",
+    explicacion: "Sentir seguridad con alguien nace de ver que cumple lo que dice: \"Te llamo después\", y llama. \"Llego temprano\", y llega temprano.",
     practica: "Haz una promesa pequeña y cúmplela.",
     autor: "John Bowlby",
     quienEs: "Psiquiatra que estudió cómo los niños se apegan a sus cuidadores. Años después, otros investigadores mostraron que el apego seguro funciona de forma parecida en las parejas adultas."
@@ -124,7 +124,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 16,
     texto: "Cuando tu pareja te busque, voltea hacia ella.",
-    explicacion: "Todos los días tu amor te busca en cosas pequeñas: \"mira esto\", un suspiro, un comentario sobre el clima. Cada vez que respondes, se siente un poquito más querido/a.",
+    explicacion: "Todos los días tu amor te busca en cosas pequeñas: \"mira esto\", un suspiro, un comentario sobre el clima. Cada vez que respondes, siente un poquito más de amor.",
     practica: "Fíjate en las veces que tu pareja te comparte algo pequeño. Deja el celular un momento y responde con interés, aunque sea un \"¿a ver?\".",
     autor: "Dr. y Dra. Gottman",
     quienEs: "En su estudio con recién casados, las parejas que seguían juntas años después respondían a estos intentos cerca del 86% de las veces. Las que se separaron, alrededor del 33%."
@@ -132,7 +132,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 17,
     texto: "Pregunta: \"¿Quieres que te escuche o que te ayude a resolverlo?\"",
-    explicacion: "A veces das consejos cuando tu amor solo quería desahogarse, o solo escuchas cuando necesitaba ideas. Dar el apoyo que necesita le hace sentir comprendido/a.",
+    explicacion: "A veces das consejos cuando tu amor solo quería desahogarse, o solo escuchas cuando necesitaba ideas. Dar el apoyo que necesita le hace sentir que le entiendes.",
     practica: "La próxima vez que tu pareja te cuente un problema, hazle esta pregunta antes de responder y sigue lo que te diga.",
     autor: "Harry Reis",
     quienEs: "Psicólogo de la Universidad de Rochester. Su investigación muestra que lo que más une a una pareja es sentirse comprendido, valorado y cuidado."
@@ -155,7 +155,7 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 20,
-    texto: "Actúa como la pareja que quieres ser, aunque estés molesto/a.",
+    texto: "Actúa como la pareja que quieres ser, aunque estés con coraje.",
     explicacion: "Las emociones difíciles van a llegar, y tú decides qué hacer con ellas. Tener claro qué tipo de pareja quieres ser te ayuda a decidir cómo actuar en los momentos tensos.",
     practica: "Escribe tres palabras que describan a la pareja que quieres ser (por ejemplo: paciente, honesta, juguetona). En la próxima tensión, pregúntate: \"¿Qué haría esa persona ahora?\".",
     autor: "Russ Harris",
@@ -164,7 +164,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 21,
     texto: "Toma su mano cuando la cosa se ponga difícil.",
-    explicacion: "El contacto de alguien que quieres le dice a tu cuerpo que no estás solo/a frente al problema. El estrés se siente más ligero.",
+    explicacion: "El contacto de alguien que quieres le dice a tu cuerpo que no enfrentas el problema en soledad. El estrés se siente más ligero.",
     practica: "Si tu amor está pasando por algo estresante, ofrécele tu mano o un abrazo largo antes de decir cualquier cosa.",
     autor: "James Coan",
     quienEs: "Neurocientífico de la Universidad de Virginia. En su estudio, tomar la mano de la pareja redujo la respuesta del cerebro ante una amenaza, sobre todo en las relaciones más felices."
@@ -172,8 +172,8 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 22,
     texto: "Trátate con la paciencia que le tendrías a tu pareja.",
-    explicacion: "Cuando eres muy duro/a contigo, esa dureza termina saliendo hacia los demás. Hablarte con cariño te deja más paciencia para tu amor.",
-    practica: "La próxima vez que te equivoques, nota cómo te hablas. Cambia el \"qué tonto/a soy\" por lo que le dirías a alguien que quieres: \"Fue un día pesado, mañana lo intento otra vez\".",
+    explicacion: "Cuando te tratas con mucha dureza, esa dureza termina saliendo hacia los demás. Hablarte con cariño te deja más paciencia para tu amor.",
+    practica: "La próxima vez que te equivoques, nota cómo te hablas. Cambia el \"soy un desastre\" por lo que le dirías a alguien que quieres: \"Fue un día pesado, mañana lo intento otra vez\".",
     autor: "Kristin Neff",
     quienEs: "Pionera en el estudio de la autocompasión. Encontró que las personas que se tratan con compasión son descritas por sus parejas como más cariñosas y menos controladoras."
   },
@@ -181,7 +181,7 @@ export const CONSEJOS_DIARIOS = [
     id: 23,
     texto: "Di lo que te molesta mientras todavía es pequeño.",
     explicacion: "Las molestias que callas se van juntando y luego salen todas de golpe en una pelea que parece exagerada. Hablar a tiempo evita el resentimiento.",
-    practica: "Si hay algo chiquito que te incomodó esta semana, dilo hoy con calma y desde ti: \"Me sentí un poco ignorado/a cuando...\".",
+    practica: "Si hay algo chiquito que te incomodó esta semana, dilo hoy con calma y desde ti: \"Sentí que no me veías cuando...\".",
     autor: "Harriet Lerner",
     quienEs: "Psicóloga y autora de La danza de la ira. Ve el enojo como una señal útil que conviene escuchar a tiempo."
   },
@@ -220,7 +220,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 28,
     texto: "Perdona a tu ritmo.",
-    explicacion: "Guardar rencor te mantiene amarrado/a a lo que pasó. Perdonar te ayuda a soltar ese peso, a tu ritmo y con los límites que necesites.",
+    explicacion: "Guardar rencor te ata a lo que pasó. Perdonar te ayuda a soltar ese peso, a tu ritmo y con los límites que necesites.",
     practica: "Si cargas algo que tu pareja hizo, intenta imaginar qué estaba viviendo en ese momento. Entender su contexto suele ser el primer paso para soltar.",
     autor: "Everett Worthington",
     quienEs: "Psicólogo de Virginia Commonwealth University. Creó el modelo REACH, un camino de cinco pasos para perdonar que se ha probado en muchos estudios."

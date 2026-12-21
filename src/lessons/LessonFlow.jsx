@@ -1,20 +1,32 @@
 // Motor genérico de las semillas: dibuja la pantalla actual según la config
 // (leccion1.config.js, semilla2.config.js…) y guarda el avance para retomar donde se quedó.
 import React, { useEffect, useRef, useState } from "react";
-import { T, titleStyle, LockIcon, PrimaryButton, Chip, OptionRow, PhraseCard, ReasonCarousel, PandaArt, LessonScreen, ToggleCard, PlanCard } from "./ui";
-import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales, juegoTerminado, tableroCompleto } from "../logic/leccionFlow";
+import { T, titleStyle, LockIcon, PrimaryButton, SecondaryButton, Chip, OptionRow, PhraseCard, ReasonCarousel, PandaArt, LessonScreen, ToggleCard, PlanCard } from "./ui";
+import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales, suyaVisible, juegoTerminado, tableroCompleto, pantallaResuelta, estadoEscenas, fraseActual } from "../logic/leccionFlow";
 import { AcuerdoContenido, AcuerdoBotones } from "./AcuerdoOpcional";
 import CierreSinReto from "./CierreSinReto";
 import TestLikert from "./TestLikert";
 import { primeraPendiente } from "../logic/apego";
 import { SemillaSVG } from "../components/SemillaSVG";
-import { BotonTexto } from "./componentes/base";
+import { BotonTexto, conNombre } from "./componentes/base";
 import Lectura from "./componentes/Lectura";
 import JuegoClasificar from "./componentes/JuegoClasificar";
 import ElegirVarias from "./componentes/ElegirVarias";
 import ElegirUna from "./componentes/ElegirUna";
 import Escala from "./componentes/Escala";
 import Escribir from "./componentes/Escribir";
+import DosCampos from "./componentes/DosCampos";
+import Autoevaluar from "./componentes/Autoevaluar";
+import ElegirEnSerie from "./componentes/ElegirEnSerie";
+import MochiCompartido from "./componentes/MochiCompartido";
+import PracticaEnVivo from "./componentes/PracticaEnVivo";
+import Triangulo from "./componentes/Triangulo";
+import JuegoOrdenar from "./componentes/JuegoOrdenar";
+import ElegirYEscribir from "./componentes/ElegirYEscribir";
+import FraseFinal from "./componentes/FraseFinal";
+import CicloTocar from "./componentes/CicloTocar";
+import Ventanita from "./componentes/Ventanita";
+import { nuevaVentanita, textoVentanitaListo } from "../logic/ventanitas";
 import { PantallaHerramienta, PantallaOrden, PantallaRespiracion, PantallaValidar, PantallaQuiz, PantallaFrase, PantallaReflexion } from "./PantallasDBT";
 import { PantallaTriangulo, PantallaGafas, PantallaPensamiento, PantallaDetective, PantallaAlternativas, PantallaCuidado, PantallaJuntos, PantallaListoReto } from "./PantallasTCC";
 
@@ -114,14 +126,15 @@ export function ElegirFrase({ titulo, canalTitulo, canales, frases, eleccion, se
 }
 
 // Grupo de chips de selección única. Con `opcional`, tocar el elegido lo deselecciona.
-export function ChipGroup({ titulo, opciones, valor: actual, onChange, opcional = false }) {
+// Con `fijo` (id), solo esa opción queda elegida y las demás se desactivan (Semilla no.10: el diario es de una semana).
+export function ChipGroup({ titulo, opciones, valor: actual, onChange, opcional = false, fijo = null }) {
   return (
     <>
       <div style={{ marginTop: 28, fontSize: 17, fontWeight: 800, color: T.text }}>{titulo}</div>
       <div role="radiogroup" aria-label={titulo} style={{ display: "flex", gap: 8, marginTop: 12 }}>
         {opciones.map(o => (
-          <Chip key={o.id} label={o.label} role="radio" estirar selected={actual === o.id}
-            onClick={() => onChange(opcional && actual === o.id ? null : o.id)} />
+          <Chip key={o.id} label={o.label} role="radio" estirar selected={fijo ? fijo === o.id : actual === o.id} disabled={!!fijo && fijo !== o.id}
+            onClick={() => (fijo ? null : onChange(opcional && actual === o.id ? null : o.id))} />
         ))}
       </div>
     </>
@@ -131,20 +144,31 @@ export function ChipGroup({ titulo, opciones, valor: actual, onChange, opcional 
 // Elegir un plan / detalle: radio entre opciones, grupos de chips y un interruptor opcional.
 // Lo usan la Semilla no.2 (plan) y las siguientes (detalle, etc.).
 // `sugerido`: id de la opción con la etiqueta p.etiquetaSugerido (no se preselecciona)
+// Una opción con `abreCampo` abre un campo corto (p.otroTitulo) guardado en eleccion[p.campoOtro]; es obligatorio (Semilla no.11)
+// Una opción con `fija` ({ campo: id }) deja fijos esos grupos de chips mientras esté elegida (Semilla no.10)
 export function ElegirPlan({ p, opciones, eleccion, setEleccion, sugerido = null }) {
   const set = patch => setEleccion({ ...eleccion, ...patch });
+  const fija = opciones.find(o => o.id === eleccion[p.campo])?.fija || {};
   return (
     <>
       {p.imagen && <div style={{ marginBottom: 12 }}><PandaArt img={p.imagen} maxH={130} /></div>}
       <h1 style={{ ...titleStyle, fontSize: 26 }}>{p.titulo}</h1>
       <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: p.imagen ? 16 : 28 }}>
         {opciones.map(o => (
-          <OptionRow key={o.id} label={o.label} detalle={o.detalle} etiqueta={o.id === sugerido ? p.etiquetaSugerido : undefined}
-            modo="radio" selected={eleccion[p.campo] === o.id} onClick={() => set({ [p.campo]: o.id })} />
+          <OptionRow key={o.id} label={o.label} detalle={o.detalle} nota={o.nota} etiqueta={o.etiqueta || (o.id === sugerido ? p.etiquetaSugerido : undefined)}
+            modo="radio" selected={eleccion[p.campo] === o.id} onClick={() => set({ [p.campo]: o.id, ...(o.fija || {}) })} />
         ))}
       </div>
+      {opciones.find(o => o.id === eleccion[p.campo])?.abreCampo && (
+        <label style={{ display: "block", marginTop: 16 }}>
+          <span style={{ display: "block", fontSize: 17, fontWeight: 800, color: T.text }}>{p.otroTitulo}</span>
+          <input value={eleccion[p.campoOtro] || ""} onChange={e => set({ [p.campoOtro]: e.target.value })} maxLength={p.maxOtro}
+            style={{ width: "100%", boxSizing: "border-box", marginTop: 10, minHeight: 52, padding: "0 16px", borderRadius: T.radius, border: `1.5px solid ${T.purple}`, background: T.white,
+              color: T.text, fontSize: 16, fontWeight: 600, fontFamily: T.font, outline: "none", animation: `mlIn ${T.anim}` }} />
+        </label>
+      )}
       {(p.grupos || []).map(g => (
-        <ChipGroup key={g.campo} titulo={g.titulo} opciones={g.opciones} opcional={g.opcional}
+        <ChipGroup key={g.campo} titulo={g.titulo} opciones={g.opciones} opcional={g.opcional} fijo={fija[g.campo] || null}
           valor={eleccion[g.campo] || null} onChange={v => set({ [g.campo]: v })} />
       ))}
       {p.toggle && (
@@ -169,7 +193,9 @@ export function RetoCard({ titulo, frase, canal }) {
 
 // Opciones del radio de "elegir_plan": lo que eligió en otra pantalla de casillas,
 // o lo que escribió en la libreta (opcionesDe: "libreta")
-export function opcionesDePlan(config, p, respuestas, frases = []) {
+// `opciones` también puede ser una función de lo que contestaron los dos (Semilla no.8); {pareja} se cambia por su nombre
+export function opcionesDePlan(config, p, respuestas, frases = [], suyas = null, nombrePareja = "") {
+  if (typeof p.opciones === "function") return p.opciones(respuestas, suyas).map(o => (o.etiqueta ? { ...o, etiqueta: conNombre(o.etiqueta, nombrePareja) } : o));
   if (Array.isArray(p.opciones)) return p.opciones; // lista fija en la config (Semilla no.5)
   if (p.opcionesDe === "libreta") return frases.filter(f => textoListo(f.texto)).map(f => ({ id: f.id, label: f.texto.trim() }));
   const origen = config.pantallas[p.opcionesDe];
@@ -188,7 +214,9 @@ export function detallesPlan(config, plan) {
 export const estadoPlanTexto = (config, plan) =>
   !plan ? null : plan.pendienteEnvio ? config.sinPareja : config.estados?.[plan.estado] ?? null;
 
-export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar, onAtrasInicio }) {
+export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar, onAtrasInicio, suyas = null, nombreYo, nombrePareja, claveLocal, otras = null, ventanitas = null }) {
+  // `ventanitas` (Semilla no.14): { puedeEnviar, onGuardar(ventanita) } para guardar o enviar una ventanita al momento
+  // `otras`: datos de otras semillas de esta misma persona (config.deOtras; Semilla no.13 lee la no.10). Solo se muestran.
   const [pantalla, setPantalla] = useState(guardado?.pantalla && config.pantallas[guardado.pantalla] ? guardado.pantalla : config.inicio);
   const [respuestas, setRespuestas] = useState(guardado?.respuestas || {});
   // La libreta empieza con lo que ya tenía guardado (se puede releer y editar)
@@ -210,7 +238,14 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
 
   const p = config.pantallas[pantalla];
   const setResp = patch => setRespuestas(r => ({ ...r, ...patch }));
-  const habilitado = puedeContinuar(p, { respuestas, frases, eleccion });
+  // La misión elegida debe seguir en la lista (puede cambiar si la pareja termina mientras tanto)
+  const opcionesPlan = p.tipo === "elegir_plan" ? opcionesDePlan(config, p, respuestas, frases, suyas, nombrePareja) : [];
+  const planElegido = opcionesPlan.find(o => o.id === eleccion[p.campo]);
+  const habilitado = puedeContinuar(p, { respuestas, frases, eleccion })
+    && (p.tipo !== "elegir_plan" || (!!planElegido && (!planElegido.abreCampo || textoListo(eleccion[p.campoOtro]))));
+  // Pasos con `mochi`: al continuar se juntan las dos respuestas; ya juntas, no se pueden cambiar
+  const suya = suyaVisible(p, respuestas, suyas);
+  const juntas = suya !== null && !!respuestas.juntas?.[pantalla];
   // El plan en vivo (Burbuja) se actualiza si la pareja ya respondió
   const planVivo = plan ? (obtenerPlan?.(plan.id) || plan) : null;
 
@@ -233,6 +268,18 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
 
   const continuar = () => {
     if (!habilitado || avanzando.current) return;
+    if (suya !== null && !juntas) {
+      setResp({ juntas: { ...(respuestas.juntas || {}), [pantalla]: true } });
+      return;
+    }
+    // Escenas en serie: primero la siguiente escena; desde la última, la siguiente pantalla
+    if (p.tipo === "escenas") {
+      const { idx, ultima } = estadoEscenas(p, respuestas);
+      if (!ultima) {
+        setResp({ [p.campo]: { ...respuestas[p.campo], idx: idx + 1 } });
+        return;
+      }
+    }
     // Medidor 0–10 que no se movió: se guarda con su valor por defecto
     if (p.medidor) {
       const r = conMedidor(p, respuestas);
@@ -266,16 +313,18 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       onCrearReto(nuevo);
     }
     if (p.tipo === "elegir_plan") {
-      const op = opcionesDePlan(config, p, respuestas, frases).find(o => o.id === eleccion[p.campo]);
+      const op = opcionesPlan.find(o => o.id === eleccion[p.campo]);
       if (!op) return;
       if (config.reto?.rutina) {
         // Reto personal: va a la rutina privada de quien hizo la semilla
         const extras = Object.fromEntries((p.grupos || []).map(g => [g.campo, eleccion[g.campo] || undefined]));
-        setReto(onCrearRetoRutina(config, { texto: op.label, gesto: op.id, ...extras }));
+        setReto(onCrearRetoRutina(config, { texto: op.label, gesto: op.id, extra: config.reto.extra?.(op, eleccion), ...extras, ...(op.fija || {}) }));
       } else {
         setPlan(onCrearPlan({ actividad: op.label, cuando: eleccion.cuando, sinCelulares: !!valorToggle(p, eleccion) }));
       }
     }
+    // Algo que la pantalla guarda aparte al continuar (Semilla no.11: la defusión, solo en este teléfono)
+    p.alContinuar?.(respuestas, { claveLocal });
     // "cierre_sin_reto": termina la semilla sin crear reto ni tocar la rutina
     // `fin`: última pantalla en el modo "repetir test" (Semilla no.6)
     if (p.fin || p.tipo === "listo" || p.tipo === "sembrada" || p.tipo === "cierre_sin_reto") {
@@ -298,13 +347,27 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   const saltar = () => {
     if (avanzando.current) return;
     avanzando.current = true;
-    const r = { ...respuestas, [p.campo]: null };
+    // Con `clave` (mapas del amor) solo se salta esa pregunta
+    // `valorSaltar`: lo que se guarda al saltar (Semilla no.11: "saltado"); si no, null
+    const r = { ...respuestas, [p.campo]: p.clave ? { ...(respuestas[p.campo] || {}), [p.clave]: null } : p.valorSaltar ?? null };
+    // `camposSaltar` (Semilla no.12): una pantalla con varias partes las deja todas vacías
+    for (const c of p.camposSaltar || []) r[c] = null;
     setRespuestas(r);
+    // Última pantalla de un recorrido corto (Semilla no.10: "Investigar otro pensamiento"): saltarla también termina
+    if (p.fin) { onTerminar(config.resultado(r, { eleccion }), reto); return; }
+    // `saltarA` (Semilla no.13): saltar el constructor completo lleva directo a esa pantalla
+    if (p.saltarA && config.pantallas[p.saltarA]) {
+      if (config.atras) setHistorial(h => [...h, pantalla]);
+      setPantalla(p.saltarA);
+      avanzando.current = false;
+      return;
+    }
     ir(r);
   };
 
   const canalLabel = id => config.pantallas.elige_una?.canales.find(c => c.id === id)?.label || id;
-  let contenido, boton = <PrimaryButton onClick={continuar} disabled={!habilitado}>{p.boton}</PrimaryButton>, centrado = false;
+  // El texto del botón puede depender de la respuesta (Semilla no.12: "Entendido" después de una precaución)
+  let contenido, boton = <PrimaryButton onClick={continuar} disabled={!habilitado}>{valor(p.boton, respuestas)}</PrimaryButton>, centrado = false;
 
   switch (p.tipo) {
     case "lista_frases":
@@ -362,7 +425,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       );
       break;
     case "elegir_plan":
-      contenido = <ElegirPlan p={p} opciones={opcionesDePlan(config, p, respuestas, frases)} eleccion={eleccion} setEleccion={setEleccion}
+      contenido = <ElegirPlan p={p} opciones={opcionesPlan} eleccion={eleccion} setEleccion={setEleccion}
         sugerido={valor(p.sugerido, respuestas) || null} />;
       break;
     case "acuerdo": {
@@ -545,21 +608,100 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     }
     case "clasificar":
       contenido = (
-        <JuegoClasificar p={p} tablero={respuestas.tablero || (respuestas[p.campo]?.terminado ? tableroCompleto(p) : {})}
-          onTablero={tablero => setResp({ tablero, ...(juegoTerminado(p, tablero) ? { [p.campo]: { terminado: true } } : {}) })} />
+        // `campoTablero` (Semilla no.13): cada juego guarda su propio tablero cuando hay varios en la semilla
+        <JuegoClasificar p={p} tablero={respuestas[p.campoTablero || "tablero"] || (respuestas[p.campo]?.terminado ? tableroCompleto(p) : {})}
+          onTablero={tablero => setResp({ [p.campoTablero || "tablero"]: tablero, ...(juegoTerminado(p, tablero) ? { [p.campo]: { terminado: true } } : {}) })} />
       );
       break;
     case "elegir_varias":
       contenido = <ElegirVarias p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     case "elegir_una":
-      contenido = <ElegirUna p={p} respuestas={respuestas} setResp={setResp} />;
+      contenido = <ElegirUna p={pantallaResuelta(p, respuestas)} respuestas={respuestas} setResp={setResp} />;
       break;
     case "escala":
       contenido = <Escala p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     case "escribir":
-      contenido = <Escribir p={p} respuestas={respuestas} setResp={setResp} />;
+      contenido = <Escribir p={p.deOtras ? { ...p, pistaOtra: valor(p.deOtras, otras) } : p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    // ── Semilla no.8 ──
+    case "mapa":
+      contenido = <DosCampos p={p} respuestas={respuestas} setResp={setResp} nombrePareja={nombrePareja} />;
+      break;
+    // ── Semilla no.11 ──
+    case "practica":
+      contenido = <PracticaEnVivo p={p} respuestas={respuestas} setResp={setResp} />;
+      // Semilla no.12: antes de terminar la práctica solo se ven "Empezar" (dentro) y "Luego"
+      if (p.ocultarBotonHastaHecho && !habilitado) boton = null;
+      break;
+    // ── Semilla no.12 ──
+    case "ordenar":
+      contenido = <JuegoOrdenar p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    // ── Semilla no.13 ──
+    case "frase_final": {
+      // "Guardar para decírselo": p.guardar da lo que se agrega a las respuestas (el mensaje) y sigue
+      const guardar = () => {
+        if (!habilitado || avanzando.current) return;
+        avanzando.current = true;
+        const r = { ...respuestas, ...p.guardar(respuestas, fraseActual(p, respuestas).trim()) };
+        setRespuestas(r);
+        if (p.fin) { onTerminar(config.resultado(r, { eleccion }), reto); return; }
+        ir(r);
+      };
+      contenido = <FraseFinal p={p} respuestas={respuestas} setResp={setResp} />;
+      boton = <PrimaryButton onClick={guardar} disabled={!habilitado}>{valor(p.boton, respuestas)}</PrimaryButton>;
+      break;
+    }
+    // ── Semilla no.14 ──
+    case "ciclo":
+      contenido = <CicloTocar p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "ventanita": {
+      // Se guarda (o se envía) en cuanto toca el botón; si regresa, la guardada se puede cambiar o enviar,
+      // y la enviada ya no se puede tocar
+      const prof = respuestas[p.profundidad.campo];
+      const listo = !!prof && textoVentanitaListo(respuestas[p.campo], p.profundidad.opciones.map(o => o.inicio));
+      const puedeEnviar = !!ventanitas?.puedeEnviar;
+      const accion = enviar => {
+        if (!listo || avanzando.current) return;
+        avanzando.current = true;
+        const id = respuestas[p.campoId] || nuevoId();
+        ventanitas?.onGuardar(nuevaVentanita({ id, profundidad: prof, texto: respuestas[p.campo], enviada: enviar }));
+        const r = { ...respuestas, [p.campoId]: id, ventanitaEnviada: enviar };
+        setRespuestas(r);
+        if (p.fin) { onTerminar(config.resultado(r, { eleccion }), reto); return; }
+        ir(r);
+      };
+      contenido = <Ventanita p={p} respuestas={respuestas} setResp={setResp} />;
+      if (!respuestas.ventanitaEnviada) {
+        const nota = puedeEnviar ? p.avisoEnviar : p.sinPareja;
+        boton = (
+          <>
+            {puedeEnviar && <PrimaryButton onClick={() => accion(true)} disabled={!listo}>{p.enviar}</PrimaryButton>}
+            {puedeEnviar
+              ? <SecondaryButton onClick={() => accion(false)} disabled={!listo} style={{ marginTop: 10 }}>{p.guardar}</SecondaryButton>
+              : <PrimaryButton onClick={() => accion(false)} disabled={!listo}>{p.guardar}</PrimaryButton>}
+            <p style={{ textAlign: "center", color: T.text2, fontSize: 13, fontWeight: 700, lineHeight: 1.4, margin: "8px 0 0" }}>{nota}</p>
+          </>
+        );
+      }
+      break;
+    }
+    case "elegir_y_escribir":
+      contenido = <ElegirYEscribir p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    // ── Semilla no.10 ──
+    case "triangulo_camino":
+      contenido = <Triangulo p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    // ── Semilla no.9 ──
+    case "autoevaluar":
+      contenido = <Autoevaluar p={p} respuestas={respuestas} setResp={setResp} />;
+      break;
+    case "escenas":
+      contenido = <ElegirEnSerie p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     case "reflexion":
       contenido = <PantallaReflexion p={p} respuestas={respuestas} setResp={setResp} />;
@@ -568,16 +710,30 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = null;
   }
 
-  if (p.saltar) boton = <>{boton}<BotonTexto onClick={saltar}>{p.saltar}</BotonTexto></>;
+  if (juntas) contenido = <MochiCompartido p={p} respuestas={respuestas} setResp={setResp} suya={suya} nombreYo={nombreYo} nombrePareja={nombrePareja} />;
+  // Todavía no se juntan: quién lo verá o, si ya contestó, a quién espera
+  else if (p.mochi && config.mochi) contenido = (
+    <>
+      {contenido}
+      <p aria-live="polite" style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 700, margin: "18px 0 0" }}>
+        {habilitado && !suyas ? conNombre(config.mochi.esperando, nombrePareja) : p.nota}
+      </p>
+    </>
+  );
+
+  // `saltarSoloAntes`: el "Saltar" (o "Luego") desaparece cuando ya puede continuar
+  if (p.saltar && !juntas && !(p.saltarSoloAntes && habilitado)) boton = <>{boton}<BotonTexto onClick={saltar}>{p.saltar}</BotonTexto></>;
 
   // En la lectura, la flecha regresa a la tarjeta anterior; en la primera no hay a dónde regresar
   const enLectura = p.tipo === "lectura";
+  // En las escenas, a la escena anterior; desde la primera, a la pantalla anterior
+  const escenaIdx = p.tipo === "escenas" ? estadoEscenas(p, respuestas).idx : 0;
   const onAtras = !config.atras || p.sinAtras || (enLectura && !respuestas.lecturaIdx) ? undefined
-    : enLectura ? () => setResp({ lecturaIdx: respuestas.lecturaIdx - 1 }) : atras;
+    : enLectura ? () => setResp({ lecturaIdx: respuestas.lecturaIdx - 1 }) : escenaIdx ? () => setResp({ [p.campo]: { ...respuestas[p.campo], idx: escenaIdx - 1 } }) : atras;
 
   return (
     <LessonScreen paso={p.paso} total={config.totalPasos} puntos={config.puntos} onCerrar={onCerrar} boton={boton} centrado={centrado} onAtras={onAtras}>
-      <div key={pantalla} style={{ animation: `mlIn ${T.anim}` }}>{contenido}</div>
+      <div key={juntas ? `${pantalla}_mochi` : escenaIdx ? `${pantalla}_${escenaIdx}` : pantalla} style={{ animation: `mlIn ${T.anim}` }}>{contenido}</div>
     </LessonScreen>
   );
 }

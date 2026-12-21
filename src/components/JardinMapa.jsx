@@ -72,7 +72,7 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
   useEffect(() => {
     const primera = !grande && !leer(CLAVE_INTRO);
     iniciarZoom(primera);
-    if (!primera) return centrar(false);
+    if (!primera) { centrar(false); return; } // scrollTo devuelve una promesa en navegadores nuevos: no regresarla al efecto
     const v = vista.current;
     v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2;
     const t = setTimeout(() => { guardar(CLAVE_INTRO); presentar(CENTRO); }, 900);

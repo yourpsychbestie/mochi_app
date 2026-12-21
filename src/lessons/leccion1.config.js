@@ -52,7 +52,7 @@ export const LECCION_PALABRAS = {
       // Al tocar una pista se usa como placeholder del campo (no se agrega como texto)
       pistas: ["Su forma de ser", "Algo de esta semana", "Cómo te trata", "Algo físico"],
       placeholder: "Escribe otra cosa bonita…",
-      boton: "Listo",
+      boton: "Continuar",
       siguiente: "se_lo_dices",
     },
 

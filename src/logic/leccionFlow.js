@@ -47,13 +47,40 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
       return v.some(id => !(pantalla.otroRequiereTexto && id === otro && !textoListo(respuestas[pantalla.campoOtro])));
     }
     case "opcion_grande":
-    case "elegir_una":
     case "escala":
+    case "triangulo_camino":
       return !!respuestas[pantalla.campo];
+    // Con opciones que dependen de otra respuesta (Semilla no.9), la elegida debe seguir en la lista
+    case "elegir_una":
+      return typeof pantalla.opciones === "function"
+        ? pantalla.opciones(respuestas).some(o => o.id === respuestas[pantalla.campo]) : !!respuestas[pantalla.campo];
+    case "autoevaluar":
+      return pantalla.filas.every(f => !!respuestas[pantalla.campo]?.[f.id]);
+    case "escenas":
+      return !!estadoEscenas(pantalla, respuestas).elegida;
+    // Mapas del amor: su respuesta es necesaria; adivinar la de la pareja es opcional
+    case "mapa":
+      return textoListo(respuestas[pantalla.campo]?.[pantalla.clave]?.mia);
     case "clasificar":
+    case "ordenar":
+    // Semilla no.14: el ciclo de la intimidad, cuando cerró el círculo
+    case "ciclo":
       return respuestas[pantalla.campo]?.terminado === true;
+    // Semilla no.14: la ventanita sigue con "Continuar" cuando ya la guardó o la envió
+    case "ventanita":
+      return !!respuestas[pantalla.campoId];
+    // Semilla no.13: la frase armada (o editada a mano) no puede quedar vacía
+    case "frase_final":
+      return textoListo(fraseActual(pantalla, respuestas));
+    // Semilla no.12: chips y un campo corto en la misma pantalla; basta con una de las dos partes
+    case "elegir_y_escribir":
+      return (respuestas[pantalla.chips.campo] || []).length > 0 || textoListo(respuestas[pantalla.corto.campo]);
+    // Práctica en vivo (Semilla no.11): se puede seguir cuando la terminó; si no quiere, "Saltar"
+    case "practica":
+      return respuestas[pantalla.campo] === "hecho";
+    // Con `escala` (Semilla no.10) también hay que elegir el nivel
     case "escribir":
-      return textoListo(respuestas[pantalla.campo]?.texto);
+      return textoListo(respuestas[pantalla.campo]?.texto) && (!pantalla.escala || !!respuestas[pantalla.escala.campo]);
     case "elegir_frase":
       return !!eleccion.fraseId && frases.some(f => f.id === eleccion.fraseId) && !!eleccion.canal;
     case "pensamiento":
@@ -90,9 +117,10 @@ export function alternarOpcion(pantalla, actual, id) {
   if (pantalla.modo === "checkbox") {
     const lista = Array.isArray(actual) ? actual : [];
     if (lista.includes(id)) return lista.filter(x => x !== id);
-    if (pantalla.max && lista.length >= pantalla.max) return lista;
     const excluyentes = (pantalla.opciones || []).filter(o => o.excluyente).map(o => o.id);
+    // Una opción excluyente ("Nada, me sale fácil") se puede tocar aunque ya esté el máximo: desmarca las demás
     if (excluyentes.includes(id)) return [id];
+    if (pantalla.max && lista.length >= pantalla.max) return lista;
     return [...lista.filter(x => !excluyentes.includes(x)), id];
   }
   return id;
@@ -102,6 +130,7 @@ export function alternarOpcion(pantalla, actual, id) {
 export function opcionDesactivada(pantalla, actual, id) {
   if (pantalla.modo !== "checkbox" || !pantalla.max) return false;
   const lista = Array.isArray(actual) ? actual : [];
+  if (pantalla.opciones?.find(o => o.id === id)?.excluyente) return false;
   return lista.length >= pantalla.max && !lista.includes(id);
 }
 
@@ -204,8 +233,9 @@ export const planPorResponder = (planes = [], miRol) =>
 // Viven en los datos privados de quien hizo la semilla; la pareja nunca los ve.
 // `vence`: función de fecha de la semilla (p. ej. venceReto de la no.6); si no hay, finPeriodo como antes.
 // `gesto`: id de la opción elegida (para investigación), además del texto.
+// `extra`: datos propios de la semilla (p. ej. leLlena en la no.8).
 // `checkin`: función que da desde cuándo aparece el check-in (Semilla no.6: al día siguiente de venceEn).
-export function crearRetoRutina({ tipo, campoTexto = "texto", texto, cuando, presupuesto, gesto, vence, checkin, ahora = Date.now() }) {
+export function crearRetoRutina({ tipo, campoTexto = "texto", texto, cuando, presupuesto, gesto, extra, vence, checkin, ahora = Date.now() }) {
   const fechaLimite = (vence || finPeriodo)(cuando, ahora);
   return {
     id: nuevoId(ahora),
@@ -214,6 +244,7 @@ export function crearRetoRutina({ tipo, campoTexto = "texto", texto, cuando, pre
     ...(gesto ? { gesto } : {}),
     cuando,
     ...(presupuesto ? { presupuesto } : {}),
+    ...(extra || {}),
     creadoEn: new Date(ahora).toISOString(),
     fechaLimite,
     // Semilla no.6: mismo dato con el nombre del encargo, y desde cuándo se pregunta si lo hizo
@@ -229,7 +260,8 @@ export function reprogramarReto(reto, cuando, { vence, ahora = Date.now() } = {}
   return { ...reto, cuando, fechaLimite, ...(vence ? { venceEn: fechaLimite } : {}), estado: "pendiente" };
 }
 
-export const textoReto = r => r?.idea ?? r?.accion ?? r?.texto ?? "";
+// `accionPropia` (Semilla no.11): lo que escribió en "Una acción que cuesta"
+export const textoReto = r => r?.accionPropia || (r?.idea ?? r?.accion ?? r?.texto ?? "");
 
 // Qué retos se ven en la rutina de hoy:
 //  - pendiente antes de la fecha → fila para marcar como hecho
@@ -243,11 +275,12 @@ export function retosEnRutina(retos = [], fecha, ahora = Date.now()) {
 
 // ── Respuestas compartidas con la pareja (mecánica del mochi) ──
 // Solo los campos que la semilla marca en `compartir`; lo demás (p. ej. comoSeSiente) nunca sale del teléfono.
+// `alCompartir[campo]` recorta un campo antes de enviarlo (Semilla no.8: sin lo que adivinó de su pareja).
 // `compartir` puede ser una lista fija o depender de lo que la persona eligió compartir.
 export function respuestasCompartibles(config, resultado = {}) {
   return Object.fromEntries((valor(config.compartir, resultado) || [])
     .filter(c => resultado[c] !== undefined)
-    .map(c => [c, resultado[c]]));
+    .map(c => [c, config.alCompartir?.[c] ? config.alCompartir[c](resultado[c]) : resultado[c]]));
 }
 
 // Estado del mochi de una semilla a partir de su documento compartido (lessons/{pareja}_{semilla}):
@@ -257,6 +290,78 @@ export function mochiSemilla(doc = {}, miRol, rolPareja) {
   const mia = mitad(miRol);
   const suya = mitad(rolPareja);
   return { mia, suya, abierto: !!(mia && suya) };
+}
+
+// Respuesta en una pantalla del mochi (o en una parte de ella: `clave`); null si la saltó
+// Con `campos` (Semilla no.12: dos partes en un mismo mochi) da un objeto con las partes contestadas, o null
+export function respuestaEnPaso(p, r) {
+  if (Array.isArray(p?.campos)) {
+    const partes = Object.fromEntries(p.campos.map(c => [c, respuestaEnPaso({ campo: c }, r)]).filter(([, x]) => x !== null));
+    return Object.keys(partes).length ? partes : null;
+  }
+  const v = p?.clave ? r?.[p.campo]?.[p.clave]?.mia : r?.[p?.campo];
+  if (typeof v === "string") return textoListo(v) ? v : null;
+  return Array.isArray(v) ? (v.length ? v : null) : v ?? null;
+}
+
+// Lo que contestó la pareja en un paso con `mochi`: solo si los dos contestaron esa pregunta
+export const suyaVisible = (p, mias, suyas) =>
+  (p?.mochi && respuestaEnPaso(p, mias) !== null ? respuestaEnPaso(p, suyas) : null);
+
+// "¿Cómo está la cuenta hoy?": nuevo valor y su fecha en el historial (`clave`: con qué nombre se guarda el valor)
+export const conSaldoHoy = (mias = {}, campo, campoHistorial, valorHoy, ahora = Date.now(), clave = "valor") => ({
+  [campo]: valorHoy,
+  [campoHistorial]: [...(mias[campoHistorial] || []), { [clave]: valorHoy, fecha: new Date(ahora).toISOString() }],
+});
+
+// ── Semilla no.9 ──
+
+// Título y opciones que dependen de lo que ya contestó
+export const pantallaResuelta = (p, respuestas) => ({ ...p, titulo: valor(p.titulo, respuestas), opciones: valor(p.opciones, respuestas) });
+
+// Autoevaluación de los dos: cuántas filas marcaron ambos como `logrado` y en cuáles solo lo marcó uno
+export function compararFilas(p, mia, suya) {
+  const si = (r, f) => r?.[f.id] === p.logrado;
+  return {
+    n: p.filas.filter(f => si(mia, f) && si(suya, f)).length,
+    distintas: p.filas.filter(f => si(mia, f) !== si(suya, f)).map(f => f.id),
+  };
+}
+
+// "La vez pasada": cuántas tenían juntos antes del último cambio de cualquiera de los dos; null si no subió.
+// Cada historial = [{ [p.campo], fecha ISO }]
+export function conteoAnterior(p, mias = [], suyas = []) {
+  const eventos = [...mias.map(x => ["mia", x]), ...suyas.map(x => ["suya", x])].sort(([, a], [, b]) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
+  const van = {};
+  const conteos = [];
+  for (const [quien, x] of eventos) {
+    van[quien] = x[p.campo];
+    if (van.mia && van.suya) conteos.push(compararFilas(p, van.mia, van.suya).n);
+  }
+  const [antes, hoy] = conteos.slice(-2);
+  return hoy > antes ? antes : null;
+}
+
+// Respuestas como estaban al terminar la semilla: el campo que se puede volver a contestar toma su primer valor (null si lo saltó)
+export const respuestasAlTerminar = (mias, campo, campoHistorial) => ({
+  ...mias, [campo]: (mias[campoHistorial] || []).find(x => x.fecha === mias.completadaEn)?.[campo] ?? null,
+});
+
+// Escenas en serie: se guarda { idx, respuestas: { escenaId: opcionId }, terminado }
+export function estadoEscenas(p, respuestas = {}) {
+  const q = respuestas[p.campo] || {};
+  const idx = Math.min(q.idx || 0, p.escenas.length - 1);
+  const escena = p.escenas[idx];
+  const elegida = q.respuestas?.[escena.id] || null;
+  return { idx, escena, elegida, acerto: elegida === escena.correcta, ultima: idx === p.escenas.length - 1 };
+}
+// La primera respuesta se queda: después se muestra cuál era y se puede seguir
+export function responderEscena(p, respuestas = {}, opcionId) {
+  const { escena, elegida } = estadoEscenas(p, respuestas);
+  const q = respuestas[p.campo] || {};
+  if (elegida) return { [p.campo]: q };
+  const dadas = { ...(q.respuestas || {}), [escena.id]: opcionId };
+  return { [p.campo]: { ...q, respuestas: dadas, terminado: p.escenas.every(e => !!dadas[e.id]) } };
 }
 
 // ── Semilla de Reestructuración Cognitiva (TCC) ──
@@ -375,6 +480,26 @@ export function soltarTarjeta(p, tablero = {}, tarjetaId, cajaId) {
 export const juegoTerminado = (p, tablero = {}) => p.tarjetas.every(t => !!tablero.colocadas?.[t.id]);
 // Al volver a un juego ya terminado, todas las tarjetas están en su caja
 export const tableroCompleto = p => ({ colocadas: Object.fromEntries(p.tarjetas.map(t => [t.id, t.caja])) });
+
+// ── Frase final (Semilla no.13) ──
+// La frase se arma con p.armar(respuestas). Si la editó a mano, se guarda { texto, base }: la edición vale mientras
+// lo armado no cambie (si regresa y cambia una parte, se vuelve a armar).
+export function fraseActual(p, respuestas = {}) {
+  const armada = p.armar(respuestas);
+  const v = respuestas[p.campo];
+  return v && v.base === armada && typeof v.texto === "string" ? v.texto : armada;
+}
+
+// ── Juego de ordenar (Semilla no.12) ──
+// estado = { puestas: [ids en orden], ultima: { id, ok } }. Solo entra la tarjeta que sigue; otra se queda
+// en su lugar para volver a intentar (sin puntos ni marcador). p.tarjetas viene en el orden correcto.
+export function tocarEnOrden(p, estado = {}, id) {
+  const puestas = estado.puestas || [];
+  if (puestas.includes(id) || !p.tarjetas.some(t => t.id === id)) return estado;
+  const ok = p.tarjetas[puestas.length].id === id;
+  return { puestas: ok ? [...puestas, id] : puestas, ultima: { id, ok } };
+}
+export const ordenTerminado = (p, estado = {}) => (estado.puestas || []).length === p.tarjetas.length;
 
 // Quita del avance guardado los campos que deben quedarse solo en el teléfono
 export const sinCamposLocales = (respuestas = {}, campos = []) =>

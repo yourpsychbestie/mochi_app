@@ -90,27 +90,30 @@ export function PrimaryButton({ children, onClick, disabled, ariaLabel }) {
   );
 }
 
-// ── SecondaryButton ── píldora blanca con borde, misma medida que el principal
-export function SecondaryButton({ children, onClick, ariaLabel, style }) {
+// ── SecondaryButton ── píldora blanca con borde, misma medida que el principal (no se encoge dentro de una columna flex)
+// `disabled` (Semilla no.14): se ve apagado y no responde
+export function SecondaryButton({ children, onClick, ariaLabel, style, disabled = false }) {
   return (
-    <button type="button" className="ml-press" onClick={onClick} aria-label={ariaLabel || (typeof children === "string" ? children : undefined)}
-      style={{ width: "100%", height: 56, borderRadius: 999, border: `1.5px solid ${T.border}`, background: T.white, color: T.text,
-        fontSize: 17, fontWeight: 800, cursor: "pointer", transition: `transform ${T.anim}`, ...style }}>
+    <button type="button" className="ml-press" onClick={disabled ? undefined : onClick} disabled={disabled} aria-disabled={disabled}
+      aria-label={ariaLabel || (typeof children === "string" ? children : undefined)}
+      style={{ width: "100%", height: 56, flexShrink: 0, borderRadius: 999, border: `1.5px solid ${T.border}`, background: T.white, color: T.text,
+        fontSize: 17, fontWeight: 800, cursor: "pointer", opacity: disabled ? 0.45 : 1, transition: `opacity ${T.anim}, transform ${T.anim}`, ...style }}>
       {children}
     </button>
   );
 }
 
 // ── Chip ── variante "pista" (borde rosa) y "canal" (seleccionado = relleno rosa)
-// `estirar` reparte el ancho entre los chips de la fila (¿Cuándo?)
-export function Chip({ label, selected, onClick, ariaLabel, role = "button", estirar = false }) {
+// `estirar` reparte el ancho entre los chips de la fila (¿Cuándo?); con "texto", según lo largo de cada uno
+// `disabled`: se ve apagado y no responde (Semilla no.10: "¿Cuándo?" fijo)
+export function Chip({ label, selected, onClick, ariaLabel, role = "button", estirar = false, disabled = false }) {
   return (
-    <button type="button" className="ml-press" onClick={onClick} aria-label={ariaLabel || label}
+    <button type="button" className="ml-press" onClick={disabled ? undefined : onClick} disabled={disabled} aria-disabled={disabled || undefined} aria-label={ariaLabel || label}
       role={role} {...(role === "radio" ? { "aria-checked": !!selected } : { "aria-pressed": !!selected })}
-      style={{ minHeight: 44, padding: "0 12px", borderRadius: 999, ...(estirar ? { flex: "1 1 0", minWidth: 0, padding: "0 6px" } : {}), border: `1.5px solid ${T.pink}`,
+      style={{ minHeight: 44, padding: "0 12px", borderRadius: 999, ...(estirar ? { flex: estirar === "texto" ? "1 1 auto" : "1 1 0", minWidth: 0, padding: "0 6px" } : {}), border: `1.5px solid ${T.pink}`,
         background: selected ? T.pink : T.white, color: selected ? T.white : T.text,
-        fontSize: 13.5, fontWeight: selected ? 800 : 600, cursor: "pointer", whiteSpace: "nowrap",
-        transition: `background ${T.anim}, color ${T.anim}, transform ${T.anim}` }}>
+        fontSize: 13.5, fontWeight: selected ? 800 : 600, cursor: disabled ? "default" : "pointer", whiteSpace: "nowrap", opacity: disabled ? 0.45 : 1,
+        transition: `background ${T.anim}, color ${T.anim}, opacity ${T.anim}, transform ${T.anim}` }}>
       {label}
     </button>
   );
@@ -118,8 +121,9 @@ export function Chip({ label, selected, onClick, ariaLabel, role = "button", est
 
 // ── OptionRow ── modo "checkbox" | "radio" | "grande" (botón centrado, pantalla 04)
 // `detalle`: ejemplo en letra pequeña debajo del texto · `etiqueta`: píldora rosa arriba a la derecha ("Sugerido para ti")
+// `nota`: aclaración más chica debajo del ejemplo · `imagen`: dibujo pequeño junto al texto (Semilla no.9)
 // `tono` ("ok" | "suave"): colorea la opción al comprobar una respuesta (juego de las gafas de la semilla TCC)
-export function OptionRow({ label, modo = "radio", selected, onClick, disabled = false, detalle, etiqueta, tono }) {
+export function OptionRow({ label, modo = "radio", selected, onClick, disabled = false, detalle, nota, imagen, etiqueta, tono }) {
   const borde = tono === "ok" ? T.ok : tono === "suave" ? T.pink : selected ? T.purple : T.border;
   const fondo = tono === "ok" ? T.okBg : tono === "suave" ? T.pinkBg : selected ? T.selBg : T.white;
   const grande = modo === "grande";
@@ -138,7 +142,7 @@ export function OptionRow({ label, modo = "radio", selected, onClick, disabled =
   return (
     <button type="button" className="ml-press" onClick={disabled ? undefined : onClick} role={role} disabled={disabled} aria-disabled={disabled || undefined}
       {...(role !== "button" ? { "aria-checked": !!selected } : {})}
-      aria-label={[etiqueta, label, detalle].filter(Boolean).join(". ")}
+      aria-label={[etiqueta, label, detalle, nota].filter(Boolean).join(". ")}
       style={{ position: "relative", width: "100%", minHeight: grande ? 58 : 54, padding: grande ? "0 18px" : detalle ? "16px 16px" : "12px 16px", borderRadius: T.radius,
         border: `1.5px solid ${borde}`, background: fondo,
         display: "flex", alignItems: detalle ? "flex-start" : "center", justifyContent: grande ? "center" : "flex-start", gap: 14,
@@ -149,9 +153,11 @@ export function OptionRow({ label, modo = "radio", selected, onClick, disabled =
           color: T.white, fontSize: 12, fontWeight: 800, lineHeight: 1.3 }}>{etiqueta}</span>
       )}
       {mark}
+      {imagen && <span style={{ width: 40, flexShrink: 0 }}><PandaArt img={imagen} letra={6} /></span>}
       <span style={{ flex: grande ? "0 1 auto" : 1, lineHeight: 1.3 }}>
         {label}
         {detalle && <span style={{ display: "block", marginTop: 4, color: T.text2, fontSize: 13, fontWeight: 600, lineHeight: 1.35 }}>{detalle}</span>}
+        {nota && <span style={{ display: "block", marginTop: 4, color: T.text2, fontSize: 12, fontWeight: 600, lineHeight: 1.35 }}>{nota}</span>}
       </span>
     </button>
   );
@@ -269,13 +275,14 @@ export function ReasonCarousel({ textos }) {
 }
 
 // ── PandaArt ── ilustración; si falta el archivo muestra un placeholder del mismo tamaño
-export function PandaArt({ img, maxH }) {
+// `letra`: tamaño del nombre del archivo que falta, para dibujos pequeños
+export function PandaArt({ img, maxH, letra = 12 }) {
   const [falla, setFalla] = useState(false);
   if (!img) return null;
   const box = { width: "100%", maxWidth: img.w, aspectRatio: `${img.w} / ${img.h}`, margin: "0 auto", maxHeight: maxH };
   if (falla) {
     return (
-      <div style={{ ...box, border: `1.5px dashed ${T.placeholder}`, borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", color: T.placeholder, fontSize: 12, fontWeight: 700 }}>
+      <div style={{ ...box, border: `1.5px dashed ${T.placeholder}`, borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", color: T.placeholder, fontSize: letra, lineHeight: 1.2, textAlign: "center", overflowWrap: "anywhere", boxSizing: "border-box", fontWeight: 700 }}>
         Falta {img.src.split("/").pop()}
       </div>
     );

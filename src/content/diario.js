@@ -1,4 +1,7 @@
 // Tipos de entrada del diario privado.
+// Un tipo con `soloConSemilla` aparece para elegir solo cuando la persona ya terminó esa semilla
+// (sus entradas viejas siempre se pueden leer).
+import { DIARIO_DETECTIVE } from "../lessons/semilla10.config";
 
 export const DIARIO_TYPES = [
   {
@@ -64,4 +67,5 @@ export const DIARIO_TYPES = [
       { key:"q3", label:"Un paso pequeñísimo hacia ese valor", hint:"Tan pequeño que sea imposible fallar..." },
     ]
   },
+  DIARIO_DETECTIVE,
 ];

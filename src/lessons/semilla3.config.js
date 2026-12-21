@@ -60,7 +60,7 @@ export const SEMILLA_REGALOS = {
       // Al tocar una pista se usa como placeholder del campo (no se agrega como texto)
       pistas: ["Algo que mencionó", "Algo que se le acabó", "Un antojo", "Sus hobbies"],
       placeholder: "Escribe otra idea…",
-      boton: "Listo",
+      boton: "Continuar",
       siguiente: "ultima_vez",
     },
 
@@ -132,7 +132,7 @@ export const SEMILLA_REGALOS = {
     elige: {
       tipo: "elegir_plan",
       paso: 5,
-      titulo: "Elige un detalle para esta semana",
+      titulo: "Elige tu misión: un detalle",
       opcionesDe: "libreta",
       campo: "idea",
       grupos: [
@@ -160,7 +160,7 @@ export const SEMILLA_REGALOS = {
       paso: 5,
       imagen: IMG.abrazo,
       titulo: "¡Semilla sembrada!",
-      planTitulo: "Reto de la semana",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },

@@ -4,10 +4,20 @@ import { T, titleStyle, LockIcon } from "../ui";
 
 export const Titulo = ({ children, size = 26, style, id }) => <h1 id={id} style={{ ...titleStyle, fontSize: size, ...style }}>{children}</h1>;
 
+export const conNombre = (t, pareja) => String(t || "").replace("{pareja}", pareja);
+
 // Candado + "Esto solo lo verás tú"
 export const NotaPrivada = ({ children }) => (
   <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, color: T.text2, fontSize: 13, fontWeight: 700, textAlign: "center" }}>
     <LockIcon /> {children}
+  </div>
+);
+
+// Tarjeta pequeña con una respuesta anterior arriba de la pantalla (Semilla no.10: el pensamiento que investiga)
+export const TarjetaCita = ({ children }) => (
+  <div style={{ background: T.selBg, border: `1.5px solid ${T.purple}`, borderRadius: 16, padding: "10px 14px", marginBottom: 14,
+    color: T.text, fontSize: 15, fontWeight: 800, lineHeight: 1.35, textAlign: "center", whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+    {children}
   </div>
 );
 

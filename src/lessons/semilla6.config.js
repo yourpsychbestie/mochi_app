@@ -115,7 +115,7 @@ export const SEMILLA_APEGO = {
     etiqueta: "Semilla no.6",
     titulo: "Apego y calma",
     subtitulo: "Bowlby · Main · EFT",
-    texto: "El apego es el lazo emocional que nos hace buscar a alguien cuando tenemos miedo, estamos tristes o nos sentimos solos. No es solo cosa de la infancia. Toda la vida seguimos necesitando personas que nos hagan sentir seguros. La buena noticia es que nuestra forma de apegarnos no está escrita en piedra.",
+    texto: "El apego es el lazo que nos hace buscar a alguien cuando tenemos miedo o tristeza. No es solo cosa de la infancia: toda la vida necesitamos personas que nos den seguridad. Y lo mejor: tu forma de apegarte no está escrita en piedra.",
     imagen: IMG.abrazo,
     boton: "Empezar",
   },
@@ -125,7 +125,7 @@ export const SEMILLA_APEGO = {
     regularnos: {
       tipo: "texto",
       titulo: "El apego es una forma de regularnos",
-      texto: "Cuando éramos bebés no sabíamos calmarnos solos: alguien nos cargaba, nos hablaba bonito y poco a poco nuestro cuerpo se tranquilizaba. A eso se le llama co-regulación. De adultos sigue pasando: un abrazo, una voz tranquila o tomarse de la mano le avisan a nuestro sistema nervioso que no estamos solos. Por eso, cuando nuestra pareja no responde, a veces sentimos algo mucho más grande que un simple enojo: el cuerpo lo vive como una alarma.",
+      texto: "De bebés no sabíamos calmarnos: alguien nos cargaba, nos hablaba bonito y el cuerpo se tranquilizaba. A eso se le llama co-regulación, y de adultos sigue pasando: un abrazo o una voz tranquila le avisan al cuerpo que no está en peligro. Por eso, cuando tu pareja no responde, a veces sientes algo más grande que enojo: el cuerpo lo vive como una alarma.",
       imagen: IMG.abrazo,
       boton: "Continuar",
       siguiente: "un_solo_apego",
@@ -137,7 +137,7 @@ export const SEMILLA_APEGO = {
       imagen: IMG.te,
       imagenArriba: true,
       titulo: "No tenemos un solo apego",
-      texto: "Durante mucho tiempo se pensó que cada persona tenía “un” estilo de apego para toda la vida. Hoy sabemos que podemos sentirnos muy seguros con una amiga, ansiosos con la pareja y distantes con papá o mamá. Cada relación tiene su propia historia y su propio nivel de confianza. Así que no eres “una persona ansiosa” o “una persona evitativa”: quizás en esta relación en particular te cuesta sentirte segura.",
+      texto: "Durante mucho tiempo se pensó que cada persona tenía “un” estilo de apego para toda la vida. Hoy sabemos que puedes sentir mucha seguridad con una amistad, ansiedad con tu pareja y distancia con papá o mamá. Cada relación tiene su propia historia y su propio nivel de confianza. Así que no eres “una persona ansiosa” o “una persona evitativa”: quizás en esta relación en particular te cuesta sentir seguridad.",
       nota: "Responde pensando en tu relación de hoy. No hay respuestas buenas ni malas.", // PROPUESTO: revisar
       boton: "Empezar test",
       siguiente: "test",
@@ -167,7 +167,7 @@ export const SEMILLA_APEGO = {
     seguro_se_construye: {
       tipo: "texto",
       titulo: "El apego seguro también se construye",
-      texto: "Las investigaciones muestran que muchas personas que tuvieron infancias difíciles llegan a tener un apego seguro de adultos. A esto se le llama “apego seguro ganado”. La clave está en mirar tu historia con claridad y sin regañarte: reconocer lo que dolió, entender cómo te marcó y decidir qué quieres hacer distinto. Nadie necesita una infancia perfecta para llegar ahí.",
+      texto: "Mucha gente que tuvo una infancia difícil llega a un apego seguro de adulta. Se llama “apego seguro ganado”. La clave es mirar tu historia sin regañarte: reconocer lo que dolió, entender cómo te marcó y elegir qué quieres hacer distinto. Nadie necesita una infancia perfecta para llegar ahí.",
       imagen: IMG.corazon,
       boton: "Continuar",
       siguiente: "con_quien",
@@ -176,7 +176,7 @@ export const SEMILLA_APEGO = {
     // 07 · PRIVADO. Escribir es opcional.
     con_quien: {
       tipo: "texto_libre",
-      titulo: "¿Con quién te sientes más seguro o segura y por qué?",
+      titulo: "¿Con quién sientes más seguridad y por qué?",
       privado: "Esto solo lo verás tú",
       placeholder: "Escribe aquí…",
       campo: "conQuienSeguro",
@@ -224,7 +224,7 @@ export const SEMILLA_APEGO = {
     // 10
     elige: {
       tipo: "elegir_plan",
-      titulo: "Elige un gesto para esta semana",
+      titulo: "Elige tu misión: un gesto",
       campo: "accion",
       opciones: GESTOS,
       sugerido: r => GESTO_SUGERIDO[calcularApego6(TEST_APEGO, r.respuestasTest)?.resultado] || null,
@@ -239,7 +239,7 @@ export const SEMILLA_APEGO = {
       tipo: "sembrada",
       imagen: IMG.abrazo,
       titulo: "¡Semilla sembrada!",
-      planTitulo: "Reto de la semana",
+      planTitulo: "Misión de la semana",
       boton: "Terminar",
       siguiente: null,
     },
@@ -277,7 +277,7 @@ export const SEMILLA_APEGO = {
 
   // Check-in en la rutina cuando vence el reto (sin notificaciones). Mismos textos que la Semilla no.5.
   checkinRutina: {
-    titulo: "¿Pudiste hacer tu reto de esta semana?",
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
     si: "Sí, lo hice",
     no: "No pude",
     noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.", // PROPUESTO: revisar

@@ -5,7 +5,7 @@ export const BURBUJA_SECTIONS = [
   // Ordenado de lo más leve a lo más fuerte: este orden es el camino de la Burbuja
   {id:"quiero",ico:"heart",tono:"rosa",level:1,icon:"✨",title:"Nuestra forma de querer",sub:"Cómo nos gusta recibir cariño",itemBg:"#fce4f4",
     items:[
-      {id:"quiero2",q:"¿Cómo prefieres recibir amor?",phA:"Me siento amado/a cuando...",phB:"Me siento amado/a cuando..."},
+      {id:"quiero2",q:"¿Cómo prefieres recibir amor?",phA:"Siento tu amor cuando...",phB:"Siento tu amor cuando..."},
       {id:"quiero3",q:"¿Qué es algo pequeño que el otro podría hacer y te haría muy feliz?",phA:"Algo pequeño que me haría feliz...",phB:"Algo pequeño que me haría feliz..."},
     ]},
   {id:"contacto",ico:"chat",tono:"azul",level:1,icon:"💬",title:"Nuestro contacto",sub:"Mensajes, tiempo y planes favoritos",itemBg:"#e4f0e0",
@@ -43,14 +43,14 @@ export const BURBUJA_SECTIONS = [
     ]},
   {id:"fidelidad",ico:"shield",tono:"lila",level:2,icon:"🤝",title:"Nuestros límites",sub:"Qué es infidelidad para nosotros",itemBg:"#fce4e4",
     items:[
-      {id:"fidel2",q:"¿Qué le pides al otro para sentirte seguro/a?",phA:"Para sentirme seguro/a necesito...",phB:"Para sentirme seguro/a necesito..."},
+      {id:"fidel2",q:"¿Qué le pides al otro para sentir seguridad?",phA:"Para sentir seguridad necesito...",phB:"Para sentir seguridad necesito..."},
       {id:"fidel3",q:"¿Cómo manejan la privacidad (teléfonos, contraseñas)?",phA:"Para mí la privacidad significa...",phB:"Para mí la privacidad significa..."},
       {id:"fidel1",q:"¿Qué consideras tú que es infidelidad?",phA:"Para mí la infidelidad es...",phB:"Para mí la infidelidad es...",note:"Piensen también en mensajes, coqueteo y lo emocional. Aquí no hay respuestas incorrectas."},
     ]},
   {id:"hogar",ico:"home",tono:"verde",level:3,icon:"🏠",title:"Nuestro hogar",sub:"Hogar ideal y tareas de la casa",itemBg:"#ffe8f0",
     items:[
       {id:"fut3",q:"¿Cómo se imaginan su hogar ideal?",phA:"Mi hogar ideal es...",phB:"Mi hogar ideal es..."},
-      {id:"fam5",q:"¿Cómo dividen responsabilidades del hogar?",phA:"Yo me siento cómodo/a haciendo...",phB:"Yo me siento cómodo/a haciendo..."},
+      {id:"fam5",q:"¿Cómo dividen responsabilidades del hogar?",phA:"Me siento a gusto haciendo...",phB:"Me siento a gusto haciendo..."},
     ]},
   {id:"economia",ico:"coin",tono:"amarillo",level:3,icon:"💰",title:"Nuestro dinero",sub:"Finanzas, gastos y metas económicas",itemBg:"#fef8e0",
     items:[
