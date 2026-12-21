@@ -29,6 +29,19 @@ def recorte(img, radio):
     return out
 
 
+def arranque(w, h):
+    """Pantalla de arranque: los pandas del logo centrados, sirve en cualquier forma."""
+    lado = round(max(w, h) * 1080 / 2732)
+    x, y = (w - lado) // 2, round((h - lado) / 2 - max(w, h) * 40 / 2732)
+    linea, grosor = y + lado * 0.742, max(1, lado * 0.005)
+    img = Image.new("RGB", (w, h), ARRIBA)
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, linea, w, h), fill=ABAJO)
+    d.rectangle((0, linea - grosor, w, linea + grosor), fill=LINEA)
+    img.paste(chico(base, lado), (x, y))
+    return img
+
+
 def con_aire(escala, n=1728):
     """Logo más chico, con el fondo y el borde alargados hasta las orillas.
 
@@ -61,6 +74,12 @@ for carpeta, k in {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4
     recorte(chico(base, n), 0.2).save(d / "ic_launcher.png")
     recorte(chico(con_aire(0.92), n), 0.5).save(d / "ic_launcher_round.png")
     chico(adaptable, round(108 * k)).save(d / "ic_launcher_foreground.png")
+
+# Android: pantalla de arranque, respetando el tamaño de cada archivo.
+for f in sorted(RES.glob("drawable*/splash.png")):
+    w, h = Image.open(f).size
+    # Se dibuja en grande y se reduce, para que la línea quede pareja.
+    arranque(w * 4, h * 4).resize((w, h), Image.LANCZOS).save(f)
 
 # Google Play y web.
 chico(base, 512).save(RAIZ / "google-play-assets/app-icon-512.png")
