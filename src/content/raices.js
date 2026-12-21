@@ -1,6 +1,6 @@
 // RAÍCES — hábitos diarios que alimentan la relación.
 // "yo": lo que cuido de mí y de la convivencia (privado, la pareja nunca lo ve).
-// "nosotros": lo que le doy a mi pareja ("ti") o hacemos juntos ("juntos"); se comparte.
+// "nosotros": acciones que hago yo por la relación: para mi pareja ("ti") o para pasar tiempo juntos ("juntos"); se comparte.
 
 export const RAICES_ICON = (name) => `/raices/iconos/${name}.webp`;
 
@@ -48,13 +48,13 @@ export const RAICES_HABITOS = {
     { id: "n_mensaje", area: "detalles", para: "ti", icon: "sobre-corazon", texto: "Dejarle un mensaje bonito" },
     { id: "n_detallito", area: "detalles", para: "ti", icon: "regalo", texto: "Ayudarle sin que lo pida" },
     { id: "n_animar", area: "detalles", para: "ti", icon: "estrella", texto: "Animarle en algo que le importa" },
-    { id: "n_abrazo", area: "juntos", para: "juntos", icon: "abrazo", texto: "Darnos cariño: abrazo o llamada" },
-    { id: "n_rato", area: "juntos", para: "juntos", icon: "reloj-corazon", texto: "Pasar un rato a solas" },
-    { id: "n_buenasNoches", area: "juntos", para: "juntos", icon: "luna", texto: "Darnos las buenas noches" },
-    { id: "n_jugar", area: "juntos", para: "juntos", icon: "control", texto: "Jugar o reírnos juntos" },
-    { id: "n_cancion", area: "juntos", para: "juntos", icon: "musica", texto: "Compartirnos una canción" },
-    { id: "n_tierno", area: "juntos", para: "juntos", icon: "gato", texto: "Hacer algo tierno o chistoso" },
-    { id: "n_planear", area: "juntos", para: "juntos", icon: "casa", texto: "Planear algo juntos" },
+    { id: "n_abrazo", area: "juntos", para: "juntos", icon: "abrazo", texto: "Darle cariño: abrazo o llamada" },
+    { id: "n_rato", area: "juntos", para: "juntos", icon: "reloj-corazon", texto: "Dedicarle un rato de atención" },
+    { id: "n_buenasNoches", area: "juntos", para: "juntos", icon: "luna", texto: "Darle las buenas noches" },
+    { id: "n_jugar", area: "juntos", para: "juntos", icon: "control", texto: "Invitarle a jugar o hacerle reír" },
+    { id: "n_cancion", area: "juntos", para: "juntos", icon: "musica", texto: "Compartirle una canción" },
+    { id: "n_tierno", area: "juntos", para: "juntos", icon: "gato", texto: "Hacerle algo tierno o chistoso" },
+    { id: "n_planear", area: "juntos", para: "juntos", icon: "casa", texto: "Proponerle un plan" },
   ],
 };
 

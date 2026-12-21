@@ -96,7 +96,7 @@ function NuevoHabito({ modo, onAgregar, onClose }) {
         <PandasAsomados modo="nosotros" />
         <div style={{ background: CARD_BG, borderRadius: "30px 30px 0 0", padding: "20px 18px calc(env(safe-area-inset-bottom) + 20px)", maxHeight: "78vh", overflowY: "auto" }}>
           <div style={{ fontFamily: FONT, fontSize: "1.6rem", fontWeight: 800, color: C.dark, textAlign: "center", marginBottom: 12 }}>Nuevo hábito</div>
-          <input value={texto} maxLength={RAICES_TEXTO_MAX} onChange={e => setTexto(e.target.value)} placeholder={modo === "yo" ? "Ej. Tomar agua" : "Ej. Llamarnos en la comida"} autoFocus
+          <input value={texto} maxLength={RAICES_TEXTO_MAX} onChange={e => setTexto(e.target.value)} placeholder={modo === "yo" ? "Ej. Tomar agua" : "Ej. Llamarle en la comida"} autoFocus
             style={{ width: "100%", boxSizing: "border-box", border: `1.5px solid ${C.inkL}`, borderRadius: 14, padding: "13px 14px", fontFamily: FONT, fontSize: "1.05rem", color: C.ink, background: "#fff", outline: "none" }} />
 
           {modo === "nosotros" && (
@@ -162,7 +162,7 @@ function CrearRutina({ modo, data, onGuardar, onBack, onToast }) {
       <Tarjeta style={{ flex: 1, borderRadius: "30px 30px 0 0", padding: "20px 14px 0", borderBottom: "none" }}>
         <div style={{ fontFamily: FONT, fontSize: "1.9rem", fontWeight: 800, color: C.dark, textAlign: "center", lineHeight: 1.05 }}>Crea tu rutina</div>
         <div style={{ fontFamily: FONT, fontSize: "1.05rem", fontWeight: 600, color: C.dark, textAlign: "center", marginTop: 4 }}>
-          {modo === "yo" ? "Elige lo que quieras cuidar" : "Elige cómo cuidar su relación"}
+          {modo === "yo" ? "Elige lo que quieras cuidar" : "Elige qué harás tú por la relación"}
         </div>
 
         <div className="raiz-scroll" style={{ display: "flex", gap: 8, overflowX: "auto", padding: "14px 2px 12px", scrollbarWidth: "none" }}>
@@ -342,9 +342,9 @@ function SinRutina({ modo, onCrear }) {
     <div style={{ padding: "26px 14px 24px" }}>
       <PandasAsomados modo={modo} />
       <Tarjeta style={{ textAlign: "center", padding: "26px 22px 24px" }}>
-        <div style={{ fontFamily: FONT, fontSize: "1.6rem", fontWeight: 800, color: C.dark, lineHeight: 1.1 }}>{modo === "yo" ? "Tu rutina" : "Su rutina"}</div>
+        <div style={{ fontFamily: FONT, fontSize: "1.6rem", fontWeight: 800, color: C.dark, lineHeight: 1.1 }}>{modo === "yo" ? "Tu rutina" : "Tu rutina para cuidar la relación"}</div>
         <div style={{ fontFamily: FONT, fontSize: "1.08rem", fontWeight: 600, color: C.dark, lineHeight: 1.3, margin: "10px 0 20px" }}>
-          {modo === "yo" ? "Elige los hábitos que te cuidan a ti. Solo tú los ves 🔒" : "Elige cómo cuidar su relación, un detalle al día"}
+          {modo === "yo" ? "Elige los hábitos que te cuidan a ti. Solo tú los ves 🔒" : "Son acciones que haces tú y les hacen bien a los dos"}
         </div>
         <BotonGrande onClick={onCrear} color={ACENTO[modo].fuerte}>Crear rutina</BotonGrande>
       </Tarjeta>
