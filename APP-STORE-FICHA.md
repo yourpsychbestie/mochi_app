@@ -133,6 +133,8 @@ Inicio de sesión requerido: **Sí** → poner la cuenta A en los campos de usua
 | Tipo de dato (categoría de Apple) | ¿Se recopila? | Ligado a la persona | Uso |
 |---|---|---|---|
 | Información de contacto → Correo electrónico | Sí | Sí | Funcionalidad de la app (cuenta) |
+| Información de contacto → Nombre (el que eligen mostrar) | Sí | Sí | Funcionalidad de la app |
+| Salud y forma física → Salud (tests de bienestar emocional) | Sí | Sí | Funcionalidad de la app |
 | Contenido del usuario → Otro contenido (respuestas a ejercicios y tests, diario, acuerdos, momentos, mensajes de amor) | Sí | Sí | Funcionalidad de la app |
 | Contenido del usuario → Fotos o videos (foto opcional en un momento) | Sí | Sí | Funcionalidad de la app |
 | Identificadores → ID de usuario | Sí | Sí | Funcionalidad de la app |
