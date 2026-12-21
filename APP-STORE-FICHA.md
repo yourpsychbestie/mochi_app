@@ -8,7 +8,7 @@
 |---|---|
 | Nombre (máx. 30) | Mochi: Tu jardín de pareja |
 | Subtítulo (máx. 30) | Ejercicios para su relación |
-| Bundle ID | com.mochi.app |
+| Bundle ID (iOS) | com.johanablendl.mochi |
 | Categoría principal | Estilo de vida |
 | Categoría secundaria | Salud y forma física (opcional; si se pone, Apple revisa con más cuidado lo de salud) |
 | Precio | Gratis, sin compras dentro de la app |
