@@ -42,7 +42,7 @@ Ejercicios cortos para practicar en pareja lo que se trabaja en terapia: escucha
 Mochi es un espacio privado para ustedes dos. Cada uno se descarga la app, se vinculan con un código y desde ahí practican juntos.
 
 🌱 SEMILLAS: EJERCICIOS DE PAREJA
-Lecciones cortas basadas en terapias de pareja con evidencia científica: el método Gottman, la terapia cognitivo-conductual, la terapia dialéctico-conductual, la terapia de aceptación y compromiso y la teoría del apego. Cada semilla tiene lecturas breves, ejemplos, preguntas y un reto para practicar en la semana.
+Lecciones cortas basadas en terapias de pareja con evidencia científica: la investigación sobre parejas estables, la terapia cognitivo-conductual, la terapia dialéctico-conductual, la terapia de aceptación y compromiso y la teoría del apego. Cada semilla tiene lecturas breves, ejemplos, preguntas y un reto para practicar en la semana.
 
 💧 RAÍCES: HÁBITOS DIARIOS
 Pequeños hábitos para cada uno y para los dos. Lo que aprenden en las semillas se vuelve rutina, con un check-in para ver cómo les fue.
