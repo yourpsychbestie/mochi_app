@@ -33,7 +33,9 @@ Resultado esperado: **13+**. Si el cuestionario da otra edad, usar la que dé.
 
 ## 📝 Texto promocional (máx. 170, se puede cambiar sin nueva versión)
 
-Ejercicios cortos para practicar en pareja lo que se trabaja en terapia: escucharse, pedir sin culpar y cuidarse en el día a día. 🐼🌱
+Ejercicios cortos para practicar en pareja lo que se trabaja en terapia: escucharse, pedir sin culpar y cuidarse en el día a día.
+
+> Sin emojis: App Store Connect los rechaza aquí y en la descripción ("invalid characters").
 
 ---
 
@@ -41,25 +43,25 @@ Ejercicios cortos para practicar en pareja lo que se trabaja en terapia: escucha
 
 Mochi es un espacio privado para ustedes dos. Cada uno se descarga la app, se vinculan con un código y desde ahí practican juntos.
 
-🌱 SEMILLAS: EJERCICIOS DE PAREJA
+SEMILLAS: EJERCICIOS DE PAREJA
 Lecciones cortas basadas en terapias de pareja con evidencia científica: la investigación sobre parejas estables, la terapia cognitivo-conductual, la terapia dialéctico-conductual, la terapia de aceptación y compromiso y la teoría del apego. Cada semilla tiene lecturas breves, ejemplos, preguntas y un reto para practicar en la semana.
 
-💧 RAÍCES: HÁBITOS DIARIOS
+RAÍCES: HÁBITOS DIARIOS
 Pequeños hábitos para cada uno y para los dos. Lo que aprenden en las semillas se vuelve rutina, con un check-in para ver cómo les fue.
 
-🎲 JUNTOS
+JUNTOS
 Juegos y ejercicios para pasarla bien o para platicar en serio: Esto o aquello, Tres en raya, Memoria, Sopa de letras y Palabritas.
 
-💜 NOSOTROS
+NOSOTROS
 Guarden sus momentos, dense las gracias, escriban acuerdos y mándense mensajes de amor. También tienen un diario privado que solo ve quien lo escribe.
 
-🪞 CONÓCETE
+CONÓCETE
 Tests de autoconocimiento sobre personalidad, apego en pareja y fortalezas. Los resultados son solo para conocerse mejor, no son un diagnóstico.
 
-🐼 SU JARDÍN
+SU JARDÍN
 Cada ejercicio les da bambú para decorar su jardín y la casita de los pandas. Mantengan su racha y vean crecer lo que cultivan.
 
-🔒 PRIVACIDAD
+PRIVACIDAD
 Sin anuncios. No vendemos sus datos. Pueden borrar su cuenta y todos sus datos desde la app.
 
 Mochi acompaña a la pareja en el día a día, pero no sustituye la terapia ni a un profesional de la salud mental.
