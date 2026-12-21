@@ -13,6 +13,7 @@ import {
   fbSaveGardenState, fbListenGardenState, fbPurchaseGardenUpdate, fbRevertirJardinMochi,
   fbAddGratitud, fbListenGratitud,
   fbAddMomento, fbListenMomentos, fbSaveMomentoEntry,
+  fbAddMomentoConFoto, fbQuitarFotoMomento, recordarFotoMomento,
   fbSaveConoce, fbListenConoce,
   fbSaveLessonRead, fbListenLessons, fbSaveLessonRespuestas,
   fbSaveBurbuja, fbListenBurbuja,
@@ -53,6 +54,8 @@ import { detallesPlan, estadoPlanTexto } from "./lessons/LessonFlow";
 import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, reprogramarReto, retosEnRutina, textoReto, respuestasCompartibles, crearRetoDiario, registrarDiario } from "./logic/leccionFlow";
 import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, cancelarNotif, escucharPlanes } from "./lessons/notificaciones";
 import { MochiSVG, MOCHI_COLORS } from "./components/MochiSVG";
+import { BuzonSVG } from "./components/BuzonSVG";
+import { claveBuzon, mensajesNuevos, textoNuevos } from "./logic/buzon";
 import Acuerdos from "./acuerdos/Acuerdos";
 import { firmar as firmarAcuerdoDoc, aceptar as aceptarAcuerdoDoc, cerrar as cerrarAcuerdoDoc } from "./acuerdos/estado";
 import { SemillaSVG } from "./components/SemillaSVG";
@@ -3360,8 +3363,24 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
   );
 }
 
+// Nosotros: cada sección es un mochi con su color y carita (Acuerdos, el mismo rosa del camino)
+const NOS_MOCHI = {
+  momentos:  { color: "#C3A6EC", cara: "feliz" },
+  gratitud:  { color: "#F9C9A0", cara: "enamorado" },
+  acuerdos:  { color: MOCHI_COLORS[MOCHI_KIND_COLOR.acuerdo], cara: "contento" },
+  logros:    { color: MOCHI_COLORS.verde, cara: "feliz" },
+  test:      { color: "#9FD8D0", cara: "contento" },
+  diario:    { color: "#A9C4F0", cara: "contento" },
+  frasquito: { color: "#E9A9DC", cara: "enamorado" },
+  privados:  { color: "#DEDCE6", cara: "contento" },
+};
+function NosMochi({ id, size, weight = 7 }) {
+  const m = NOS_MOCHI[id];
+  return <span aria-hidden="true" style={{ flexShrink: 0 }}><MochiSVG color={m.color} expression={m.cara} size={size} weight={weight} /></span>;
+}
+
 // PROFILE — Enhanced with more info fields
-function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onToggleMomentoHeart, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
+function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onToggleMomentoHeart, onQuitarFotoMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
   const [frasquitoView, setFrasquitoView] = useState(false);
@@ -3400,6 +3419,18 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     .filter(m => m.senderEmail !== myEmail)
     .sort((a, b) => new Date(b?.time || 0).getTime() - new Date(a?.time || 0).getTime());
   const recentPartnerMsgs = partnerMsgs.slice(0, 3);
+
+  // Buzoncito: el aviso sigue hasta que se abre el buzón, no al entrar a Nosotros
+  const buzonKey = claveBuzon(user);
+  const [msgsVistos, setMsgsVistos] = useState(() => ls.get(buzonKey));
+  const numNuevos = mensajesNuevos(partnerMsgs, msgsVistos).length;
+  const idsPareja = partnerMsgs.map(m => m.id).join("|");
+  useEffect(() => {
+    if (seccion !== "mensajes") return;
+    const ids = idsPareja ? idsPareja.split("|") : [];
+    ls.set(buzonKey, ids);
+    setMsgsVistos(ids);
+  }, [seccion, idsPareja, buzonKey]);
 
   const [connected, setConnected] = useState(false);
   useEffect(() => {
@@ -3482,13 +3513,13 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     window.scrollTo(0, 0);
   };
   const NOS_CATS = [
-    { id: "momentos", label: "Momentos", sub: numMomentos ? `${numMomentos} guardado${numMomentos === 1 ? "" : "s"}` : "Guarden el primero", bg: MOCHI_COLORS.rosa, ink: "#b0406a" },
-    { id: "gratitud", label: "Gratitud", sub: numGratitud ? `${numGratitud} gracias` : "Den las gracias", bg: MOCHI_COLORS.lavanda, ink: "#6a4aa8" },
-    { id: "acuerdos", label: "Acuerdos", sub: `${numAcuerdos} firmado${numAcuerdos === 1 ? "" : "s"}`, bg: MOCHI_COLORS.verde, ink: "#3f7a44" },
-    ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", sub: "🔒 Solo tú", bg: "#f5e1f5", ink: "#9a4a96" }] : []),
-    { id: "logros", label: "Logros", sub: "Sus habilidades", bg: MOCHI_COLORS.rosa, ink: "#b0406a" },
-    { id: "diario", label: "Mi diario", sub: "🔒 Solo tú", bg: "#e2e6fb", ink: "#4f5aa0" },
-    ...(diagnostico ? [{ id: "test", label: "Punto de partida", sub: diagnostico.label || "Su test", bg: MOCHI_COLORS.lavanda, ink: "#6a4aa8" }] : []),
+    { id: "momentos", label: "Momentos", sub: numMomentos ? `${numMomentos} guardado${numMomentos === 1 ? "" : "s"}` : "Guarden el primero", bg: NOS_MOCHI.momentos.color, ink: "#5b3a9e" },
+    { id: "gratitud", label: "Gratitud", sub: numGratitud ? `${numGratitud} gracias` : "Den las gracias", bg: NOS_MOCHI.gratitud.color, ink: "#9a5418" },
+    { id: "acuerdos", label: "Acuerdos", sub: `${numAcuerdos} firmado${numAcuerdos === 1 ? "" : "s"}`, bg: NOS_MOCHI.acuerdos.color, ink: "#b0406a" },
+    ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", sub: "🔒 Solo tú", bg: NOS_MOCHI.frasquito.color, ink: "#8a3a80" }] : []),
+    { id: "logros", label: "Logros", sub: "Sus habilidades", bg: NOS_MOCHI.logros.color, ink: "#3a6b3f" },
+    { id: "diario", label: "Mi diario", sub: "🔒 Solo tú", bg: NOS_MOCHI.diario.color, ink: "#3f5296" },
+    ...(diagnostico ? [{ id: "test", label: "Punto de partida", sub: diagnostico.label || "Su test", bg: NOS_MOCHI.test.color, ink: "#1f6b62" }] : []),
   ];
   const catActual = seccion === "mensajes"
     ? { id: "mensajes", label: "Mensajes de amor", bg: MOCHI_COLORS.rosa, ink: "#b0406a" }
@@ -3500,12 +3531,15 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         <div style={{ background: catActual.bg, padding: "calc(var(--margen-arriba, 0px) + 16px) 18px 22px", borderRadius: "0 0 28px 28px", position: "relative" }}>
           <button onClick={() => setSeccion(null)} style={{ background: "rgba(255,255,255,0.7)", border: "none", borderRadius: 50, padding: "7px 14px", color: catActual.ink, fontSize: "0.85rem", fontWeight: 800, cursor: "pointer", minHeight: 36 }}>← Nosotros</button>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
-            <img src={`/nosotros/${catActual.id === "test" ? "diagnostico" : catActual.id}.webp`} alt="" style={{ width: 72, height: 72, objectFit: "contain" }} />
+            {/* Sobre su mismo color, el mochi va en un círculo claro para que resalte */}
+            <div style={{ width: 84, height: 84, borderRadius: "50%", background: "rgba(255,255,255,0.7)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              {catActual.id === "mensajes" ? <BuzonSVG size={66} /> : <NosMochi id={catActual.id} size={66} />}
+            </div>
             <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.dark, lineHeight: 1.1 }}>{catActual.label}</div>
           </div>
         </div>
         <div style={{ padding: "14px 14px 0", animation: "fadeIn 0.25s ease" }}>
-          {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} onToggleHeart={onToggleMomentoHeart} />}
+          {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} onToggleHeart={onToggleMomentoHeart} onQuitarFoto={onQuitarFotoMomento} />}
           {seccion === "gratitud" && <GratitudSection user={user} gratitud={gratitud} onAddGratitud={onAddGratitud} gratitudeStreak={gratitudeStreak} />}
           {seccion === "logros" && <LogrosSection exDone={exDone} />}
           {seccion === "test" && <TestStatsSection testScores={testScores} onRetakeTest={onRetakeTest} lastTestDate={user?.lastTestDate} streakInfo={streakInfo} />}
@@ -3549,13 +3583,12 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     );
   }
 
-  const ultimoMsg = partnerMsgs[0];
   const LO_NUESTRO = NOS_CATS.filter(c => ["momentos", "gratitud", "acuerdos", "logros", "test"].includes(c.id));
   const SOLO_TU = [
-    { id: "diario", label: "Mi diario", img: "/nosotros/diario.webp" },
-    ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", img: "/nosotros/frasquito.webp" }] : []),
+    { id: "diario", label: "Mi diario", mochi: true },
+    ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", mochi: true }] : []),
     ...libretas.map(l => ({ id: l.id, label: l.label, emoji: l.icono || "📓" })),
-    ...(renderTestsPrivados ? [{ id: "privados", label: "Solo para ti", emoji: "🪞" }] : []),
+    ...(renderTestsPrivados ? [{ id: "privados", label: "Solo para ti", mochi: true }] : []),
   ];
   const abrirSoloTu = (id) => {
     if (id === "privados") { setPrivadosView(true); window.scrollTo(0, 0); }
@@ -3582,38 +3615,28 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         <img src="/lessons/lenguajes/pandas_corazon.png" alt="Dos pandas abrazados con un corazón" style={{ width: "min(96%, 360px)", height: "auto", display: "block", margin: "0 auto" }} />
       </div>
 
-      {/* ── NOTA: tarjeta destacada, mismo patrón que "Para su próxima cita" ── */}
-      <div style={{ margin: "16px 14px 0" }}>
-        <div style={{ position: "relative", background: `linear-gradient(135deg, ${PATH_TYPES.conoce.light} 0%, #fff9e8 100%)`, borderRadius: 18, padding: "14px 16px", border: "1.5px solid rgba(232,96,140,0.3)", boxShadow: "0 3px 0 rgba(232,96,140,0.18)" }}>
-          <div style={{ fontSize: "0.72rem", fontWeight: 800, color: PATH_TYPES.conoce.edge, letterSpacing: "0.3px", marginBottom: 6 }}>
-            💌 {ultimoMsg ? `NOTA DE ${String(ultimoMsg.sender || "tu pareja").toUpperCase()}` : "SU BUZÓN DE NOTAS"}
+      {/* ── BUZONCITO: mensajes de amor ── */}
+      <div style={{ padding: "16px 14px 0" }}>
+        <button onClick={() => abrir("mensajes")} aria-label={numNuevos ? `Mensajes de amor, ${textoNuevos(numNuevos)}` : "Mensajes de amor"}
+          style={{ width: "100%", background: PATH_TYPES.conoce.light, border: "1.5px solid rgba(232,96,140,0.3)", boxShadow: "0 3px 0 rgba(232,96,140,0.18)", borderRadius: 18, padding: "12px 14px", display: "flex", alignItems: "center", gap: 14, textAlign: "left", cursor: "pointer" }}>
+          <BuzonSVG nuevo={numNuevos > 0} size={104} />
+          <div style={{ flex: 1, minWidth: 0, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800 }}>
+            <div style={{ fontSize: "1.3rem", color: C.dark, lineHeight: 1.1 }}>Mensajes de amor</div>
+            {numNuevos > 0
+              ? <div style={{ display: "inline-block", marginTop: 8, background: "#c05068", color: C.white, borderRadius: 20, padding: "2px 12px", fontSize: "0.9rem" }}>{textoNuevos(numNuevos)}</div>
+              : <div style={{ marginTop: 4, color: PATH_TYPES.conoce.edge, fontSize: "0.95rem" }}>Mándale algo bonito</div>}
           </div>
-          <div style={{ fontSize: "0.95rem", color: C.ink, fontWeight: 700, lineHeight: 1.55, marginBottom: 12 }}>
-            {ultimoMsg ? `“${ultimoMsg.text}”` : "Aún no hay notas. Deja la primera; tu pareja la verá aquí."}
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={() => setShowLoveModal(true)} style={{ flex: 1, background: C.salmon, color: C.white, border: "none", borderRadius: 14, padding: "11px 14px", fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "1rem", cursor: "pointer", boxShadow: "0 4px 0 rgba(0,0,0,0.18)", minHeight: 44 }}>
-              Mándale algo bonito
-            </button>
-            {partnerMsgs.length > 0 && (
-              <button onClick={() => { setSeccion("mensajes"); window.scrollTo(0, 0); }} style={{ ...tarjeta, borderRadius: 14, color: PATH_TYPES.conoce.edge, padding: "11px 14px", fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "0.9rem", cursor: "pointer", minHeight: 44 }}>
-                Ver todas
-              </button>
-            )}
-          </div>
-        </div>
+        </button>
       </div>
 
-      {/* ── LO NUESTRO: tarjetas blancas; el color lo pone el mochi detrás de cada ícono ── */}
+      {/* ── LO NUESTRO: tarjetas blancas; el color lo pone el mochi de cada sección ── */}
       <div style={etiqueta}>LO NUESTRO</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, padding: "0 14px" }}>
         {LO_NUESTRO.map((c, i) => {
           const ancho = LO_NUESTRO.length % 2 === 1 && i === LO_NUESTRO.length - 1;
           return (
             <button key={c.id} onClick={() => abrir(c.id)} aria-label={c.label} style={{ ...tarjeta, padding: ancho ? "12px 16px" : "18px 10px 14px", cursor: "pointer", display: "flex", flexDirection: ancho ? "row" : "column", alignItems: "center", gap: ancho ? 14 : 8, gridColumn: ancho ? "1 / -1" : "auto", minHeight: 44 }}>
-              <div style={{ width: ancho ? 62 : 92, height: ancho ? 56 : 82, borderRadius: "50% 50% 46% 46% / 58% 58% 42% 42%", background: c.bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <img src={`/nosotros/${c.id === "test" ? "diagnostico" : c.id}.webp`} alt="" style={{ width: ancho ? 46 : 70, height: ancho ? 46 : 70, objectFit: "contain" }} />
-              </div>
+              <NosMochi id={c.id} size={ancho ? 62 : 92} />
               <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "1.1rem", color: C.dark, lineHeight: 1.1 }}>{c.label}</div>
             </button>
           );
@@ -3625,8 +3648,8 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
       <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "0 14px 6px", scrollbarWidth: "none" }}>
         {SOLO_TU.map(s => (
           <button key={s.id} onClick={() => abrirSoloTu(s.id)} aria-label={s.label} style={{ ...tarjeta, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "8px 16px 8px 10px", cursor: "pointer", minHeight: 52 }}>
-            {s.img
-              ? <img src={s.img} alt="" style={{ width: 32, height: 32, objectFit: "contain" }} />
+            {s.mochi
+              ? <NosMochi id={s.id} size={36} weight={9} />
               : <span style={{ fontSize: "1.3rem", width: 32, textAlign: "center" }}>{s.emoji}</span>}
             <span style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "0.95rem", color: C.dark, whiteSpace: "nowrap" }}>{s.label}</span>
           </button>
@@ -3697,7 +3720,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
             <b>Mochi</b> es una aplicación de bienestar para parejas desarrollada por Johana Heidi Fragoso Blendl. Todos los derechos reservados © {new Date().getFullYear()}. El nombre, diseño, concepto, personajes y contenido de Mochi están protegidos por las leyes de propiedad intelectual. Queda prohibida su reproducción, distribución o uso comercial sin autorización expresa por escrito.
           </div>
           <div style={{ fontSize: "0.72rem", color: C.inkM, lineHeight: 1.65, marginTop: 8 }}>
-            <b>Privacidad de datos:</b> Tu información personal (correo, nombre y progreso) se almacena de forma segura y cifrada. No se vende ni comparte con terceros. Puedes eliminar tu cuenta y todos tus datos en cualquier momento usando el botón de arriba. Al usar Mochi, aceptas estos términos.
+            <b>Privacidad de datos:</b> Tu información personal (correo, nombre, progreso y las fotos que agregues a sus momentos) se almacena de forma segura y cifrada. No se vende ni comparte con terceros. Puedes eliminar tu cuenta y todos tus datos en cualquier momento usando el botón de arriba. Al usar Mochi, aceptas estos términos.
           </div>
         </div>
         <div style={{ fontSize: "0.65rem", color: C.inkL, textAlign: "center", paddingBottom: 4 }}>Mochi v1.0 · Hecho con 🐼 amor</div>
@@ -5640,7 +5663,7 @@ const NAV = [
 // Lo que Mochi explica la primera vez que se abre cada pestaña
 const TAB_TIPS = {
   jardin: "Este es su jardín. Se riega con los hábitos que marcan en Raíces 💧 y lo decoran con bambú 🌿.",
-  raices: "Aquí viven tus hábitos: en Yo, los que te cuidan a ti; en Nosotros, los que cuidan a tu pareja. Cada uno riega el jardín 💧.",
+  raices: "Aquí viven tus hábitos: en Yo, los que te cuidan a ti; en Nosotros, lo que haces tú para cuidar la relación. Cada uno riega el jardín 💧.",
   camino: "Su camino juntos: preguntas, lecciones y acuerdos, de lo más ligero a lo más serio. Lo gris es lo que aún no hacen.",
   juntos: "Juegos y ejercicios para cuando estén en el mismo lugar. Elijan cuánto tiempo tienen y qué se les antoja.",
   perfil: "Sus acuerdos, momentos, gratitud, mensajes de amor y tu diario privado.",
@@ -7580,18 +7603,27 @@ export default function App() {
     ls.set(`mochi_gratitude_dismissed_${user?.email || user?.uid || "guest"}`, getDateKeyLocal());
   };
 
-  const addMomento = async (entry, { quiet = false } = {}) => {
+  const addMomento = async ({ foto, ...entry }, { quiet = false } = {}) => {
     const myName = getMyName(user, "Yo");
     const enriched = { ...entry, authorName: myName, authorUid: user?.uid || null, time: new Date().toISOString(), date: new Date().toLocaleDateString("es", {day:"numeric",month:"short",year:"numeric"}) };
     trigHappy();
     if (user?.code && !user?.isGuest) {
-      await fbAddMomento(user.code, enriched).catch(() => {});
+      if (foto) {
+        await fbAddMomentoConFoto(user.code, enriched, foto, user.uid).catch(async () => {
+          await fbAddMomento(user.code, enriched).catch(() => {});
+          toast("Guardamos el momento, pero la foto no se pudo subir");
+        });
+      } else {
+        await fbAddMomento(user.code, enriched).catch(() => {});
+      }
       const nb = await fbIncrementBamboo(user.code, 5).catch(() => bamboo + 5);
       setBamboo(nb);
       trackDailyInteraction("moment");
       if (user?.uid) fbSendNotif(user.code, { type:"momento", msg:`${myName} guardó un momento especial ✨`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
-      const nm = [{ ...enriched, id: Date.now() }, ...momentos];
+      const id = Date.now();
+      if (foto) recordarFotoMomento(id, foto);
+      const nm = [{ ...enriched, id, ...(foto ? { tieneFoto: true } : {}) }, ...momentos];
       setMomentos(nm);
       setBamboo(b => b + 5);
       trackDailyInteraction("moment");
@@ -7612,6 +7644,19 @@ export default function App() {
         fbSendNotif(user.code, { type:"momento", msg:`${getMyName(user, "Tu pareja")} le puso 💗 a “${m.title}”`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
       }
     }
+  };
+
+  const quitarFotoMomento = async (m) => {
+    if (user?.code && !user?.isGuest && typeof m.id === "string") {
+      try {
+        await fbQuitarFotoMomento(m.id, user.code);
+      } catch (e) {
+        toast("No se pudo quitar la foto. Intenta de nuevo.");
+        return;
+      }
+    }
+    setMomentos(ms => ms.map(x => x.id === m.id ? { ...x, tieneFoto: false } : x));
+    toast("Foto eliminada");
   };
 
   const saveDiarioEntry = (entry) => {
@@ -7796,7 +7841,7 @@ export default function App() {
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="juntos" && <Juntos onBack={() => { setJuntosEx(null); setTab(juntosDesde); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
           renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
-        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onToggleMomentoHeart={toggleMomentoHeart} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
+        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onToggleMomentoHeart={toggleMomentoHeart} onQuitarFotoMomento={quitarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
           tieneFrasquito={lenguajes.frasquito.length > 0}
           renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}

@@ -140,6 +140,16 @@ service cloud.firestore {
       allow update: if canAccessStoredCoupleScoped() && keepsCoupleCodeStable();
     }
 
+    // Fotos ligeras de los momentos: solo la pareja las ve; cualquiera de los dos puede quitarlas.
+    match /momentoFotos/{momentoId} {
+      allow create: if canCreateCoupleScoped()
+        && request.resource.data.keys().hasOnly(["coupleCode", "autorUid", "foto", "createdAt"])
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.foto is bytes
+        && request.resource.data.foto.size() <= 60000;
+      allow read, delete: if canAccessStoredCoupleScoped();
+    }
+
     match /conoce/{docId} {
       allow create: if canCreateCoupleScoped();
       allow read, delete: if canAccessStoredCoupleScoped();

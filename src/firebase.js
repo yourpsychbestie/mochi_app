@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser, setPersistence, browserLocalPersistence } from "firebase/auth";
-import { getFirestore, doc, setDoc, updateDoc, getDoc, collection, addDoc, onSnapshot, query, where, serverTimestamp, orderBy, runTransaction, getDocs, writeBatch, deleteDoc, limit, arrayUnion } from "firebase/firestore";
+import { getFirestore, doc, setDoc, updateDoc, getDoc, collection, addDoc, onSnapshot, query, where, serverTimestamp, orderBy, runTransaction, getDocs, writeBatch, deleteDoc, limit, arrayUnion, Bytes } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBkKnVX0kStBOrujGMFA_mUCmQmt2P245g",
@@ -23,7 +23,7 @@ export const fbRegister = (email, password) =>
   createUserWithEmailAndPassword(auth, email, password);
 export const fbLogin = (email, password) =>
   signInWithEmailAndPassword(auth, email, password);
-export const fbLogout = () => signOut(auth);
+export const fbLogout = () => { fotosVistas.clear(); return signOut(auth); };
 export const fbOnAuthChange = (cb) => onAuthStateChanged(auth, cb);
 export const fbDeleteCurrentUser = () =>
   auth.currentUser ? deleteUser(auth.currentUser) : Promise.resolve();
@@ -52,21 +52,17 @@ const deleteByCoupleCode = async (collectionName, coupleCode) => {
 export const fbCleanupBeforeAccountDelete = async ({ uid, code, isOwner }) => {
   if (!uid) return;
 
-  await Promise.allSettled([
+  // El perfil y el código van al final: las reglas los usan para comprobar que
+  // esta persona es parte de la pareja y puede borrar lo demás.
+  const borrarPerfil = () => Promise.allSettled([
     deleteDoc(doc(db, "users", uid)),
     deleteDoc(doc(db, "progress", uid)),
   ]);
 
-  if (!code) return;
+  if (!code) { await borrarPerfil(); return; }
 
   if (isOwner) {
-    await Promise.allSettled([
-      deleteDoc(doc(db, "bamboo", code)),
-      deleteDoc(doc(db, "garden", code)),
-      deleteDoc(doc(db, "tests", code)),
-      deleteDoc(doc(db, "streaks", code)),
-      deleteDoc(doc(db, "codes", code)),
-    ]);
+    await siHayPermisoDeFotos(() => deleteByCoupleCode("momentoFotos", code));
 
     const coupleCollections = [
       "messages",
@@ -83,8 +79,18 @@ export const fbCleanupBeforeAccountDelete = async ({ uid, code, isOwner }) => {
     for (const name of coupleCollections) {
       await deleteByCoupleCode(name, code);
     }
+    await Promise.allSettled([
+      deleteDoc(doc(db, "bamboo", code)),
+      deleteDoc(doc(db, "garden", code)),
+      deleteDoc(doc(db, "tests", code)),
+      deleteDoc(doc(db, "streaks", code)),
+    ]);
+    await Promise.allSettled([deleteDoc(doc(db, "codes", code))]);
+    await borrarPerfil();
     return;
   }
+
+  await siHayPermisoDeFotos(() => borrarFotosDe(uid, code));
 
   const codeRef = doc(db, "codes", code);
   await runTransaction(db, async (tx) => {
@@ -102,6 +108,7 @@ export const fbCleanupBeforeAccountDelete = async ({ uid, code, isOwner }) => {
       updatedAt: serverTimestamp(),
     }, { merge: true });
   });
+  await borrarPerfil();
 };
 
 // ─── USER PROFILE ──────────────────────────────────────
@@ -374,6 +381,62 @@ export const fbListenMomentos = (coupleCode, cb) => {
     items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     cb(items);
   }, () => cb([]));
+};
+
+// ─── FOTOS DE MOMENTOS ─────────────────────────────────
+// Cada foto (unos 50 KB) vive aparte, en momentoFotos/{id del momento}, y se descarga solo al verse.
+// El momento únicamente lleva la marca `tieneFoto`.
+const fotosVistas = new Map(); // id del momento → promesa con la foto; se vacía al cerrar sesión
+export const recordarFotoMomento = (momentoId, foto) => fotosVistas.set(String(momentoId), Promise.resolve(foto));
+
+export const fbAddMomentoConFoto = async (coupleCode, entry, foto, uid) => {
+  const ref = doc(collection(db, "momentos"));
+  const batch = writeBatch(db);
+  batch.set(ref, { ...entry, tieneFoto: true, coupleCode, createdAt: serverTimestamp() });
+  batch.set(doc(db, "momentoFotos", ref.id), {
+    coupleCode,
+    autorUid: uid,
+    foto: Bytes.fromBase64String(foto.slice(foto.indexOf(",") + 1)),
+    createdAt: serverTimestamp(),
+  });
+  recordarFotoMomento(ref.id, foto);
+  try {
+    await batch.commit();
+  } catch (e) {
+    fotosVistas.delete(ref.id);
+    throw e;
+  }
+};
+
+export const fbGetFotoMomento = (momentoId) => {
+  const id = String(momentoId);
+  if (!fotosVistas.has(id)) {
+    const pedido = getDoc(doc(db, "momentoFotos", id)).then(snap =>
+      snap.exists() ? `data:image/jpeg;base64,${snap.data().foto.toBase64()}` : null);
+    pedido.catch(() => fotosVistas.delete(id)); // si falló la red, se puede volver a intentar
+    fotosVistas.set(id, pedido);
+  }
+  return fotosVistas.get(id);
+};
+
+export const fbQuitarFotoMomento = async (momentoId, coupleCode) => {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, "momentoFotos", momentoId));
+  batch.set(doc(db, "momentos", momentoId), { tieneFoto: false, coupleCode, updatedAt: serverTimestamp() }, { merge: true });
+  await batch.commit();
+  fotosVistas.delete(momentoId);
+};
+
+// Cuando se va quien se unió al jardín, se lleva sus fotos; los momentos se quedan con su pareja.
+const borrarFotosDe = async (uid, coupleCode) => {
+  const snap = await getDocs(query(collection(db, "momentoFotos"), where("coupleCode", "==", coupleCode), where("autorUid", "==", uid)));
+  for (const d of snap.docs) await fbQuitarFotoMomento(d.id, coupleCode);
+};
+
+// Si las reglas de fotos aún no están publicadas no puede existir ninguna foto,
+// así que ese "sin permiso" no debe impedir que alguien elimine su cuenta.
+const siHayPermisoDeFotos = async (accion) => {
+  try { await accion(); } catch (e) { if (e?.code !== "permission-denied") throw e; }
 };
 
 // ─── DIARIO PERSONAL (private — solo para el usuario) ─────────────────────────

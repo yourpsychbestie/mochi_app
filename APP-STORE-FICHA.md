@@ -134,6 +134,7 @@ Inicio de sesión requerido: **Sí** → poner la cuenta A en los campos de usua
 |---|---|---|---|
 | Información de contacto → Correo electrónico | Sí | Sí | Funcionalidad de la app (cuenta) |
 | Contenido del usuario → Otro contenido (respuestas a ejercicios y tests, diario, acuerdos, momentos, mensajes de amor) | Sí | Sí | Funcionalidad de la app |
+| Contenido del usuario → Fotos o videos (foto opcional en un momento) | Sí | Sí | Funcionalidad de la app |
 | Identificadores → ID de usuario | Sí | Sí | Funcionalidad de la app |
 | Datos de uso, ubicación, contactos, compras, diagnóstico | No | — | — |
 

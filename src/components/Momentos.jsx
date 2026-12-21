@@ -1,10 +1,13 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { C } from "../constants/colors";
 import {
   STICKERS_MOMENTO, SENTIMIENTOS_MOMENTO, IDEAS_MOMENTO,
   agruparPorMes, momentoParaRevivir,
   stickerDe, fechaMomento, contarCorazones, leDiCorazon,
 } from "../logic/momentos";
+import { reducirFoto } from "../logic/fotos";
+import { fbGetFotoMomento } from "../firebase";
 
 // ═══════════════════════════════════════════════
 // MOMENTOS — el tendedero de su historia de pareja
@@ -38,15 +41,46 @@ const fechaCorta = (m) => {
   return f.toLocaleDateString("es-MX", { day: "numeric", month: "short" });
 };
 
+// La foto se pide solo cuando la polaroid está por verse en pantalla.
+// `m.foto` es la foto recién elegida, que todavía no se guarda.
+function useFoto(m, marco) {
+  const [bajada, setBajada] = useState(null); // { id, url }
+  const id = m?.id;
+  const pedir = Boolean(m?.tieneFoto && id && !m.foto);
+  useEffect(() => {
+    if (!pedir || !marco.current) return;
+    let vivo = true;
+    const ojo = new IntersectionObserver((vistas) => {
+      if (!vistas.some(v => v.isIntersecting)) return;
+      ojo.disconnect();
+      // Si no se pudo bajar, la polaroid se queda con su sticker
+      fbGetFotoMomento(id).then(url => { if (vivo) setBajada({ id, url }); }, () => {});
+    }, { rootMargin: "200px" });
+    ojo.observe(marco.current);
+    return () => { vivo = false; ojo.disconnect(); };
+  }, [id, pedir, marco]);
+  if (m?.foto) return m.foto;
+  return pedir && bajada?.id === id ? bajada.url : null;
+}
+
 // ── Polaroid: la pieza central de toda la pantalla ──
-function Polaroid({ m, i = 0, ancho = 132, grande = false, autor, corazones, conClip = true, style = {}, onClick }) {
+function Polaroid({ m, i = 0, ancho = 132, grande = false, autor, corazones, conClip = true, completa = false, style = {}, onClick }) {
+  const marco = useRef(null);
+  const foto = useFoto(m, marco);
   const st = stickerDe(m, i);
   const sentimientos = (m?.moods || []).map(id => SENTIMIENTOS_MOMENTO.find(s => s.id === id)?.emoji).filter(Boolean);
   return (
     <div onClick={onClick} style={{ position: "relative", width: ancho, background: "#fff", padding: grande ? "9px 9px 12px" : "7px 7px 9px", borderRadius: 6, boxShadow: "0 6px 14px rgba(60,30,90,0.18)", cursor: onClick ? "pointer" : "default", flex: "none", ...style }}>
       {conClip && <div style={{ position: "absolute", top: -13, left: "50%", width: 12, height: 24, marginLeft: -6, background: "#c9a06a", borderRadius: 3, boxShadow: "inset -3px 0 0 #a77f4b", zIndex: 1 }} />}
-      <div style={{ height: grande ? ancho * 0.72 : ancho * 0.74, borderRadius: 4, backgroundColor: st.bg, backgroundImage: "repeating-linear-gradient(45deg,rgba(255,255,255,0.28) 0 8px,transparent 8px 16px)", display: "grid", placeItems: "center", fontSize: grande ? "3.6rem" : "2.5rem" }}>
-        {st.emoji}
+      <div ref={marco} style={{ position: "relative", overflow: "hidden", height: foto && completa ? "auto" : grande ? ancho * 0.72 : ancho * 0.74, borderRadius: 4, backgroundColor: st.bg, backgroundImage: "repeating-linear-gradient(45deg,rgba(255,255,255,0.28) 0 8px,transparent 8px 16px)", display: "grid", placeItems: "center", fontSize: grande ? "3.6rem" : "2.5rem" }}>
+        {foto ? (
+          <>
+            <img src={foto} alt={m?.title ? `Foto de ${m.title}` : "Foto del momento"} style={completa
+              ? { display: "block", width: "100%", height: "auto", maxHeight: "52vh", objectFit: "contain" }
+              : { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+            <span style={{ position: "absolute", right: 5, bottom: 5, width: grande ? 32 : 25, height: grande ? 32 : 25, borderRadius: "50%", background: st.bg, border: "2px solid #fff", display: "grid", placeItems: "center", fontSize: grande ? "1rem" : "0.78rem" }}>{st.emoji}</span>
+          </>
+        ) : st.emoji}
       </div>
       <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: grande ? "1rem" : "0.8rem", lineHeight: 1.12, marginTop: 6, color: C.dark, overflowWrap: "anywhere", display: grande ? "block" : "-webkit-box", WebkitLineClamp: grande ? "none" : 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
         {m?.title || "Ponle nombre…"}
@@ -101,13 +135,35 @@ function HojaNuevo({ inicial, onCerrar, onGuardar }) {
   const [titulo, setTitulo] = useState("");
   const [texto, setTexto] = useState("");
   const [moods, setMoods] = useState([]);
-  const listo = Boolean(sticker && titulo.trim());
+  const [foto, setFoto] = useState(null);
+  const [preparando, setPreparando] = useState(false);
+  const [errorFoto, setErrorFoto] = useState(false);
+  const inputFoto = useRef(null);
+  const inputCamara = useRef(null);
+  // En iPhone y en la web, el selector ya ofrece la cámara; en Android hay que pedirla aparte
+  const camaraAparte = Capacitor.getPlatform() === "android";
+  const elegirFoto = async (e) => {
+    const archivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!archivo) return;
+    setErrorFoto(false);
+    setPreparando(true);
+    try {
+      setFoto(await reducirFoto(archivo));
+    } catch {
+      setErrorFoto(true);
+    } finally {
+      setPreparando(false);
+    }
+  };
+  const listo = Boolean(sticker && titulo.trim() && !preparando);
   const toggleMood = (id) => setMoods(ms => ms.includes(id) ? ms.filter(x => x !== id) : ms.length >= SENTIMIENTOS_MAX ? ms : [...ms, id]);
   const guardar = () => {
     if (!listo) return;
-    onGuardar({ title: titulo.trim(), text: texto.trim(), sticker, moods });
+    onGuardar({ title: titulo.trim(), text: texto.trim(), sticker, moods, ...(foto ? { foto } : {}) });
   };
   const preguntaStyle = { fontFamily: FONT, fontWeight: 800, fontSize: "0.9rem", color: C.dark, margin: "16px 0 8px" };
+  const botonFoto = { background: "#fff", border: `2px solid ${ROSA}`, color: ROSA_INK, borderRadius: 50, padding: "8px 15px", fontFamily: FONT, fontWeight: 800, fontSize: "0.88rem", cursor: "pointer" };
   const campo = { width: "100%", boxSizing: "border-box", background: "#fff", border: `2px solid ${C.border}`, borderRadius: 14, padding: "11px 13px", fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: "16px", color: C.ink, outline: "none" };
 
   return (
@@ -122,8 +178,19 @@ function HojaNuevo({ inicial, onCerrar, onGuardar }) {
         <div style={{ textAlign: "center", fontSize: "0.76rem", fontWeight: 800, color: C.inkL }}>Se arma solito mientras escribes</div>
 
         <div style={{ display: "flex", justifyContent: "center", margin: "14px 0 4px" }}>
-          <Polaroid m={{ title: titulo.trim(), sticker: sticker || "primera", moods, time: new Date().toISOString() }} ancho={176} grande conClip={false} autor="por ti" style={{ transform: "rotate(-3deg)", opacity: sticker ? 1 : 0.55, transition: "opacity .2s" }} />
+          <Polaroid m={{ title: titulo.trim(), sticker: sticker || "primera", moods, foto, time: new Date().toISOString() }} ancho={176} grande conClip={false} autor="por ti" style={{ transform: "rotate(-3deg)", opacity: sticker || foto ? 1 : 0.55, transition: "opacity .2s" }} />
         </div>
+
+        <input ref={inputFoto} type="file" accept="image/*" onChange={elegirFoto} aria-label="Elegir foto" style={{ display: "none" }} />
+        <input ref={inputCamara} type="file" accept="image/*" capture="environment" onChange={elegirFoto} aria-label="Tomar foto" style={{ display: "none" }} />
+        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+          {camaraAparte && <button onClick={() => inputCamara.current?.click()} disabled={preparando} style={botonFoto}>Tomar foto 📷</button>}
+          <button onClick={() => inputFoto.current?.click()} disabled={preparando} style={botonFoto}>
+            {preparando ? "Preparando foto…" : foto ? "Cambiar foto" : camaraAparte ? "Elegir foto 🖼️" : "Agregar foto 📷"}
+          </button>
+          {foto && !preparando && <button onClick={() => setFoto(null)} style={{ ...botonFoto, borderColor: C.border, color: C.inkM }}>Quitar foto</button>}
+        </div>
+        {errorFoto && <div role="alert" style={{ textAlign: "center", fontSize: "0.78rem", fontWeight: 800, color: ROSA_INK, marginTop: 8 }}>No pudimos abrir esa foto. Prueba con otra.</div>}
 
         <div style={preguntaStyle}>¿Qué tipo de momento fue?</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 6, paddingBottom: 14 }}>
@@ -155,7 +222,7 @@ function HojaNuevo({ inicial, onCerrar, onGuardar }) {
         </div>
 
         <button onClick={guardar} disabled={!listo} style={{ width: "100%", marginTop: 18, border: "none", borderRadius: 18, padding: "14px", fontFamily: FONT, fontWeight: 800, fontSize: "1.1rem", cursor: listo ? "pointer" : "default", color: "#fff", background: listo ? "linear-gradient(180deg,#f07aa0,#e8608c)" : "#d9c9e6", boxShadow: listo ? `0 5px 0 ${ROSA_SOMBRA}` : "none", transition: "background .2s" }}>
-          {listo ? "Agregar momento 📌" : !sticker ? "Elige un sticker 👆" : "Ponle nombre ✍️"}
+          {listo ? "Agregar momento 📌" : preparando ? "Preparando foto…" : !sticker ? "Elige un sticker 👆" : "Ponle nombre ✍️"}
         </button>
       </div>
     </div>
@@ -204,8 +271,13 @@ function Celebracion({ momento, total, pareja, onCerrar }) {
   );
 }
 
+const botonConfirmar = { flex: 1, border: "none", borderRadius: 14, padding: "10px", fontFamily: FONT, fontWeight: 800, fontSize: "0.92rem", cursor: "pointer" };
+
 // ── Detalle: la polaroid en grande y el 💗 de la pareja ──
-function Detalle({ m, i, autor, uid, onCerrar, onCorazon }) {
+function Detalle({ m, i, autor, uid, onCerrar, onCorazon, onQuitarFoto }) {
+  const [confirmar, setConfirmar] = useState(false);
+  const [quitando, setQuitando] = useState(false);
+  const quitar = async () => { setQuitando(true); await onQuitarFoto(m); setQuitando(false); setConfirmar(false); };
   const [latido, setLatido] = useState(0);
   const mio = leDiCorazon(m, uid);
   const sentimientos = (m.moods || []).map(id => SENTIMIENTOS_MOMENTO.find(s => s.id === id)).filter(Boolean);
@@ -215,7 +287,7 @@ function Detalle({ m, i, autor, uid, onCerrar, onCorazon }) {
       <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxHeight: "calc(100% - var(--margen-arriba, 0px) - 24px)", overflowY: "auto", background: C.sandL, borderRadius: "28px 28px 0 0", padding: "12px 18px calc(env(safe-area-inset-bottom, 0px) + 22px)", animation: "momSheet 0.28s cubic-bezier(.2,.9,.3,1.1)", boxSizing: "border-box" }}>
         <div style={{ width: 38, height: 5, background: "#d8cde6", borderRadius: 5, margin: "0 auto 18px" }} />
         <div style={{ display: "flex", justifyContent: "center" }}>
-          <Polaroid m={m} i={i} ancho={210} grande conClip={false} autor={autor} style={{ transform: "rotate(-2deg)" }} />
+          <Polaroid m={m} i={i} ancho={m.tieneFoto ? 270 : 210} grande completa conClip={false} autor={autor} style={{ transform: "rotate(-2deg)" }} />
         </div>
         {m.text && <div style={{ marginTop: 18, background: "#fff", borderRadius: 16, padding: "12px 14px", fontSize: "0.92rem", lineHeight: 1.6, color: C.inkM, fontWeight: 700, border: `1.5px solid ${C.border}`, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.text}</div>}
         {sentimientos.length > 0 && (
@@ -227,13 +299,24 @@ function Detalle({ m, i, autor, uid, onCerrar, onCorazon }) {
           <span key={latido} style={{ display: "inline-block", animation: latido ? "momLatido .45s ease" : "none" }}>💗</span> {mio ? "Me acuerdo y me encanta" : "Me acuerdo"}
           {contarCorazones(m) > 0 && <span style={{ marginLeft: 6, opacity: 0.85 }}>· {contarCorazones(m)}</span>}
         </button>
+        {m.tieneFoto && (confirmar ? (
+          <div style={{ marginTop: 12, background: "#fff", border: `1.5px solid ${C.border}`, borderRadius: 16, padding: "11px 13px", textAlign: "center" }}>
+            <div style={{ fontWeight: 800, fontSize: "0.84rem", color: C.inkM }}>La foto se borra para ti y tu pareja. El momento se queda.</div>
+            <div style={{ display: "flex", gap: 8, marginTop: 9 }}>
+              <button onClick={() => setConfirmar(false)} disabled={quitando} style={{ ...botonConfirmar, background: C.sandL, color: C.inkM }}>Dejarla</button>
+              <button onClick={quitar} disabled={quitando} style={{ ...botonConfirmar, background: ROSA, color: "#fff" }}>{quitando ? "Quitando…" : "Quitar foto"}</button>
+            </div>
+          </div>
+        ) : (
+          <button onClick={() => setConfirmar(true)} style={{ width: "100%", marginTop: 10, padding: "9px", background: "transparent", border: "none", fontFamily: FONT, fontWeight: 800, fontSize: "0.88rem", color: ROSA_INK, cursor: "pointer" }}>Quitar foto</button>
+        ))}
         <button onClick={onCerrar} style={{ width: "100%", marginTop: 10, padding: "11px", background: "transparent", border: "none", fontFamily: FONT, fontWeight: 800, fontSize: "0.95rem", color: C.inkM, cursor: "pointer" }}>Cerrar</button>
       </div>
     </div>
   );
 }
 
-export default function MomentosSection({ user, momentos = [], onAddMomento, onToggleHeart }) {
+export default function MomentosSection({ user, momentos = [], onAddMomento, onToggleHeart, onQuitarFoto }) {
   const [hoja, setHoja] = useState(null);       // { sticker?, placeholder? } cuando está abierta
   const [abierto, setAbierto] = useState(null); // { id, i } del momento en detalle
   const [celebrando, setCelebrando] = useState(null);
@@ -320,7 +403,7 @@ export default function MomentosSection({ user, momentos = [], onAddMomento, onT
 
       {hoja && <HojaNuevo inicial={hoja} onCerrar={() => setHoja(null)} onGuardar={guardar} />}
       {momentoAbierto && (
-        <Detalle m={momentoAbierto} i={abierto.i} autor={autorDe(momentoAbierto)} uid={user?.uid || "yo"} onCerrar={() => setAbierto(null)} onCorazon={onToggleHeart} />
+        <Detalle m={momentoAbierto} i={abierto.i} autor={autorDe(momentoAbierto)} uid={user?.uid || "yo"} onCerrar={() => setAbierto(null)} onCorazon={onToggleHeart} onQuitarFoto={onQuitarFoto} />
       )}
       {celebrando && (
         <Celebracion momento={celebrando.momento} total={celebrando.total} pareja={!user?.isGuest && user?.code ? pareja : ""} onCerrar={() => setCelebrando(null)} />
