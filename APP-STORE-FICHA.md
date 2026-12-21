@@ -48,7 +48,7 @@ Lecciones cortas basadas en terapias de pareja con evidencia científica: la inv
 Pequeños hábitos para cada uno y para los dos. Lo que aprenden en las semillas se vuelve rutina, con un check-in para ver cómo les fue.
 
 🎲 JUNTOS
-Juegos y ejercicios para pasarla bien o para platicar en serio: Esto o aquello, Tres en raya, Memoria, Sopa de letras y Scrabble de parejas.
+Juegos y ejercicios para pasarla bien o para platicar en serio: Esto o aquello, Tres en raya, Memoria, Sopa de letras y Palabritas.
 
 💜 NOSOTROS
 Guarden sus momentos, dense las gracias, escriban acuerdos y mándense mensajes de amor. También tienen un diario privado que solo ve quien lo escribe.
@@ -118,7 +118,7 @@ Pegar en inglés en "Notes":
 >
 > Account deletion: Nosotros tab → "Eliminar cuenta" → type ELIMINAR → confirm. This deletes the account and its data.
 >
-> The app requests notification permission only to remind the user about a weekly check-in they chose to schedule.
+> Camera and photo access are optional and only used when the user adds a photo to a shared moment. Notifications are only used for reminders the user chooses to schedule.
 
 Datos de contacto: nombre, teléfono y correo reales de quien responde a Apple.
 
