@@ -68,7 +68,7 @@ Mochi acompaña a la pareja en el día a día, pero no sustituye la terapia ni a
 
 ## 🏷️ Palabras clave (máx. 100, separadas por coma, sin espacios)
 
-pareja,novios,relación,amor,terapia,gottman,hábitos,comunicación,apego,juegos,ejercicios
+novios,relación,amor,terapia,hábitos,comunicación,apego,juegos,matrimonio,conexión,rutina
 
 > No repetir palabras que ya están en el nombre o subtítulo (Apple ya las cuenta). Revisa que no pase de 100 caracteres al pegarlo.
 
