@@ -379,6 +379,8 @@ export const fbListenMomentos = (coupleCode, cb) => {
   return onSnapshot(q, snap => {
     const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    // Si la pareja quitó una foto, se olvida aquí también (y si luego agrega otra, se baja la nueva)
+    items.forEach(m => { if (!m.tieneFoto) fotosVistas.delete(m.id); });
     cb(items);
   }, () => cb([]));
 };
@@ -389,10 +391,9 @@ export const fbListenMomentos = (coupleCode, cb) => {
 const fotosVistas = new Map(); // id del momento → promesa con la foto; se vacía al cerrar sesión
 export const recordarFotoMomento = (momentoId, foto) => fotosVistas.set(String(momentoId), Promise.resolve(foto));
 
-export const fbAddMomentoConFoto = async (coupleCode, entry, foto, uid) => {
-  const ref = doc(collection(db, "momentos"));
+const guardarConFoto = async (ref, datos, opciones, coupleCode, foto, uid) => {
   const batch = writeBatch(db);
-  batch.set(ref, { ...entry, tieneFoto: true, coupleCode, createdAt: serverTimestamp() });
+  batch.set(ref, { ...datos, tieneFoto: true, coupleCode }, opciones);
   batch.set(doc(db, "momentoFotos", ref.id), {
     coupleCode,
     autorUid: uid,
@@ -407,6 +408,13 @@ export const fbAddMomentoConFoto = async (coupleCode, entry, foto, uid) => {
     throw e;
   }
 };
+
+export const fbAddMomentoConFoto = (coupleCode, entry, foto, uid) =>
+  guardarConFoto(doc(collection(db, "momentos")), { ...entry, createdAt: serverTimestamp() }, {}, coupleCode, foto, uid);
+
+// Foto para un momento que ya estaba guardado
+export const fbAgregarFotoMomento = (momentoId, coupleCode, foto, uid) =>
+  guardarConFoto(doc(db, "momentos", momentoId), { updatedAt: serverTimestamp() }, { merge: true }, coupleCode, foto, uid);
 
 export const fbGetFotoMomento = (momentoId) => {
   const id = String(momentoId);

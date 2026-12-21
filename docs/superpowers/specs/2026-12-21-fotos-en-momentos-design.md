@@ -3,14 +3,14 @@
 **Para qué:** que los recuerdos de la pareja se sientan más suyos, sin subir el costo de guardar.
 
 ## Qué hace
-- Una foto opcional por momento, tomada o elegida al agregarlo.
+- Una foto opcional por momento, tomada o elegida al agregarlo o después, al abrir un momento ya guardado. La puede agregar cualquiera de los dos.
 - El teléfono la reduce a unos 50 KB antes de subirla. La original no sale del teléfono y la copia no lleva ubicación.
-- En el tendedero la foto llena el cuadro y el sticker queda chico en la esquina. Sin foto, todo se ve igual que antes.
+- En el tendedero la foto llena el cuadro, sin stickers ni etiquetas. Sin foto, se ve un brillito ✨ o un corazón 💗 que se asigna solo.
 - Al abrir el momento la foto se ve completa y más grande.
 - "Quitar foto" está disponible para las dos personas, porque cualquiera puede salir en la imagen. El momento se queda.
 
 ## Qué no hace
-- No guarda la original, no hay álbumes ni video, no se agregan fotos a momentos ya guardados.
+- No guarda la original, no hay álbumes ni video.
 
 ## Opciones
 1. **Foto aparte, en su propio documento de Firestore (elegida).** Cabe en el plan gratis y se carga solo al verse.

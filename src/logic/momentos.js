@@ -1,31 +1,19 @@
 // Lógica del tendedero de momentos: fechas, agrupación por mes, racha semanal,
 // "un día como hoy" y corazones de la pareja.
 
-export const STICKERS_MOMENTO = [
-  { id: "comida", emoji: "🌮", label: "Comida", bg: "#ffd7a8" },
-  { id: "risa", emoji: "😂", label: "Risa", bg: "#fde6a2" },
-  { id: "primera", emoji: "✨", label: "Primera vez", bg: "#d9c8f0" },
-  { id: "salida", emoji: "🧳", label: "Aventura", bg: "#c9e4b4" },
-  { id: "logro", emoji: "🏆", label: "Logro", bg: "#cfe0fa" },
-  { id: "casa", emoji: "🛋️", label: "Día normal", bg: "#f6c6d4" },
-];
-
-export const SENTIMIENTOS_MOMENTO = [
-  { id: "risa", emoji: "😂", label: "Muertos de risa" },
-  { id: "apapachados", emoji: "🥰", label: "Apapachados" },
-  { id: "sorprendidos", emoji: "😮", label: "Sorprendidos" },
-  { id: "paz", emoji: "😌", label: "En paz" },
-  { id: "orgullosos", emoji: "🥹", label: "Orgullosos" },
-  { id: "emocionados", emoji: "🤩", label: "Emocionados" },
+// Lo que se ve en la polaroid cuando no hay foto
+export const ADORNOS_MOMENTO = [
+  { id: "brillito", emoji: "✨", bg: "#d9c8f0" },
+  { id: "corazon", emoji: "💗", bg: "#ffe0ea" },
 ];
 
 export const IDEAS_MOMENTO = [
-  { sticker: "risa", texto: "Algo que nos dio mucha risa" },
-  { sticker: "comida", texto: "Una comida que no olvidamos" },
-  { sticker: "primera", texto: "Una primera vez juntos" },
-  { sticker: "casa", texto: "Un día normal pero bonito" },
-  { sticker: "logro", texto: "Algo que logramos" },
-  { sticker: "salida", texto: "Una salida o viajecito" },
+  "Algo que nos dio mucha risa",
+  "Una comida que no olvidamos",
+  "Una primera vez juntos",
+  "Un día normal pero bonito",
+  "Algo que logramos",
+  "Una salida o viajecito",
 ];
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -38,11 +26,14 @@ export const fechaMomento = (m) => {
   return null;
 };
 
-export const stickerDe = (m, i = 0) => {
-  const s = STICKERS_MOMENTO.find(x => x.id === m?.sticker);
-  if (s) return s;
-  // Momentos viejos (sin sticker): brillito con un color que va rotando
-  return { id: "viejo", emoji: "✨", label: "", bg: STICKERS_MOMENTO[i % STICKERS_MOMENTO.length].bg };
+export const adornoAlAzar = () => ADORNOS_MOMENTO[Math.floor(Math.random() * ADORNOS_MOMENTO.length)].id;
+
+// Los momentos de antes no traen adorno: les toca uno fijo según su id
+export const adornoDe = (m) => {
+  const guardado = ADORNOS_MOMENTO.find(a => a.id === m?.adorno);
+  if (guardado) return guardado;
+  const suma = [...String(m?.id ?? "")].reduce((n, c) => n + c.charCodeAt(0), 0);
+  return ADORNOS_MOMENTO[suma % ADORNOS_MOMENTO.length];
 };
 
 export const ordenarMomentos = (momentos = []) =>

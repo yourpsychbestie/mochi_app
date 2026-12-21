@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { agruparPorMes, semanasSeguidas, momentoParaRevivir, momentosDelMes, contarCorazones, leDiCorazon, stickerDe } from "./momentos";
+import { agruparPorMes, semanasSeguidas, momentoParaRevivir, momentosDelMes, contarCorazones, leDiCorazon, adornoDe } from "./momentos";
 
 const m = (iso, extra = {}) => ({ time: new Date(iso).toISOString(), title: iso, ...extra });
 
@@ -43,8 +43,11 @@ describe("momentos", () => {
     expect(leDiCorazon(x, "b")).toBe(false);
   });
 
-  it("da sticker por defecto a momentos viejos", () => {
-    expect(stickerDe({ sticker: "comida" }).emoji).toBe("🌮");
-    expect(stickerDe({}).emoji).toBe("✨");
+  it("sin foto muestra brillito o corazón, siempre el mismo", () => {
+    expect(adornoDe({ adorno: "corazon" }).emoji).toBe("💗");
+    expect(adornoDe({ adorno: "brillito" }).emoji).toBe("✨");
+    expect(adornoDe({ id: "a", sticker: "comida" }).emoji).toBe("💗");
+    expect(adornoDe({ id: "b" }).emoji).toBe("✨");
+    expect(adornoDe({}).emoji).toBe("✨");
   });
 });
