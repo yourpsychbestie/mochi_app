@@ -123,10 +123,11 @@ npx cap open ios
 
 ## 🎨 Íconos y Recursos
 
-Los íconos se generan automáticamente desde:
-- `public/icon-192.png`
-- `public/icon-512.png`
-- `public/icon.svg`
+Todos los íconos (iPhone, Android, Google Play y web) salen de `prototipos/logo/icono-mochi-1024.png` con:
+
+`python3 prototipos/logo/generar_iconos.py`
+
+Los scripts `generate-ios-icons.sh` y `generate-android-icons.sh` son los anteriores; ya no se usan.
 
 Para mejores resultados, asegúrate de que tus íconos sean:
 - Sin transparencia (fondo sólido)

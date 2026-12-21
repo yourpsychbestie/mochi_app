@@ -1,9 +1,9 @@
-const CACHE = 'mochi-v3';
+const CACHE = 'mochi-v4';
 const ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/icon.svg',
+  '/icon-512.png',
   'https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap'
 ];
 
