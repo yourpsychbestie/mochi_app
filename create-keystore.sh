@@ -1,94 +1,40 @@
 #!/bin/bash
+# Crea la llave con la que se firma Mochi para Google Play.
+# Se guarda FUERA del proyecto para que nunca llegue a GitHub.
+set -euo pipefail
+umask 077
 
-# Script para crear el keystore y firmar la app Android
-# Guarda ESTOS DATOS - son necesarios para actualizar la app en el futuro
+CARPETA="$HOME/Mochi-llave-android"
+LLAVE="$CARPETA/mochi-upload.jks"
 
-echo "🐼 Mochi - Generador de Keystore"
-echo "================================"
-echo ""
-echo "⚠️  IMPORTANTE: Guarda esta información en un lugar seguro"
-echo "   Sin estos datos NO podrás actualizar tu app en el futuro"
-echo ""
+if [ -e "$LLAVE" ] || [ -e "$CARPETA/keystore.properties" ]; then
+  echo "Ya existe una llave en $CARPETA. No se cambió nada."
+  exit 1
+fi
 
-# Crear directorio para el keystore
-mkdir -p android/keystore
+mkdir -p "$CARPETA"
+CLAVE="$(openssl rand -hex 24)"
+export CLAVE
 
-# Variables - Puedes cambiar estos valores
-KEYSTORE_FILE="android/keystore/mochi-release-key.jks"
-KEY_ALIAS="mochi"
-VALIDITY_DAYS=10000  # ~27 años
+keytool -genkeypair -keystore "$LLAVE" -storetype PKCS12 -alias mochi \
+  -keyalg RSA -keysize 4096 -validity 10000 \
+  -storepass:env CLAVE -keypass:env CLAVE \
+  -dname "CN=Mochi, O=Mochi, C=MX"
 
-# Generar contraseñas aleatorias seguras (o usa las tuyas)
-STORE_PASSWORD="MochiPanda2026!"
-KEY_PASSWORD="MochiPanda2026!"
-
-echo "📋 Información del Keystore:"
-echo "   Archivo: $KEYSTORE_FILE"
-echo "   Alias: $KEY_ALIAS"
-echo "   Contraseña del almacén: $STORE_PASSWORD"
-echo "   Contraseña de la clave: $KEY_PASSWORD"
-echo ""
-
-# Crear el keystore
-echo "🔐 Creando keystore..."
-keytool -genkey -v \
-    -keystore $KEYSTORE_FILE \
-    -alias $KEY_ALIAS \
-    -keyalg RSA \
-    -keysize 2048 \
-    -validity $VALIDITY_DAYS \
-    -storepass $STORE_PASSWORD \
-    -keypass $KEY_PASSWORD \
-    -dname "CN=Mochi App, OU=Mochi, O=Mochi Inc, L=Ciudad, ST=Estado, C=MX"
-
-echo ""
-echo "✅ Keystore creado exitosamente!"
-echo ""
-
-# Crear archivo de propiedades para Android Studio
-cat > android/keystore.properties << EOF
-storeFile=keystore/mochi-release-key.jks
-storePassword=$STORE_PASSWORD
-keyAlias=$KEY_ALIAS
-keyPassword=$KEY_PASSWORD
+cat > "$CARPETA/keystore.properties" <<EOF
+storeFile=$LLAVE
+storePassword=$CLAVE
+keyAlias=mochi
+keyPassword=$CLAVE
 EOF
 
-echo "📝 Archivo keystore.properties creado"
-echo ""
+cat > "$CARPETA/LEEME.txt" <<EOF
+Llave para firmar Mochi en Google Play. Creada: $(date)
 
-# Crear archivo de referencia
-cat > android/keystore/IMPORTANTE-LEER.txt << EOF
-🐼 MOCHI - INFORMACIÓN DEL KEYSTORE
-===================================
-
-⚠️  GUARDA ESTE ARCHIVO EN UN LUGAR SEGURO
-⚠️  SIN ESTOS DATOS NO PODRÁS ACTUALIZAR TU APP
-
-Archivo del keystore: mochi-release-key.jks
-Alias de la clave: $KEY_ALIAS
-Contraseña del almacén: $STORE_PASSWORD
-Contraseña de la clave: $KEY_PASSWORD
-
-Ubicación: android/keystore/mochi-release-key.jks
-
-¿Qué es esto?
--------------
-Este keystore es la "firma digital" de tu app. Google Play usa esto para
-verificar que tú eres el dueño de la app. Si pierdes este archivo o las
-contraseñas, NO podrás actualizar tu app nunca más.
-
-Recomendaciones:
-----------------
-1. Haz copias de seguridad en múltiples lugares (USB, nube, etc.)
-2. No compartas estas contraseñas
-3. Guarda este archivo junto con el .jks
-
-Fecha de creación: $(date)
+Guarda una copia de toda esta carpeta en un lugar privado
+(por ejemplo, tu administrador de contraseñas o una USB).
+No la compartas ni la metas al proyecto: el repositorio está en GitHub.
+La contraseña está en keystore.properties.
 EOF
 
-echo "📄 Archivo de referencia creado: android/keystore/IMPORTANTE-LEER.txt"
-echo ""
-echo "🎉 ¡Listo! Tu keystore está en: $KEYSTORE_FILE"
-echo ""
-echo "Próximo paso: Abre Android Studio y genera el APK firmado"
-echo "   npx cap open android"
+echo "Listo. La llave está en $CARPETA"
