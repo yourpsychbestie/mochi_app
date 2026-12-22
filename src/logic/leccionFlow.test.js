@@ -51,8 +51,8 @@ describe("caminos de la lección 1", () => {
     expect(L.pantallas.listo.paso).toBe(L.totalPasos);
   });
 
-  it("los TODO quedan marcados", () => {
-    expect(L.pantallas.validacion.texto).toBe(TODO_TEXTO);
+  it("la validación ya tiene texto", () => {
+    expect(L.pantallas.validacion.texto).not.toBe(TODO_TEXTO);
   });
 });
 

@@ -16,7 +16,7 @@ export const SEMILLA_SERVICIO = {
   inicio: "ayuda",
   // Libreta privada (por usuario); nunca se comparte
   libreta: "libretaServicio",
-  libretaTitulo: TODO_TEXTO, // nombre de la tarjeta en Perfil
+  libretaTitulo: "Mi libreta de ayuda", // nombre de la tarjeta en Perfil
 
   portada: {
     etiqueta: "Semilla no.4",
@@ -179,9 +179,9 @@ export const SEMILLA_SERVICIO = {
   // `dias`); al vencer, cada quien elige seguir, soltarlo o volverlo acuerdo de Burbuja con `q`/`seccion`.
   acuerdo: {
     id: "semilla4_reparto_tareas",
-    q: TODO_TEXTO,
-    seccion: TODO_TEXTO,
-    aviso: TODO_TEXTO, // notificación a la pareja cuando se vuelve acuerdo
+    q: "¿Cómo nos repartimos las tareas de la casa?",
+    seccion: "Nuestra casa",
+    aviso: "Tu pareja quiere hacer un acuerdo sobre las tareas de la casa", // notificación a la pareja cuando se vuelve acuerdo
     habito: {
       texto: "Preguntarnos con qué nos ayudamos hoy",
       icon: "manos-juntas",
@@ -196,7 +196,12 @@ export const SEMILLA_SERVICIO = {
   reto: { rutina: true, tipo: "actos_servicio", campoTexto: "accion" },
 
   // Check-in en la rutina cuando pasa la fecha (sin notificaciones)
-  checkinRutina: { titulo: TODO_TEXTO, si: TODO_TEXTO, no: TODO_TEXTO },
+  checkinRutina: { // mismos textos que las semillas 5 y 6
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
+    si: "Sí, lo hice",
+    no: "No pude",
+    noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",
+  },
 
   resultado: r => {
     const out = { ayudaFavorita: r.ayudaFavorita || [], reparto: r.reparto, completadaEn: new Date().toISOString() };

@@ -14,7 +14,7 @@ export const SEMILLA_REGALOS = {
   inicio: "detalles",
   // Libreta privada (por usuario); nunca se comparte
   libreta: "libretaPistas",
-  libretaTitulo: TODO_TEXTO, // nombre de la tarjeta en Perfil
+  libretaTitulo: "Mi libreta de regalos", // nombre de la tarjeta en Perfil
 
   portada: {
     etiqueta: "Semilla no.3",
@@ -180,7 +180,12 @@ export const SEMILLA_REGALOS = {
   reto: { rutina: true, tipo: "regalos", campoTexto: "idea" },
 
   // Check-in en la rutina cuando pasa la fecha (sin notificaciones)
-  checkinRutina: { titulo: TODO_TEXTO, si: TODO_TEXTO, no: TODO_TEXTO },
+  checkinRutina: { // mismos textos que las semillas 5 y 6
+    titulo: "¿Pudiste hacer tu misión de esta semana?",
+    si: "Sí, lo hice",
+    no: "No pude",
+    noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",
+  },
 
   resultado: r => {
     const out = { detallesFavoritos: r.detallesFavoritos || [], ultimaVez: r.ultimaVez, completadaEn: new Date().toISOString() };

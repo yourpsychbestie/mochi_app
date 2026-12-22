@@ -148,12 +148,12 @@ export const SEMILLA_TIEMPO = {
   // Estado del plan en la tarjeta "Plan de la semana"
   estados: {
     esperando_pareja: "Esperando a tu pareja",
-    aceptado: TODO_TEXTO,
-    reprogramado: TODO_TEXTO,
-    hecho: TODO_TEXTO,
+    aceptado: "¡Ya quedó!",
+    reprogramado: "Nuevo día por confirmar",
+    hecho: "¡Lo hicieron!",
   },
   // Se muestra en lugar del estado si la pareja todavía no está vinculada (el plan queda guardado)
-  sinPareja: TODO_TEXTO,
+  sinPareja: "Se envía cuando se vinculen",
 
   plan: { tipo: "tiempo_calidad" },
 
@@ -165,29 +165,29 @@ export const SEMILLA_TIEMPO = {
     aceptar: "Aceptar",
     proponer: "Proponer otro día",
     // Pantalla extra "Proponer otro día"
-    proponerTitulo: TODO_TEXTO,
+    proponerTitulo: "¿Qué día te queda mejor?",
     cuandoTitulo: "¿Cuándo?",
-    enviarPropuesta: TODO_TEXTO,
+    enviarPropuesta: "Enviar propuesta",
     // Quien invitó ve la nueva fecha y puede aceptarla
-    propuestaTitulo: TODO_TEXTO,
-    aceptarPropuesta: TODO_TEXTO,
+    propuestaTitulo: "Tu pareja propone otro día",
+    aceptarPropuesta: "Aceptar el nuevo día",
     // Avisos (notificación dentro de la app y local)
     notifInvitacion: "¡Tu pareja te invitó a un plan!",
-    avisoAceptado: TODO_TEXTO,
-    avisoReprogramado: TODO_TEXTO,
+    avisoAceptado: "¡Tu pareja aceptó el plan! 💗",
+    avisoReprogramado: "Tu pareja propuso otro día para el plan",
   },
 
   // Check-in al terminar el periodo del plan (reutiliza la pantalla de la Semilla no.1).
   // "Sí" y "Todavía no" son los mismos botones del check-in de la no.1.
   checkin: {
-    notifTitulo: TODO_TEXTO,
-    notifCuerpo: TODO_TEXTO,
-    titulo: TODO_TEXTO,
+    notifTitulo: "¿Cómo les fue con su plan? 💗",
+    notifCuerpo: "Entra a Mochi y cuéntanos si lo hicieron.",
+    titulo: "¿Hicieron su plan?",
     si: "Sí",
     todavia: "Todavía no",
-    noCulpa: TODO_TEXTO,
+    noCulpa: "Está bien. Hay semanas complicadas. Pueden elegir otro día.",
     cuandoTitulo: "¿Cuándo?",
-    guardarCambio: TODO_TEXTO,
+    guardarCambio: "Guardar",
   },
 
   // Registro privado de la semilla, solo con los campos del camino elegido

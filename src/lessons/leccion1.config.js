@@ -76,7 +76,7 @@ export const LECCION_PALABRAS = {
       tipo: "mensaje",
       paso: 3,
       imagen: IMG.corazon,
-      texto: TODO_TEXTO,
+      texto: "¡Qué bonito que se lo digas! Escuchar lo que tu pareja valora de ti ayuda a sentirse cerca.",
       boton: "Continuar",
       siguiente: "reaccion",
     },
@@ -184,13 +184,13 @@ export const LECCION_PALABRAS = {
   // pendientes de revisión final de la autora.
   checkin: {
     notifTitulo: "¿Se lo dijiste? 💗",
-    notifCuerpo: TODO_TEXTO, // sin la frase, por privacidad en la pantalla bloqueada
+    notifCuerpo: "Cuéntale a Mochi cómo te fue con tu reto.", // sin la frase, por privacidad en la pantalla bloqueada
     frasquitoTitulo: "Mi frasquito",
     titulo: "¿Se lo dijiste?",
     si: "Sí",
     todavia: "Todavía no",
     graciasSi: "¿Cómo reaccionó?",
-    noCulpa: TODO_TEXTO,
+    noCulpa: "Está bien. A veces da pena o no se da el momento. Puedes intentarlo otro día.",
     moverSemana: "Moverlo una semana",
     cambiar: "Cambiar frase o canal",
     guardarCambio: "Guardar",
