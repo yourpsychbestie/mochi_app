@@ -5654,10 +5654,10 @@ function JuegoSopaLetras({ onBack, user, onTerminar }) {
 }
 
 const NAV = [
-  { id: "jardin", emoji: "🌿", label: "Jardín" },
-  { id: "raices", emoji: "💧", label: "Raíces" },
-  { id: "camino", emoji: "🗺️", label: "Camino" },
-  { id: "perfil", emoji: "👤", label: "Nosotros" },
+  { id: "jardin", icono: "/menu/jardin.webp", alto: 30, label: "Jardín" },
+  { id: "raices", icono: "/menu/raices.webp", alto: 30, label: "Raíces" },
+  { id: "camino", icono: "/menu/camino.webp", alto: 30, label: "Camino" },
+  { id: "perfil", icono: "/menu/nosotros.webp", alto: 24, label: "Nosotros" },
 ];
 
 // Lo que Mochi explica la primera vez que se abre cada pestaña
@@ -7890,10 +7890,12 @@ export default function App() {
                 .forEach(x => fbMarkNotifRead(x.id).catch(()=>{}));
             }} style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", padding:"8px 0 7px", cursor:"pointer" }}>
               <div style={{ position:"relative" }}>
-                <div style={{ fontSize:active?"1.3rem":"1.1rem", transition:"all 0.15s", filter:active?"none":"opacity(0.45)", transform:active?"scale(1.15) translateY(-2px)":"none" }}>{n.emoji}</div>
+                <div style={{ height:32, display:"flex", alignItems:"center", transition:"all 0.15s", opacity:active?1:0.5, transform:active?"scale(1.12) translateY(-1px)":"none" }}>
+                  <img src={n.icono} alt="" draggable={false} style={{ height:n.alto, width:"auto", display:"block" }}/>
+                </div>
                 {badge && <div style={{ position:"absolute", top:-4, right:-6, background:"#c05068", color:C.white, borderRadius:5, width:15, height:15, fontSize:"0.6rem", fontWeight:800, display:"flex", alignItems:"center", justifyContent:"center" }}>{badge}</div>}
               </div>
-              <div style={{ fontSize:"0.58rem", fontWeight:active?800:600, color:active?C.dark:C.inkL, marginTop:2, letterSpacing:"0.3px" }}>{n.label}</div>
+              <div style={{ fontSize:"0.66rem", fontWeight:800, color:active?C.dark:C.inkL, marginTop:3, letterSpacing:"0.3px" }}>{n.label}</div>
               {active && <div style={{ width:16, height:3, borderRadius:50, background:C.dark, marginTop:2 }}/>}
             </div>
           );
