@@ -34,8 +34,13 @@ export const OBJETOS = {
   sun: { aparte: true }, moongate: { aparte: true }, firefly: { aparte: true },
 };
 
-// Ramilletes que salen cuando el jardín florece (nivel 3: los primeros 7; nivel 4: todos)
-export const FLORES = [
-  [1050, 455], [1790, 630], [270, 950], [1250, 930], [1990, 930], [90, 640], [1620, 420], [975, 1214],
-  [1880, 830], [1480, 930], [60, 760], [1492, 395], [2070, 440], [420, 520], [1830, 1080], [540, 1214], [780, 1214],
+// Una flor por cada gracias, en el orden en que se llenan (las primeras, cerca de los pandas).
+// Salen de prototipos/flores-jardin/arma.py: esquivan todos los objetos, la casita y el camino.
+export const FLOR = { w: 52, h: 75 };
+export const LUGARES_FLOR = [
+  [1290, 923], [1466, 935], [1610, 823], [1578, 547], [1038, 563], [1598, 1191], [1682, 1139], [1686, 519],
+  [1054, 431], [1610, 447], [1758, 1103], [1774, 547], [1826, 631], [1682, 415], [1754, 1203], [1838, 1091],
+  [1902, 895], [1762, 443], [1846, 515], [1942, 807], [1962, 975], [1982, 711], [2014, 887], [2058, 755],
+  [1914, 371], [1978, 435], [2094, 851], [2122, 687], [2074, 459], [462, 983], [470, 547], [446, 1139],
+  [394, 1055], [438, 451], [386, 547], [314, 967], [406, 347], [2070, 119], [318, 471], [306, 347],
 ];

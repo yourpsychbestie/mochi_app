@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { nivelAgua, objetosVisibles } from "../logic/jardin";
-import { MAPA, CENTRO, PANDAS, CASITA, OBJETOS, FLORES } from "./jardinMapa.config";
+import { floresJardin, porBrotar } from "../logic/gratitud";
+import { MAPA, CENTRO, PANDAS, CASITA, OBJETOS, FLOR, LUGARES_FLOR } from "./jardinMapa.config";
 import { CSS_MAPA, suave, useDeslizar, ALTO_RECUADRO, BotonesZoom, PistaGestos, Sombra, Luz, PandasPareja } from "./mapaBase";
 
 // Jardín grande que se recorre con el dedo. El scroll es el nativo del teléfono; con mouse se arrastra.
@@ -19,7 +20,9 @@ const CSS = `${CSS_MAPA}
 .jm-mapa .jm-suelo{filter:brightness(0);opacity:.1}
 .jm-bicho{position:absolute;z-index:4500;width:40px;height:40px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffbd0 0 9%,#f9f08b 12%,#f3ee8a55 30%,#f3ee8a00 65%);animation:jmBrilla 3s ease-in-out infinite alternate}
 @keyframes jmBrilla{from{opacity:.15;transform:none}to{opacity:1;transform:translate(14px,-22px)}}
-@media(prefers-reduced-motion:reduce){.jm-nada,.jm-bicho{animation:none}.jm-pasa{animation:none;transform:translateX(700px)}.jm-vuela{animation:none;transform:translateX(1480px)}}
+.jm-brota{transform-origin:50% 100%;animation:jmBrota .7s ease .7s both}
+@keyframes jmBrota{0%{transform:scale(0)}65%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.jm-brota{animation:none}.jm-nada,.jm-bicho{animation:none}.jm-pasa{animation:none;transform:translateX(700px)}.jm-vuela{animation:none;transform:translateX(1480px)}}
 `;
 
 // Luciérnagas siempre en el mismo lugar, lejos de las caras de los pandas
@@ -33,6 +36,14 @@ const BICHOS = (() => {
 const CLAVE_INTRO = "mochi-jardin-intro";
 const leer = k => { try { return localStorage.getItem(k); } catch { return "1"; } };
 const guardar = k => { try { localStorage.setItem(k, "1"); } catch { /* sin guardado */ } };
+
+// Última flor de gracias que ya se vio brotar en este teléfono. La primera vez no brotan todas las de antes.
+const CLAVE_FLOR = "mochi-jardin-flor";
+const guardarFlor = v => { try { localStorage.setItem(CLAVE_FLOR, JSON.stringify(v)); } catch { /* sin guardado */ } return v; };
+const leerFlor = () => {
+  try { const v = JSON.parse(localStorage.getItem(CLAVE_FLOR)); if (v?.t) return v; } catch { /* sin guardado */ }
+  return guardarFlor({ t: Date.now() - 120000, id: null });
+};
 
 const Dibujo = ({ id, x, y, w, h, z, filtro, className, style }) => (
   <img src={`${RUTA}obj/${ARCHIVO[id] || id}.webp`} alt="" draggable={false} className={className}
@@ -51,7 +62,7 @@ function Vuelo({ tipo, id, w, h, y, dur, desde, alto, pares = [[0, 0, 1]], opaci
   );
 }
 
-export default function JardinMapa({ garden, accessories, water, night, feliz, burbuja, onPet, onEntrar }) {
+export default function JardinMapa({ garden, accessories, water, night, feliz, burbuja, gratitud, pausa, onPet, onEntrar }) {
   const [grande, setGrande] = useState(false);
   const { vista, lienzo, z, tope, acercar, iniciarZoom, presentar, gestos, siFueToque } = useDeslizar(MAPA);
   const [lejos, setLejos] = useState(false);
@@ -95,6 +106,24 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
     v.scrollTo({ left: x * z.current - v.clientWidth / 2, top: (y - o.h / 2) * z.current - v.clientHeight / 2, behavior: suave() });
   }, [visibles]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Flores de gracias: las nuevas esperan escondidas, el jardín va a la más reciente y brotan.
+  // `pausa`: hay una hoja encima y no se vería.
+  const flores = useMemo(() => floresJardin(gratitud, LUGARES_FLOR.length), [gratitud]);
+  const [visto, setVisto] = useState(leerFlor);
+  const [brotando, setBrotando] = useState([]);
+  const nuevas = useMemo(() => porBrotar(flores, visto), [flores, visto]);
+  const [finIntro] = useState(() => (leer(CLAVE_INTRO) ? 0 : Date.now() + 2800)); // la primera visita se desliza sola a los pandas: se espera a que acabe
+  useEffect(() => {
+    if (pausa || !nuevas.length) return;
+    const t = setTimeout(() => {
+      const ultima = nuevas[nuevas.length - 1], [x, y] = LUGARES_FLOR[ultima.lugar], v = vista.current;
+      v.scrollTo({ left: x * z.current - v.clientWidth / 2, top: (y - FLOR.h / 2) * z.current - v.clientHeight / 2, behavior: suave() });
+      setBrotando(nuevas.map(f => f.id));
+      setVisto(guardarFlor({ t: ultima.t, id: ultima.id }));
+    }, Math.max(600, finIntro - Date.now()));
+    return () => clearTimeout(t);
+  }, [nuevas, pausa]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!grande) return;
     const salir = e => { if (e.key === "Escape") setGrande(false); };
@@ -115,7 +144,12 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
       <div ref={vista} className="jm-vista" tabIndex={0} aria-label="Jardín: desliza para recorrerlo" onScroll={alDeslizar} {...gestos}>
         <div ref={lienzo} className="jm-lienzo"><div className="jm-mapa" style={{ width: MAPA.w, height: MAPA.h }}>
           <img src={`${RUTA}${FONDOS[nivel]}.webp`} alt="" draggable={false} style={{ left: 0, top: 0, width: MAPA.w, height: MAPA.h }} />
-          {nivel >= 3 && FLORES.slice(0, nivel === 4 ? FLORES.length : 7).map(([x, y]) => <Dibujo key={`${x}-${y}`} id="flores" x={x} y={y} w={92} h={64} z={0} />)}
+          {flores.map(f => {
+            if (nuevas.includes(f)) return null;
+            const [x, y] = LUGARES_FLOR[f.lugar];
+            return <img key={f.id} src={`/gratitud/flor-${f.color}.webp`} alt="" draggable={false} className={brotando.includes(f.id) ? "jm-brota" : undefined}
+              style={{ left: x - FLOR.w / 2, top: y - FLOR.h, width: FLOR.w, height: FLOR.h, zIndex: y }} />;
+          })}
 
           {visibles.map(id => {
             const base = OBJETOS[id];

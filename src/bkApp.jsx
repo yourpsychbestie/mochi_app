@@ -882,7 +882,7 @@ function InvitePartnerBox({ user, compact = false }) {
   );
 }
 
-function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices, lessonsDone, rachaMasLarga }) {
+function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices, lessonsDone, rachaMasLarga, gratitud, pausa }) {
   const [shopTab, setShopTab] = useState("plantas");
   const [enCasa, setEnCasa] = useState(false);
   const [cuartoId, setCuartoId] = useState("sala");
@@ -944,7 +944,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
           {enCasa
             ? <CasaMapa garden={garden} accessories={accessories} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} onPet={onPet}
                 cuarto={cuartoId} onCuarto={setCuartoId} avance={avanceCasa} onSalir={() => cambiarLugar(false)}/>
-            : <JardinMapa garden={garden} accessories={accessories} water={water} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} onPet={onPet} onEntrar={() => cambiarLugar(true)}/>}
+            : <JardinMapa garden={garden} accessories={accessories} water={water} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} gratitud={gratitud} pausa={pausa} onPet={onPet} onEntrar={() => cambiarLugar(true)}/>}
         </SectionErrorBoundary>
       </div>
 
@@ -7696,7 +7696,7 @@ export default function App() {
     <div style={{ fontFamily:"'Nunito',sans-serif", maxWidth:480, margin:"0 auto", minHeight:"100vh", background:C.sandL, position:"relative" }}>
       <style>{STYLES}</style>
       <div style={{ paddingBottom:72 }}>
-        {tab==="jardin" && <Jardin bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
+        {tab==="jardin" && <Jardin gratitud={gratitud} pausa={showDailyGratitude} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
           lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={() => abrirJuntos(null, "jardin")} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
         {tab==="raices" && <Raices modo={raicesModo} onModo={setRaicesModo} progreso={{ yo: raicesProgreso("yo"), nosotros: raicesProgreso("nosotros") }}
           data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}

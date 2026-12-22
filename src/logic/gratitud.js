@@ -1,5 +1,5 @@
 // Lógica del campo de las gracias: frase, color de cada flor y campo por mes.
-import { agruparPorMes } from "./momentos";
+import { agruparPorMes, fechaMomento, ordenarMomentos } from "./momentos";
 
 // PROPUESTO: cualidades que se reconocen en la pareja. Cada una tiene su flor.
 export const CUALIDADES = [
@@ -52,3 +52,15 @@ export const paginas = (lista) => {
   for (let i = 0; i < lista.length; i += POR_PAGINA) r.push(lista.slice(i, i + POR_PAGINA));
   return r.length ? r : [[]];
 };
+
+// ── Flores del Jardín: una por cada gracias, de quien sea de los dos ──
+// Cada flor conserva su lugar. Al llenarse, la nueva ocupa el de la más vieja (que sigue en Gratitud).
+export const floresJardin = (gracias, lugares) => {
+  const viejasPrimero = ordenarMomentos(gracias || []).reverse()
+    .map((g, i) => ({ id: g.id, lugar: i % lugares, color: florDe(g).color, t: fechaMomento(g)?.getTime() || 0 }));
+  return viejasPrimero.slice(-lugares);
+};
+
+// Las que faltan por ver brotar. `visto` es la última que ya se vio: al confirmarla el servidor
+// le cambia la hora, por eso también se compara el id.
+export const porBrotar = (flores, visto) => flores.filter(f => f.t > visto.t && f.id !== visto.id);
