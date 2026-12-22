@@ -4,7 +4,7 @@ import { C } from "../constants/colors";
 import {
   IDEAS_MOMENTO, adornoAlAzar, adornoDe,
   agruparPorMes, momentoParaRevivir,
-  fechaMomento, contarCorazones, leDiCorazon,
+  fechaMomento,
 } from "../logic/momentos";
 import { reducirFoto } from "../logic/fotos";
 import { fbGetFotoMomento } from "../firebase";
@@ -29,7 +29,6 @@ const CSS = `
 @keyframes momConfeti { 0% { transform: translateY(-40px) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(105vh) rotate(540deg); opacity: 1; } }
 @keyframes momPop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes momSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
-@keyframes momLatido { 0%,100% { transform: scale(1); } 35% { transform: scale(1.35); } 60% { transform: scale(0.95); } }
 @keyframes momMecer { 0%,100% { transform: rotate(var(--giro)); } 50% { transform: rotate(calc(var(--giro) + 1.5deg)); } }
 .mom-scroll::-webkit-scrollbar { display: none; }
 `;
@@ -64,7 +63,7 @@ function useFoto(m, marco) {
 }
 
 // ── Polaroid: la pieza central de toda la pantalla ──
-function Polaroid({ m, ancho = 132, grande = false, autor, corazones, conClip = true, completa = false, style = {}, onClick }) {
+function Polaroid({ m, ancho = 132, grande = false, autor, conClip = true, completa = false, style = {}, onClick }) {
   const marco = useRef(null);
   const foto = useFoto(m, marco);
   const adorno = adornoDe(m);
@@ -83,7 +82,6 @@ function Polaroid({ m, ancho = 132, grande = false, autor, corazones, conClip = 
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 5, fontSize: "0.62rem", fontWeight: 800, color: C.inkL, gap: 4 }}>
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{autor ? `${fechaCorta(m) || "Hoy"} · ${autor}` : (fechaCorta(m) || "Hoy")}</span>
-        {corazones > 0 && <span style={{ background: "#ffe0ea", color: ROSA, borderRadius: 50, padding: "1px 6px", fontWeight: 900, flex: "none" }}>💗 {corazones}</span>}
       </div>
     </div>
   );
@@ -114,7 +112,7 @@ function Tendedero({ grupo, offset, autorDe, onAbrir }) {
           const giro = GIROS[i % GIROS.length];
           return (
             <div key={m.id || i} style={{ position: "absolute", left: x, top: yHilo(x + 66) + 6, zIndex: j % 2 ? 2 : 1, transformOrigin: "50% 0", "--giro": `${giro}deg`, transform: `rotate(${giro}deg)`, animation: `momMecer ${5 + (i % 3)}s ease-in-out ${(i % 4) * 0.4}s infinite` }}>
-              <Polaroid m={m} autor={autorDe(m)} corazones={contarCorazones(m)} onClick={() => onAbrir(m)} />
+              <Polaroid m={m} autor={autorDe(m)} onClick={() => onAbrir(m)} />
             </div>
           );
         })}
@@ -243,7 +241,7 @@ function Celebracion({ momento, total, pareja, onCerrar }) {
       </div>
       {pareja && (
         <div style={{ margin: "14px 22px 0", background: "rgba(255,255,255,0.85)", borderRadius: 16, padding: "10px 14px", fontSize: "0.78rem", fontWeight: 800, color: C.inkM, animation: "momPop .45s ease 1.15s both" }}>
-          🔔 Le avisamos a {pareja} para que le ponga su 💗
+          🔔 Le avisamos a {pareja} para que lo vea
         </div>
       )}
       <button onClick={onCerrar} style={{ marginTop: 16, zIndex: 2, background: ROSA, color: "#fff", border: "none", borderRadius: 50, padding: "11px 26px", fontFamily: FONT, fontWeight: 800, fontSize: "1rem", boxShadow: `0 4px 0 ${ROSA_SOMBRA}`, cursor: "pointer", animation: "momPop .45s ease 1.3s both" }}>
@@ -256,16 +254,13 @@ function Celebracion({ momento, total, pareja, onCerrar }) {
 
 const botonConfirmar = { flex: 1, border: "none", borderRadius: 14, padding: "10px", fontFamily: FONT, fontWeight: 800, fontSize: "0.92rem", cursor: "pointer" };
 
-// ── Detalle: la polaroid en grande y el 💗 de la pareja ──
-function Detalle({ m, autor, uid, onCerrar, onCorazon, onQuitarFoto, onAgregarFoto }) {
+// ── Detalle: la polaroid en grande, con su historia y su foto ──
+function Detalle({ m, autor, onCerrar, onQuitarFoto, onAgregarFoto }) {
   const [confirmar, setConfirmar] = useState(false);
   const [quitando, setQuitando] = useState(false);
   const quitar = async () => { setQuitando(true); await onQuitarFoto(m); setQuitando(false); setConfirmar(false); };
   const [subiendo, setSubiendo] = useState(false);
   const { preparando, errorFoto, elegirFoto } = useElegirFoto(async (foto) => { setSubiendo(true); await onAgregarFoto(m, foto); setSubiendo(false); });
-  const [latido, setLatido] = useState(0);
-  const mio = leDiCorazon(m, uid);
-  const dar = () => { setLatido(x => x + 1); onCorazon(m); };
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 6000, background: "rgba(40,25,60,0.5)", display: "flex", alignItems: "flex-end", animation: "fadeInOverlay 0.2s ease" }} onClick={onCerrar}>
       <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxHeight: "calc(100% - var(--margen-arriba, 0px) - 24px)", overflowY: "auto", background: C.sandL, borderRadius: "28px 28px 0 0", padding: "12px 18px calc(env(safe-area-inset-bottom, 0px) + 22px)", animation: "momSheet 0.28s cubic-bezier(.2,.9,.3,1.1)", boxSizing: "border-box" }}>
@@ -275,10 +270,6 @@ function Detalle({ m, autor, uid, onCerrar, onCorazon, onQuitarFoto, onAgregarFo
         </div>
         {!m.tieneFoto && <BotonesFoto elegirFoto={elegirFoto} ocupado={preparando ? "Preparando foto…" : subiendo ? "Subiendo foto…" : ""} errorFoto={errorFoto} />}
         {m.text && <div style={{ marginTop: 18, background: "#fff", borderRadius: 16, padding: "12px 14px", fontSize: "0.92rem", lineHeight: 1.6, color: C.inkM, fontWeight: 700, border: `1.5px solid ${C.border}`, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.text}</div>}
-        <button onClick={dar} aria-pressed={mio} style={{ width: "100%", marginTop: 16, border: mio ? "none" : `2px solid ${ROSA}`, borderRadius: 18, padding: "13px", fontFamily: FONT, fontWeight: 800, fontSize: "1.05rem", cursor: "pointer", color: mio ? "#fff" : ROSA, background: mio ? "linear-gradient(180deg,#f07aa0,#e8608c)" : "#fff", boxShadow: mio ? `0 5px 0 ${ROSA_SOMBRA}` : "0 4px 0 rgba(232,96,140,0.25)" }}>
-          <span key={latido} style={{ display: "inline-block", animation: latido ? "momLatido .45s ease" : "none" }}>💗</span> {mio ? "Me acuerdo y me encanta" : "Me acuerdo"}
-          {contarCorazones(m) > 0 && <span style={{ marginLeft: 6, opacity: 0.85 }}>· {contarCorazones(m)}</span>}
-        </button>
         {m.tieneFoto && (confirmar ? (
           <div style={{ marginTop: 12, background: "#fff", border: `1.5px solid ${C.border}`, borderRadius: 16, padding: "11px 13px", textAlign: "center" }}>
             <div style={{ fontWeight: 800, fontSize: "0.84rem", color: C.inkM }}>La foto se borra para ti y tu pareja. El momento se queda.</div>
@@ -296,7 +287,7 @@ function Detalle({ m, autor, uid, onCerrar, onCorazon, onQuitarFoto, onAgregarFo
   );
 }
 
-export default function MomentosSection({ user, momentos = [], onAddMomento, onToggleHeart, onQuitarFoto, onAgregarFoto }) {
+export default function MomentosSection({ user, momentos = [], onAddMomento, onQuitarFoto, onAgregarFoto }) {
   const [hoja, setHoja] = useState(null);       // { placeholder? } cuando está abierta
   const [abierto, setAbierto] = useState(null); // id del momento en detalle
   const [celebrando, setCelebrando] = useState(null);
@@ -380,7 +371,7 @@ export default function MomentosSection({ user, momentos = [], onAddMomento, onT
 
       {hoja && <HojaNuevo inicial={hoja} onCerrar={() => setHoja(null)} onGuardar={guardar} />}
       {momentoAbierto && (
-        <Detalle m={momentoAbierto} autor={autorDe(momentoAbierto)} uid={user?.uid || "yo"} onCerrar={() => setAbierto(null)} onCorazon={onToggleHeart} onQuitarFoto={onQuitarFoto} onAgregarFoto={onAgregarFoto} />
+        <Detalle m={momentoAbierto} autor={autorDe(momentoAbierto)} onCerrar={() => setAbierto(null)} onQuitarFoto={onQuitarFoto} onAgregarFoto={onAgregarFoto} />
       )}
       {celebrando && (
         <Celebracion momento={celebrando.momento} total={celebrando.total} pareja={!user?.isGuest && user?.code ? pareja : ""} onCerrar={() => setCelebrando(null)} />

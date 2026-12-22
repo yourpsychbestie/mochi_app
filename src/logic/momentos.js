@@ -1,5 +1,5 @@
 // Lógica del tendedero de momentos: fechas, agrupación por mes, racha semanal,
-// "un día como hoy" y corazones de la pareja.
+// "un día como hoy".
 
 // Lo que se ve en la polaroid cuando no hay foto
 export const ADORNOS_MOMENTO = [
@@ -97,6 +97,3 @@ export const momentoParaRevivir = (momentos = [], hoy = new Date()) => {
   const diaDelAnio = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 86400000);
   return { momento: viejos[diaDelAnio % viejos.length], etiqueta: "¿SE ACUERDAN DE ESTE?" };
 };
-
-export const contarCorazones = (m) => Object.values(m?.hearts || {}).filter(Boolean).length;
-export const leDiCorazon = (m, uid) => Boolean(uid && m?.hearts?.[uid]);

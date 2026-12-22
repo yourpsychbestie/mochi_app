@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { agruparPorMes, semanasSeguidas, momentoParaRevivir, momentosDelMes, contarCorazones, leDiCorazon, adornoDe } from "./momentos";
+import { agruparPorMes, semanasSeguidas, momentoParaRevivir, momentosDelMes, adornoDe } from "./momentos";
 
 const m = (iso, extra = {}) => ({ time: new Date(iso).toISOString(), title: iso, ...extra });
 
@@ -34,13 +34,6 @@ describe("momentos", () => {
     expect(r.etiqueta).toBe("UN DÍA COMO HOY, HACE 1 AÑO");
     expect(momentoParaRevivir([m("2026-10-01T12:00", { title: "viejo" })], hoy).momento.title).toBe("viejo");
     expect(momentoParaRevivir([m("2026-12-10T12:00")], hoy)).toBeNull();
-  });
-
-  it("cuenta corazones", () => {
-    const x = { hearts: { a: true, b: false, c: true } };
-    expect(contarCorazones(x)).toBe(2);
-    expect(leDiCorazon(x, "a")).toBe(true);
-    expect(leDiCorazon(x, "b")).toBe(false);
   });
 
   it("sin foto muestra brillito o corazón, siempre el mismo", () => {
