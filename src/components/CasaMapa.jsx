@@ -36,7 +36,7 @@ const cuartoDe = id => CUARTOS.find(c => c.id === id) || CUARTOS[0];
 
 export default function CasaMapa({ garden, accessories, night, feliz, burbuja, onPet, onSalir, cuarto, onCuarto, avance }) {
   const [grande, setGrande] = useState(false);
-  const { vista, lienzo, z, tope, acercar, iniciarZoom, gestos, siFueToque } = useDeslizar(CASA_MAPA, grande);
+  const { vista, lienzo, z, tope, acercar, iniciarZoom, gestos, siFueToque } = useDeslizar(CASA_MAPA);
   const destino = useRef(null); // a dónde va el deslizamiento pedido con un botón
   const visto = useRef(cuarto);
   const actual = cuartoDe(cuarto);

@@ -47,13 +47,11 @@ export const suave = () => (matchMedia("(prefers-reduced-motion:reduce)").matche
 // `siFueToque(fn)` ejecuta fn solo si no se estaba arrastrando.
 // Zoom: dos dedos, pellizco del trackpad o los botones. El tamaño se escribe directo en el DOM (lienzo y mapa)
 // para no redibujar todo el mapa en cada movimiento; `z.current` es la escala de este momento.
-// `grande` = pantalla completa: ahí se puede alejar más, aunque el mapa ya no llene todo el alto.
-export function useDeslizar(mapa, grande) {
+// Nunca se aleja tanto que se vea el color de atrás.
+export function useDeslizar(mapa) {
   const vista = useRef(null);
   const lienzo = useRef(null);
   const z = useRef(1);
-  const holgado = useRef(grande);
-  holgado.current = grande;
   const margen = useRef(0); // aire arriba cuando el mapa es más bajito que la vista
   const cuadro = useRef(0); // animación de los botones
   const [tope, setTope] = useState({ min: false, max: false });
@@ -61,7 +59,7 @@ export function useDeslizar(mapa, grande) {
   const movido = useRef(false);
   const soltar = () => { arrastre.current = null; };
 
-  const limites = () => limitesZoom(vista.current.clientWidth, vista.current.clientHeight, mapa, holgado.current);
+  const limites = () => limitesZoom(vista.current.clientWidth, vista.current.clientHeight, mapa);
   const escalar = valor => {
     const { min, max } = limites();
     const n = z.current = Math.min(max, Math.max(min, valor));
@@ -96,13 +94,12 @@ export function useDeslizar(mapa, grande) {
     };
     cuadro.current = requestAnimationFrame(paso);
   };
-  // `lejos`: entra viendo lo más posible del mapa (para luego `presentar`)
-  const iniciarZoom = (lejos = false) => { parar(); const l = limites(); escalar(lejos ? l.min : l.inicial); };
-  // De lejos a la escala de entrada, llevando el punto `p` del mapa al centro de la vista.
+  const iniciarZoom = () => { parar(); escalar(limites().min); };
+  // Desliza despacio a la escala de entrada, llevando el punto `p` del mapa al centro de la vista.
   // Cualquier toque, pellizco o arrastre la detiene.
   const presentar = (p, ms = 1600) => {
     parar();
-    const v = vista.current, de = z.current, a = limites().inicial;
+    const v = vista.current, de = z.current, a = limites().min;
     const x1 = v.clientWidth / 2, y1 = v.clientHeight / 2;
     if (suave() === "auto") return zoomEn(a, p, x1, y1);
     const x0 = p.x * de - v.scrollLeft, y0 = p.y * de - v.scrollTop + margen.current;

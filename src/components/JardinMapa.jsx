@@ -53,7 +53,7 @@ function Vuelo({ tipo, id, w, h, y, dur, desde, alto, pares = [[0, 0, 1]], opaci
 
 export default function JardinMapa({ garden, accessories, water, night, feliz, burbuja, onPet, onEntrar }) {
   const [grande, setGrande] = useState(false);
-  const { vista, lienzo, z, tope, acercar, iniciarZoom, presentar, gestos, siFueToque } = useDeslizar(MAPA, grande);
+  const { vista, lienzo, z, tope, acercar, iniciarZoom, presentar, gestos, siFueToque } = useDeslizar(MAPA);
   const [lejos, setLejos] = useState(false);
 
   const nivel = nivelAgua(water);
@@ -68,10 +68,10 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
   };
   const centrar = conAnimacion => vista.current?.scrollTo({ ...meta(), behavior: conAnimacion ? suave() : "auto" });
 
-  // La primera vez que entran se ve todo el jardín y luego se acerca a los pandas, para que noten que hay más
+  // La primera vez que entran se ve el centro del jardín y luego se desliza a los pandas, para que noten que hay más
   useEffect(() => {
     const primera = !grande && !leer(CLAVE_INTRO);
-    iniciarZoom(primera);
+    iniciarZoom();
     if (!primera) { centrar(false); return; } // scrollTo devuelve una promesa en navegadores nuevos: no regresarla al efecto
     const v = vista.current;
     v.scrollLeft = (v.scrollWidth - v.clientWidth) / 2;

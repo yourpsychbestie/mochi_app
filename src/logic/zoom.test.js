@@ -4,23 +4,13 @@ import { anclar, limitesZoom, medir, suavizar } from "./zoom";
 const MAPAS = [{ w: 2160, h: 1214 }, { w: 5320, h: 748 }];
 
 describe("zoom de los mapas", () => {
-  it("se entra alejado y se puede alejar más, sin huecos a los lados", () => {
-    for (const mapa of MAPAS) for (const holgado of [false, true]) for (const [w, h] of [[375, 337], [375, 471], [375, 812], [1280, 800]]) {
-      const { min, max, inicial, llena } = limitesZoom(w, h, mapa, holgado);
+  it("el mapa siempre cubre toda la vista: ni al entrar ni al alejar se ven los bordes", () => {
+    for (const mapa of MAPAS) for (const [w, h] of [[375, 337], [375, 471], [375, 812], [812, 375], [1280, 800]]) {
+      const { min, max } = limitesZoom(w, h, mapa);
       expect(mapa.w * min).toBeGreaterThanOrEqual(w - 0.01);
-      expect(min).toBeLessThanOrEqual(inicial);
-      expect(inicial).toBeLessThanOrEqual(llena);
-      expect(max).toBeGreaterThan(llena);
+      expect(mapa.h * min).toBeGreaterThanOrEqual(h - 0.01);
+      expect(max).toBeGreaterThan(min);
     }
-  });
-  it("en pantalla completa se entra más lejos que en el recuadro", () => {
-    for (const mapa of MAPAS) expect(limitesZoom(375, 812, mapa, true).inicial / limitesZoom(375, 812, mapa, true).llena)
-      .toBeLessThan(limitesZoom(375, 812, mapa).inicial / limitesZoom(375, 812, mapa).llena);
-  });
-  it("en el celular, el recuadro del jardín deja ver casi todo a lo ancho y se puede ver completo", () => {
-    const j = { w: 2160, h: 1214 }, { inicial, min } = limitesZoom(375, 337, j);
-    expect(375 / inicial).toBeGreaterThan(j.w * 0.7);
-    expect(375 / min).toBeCloseTo(j.w);
   });
   it("la curva empieza en 0 y acaba en 1", () => {
     expect(suavizar(0)).toBe(0);
