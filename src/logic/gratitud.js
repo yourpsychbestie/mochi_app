@@ -1,0 +1,54 @@
+// Lógica del campo de las gracias: frase, color de cada flor y campo por mes.
+import { agruparPorMes } from "./momentos";
+
+// PROPUESTO: cualidades que se reconocen en la pareja. Cada una tiene su flor.
+export const CUALIDADES = [
+  { id: "paciencia", label: "Paciencia", color: "amarilla", bg: "#ffe9a8", ink: "#6d4b00" },
+  { id: "humor", label: "Humor", color: "coral", bg: "#ffd9cb", ink: "#8a3216" },
+  { id: "ternura", label: "Ternura", color: "rosa", bg: "#ffdbe6", ink: "#963058" },
+  { id: "esfuerzo", label: "Esfuerzo", color: "azul", bg: "#d6e5ff", ink: "#2f4d8a" },
+  { id: "apoyo", label: "Apoyo", color: "lila", bg: "#e5d9fa", ink: "#54359a" },
+];
+
+export const IDEAS_GRACIAS = ["escucharme", "hacerme reír", "echarme la mano"];
+
+export const TEXTO_MAX = 280;
+
+export const cualidadDe = (id) => CUALIDADES.find(c => c.id === id) || null;
+
+// Las gracias de antes no traen cualidad: son rosas
+export const florDe = (g) => {
+  const c = cualidadDe(g?.cualidad);
+  return { color: c?.color || "rosa", cualidad: c?.id || null };
+};
+
+// La persona completa "Gracias por…"; si lo vuelve a escribir, no se repite
+export const textoGracias = (texto = "") => {
+  const resto = texto.trim().replace(/^gracias\s+por(?=$|[\s….:])[\s….:]*/i, "").trim();
+  return resto ? `Gracias por ${resto}` : "";
+};
+
+export const esMia = (g, user, miNombre) => {
+  if (user?.uid && g?.authorUid) return g.authorUid === user.uid;
+  return Boolean(g?.authorName && g.authorName === miNombre);
+};
+
+// Un campo por mes, del más nuevo al más viejo. El de este mes siempre está.
+export const campoPorMes = (gracias = [], hoy = new Date()) => {
+  const anio = String(hoy.getFullYear());
+  const claveHoy = `${hoy.getFullYear()}-${hoy.getMonth()}`;
+  const grupos = agruparPorMes(gracias);
+  if (!grupos.some(g => g.clave === claveHoy)) {
+    const [vacio] = agruparPorMes([{ time: hoy.toISOString() }]);
+    grupos.unshift({ ...vacio, items: [] });
+  }
+  return grupos.map(g => ({ ...g, titulo: g.titulo.replace(` ${anio}`, "") }));
+};
+
+export const POR_PAGINA = 9;
+
+export const paginas = (lista) => {
+  const r = [];
+  for (let i = 0; i < lista.length; i += POR_PAGINA) r.push(lista.slice(i, i + POR_PAGINA));
+  return r.length ? r : [[]];
+};

@@ -29,6 +29,7 @@ import { AvisoVentanita, VentanitaRecibida } from "./lessons/componentes/Ventani
 import { guardarVentanita as guardarEnLista, ocultarVentanita, conRespuestas, visibles as ventanitasVisibles, porResponder, respuestasNuevas, marcarRespuestaVista, docCompartido } from "./logic/ventanitas";
 import Raices from "./components/Raices";
 import MomentosSection from "./components/Momentos";
+import GratitudSection, { HojaGracias } from "./components/Gratitud";
 import { RAICES_VACIO, toggleRaiz, rutinaRaices, marcadosRaices, crearHabitoSemilla, agregarHabitoSemilla, decidirHabitoSemilla } from "./logic/raices";
 import Cuestionarios, { QUIZZES } from "./Cuestionarios";
 import TestsPrivados, { TESTS_PRIVADOS_VACIO } from "./TestsPrivados";
@@ -3380,7 +3381,7 @@ function NosMochi({ id, size, weight = 7 }) {
 }
 
 // PROFILE — Enhanced with more info fields
-function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, gratitudeStreak, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onQuitarFotoMomento, onAgregarFotoMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
+function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onQuitarFotoMomento, onAgregarFotoMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
   const [frasquitoView, setFrasquitoView] = useState(false);
@@ -3535,12 +3536,15 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
             <div style={{ width: 84, height: 84, borderRadius: "50%", background: "rgba(255,255,255,0.7)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               {catActual.id === "mensajes" ? <BuzonSVG size={66} /> : <NosMochi id={catActual.id} size={66} />}
             </div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.dark, lineHeight: 1.1 }}>{catActual.label}</div>
+            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.dark, lineHeight: 1.1 }}>
+              {catActual.label}
+              {catActual.id === "gratitud" && <div style={{ fontFamily: "'Nunito',sans-serif", fontSize: "0.82rem", color: "#8a4712", marginTop: 3 }}>Cada gracias planta una flor</div>}
+            </div>
           </div>
         </div>
         <div style={{ padding: "14px 14px 0", animation: "fadeIn 0.25s ease" }}>
           {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} onQuitarFoto={onQuitarFotoMomento} onAgregarFoto={onAgregarFotoMomento} />}
-          {seccion === "gratitud" && <GratitudSection user={user} gratitud={gratitud} onAddGratitud={onAddGratitud} gratitudeStreak={gratitudeStreak} />}
+          {seccion === "gratitud" && <GratitudSection user={user} gratitud={gratitud} onAddGratitud={onAddGratitud} />}
           {seccion === "logros" && <LogrosSection exDone={exDone} />}
           {seccion === "test" && <TestStatsSection testScores={testScores} onRetakeTest={onRetakeTest} lastTestDate={user?.lastTestDate} streakInfo={streakInfo} />}
           {seccion === "mensajes" && (
@@ -5669,130 +5673,6 @@ const TAB_TIPS = {
   perfil: "Sus acuerdos, momentos, gratitud, mensajes de amor y tu diario privado.",
 };
 
-const Leaf = ({ size = 20, color = "#7fb069" }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: "inline-block" }}>
-    <path d="M12 22C12 22 20 16 20 8C20 4 16 2 12 2C8 2 4 4 4 8C4 16 12 22 12 22Z" fill={color} />
-    <path d="M12 22V4" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-
-const BambooIcon = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: "inline-block" }}>
-    <rect x="10" y="2" width="4" height="20" rx="2" fill="#7fb069" />
-    <rect x="4" y="6" width="4" height="12" rx="2" fill="#9dc983" />
-    <rect x="16" y="8" width="4" height="10" rx="2" fill="#9dc983" />
-  </svg>
-);
-
-const HeartIcon = ({ size = 48, color = "#c05068" }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: "block" }}>
-    <path d="M12 21.35l-1.45-1.32C5.4 14.36 2 11.28 2 7.5 2 4.42 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09C13.09 2.81 14.76 2 16.5 2 19.58 2 22 4.42 22 7.5c0 3.78-3.4 6.86-8.55 12.54L12 21.35z" fill={color} />
-  </svg>
-);
-
-function DailyGratitudeModal({ user, onSubmit, onClose }) {
-  const [custom, setCustom] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const { nameA, nameB } = useMemo(() => getCoupleNames(user), [user]);
-  const myRole = user?.isOwner !== false ? "owner" : "partner";
-  const partnerName = myRole === "owner" ? nameB : nameA;
-
-  const expression = submitted ? "happy" : custom.trim().length > 0 ? "typing" : "default";
-
-  useEffect(() => {
-    if (!submitted) return;
-    const t = setTimeout(onClose, 2200);
-    return () => clearTimeout(t);
-  }, [submitted, onClose]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!custom.trim()) return;
-    setSubmitted(true);
-    onSubmit(custom.trim());
-  };
-
-  const canSubmit = custom.trim().length > 0;
-
-  return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(44,38,58,0.55)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, fontFamily: "'Nunito',sans-serif", backdropFilter: "blur(4px)" }}>
-      <style>{`
-        @keyframes modalIn { from { opacity:0; transform:translateY(18px) scale(0.96); } to { opacity:1; transform:translateY(0) scale(1); } }
-        @keyframes pandaBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
-        @keyframes leafFloat { 0% { transform:translateY(0) scale(0.6) rotate(-10deg); opacity:0; } 15% { opacity:1; } 100% { transform:translateY(-90px) scale(1.1) rotate(10deg); opacity:0; } }
-      `}</style>
-      <div style={{ position: "relative", background: "#FFFBF5", borderRadius: 28, padding: "28px 26px 26px", maxWidth: 380, width: "100%", boxShadow: "0 24px 60px rgba(44,38,58,0.25), 0 8px 20px rgba(0,0,0,0.08)", border: "1px solid rgba(0,0,0,0.06)", textAlign: "center", animation: "modalIn 0.45s cubic-bezier(0.22,1,0.36,1) both" }}>
-        {!submitted ? (
-          <>
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
-              <HeartIcon size={44} color="#c05068" />
-            </div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.45rem", color: C.dark, lineHeight: 1.2, marginBottom: 8 }}>
-              Escribe un agradecimiento para {partnerName}
-            </div>
-            <div style={{ fontSize: "0.92rem", color: C.inkM, lineHeight: 1.5, marginBottom: 22 }}>
-              Pequeños gestos son los que fortalecen las relaciones.
-            </div>
-            <form onSubmit={handleSubmit}>
-              <div style={{ position: "relative", marginBottom: 14 }}>
-                <textarea
-                  value={custom}
-                  onChange={(e) => setCustom(e.target.value)}
-                  placeholder={`¿Qué hizo ${partnerName} que te hizo sentir amor?`}
-                  rows={4}
-                  maxLength={280}
-                  style={{ width: "100%", borderRadius: 18, border: `1.5px solid ${C.border}`, padding: "14px 16px 28px", fontFamily: "'Nunito',sans-serif", fontSize: "1rem", resize: "none", boxSizing: "border-box", background: C.white, color: C.ink, lineHeight: 1.5, outline: "none", transition: "border-color 0.2s, box-shadow 0.2s", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.04)" }}
-                  onFocus={(e) => { e.target.style.borderColor = "#c9a8b3"; e.target.style.boxShadow = "0 0 0 3px rgba(192,80,104,0.12), inset 0 1px 3px rgba(0,0,0,0.04)"; }}
-                  onBlur={(e) => { e.target.style.borderColor = C.border; e.target.style.boxShadow = "inset 0 1px 3px rgba(0,0,0,0.04)"; }}
-                />
-                <div style={{ position: "absolute", bottom: 10, right: 12, fontSize: "0.7rem", color: C.inkL, fontWeight: 700 }}>
-                  {custom.length}/280
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={!canSubmit}
-                style={{ width: "100%", background: canSubmit ? "linear-gradient(180deg, #c05068 0%, #a84058 100%)" : "#d8c5ca", color: C.white, border: "none", borderRadius: 16, padding: "14px 18px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", fontWeight: 700, cursor: canSubmit ? "pointer" : "not-allowed", boxShadow: canSubmit ? "0 4px 0 #7c2e42, 0 6px 16px rgba(192,80,104,0.28)" : "none", transition: "all 0.15s", marginBottom: 12 }}
-                onMouseDown={(e) => { if (canSubmit) e.currentTarget.style.transform = "translateY(2px)"; }}
-                onMouseUp={(e) => { e.currentTarget.style.transform = "translateY(0)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; }}
-              >
-                Guardar agradecimiento
-              </button>
-            </form>
-            <button
-              type="button"
-              onClick={onClose}
-              style={{ background: "transparent", border: "none", color: C.inkL, fontSize: "0.82rem", fontWeight: 700, cursor: "pointer", padding: "8px 12px", borderRadius: 10, transition: "background 0.15s" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(0,0,0,0.04)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
-            >
-              Hoy no, gracias
-            </button>
-          </>
-        ) : (
-          <div style={{ marginTop: 4 }}>
-            {[0, 1, 2].map((i) => (
-              <span key={i} style={{ position: "absolute", left: `${34 + i * 16}%`, top: "42%", animation: `leafFloat ${1.3 + i * 0.2}s ease-out ${i * 0.18}s both` }}>
-                <Leaf size={18 + i * 4} color={i === 1 ? "#7fb069" : "#9dc983"} />
-              </span>
-            ))}
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.5rem", color: C.dark, marginBottom: 8 }}>
-              ¡Gracias guardada!
-            </div>
-            <div style={{ fontSize: "0.95rem", color: C.inkM, lineHeight: 1.5, marginBottom: 18 }}>
-              Tu gesto se guardó en el baúl. Pronto será una sorpresa para {partnerName}.
-            </div>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(192,80,104,0.08)", color: "#a84058", padding: "8px 14px", borderRadius: 20, fontSize: "0.8rem", fontWeight: 700 }}>
-              <BambooIcon size={14} /> +5 bambú de cariño
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ═══════════════════════════════════════════════
 // ROOT APP — updated state + decay logic
 // ═══════════════════════════════════════════════
@@ -5870,10 +5750,6 @@ export default function App() {
   const happyTimer = useRef(null);
   const screenRef = useRef("login");
   const streakAnalytics = useMemo(() => computeStreakAnalytics(streakInteractions), [streakInteractions]);
-  const gratitudeStreak = useMemo(() => {
-    const gratitudeOnly = streakInteractions.filter(i => i.type === "gratitude");
-    return computeDailyStreakData(gratitudeOnly, 0).currentStreak;
-  }, [streakInteractions]);
 
   const makeCode = () => "MO" + Math.random().toString(36).slice(2, 6).toUpperCase();
 
@@ -7573,28 +7449,33 @@ export default function App() {
     toast("✏️ Nombre actualizado");
   };
 
-  const addGratitud = async (entry) => {
+  const addGratitud = async (entry, { quiet = false } = {}) => {
     const myName = getMyName(user, "Yo");
-    const enriched = { ...entry, authorName: myName, authorUid: user?.uid, date: new Date().toLocaleDateString("es", {day:"numeric",month:"short"}) };
+    const enriched = { ...entry, authorName: myName, authorUid: user?.uid || null, time: new Date().toISOString(), date: new Date().toLocaleDateString("es", {day:"numeric",month:"short"}) };
     trigHappy();
     if (user?.code && !user?.isGuest) {
-      await fbAddGratitud(user.code, enriched).catch(() => {});
+      try {
+        await fbAddGratitud(user.code, enriched);
+      } catch {
+        toast("No se pudo plantar la flor. Inténtalo otra vez.");
+        return;
+      }
       const nb = await fbIncrementBamboo(user.code, 5).catch(() => bamboo + 5);
       setBamboo(nb);
       trackDailyInteraction("gratitude");
       // Notify partner
-      if (user?.uid) fbSendNotif(user.code, { type:"gratitud", msg:`${myName} escribió algo de gratitud 💛`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
+      if (user?.uid) fbSendNotif(user.code, { type:"gratitud", msg:`${myName} plantó una flor de gracias para ti 🌼`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
       const ng = [{ ...enriched, id: Date.now() }, ...gratitud];
       setGratitud(ng);
       setBamboo(b => b + 5);
       trackDailyInteraction("gratitude");
     }
-    toast("💛 Enviado a tu pareja. Solo él/ella lo verá aquí +5 bambú 🌿");
+    if (!quiet) toast("Flor plantada. +5 bambú 🌿");
   };
 
-  const submitDailyGratitude = (text) => {
-    addGratitud({ text });
+  const submitDailyGratitude = (entry) => {
+    addGratitud(entry, { quiet: true });
     ls.set(`mochi_gratitude_dismissed_${user?.email || user?.uid || "guest"}`, getDateKeyLocal());
   };
 
@@ -7841,7 +7722,7 @@ export default function App() {
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="juntos" && <Juntos onBack={() => { setJuntosEx(null); setTab(juntosDesde); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
           renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
-        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} gratitudeStreak={gratitudeStreak} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onQuitarFotoMomento={quitarFotoMomento} onAgregarFotoMomento={agregarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
+        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onQuitarFotoMomento={quitarFotoMomento} onAgregarFotoMomento={agregarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
           tieneFrasquito={lenguajes.frasquito.length > 0}
           renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}
@@ -7947,10 +7828,10 @@ export default function App() {
       )}
       <Toast msg={toastMsg}/>
       {showDailyGratitude && (
-        <DailyGratitudeModal
-          user={user}
-          onSubmit={submitDailyGratitude}
-          onClose={dismissDailyGratitude}
+        <HojaGracias diaria
+          pareja={(user?.isOwner !== false ? getCoupleNames(user).nameB : getCoupleNames(user).nameA)}
+          onPlantar={submitDailyGratitude}
+          onCerrar={dismissDailyGratitude}
         />
       )}
     </div>
@@ -7960,105 +7841,6 @@ export default function App() {
 // ═══════════════════════════════════════════════
 // BAUL SECTION — embedded in Perfil
 // ═══════════════════════════════════════════════
-// ─── Helpers compartidos por Momentos y Gratitud ───
-const getEntryTime = (entry) => {
-  if (entry?.createdAt?.toDate) return entry.createdAt.toDate().getTime();
-  if (entry?.createdAt?.seconds) return entry.createdAt.seconds * 1000;
-  if (entry?.time) return new Date(entry.time).getTime();
-  return 0;
-};
-
-function AllEntriesModal({ title, subtitle, onClose, children }) {
-  return (
-    <div style={{ position:"fixed", inset:0, background:"rgba(15,25,15,0.65)", zIndex:6000, display:"flex", alignItems:"flex-end" }} onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{ background:C.sandL, borderRadius:"22px 22px 0 0", width:"100%", maxHeight:"85vh", overflowY:"auto" }}>
-        <div style={{ background:C.dark, padding:"16px 18px 18px", borderRadius:"22px 22px 0 0" }}>
-          <div style={{ width:34, height:5, background:"rgba(255,255,255,0.2)", borderRadius:50, margin:"0 auto 12px" }}/>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.2rem", color:C.cream2 }}>{title}</div>
-          <div style={{ fontSize:"0.75rem", color:`${C.cream}88`, marginTop:3 }}>{subtitle}</div>
-        </div>
-        <div style={{ padding:"14px 16px 32px" }}>
-          {children}
-          <button onClick={onClose} style={{ width:"100%", marginTop:10, padding:"12px", background:C.dark, color:C.cream2, border:"none", borderRadius:14, fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", cursor:"pointer" }}>
-            Cerrar ✕
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════
-// GRATITUD — agradecimientos de tu pareja + racha
-// ═══════════════════════════════════════════════
-function GratitudSection({ user, gratitud, onAddGratitud, gratitudeStreak }) {
-  const [showForm, setShowForm] = useState(false);
-  const [gText, setGText] = useState("");
-  const [showAll, setShowAll] = useState(false);
-
-  const myName = getMyName(user, "");
-  const isFromMe = (entry) => {
-    if (user?.uid && entry?.authorUid) return entry.authorUid === user.uid;
-    if (entry?.authorName) return entry.authorName === myName;
-    return false;
-  };
-
-  const partnerGratitud = [...gratitud].filter(g => !isFromMe(g)).sort((a, b) => getEntryTime(b) - getEntryTime(a));
-  const recentGratitud = partnerGratitud.slice(0, 3);
-
-  const submit = () => { if (!gText.trim()) return; onAddGratitud({ text:gText.trim() }); setGText(""); setShowForm(false); };
-
-  const renderGratitud = (g, i, big) => (
-    <div key={g.id||i} style={{ background:"#fffde8", borderRadius:12, padding:big ? "12px 14px" : "10px 14px", marginBottom:big ? 10 : 8, border:"1px solid #e8d84030" }}>
-      <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-        <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:big ? "0.85rem" : "0.8rem", color:C.dark }}>🐼 {g.authorName || g.name || "Tu pareja"}</div>
-        <div style={{ fontSize:"0.68rem", color:C.inkL, fontWeight:700 }}>{g.date}</div>
-      </div>
-      <div style={{ fontSize:big ? "0.9rem" : "0.86rem", color:C.inkM, lineHeight:1.6 }}>{g.text}</div>
-    </div>
-  );
-
-  return (
-    <div style={{ background:C.white, borderRadius:20, boxShadow:`0 3px 0 ${C.border}`, border:`1.5px solid ${C.border}`, overflow:"hidden" }}>
-      <div style={{ background:"#fff6dc", padding:"14px 18px", display:"flex", alignItems:"center", justifyContent:"space-between", borderBottom:`1.5px solid ${C.border}` }}>
-        <div>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", color:C.dark }}>💛 Gratitud</div>
-          <div style={{ fontSize:"0.75rem", color:C.inkL, fontWeight:700, marginTop:2 }}>
-            {gratitudeStreak > 0 ? `${gratitudeStreak} días seguidos agradeciendo` : "Agradece hoy para empezar tu racha"}
-          </div>
-        </div>
-        <div style={{ textAlign:"center", minWidth:44 }}>
-          <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.6rem", color:"#c05068", lineHeight:1 }}>{gratitudeStreak}</div>
-          <div style={{ fontSize:"0.62rem", color:C.inkL, fontWeight:700 }}>racha</div>
-        </div>
-      </div>
-
-      <div style={{ padding:16 }}>
-        {!showForm
-          ? <button onClick={() => setShowForm(true)} style={{ width:"100%", background:C.dark, color:C.cream2, border:"none", borderRadius:12, padding:"11px 0", fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", cursor:"pointer", boxShadow:"0 3px 0 rgba(0,0,0,0.18)", marginBottom:12 }}>+ Anotar acto de bondad</button>
-          : <div style={{ background:C.sandL, borderRadius:14, padding:14, marginBottom:12, border:`1.5px solid ${C.border}` }}>
-              <TA value={gText} onChange={setGText} placeholder="¿Qué le agradeces a tu pareja hoy?" rows={2} style={{ marginBottom:10 }}/>
-              <div style={{ display:"flex", gap:8 }}><Btn onClick={submit} style={{ flex:1 }}>Guardar 💛</Btn><Btn onClick={() => { setShowForm(false); setGText(""); }} variant="ghost" style={{ padding:"10px 12px" }}>✕</Btn></div>
-            </div>}
-        {partnerGratitud.length === 0
-          ? <div style={{ textAlign:"center", padding:"20px 0", color:C.inkL, fontSize:"0.84rem" }}>💛 Aquí aparecerán los agradecimientos que te escriba tu pareja</div>
-          : recentGratitud.map((g,i) => renderGratitud(g, i, false))}
-        {partnerGratitud.length > 3 && (
-          <button onClick={() => setShowAll(true)} style={{ width:"100%", marginTop:8, padding:"10px", background:C.cream, border:`1.5px solid ${C.border}`, borderRadius:12, fontFamily:"'Baloo 2',sans-serif", fontSize:"0.85rem", color:C.dark, cursor:"pointer" }}>
-            Ver todas ({partnerGratitud.length})
-          </button>
-        )}
-      </div>
-
-      {showAll && (
-        <AllEntriesModal title="💛 Todas las gratitudes" subtitle={`${partnerGratitud.length} agradecimientos de tu pareja`} onClose={() => setShowAll(false)}>
-          {partnerGratitud.map((g,i) => renderGratitud(g, i, true))}
-        </AllEntriesModal>
-      )}
-    </div>
-  );
-}
-
 // ═══════════════════════════════════════════════
 // GALERÍA DE LOGROS — habilidades ganadas en ejercicios
 // ═══════════════════════════════════════════════
