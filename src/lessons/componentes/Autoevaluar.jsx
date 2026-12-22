@@ -11,7 +11,7 @@ const tarjeta = { background: T.white, border: `1.5px solid ${T.border}`, border
 export function FilaIlustrada({ f }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <div style={{ width: 52, flexShrink: 0 }}><PandaArt img={f.imagen} letra={7} /></div>
+      <div className="ml-dibujo" style={{ width: 52, flexShrink: 0 }}><PandaArt img={f.imagen} /></div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ color: T.text, fontSize: 16, fontWeight: 800, lineHeight: 1.3 }}>{f.label}</div>
         {f.detalle && <div style={{ color: T.text2, fontSize: 14, fontWeight: 600, lineHeight: 1.4, marginTop: 3 }}>{f.detalle}</div>}

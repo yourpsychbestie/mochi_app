@@ -28,7 +28,7 @@ export function EscalasJuntas({ p, mia, suya, nombreYo, nombrePareja }) {
     <div role="img" aria-label={[`${nombre}: ${v} de ${n}`, v === 1 ? p.extremos[0] : v === n ? p.extremos[1] : null].filter(Boolean).join(". ")}
       style={{ ...tarjeta, flex: "1 1 0", maxWidth: 170, minWidth: 0, textAlign: "center", boxSizing: "border-box" }}>
       <div style={{ color: T.text2, fontSize: 13.5, fontWeight: 800, marginBottom: 8, overflowWrap: "anywhere" }}>{nombre}</div>
-      {typeof p.niveles[v - 1] === "string" ? <span style={{ fontSize: 48 }}>{p.niveles[v - 1]}</span> : <PandaArt key={v} img={p.niveles[v - 1]} />}
+      {typeof p.niveles[v - 1] === "string" ? <span style={{ fontSize: 48 }}>{p.niveles[v - 1]}</span> : <PandaArt key={v} img={p.niveles[v - 1]} respaldo={<span style={{ fontSize: 40, fontWeight: 800, color: T.text }}>{v}</span>} />}
     </div>
   );
   return (

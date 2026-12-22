@@ -28,7 +28,7 @@ export default function ElegirEnSerie({ p, respuestas, setResp }) {
                 background: bien ? T.okBg : mia ? T.pinkBg : T.white, color: T.text, fontSize: 14, fontWeight: 800, lineHeight: 1.25,
                 display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, cursor: elegida ? "default" : "pointer",
                 transition: `background ${T.anim}, border-color ${T.anim}, transform ${T.anim}` }}>
-              {o.imagen && <span style={{ width: 48 }}><PandaArt img={o.imagen} letra={7} /></span>}
+              {o.imagen && <span className="ml-dibujo" style={{ width: 48 }}><PandaArt img={o.imagen} /></span>}
               {o.label}
             </button>
           );

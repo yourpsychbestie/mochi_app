@@ -34,6 +34,7 @@ export const LESSON_CSS = `
 .mochi-lesson button:disabled { cursor: default; }
 .mochi-lesson .ml-press:active:not(:disabled) { transform: scale(0.98); }
 .mochi-lesson .ml-snap::-webkit-scrollbar { display: none; }
+.ml-dibujo:empty { display: none !important; }
 @keyframes mlIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes mlTiembla { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) {
@@ -80,7 +81,7 @@ export function ProgressDots({ paso, total }) {
 // ── PrimaryButton ── ancho completo, 56 px, píldora
 export function PrimaryButton({ children, onClick, disabled, ariaLabel }) {
   return (
-    <button type="button" className="ml-press" onClick={disabled ? undefined : onClick} disabled={disabled}
+    <button type="button" className="ml-press ml-primario" onClick={disabled ? undefined : onClick} disabled={disabled}
       aria-label={ariaLabel || (typeof children === "string" ? children : undefined)} aria-disabled={disabled}
       style={{ width: "100%", height: 56, borderRadius: 999, border: "none", background: T.purple, color: T.white,
         fontSize: 17, fontWeight: 800, opacity: disabled ? 0.45 : 1, cursor: "pointer",
@@ -153,7 +154,7 @@ export function OptionRow({ label, modo = "radio", selected, onClick, disabled =
           color: T.white, fontSize: 12, fontWeight: 800, lineHeight: 1.3 }}>{etiqueta}</span>
       )}
       {mark}
-      {imagen && <span style={{ width: 40, flexShrink: 0 }}><PandaArt img={imagen} letra={6} /></span>}
+      {imagen && <span className="ml-dibujo" style={{ width: 40, flexShrink: 0 }}><PandaArt img={imagen} /></span>}
       <span style={{ flex: grande ? "0 1 auto" : 1, lineHeight: 1.3 }}>
         {label}
         {detalle && <span style={{ display: "block", marginTop: 4, color: T.text2, fontSize: 13, fontWeight: 600, lineHeight: 1.35 }}>{detalle}</span>}
@@ -274,20 +275,15 @@ export function ReasonCarousel({ textos }) {
   );
 }
 
-// ── PandaArt ── ilustración; si falta el archivo muestra un placeholder del mismo tamaño
-// `letra`: tamaño del nombre del archivo que falta, para dibujos pequeños
-export function PandaArt({ img, maxH, letra = 12 }) {
+// ── PandaArt ── ilustración; si falta el archivo no se dibuja nada en su lugar.
+// `respaldo`: lo que se muestra si falta, solo donde el dibujo es parte del ejercicio (la pelota, una escala).
+// Los marcos de tamaño fijo llevan la clase "ml-dibujo": sin dibujo adentro, no ocupan espacio.
+export function PandaArt({ img, maxH, respaldo = null }) {
   const [falla, setFalla] = useState(false);
   if (!img) return null;
-  const box = { width: "100%", maxWidth: img.w, aspectRatio: `${img.w} / ${img.h}`, margin: "0 auto", maxHeight: maxH };
-  if (falla) {
-    return (
-      <div style={{ ...box, border: `1.5px dashed ${T.placeholder}`, borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", color: T.placeholder, fontSize: letra, lineHeight: 1.2, textAlign: "center", overflowWrap: "anywhere", boxSizing: "border-box", fontWeight: 700 }}>
-        Falta {img.src.split("/").pop()}
-      </div>
-    );
-  }
-  return <img src={img.src} alt="" onError={() => setFalla(true)} style={{ ...box, display: "block", objectFit: "contain" }} />;
+  if (falla) return respaldo;
+  return <img src={img.src} alt="" onError={() => setFalla(true)}
+    style={{ width: "100%", maxWidth: img.w, aspectRatio: `${img.w} / ${img.h}`, margin: "0 auto", maxHeight: maxH, display: "block", objectFit: "contain" }} />;
 }
 
 // ── LessonScreen ── fondo, safe areas reales, márgenes de 32 px y botón fijo abajo

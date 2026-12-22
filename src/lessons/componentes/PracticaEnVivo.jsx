@@ -32,6 +32,21 @@ function Agua({ img }) {
   );
 }
 
+// Mientras falten 02_pelota.png y sus dos escenas quietas: sin pelota no hay ejercicio
+const PelotaDibujada = ({ tam = "100%" }) => (
+  <svg viewBox="0 0 96 96" width={tam} aria-hidden="true" style={{ display: "block" }}>
+    <circle cx="48" cy="48" r="44" fill="#FBB0C8" />
+    <path d="M48 4C28 20 28 76 48 92C68 76 68 20 48 4Z" fill="#FFFAF0" stroke="#3E3C3E" strokeWidth="2.5" />
+    <circle cx="48" cy="48" r="44" fill="none" stroke="#3E3C3E" strokeWidth="3" />
+  </svg>
+);
+const EscenaPelota = ({ hundida }) => (
+  <div style={{ position: "relative", width: "100%", height: "100%" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "50%", borderRadius: 16, background: "#9FD0F0" }} />
+    <div style={{ position: "absolute", left: "50%", top: hundida ? "62%" : "calc(50% - 60px)", marginLeft: -48 }}><PelotaDibujada tam={96} /></div>
+  </div>
+);
+
 function Pelota({ p, respuestas, setResp }) {
   const hecho = respuestas[p.campo] === "hecho";
   const [fase, setFase] = useState(hecho ? "flota" : "inicio"); // inicio · hundiendo · escapo · flota
@@ -87,7 +102,7 @@ function Pelota({ p, respuestas, setResp }) {
             {[["hundida", fase === "hundiendo" || fase === "escapo"], ["flotando", !(fase === "hundiendo" || fase === "escapo")]].map(([k, on]) => (
               <div key={k} aria-hidden="true" style={{ position: "absolute", inset: 12, display: "flex", alignItems: "center", justifyContent: "center",
                 opacity: on ? 1 : 0, transition: "opacity 300ms ease-out" }}>
-                <PandaArt img={p.imagenes[k]} maxH={360} />
+                <PandaArt img={p.imagenes[k]} maxH={360} respaldo={<EscenaPelota hundida={k === "hundida"} />} />
               </div>
             ))}
           </>
@@ -95,7 +110,7 @@ function Pelota({ p, respuestas, setResp }) {
           <>
             <Agua img={p.imagenes.agua} />
             <div aria-hidden="true" style={{ position: "absolute", left: "50%", top, width: tam, transform: "translate(-50%, 0)", transition: transicion, animation: animacion }}>
-              <PandaArt img={p.imagenes.pelota} letra={9} />
+              <PandaArt img={p.imagenes.pelota} respaldo={<PelotaDibujada />} />
             </div>
           </>
         )}

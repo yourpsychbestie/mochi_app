@@ -46,8 +46,8 @@ export default function CicloTocar({ p, respuestas, setResp }) {
         {/* Centro: los pandas en el paso actual, o el círculo completo sin movimiento */}
         <span aria-hidden="true" style={{ position: "absolute", left: "50%", top: "50%", width: CENTRO, transform: "translate(-50%, -50%)" }}>
           {sinMovimiento
-            ? <PandaArt img={p.imagenQuieta} letra={8} />
-            : <span key={idx} style={{ display: "block", animation: `mlIn ${T.anim}` }}><PandaArt img={p.pasos[idx].imagen} letra={8} /></span>}
+            ? <PandaArt img={p.imagenQuieta} />
+            : <span key={idx} style={{ display: "block", animation: `mlIn ${T.anim}` }}><PandaArt img={p.pasos[idx].imagen} /></span>}
         </span>
         {/* Los pasos alrededor */}
         {p.pasos.map((x, i) => {

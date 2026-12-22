@@ -88,7 +88,7 @@ const respiracion = {
   animacion: "respiracion",
   paso: 3,
   titulo: "Respiración pausada",
-  imagen: img("04_panda_respira", 200, 200),
+  imagen: { src: "/lessons/dbt/dbt_respira.png", w: 200, h: 200 }, // el panda oficial que ya respiraba en la semilla DBT anterior
   campo: "respiracion",
   inhala: 4,
   exhala: 6,

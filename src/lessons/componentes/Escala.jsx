@@ -36,7 +36,7 @@ export default function Escala({ p, respuestas, setResp }) {
             <button key={i} type="button" className="ml-press" role="radio" aria-checked={on} aria-label={etiqueta(i)} onClick={() => setResp({ [p.campo]: i + 1 })}
               style={{ flex: "1 1 0", minWidth: 44, height: typeof dibujo === "string" ? 60 : 76, padding: typeof dibujo === "string" ? 0 : 4, borderRadius: T.radius, border: `1.5px solid ${on ? T.purple : T.border}`, background: on ? T.selBg : T.white,
                 fontSize: 30, lineHeight: 1, cursor: "pointer", opacity: v && !on ? 0.55 : 1, transition: `background ${T.anim}, border-color ${T.anim}, opacity ${T.anim}, transform ${T.anim}` }}>
-              {typeof dibujo === "string" ? <span aria-hidden="true">{dibujo}</span> : <PandaArt img={dibujo} letra={8} />}
+              {typeof dibujo === "string" ? <span aria-hidden="true">{dibujo}</span> : <PandaArt img={dibujo} respaldo={<span aria-hidden="true" style={{ fontSize: 24, fontWeight: 800, color: T.text }}>{i + 1}</span>} />}
             </button>
           );
         })}

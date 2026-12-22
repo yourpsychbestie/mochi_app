@@ -23,7 +23,7 @@ export const TarjetaCita = ({ children }) => (
 
 // Botón de solo texto ("Saltar")
 export const BotonTexto = ({ children, onClick }) => (
-  <button type="button" onClick={onClick}
+  <button type="button" onClick={onClick} className="ml-saltar"
     style={{ display: "block", width: "100%", minHeight: 44, marginTop: 6, border: "none", background: "transparent", color: T.text2, fontSize: 15, fontWeight: 800, cursor: "pointer" }}>
     {children}
   </button>

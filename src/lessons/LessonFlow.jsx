@@ -26,6 +26,7 @@ import ElegirYEscribir from "./componentes/ElegirYEscribir";
 import FraseFinal from "./componentes/FraseFinal";
 import CicloTocar from "./componentes/CicloTocar";
 import Ventanita from "./componentes/Ventanita";
+import { mundoDe, piezaDe } from "./mundos";
 import { nuevaVentanita, textoVentanitaListo } from "../logic/ventanitas";
 import { PantallaHerramienta, PantallaOrden, PantallaRespiracion, PantallaValidar, PantallaQuiz, PantallaFrase, PantallaReflexion } from "./PantallasDBT";
 import { PantallaTriangulo, PantallaGafas, PantallaPensamiento, PantallaDetective, PantallaAlternativas, PantallaCuidado, PantallaJuntos, PantallaListoReto } from "./PantallasTCC";
@@ -710,6 +711,10 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = null;
   }
 
+  // Semillas con su propio mundo (config.mundo): la pieza dibuja lo mismo a su manera; lo demás no cambia
+  const Pieza = juntas ? null : piezaDe(config, p);
+  if (Pieza) contenido = <Pieza p={p} respuestas={respuestas} setResp={setResp} />;
+
   if (juntas) contenido = <MochiCompartido p={p} respuestas={respuestas} setResp={setResp} suya={suya} nombreYo={nombreYo} nombrePareja={nombrePareja} />;
   // Todavía no se juntan: quién lo verá o, si ya contestó, a quién espera
   else if (p.mochi && config.mochi) contenido = (
@@ -730,6 +735,16 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   const escenaIdx = p.tipo === "escenas" ? estadoEscenas(p, respuestas).idx : 0;
   const onAtras = !config.atras || p.sinAtras || (enLectura && !respuestas.lecturaIdx) ? undefined
     : enLectura ? () => setResp({ lecturaIdx: respuestas.lecturaIdx - 1 }) : escenaIdx ? () => setResp({ [p.campo]: { ...respuestas[p.campo], idx: escenaIdx - 1 } }) : atras;
+
+  if (Pieza) {
+    const { Escenario, Hojita } = mundoDe(config);
+    return (
+      <Escenario paso={p.paso} total={config.totalPasos} {...Pieza.avance?.({ p, respuestas })} lleno={Pieza.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={config.portada?.etiqueta}
+        barra={Pieza.Barra && <Pieza.Barra p={p} respuestas={respuestas} />} hojita={p.hojita && Hojita ? <Hojita partes={config.hojita(respuestas)} actual={p.hojita} /> : null}>
+        <div key={pantalla} style={{ animation: `mlIn ${T.anim}`, height: Pieza.lleno ? "100%" : undefined }}>{contenido}</div>
+      </Escenario>
+    );
+  }
 
   return (
     <LessonScreen paso={p.paso} total={config.totalPasos} puntos={config.puntos} onCerrar={onCerrar} boton={boton} centrado={centrado} onAtras={onAtras}>

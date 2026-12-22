@@ -25,7 +25,29 @@ export const ListaLetras = ({ letras }) => (
   </ul>
 );
 
-export default function Lectura({ p, idx = 0, onIdx }) {
+const TarjetaLectura = ({ c, i }) => (
+  <>
+    <PandaArt img={c.imagen} maxH={200} />
+    {/* `numero` (Semilla no.13): el número grande de cada paso */}
+    {c.numero && <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}><LetraGrande letra={c.numero} size={56} /></div>}
+    {c.etiqueta && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 20 }}>{c.etiqueta}</div>}
+    <h1 style={{ ...titleStyle, fontSize: i === 0 ? 32 : 27, marginTop: c.etiqueta ? 4 : 20 }}>{c.titulo}</h1>
+    {c.autor && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 6 }}>{c.autor}</div>}
+    {c.nota && <NotaPrivada>{c.nota}</NotaPrivada>}
+    {c.subtitulo && <h2 style={{ ...titleStyle, fontSize: 22, marginTop: 18 }}>{c.subtitulo}</h2>}
+    {c.texto && <p style={{ textAlign: "center", color: T.text, fontSize: 17, fontWeight: 600, lineHeight: 1.5, margin: "14px 0 0", whiteSpace: "pre-line" }}>{c.texto}</p>}
+    {c.letras && <ListaLetras letras={c.letras} />}
+    {c.lista && (
+      <ul style={{ listStyle: "none", margin: "18px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 16, textAlign: "left" }}>
+        {c.lista.map(f => <li key={f.id}><FilaIlustrada f={f} /></li>)}
+      </ul>
+    )}
+  </>
+);
+
+// El carrusel solo: `Tarjeta` ({ c, i, activa }) dibuja cada una. Lo usan también los mundos (src/lessons/mundos).
+// `lleno`: ocupa todo el alto, cada tarjeta se desliza por su cuenta y los puntos de avance los pone quien lo usa.
+export function Carrusel({ tarjetas, idx = 0, onIdx, Tarjeta, margen = T.side, lleno = false }) {
   const ref = useRef(null);
   const espera = useRef(null);
   useEffect(() => () => clearTimeout(espera.current), []);
@@ -54,35 +76,25 @@ export default function Lectura({ p, idx = 0, onIdx }) {
   }, [idx]);
 
   return (
-    <div>
+    <div style={lleno ? { height: "100%" } : undefined}>
       <div ref={ref} onScroll={onScroll} className="ml-snap" aria-roledescription="carrusel"
-        style={{ display: "flex", overflowX: "auto", scrollSnapType: "x mandatory", scrollbarWidth: "none", margin: `0 -${T.side}px` }}>
-        {p.tarjetas.map((c, i) => (
-          <section key={i} aria-label={`Tarjeta ${i + 1} de ${p.tarjetas.length}`} aria-hidden={i !== idx}
-            style={{ flex: "0 0 100%", scrollSnapAlign: "center", scrollSnapStop: "always", boxSizing: "border-box", padding: `0 ${T.side}px` }}>
-            <PandaArt img={c.imagen} maxH={200} />
-            {/* `numero` (Semilla no.13): el número grande de cada paso */}
-            {c.numero && <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}><LetraGrande letra={c.numero} size={56} /></div>}
-            {c.etiqueta && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 20 }}>{c.etiqueta}</div>}
-            <h1 style={{ ...titleStyle, fontSize: i === 0 ? 32 : 27, marginTop: c.etiqueta ? 4 : 20 }}>{c.titulo}</h1>
-            {c.autor && <div style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 6 }}>{c.autor}</div>}
-            {c.nota && <NotaPrivada>{c.nota}</NotaPrivada>}
-            {c.subtitulo && <h2 style={{ ...titleStyle, fontSize: 22, marginTop: 18 }}>{c.subtitulo}</h2>}
-            {c.texto && <p style={{ textAlign: "center", color: T.text, fontSize: 17, fontWeight: 600, lineHeight: 1.5, margin: "14px 0 0", whiteSpace: "pre-line" }}>{c.texto}</p>}
-            {c.letras && <ListaLetras letras={c.letras} />}
-            {c.lista && (
-              <ul style={{ listStyle: "none", margin: "18px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 16, textAlign: "left" }}>
-                {c.lista.map(f => <li key={f.id}><FilaIlustrada f={f} /></li>)}
-              </ul>
-            )}
+        style={{ display: "flex", overflowX: "auto", scrollSnapType: "x mandatory", scrollbarWidth: "none", ...(lleno ? { height: "100%", overflowY: "hidden" } : { margin: `0 -${margen}px` }) }}>
+        {tarjetas.map((c, i) => (
+          <section key={i} aria-label={`Tarjeta ${i + 1} de ${tarjetas.length}`} aria-hidden={i !== idx}
+            style={{ flex: "0 0 100%", scrollSnapAlign: "center", scrollSnapStop: "always", boxSizing: "border-box", padding: `0 ${margen}px`, ...(lleno ? { height: "100%", overflowY: "auto" } : {}) }}>
+            <Tarjeta c={c} i={i} activa={i === idx} />
           </section>
         ))}
       </div>
-      <div style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 20 }} aria-hidden="true">
-        {p.tarjetas.map((_, i) => (
+      {!lleno && <div style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 20 }} aria-hidden="true">
+        {tarjetas.map((_, i) => (
           <span key={i} style={{ width: i === idx ? 18 : 7, height: 7, borderRadius: 99, background: i === idx ? T.purple : T.track, transition: `all ${T.anim}` }} />
         ))}
-      </div>
+      </div>}
     </div>
   );
+}
+
+export default function Lectura({ p, idx = 0, onIdx }) {
+  return <Carrusel tarjetas={p.tarjetas} idx={idx} onIdx={onIdx} Tarjeta={TarjetaLectura} />;
 }
