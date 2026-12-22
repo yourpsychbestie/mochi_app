@@ -1,8 +1,12 @@
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect } from "vitest";
 import { TODAS_SEMILLAS } from "../lessons/LenguajesSerie";
 import { SEMILLA_13 as S } from "../lessons/semilla13.config";
-import { configArmar } from "../lessons/componentes/SemillaCompletada";
+import SemillaCompletada, { configArmar } from "../lessons/componentes/SemillaCompletada";
+import LessonFlow from "../lessons/LessonFlow";
 import { mundoDe, piezaDe } from "../lessons/mundos";
+import { DIBUJOS } from "../lessons/mundos/cocina/piezas";
 import { sinEmoji, lineasHojita } from "../logic/mundos";
 
 const P = S.pantallas;
@@ -20,6 +24,18 @@ describe("mundos de las semillas", () => {
     expect(pedidas).toContain(P.lectura);
     expect(pedidas).toContain(P.c_siento);
     for (const p of pedidas) expect(piezaDe(S, p)).toBeTruthy();
+  });
+  it("toda la Semilla no.13 pasa en la cocina, también al armar otro mensaje", () => {
+    for (const [id, p] of Object.entries(P)) expect(piezaDe(S, p), id).toBeTruthy();
+    const c = configArmar(S);
+    for (const [id, p] of Object.entries(c.pantallas)) expect(piezaDe(c, p), id).toBeTruthy();
+  });
+  it("cada caja de los juegos tiene su dibujo", () => {
+    for (const id of ["observacion", "sentimiento", "peticion"]) {
+      const dibujos = P[id].cajas.map(c => c.dibujo);
+      expect(new Set(dibujos).size).toBe(2);
+      for (const d of dibujos) expect(DIBUJOS[d], d).toBeTruthy();
+    }
   });
   it("«Armar otro mensaje» conserva el mundo y la hojita", () => {
     const c = configArmar(S);
@@ -61,5 +77,42 @@ describe("hojita «Mi mensaje»", () => {
   });
   it("con «Otro» usa lo que escribió", () => {
     expect(lineasHojita(S.hojita({ cSiento: "otro", cSientoOtro: "nostalgia" }), "sentimiento")[1].texto).toBe("Siento nostalgia");
+  });
+});
+
+describe("respuesta compartida y «Mis mensajes» en la cocina", () => {
+  const nada = () => {};
+  const mias = { meCuesta: "sentir", mensajes: [{ id: "a", frase: "Ayer llegaste tarde.", fecha: "2026-12-20T10:00:00.000Z", dicho: false }] };
+  const alVolver = (abierto, suya = { meCuesta: "pedir" }, yo = mias) => renderToStaticMarkup(h(SemillaCompletada, {
+    config: S, mias: yo, mochi: { mia: yo, suya, abierto }, nombreYo: "Ana", nombrePareja: "Dani", onActualizar: nada, onCerrar: nada }));
+
+  it("mientras falta su pareja no se ve nada de lo que contestó", () => {
+    const t = alVolver(false);
+    expect(t).toContain("mundo-cocina");
+    expect(t).toContain("Esperando a Dani");
+    expect(t).not.toContain("Pedir algo concreto");
+    expect(t).toContain("Decir lo que siento");
+    expect(t).toContain("Ayer llegaste tarde.");
+    expect(t).toContain("Armar otro mensaje");
+  });
+  it("cuando los dos terminan se ven las dos respuestas", () => {
+    const t = alVolver(true);
+    expect(t).toContain("A Dani le cuesta más…");
+    expect(t).toContain("Pedir algo concreto");
+    expect(t).toContain("Decir lo que siento");
+    expect(t).not.toContain("Esperando a");
+  });
+  it("si alguien saltó la pregunta, no se rompe", () => {
+    expect(alVolver(true, { meCuesta: null })).not.toContain("A Dani le cuesta más…");
+    expect(alVolver(true, { meCuesta: "pedir" }, { meCuesta: null })).toContain("Pedir algo concreto");
+    expect(alVolver(false, null, { meCuesta: null })).toContain("Armar otro mensaje");
+  });
+  it("dentro de la semilla, las dos ollitas salen solo cuando ya se juntaron", () => {
+    const paso = respuestas => renderToStaticMarkup(h(LessonFlow, { config: S, guardado: { pantalla: "cuesta", respuestas }, suyas: { meCuesta: "pedir" }, nombreYo: "Ana", nombrePareja: "Dani", onGuardarProgreso: nada }));
+    expect(paso({ meCuesta: "sentir" })).not.toContain("A Dani le cuesta más…");
+    const t = paso({ meCuesta: "sentir", juntas: { cuesta: true } });
+    expect(t).toContain("mundo-cocina");
+    expect(t).toContain("A Dani le cuesta más…");
+    expect(t).toContain("Ténganse paciencia en ese paso.");
   });
 });

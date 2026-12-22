@@ -73,22 +73,54 @@ const Palomita = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M4 13l5 5L20 6" stroke="#4F8A5B" strokeWidth="4.5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 
+// Una olla colgada de su correa, como las de la casita
+export function Ollita({ color = "coral", elegida = false }) {
+  const [a, b] = TAZAS[color];
+  return (
+    <Svg w={90} h={104} ancho={88}>
+      <path d="M39 6H51V50H39Z" fill={C.madera2} {...trazo} /><circle cx="45" cy="9" r="5" fill={C.papel} {...trazo} />
+      <circle cx="45" cy="68" r="32" fill={a} {...trazo} /><circle cx="45" cy="68" r="22" fill={b} />
+      {elegida && <path d="M33 69l8 8 16-18" fill="none" stroke={C.tinta} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />}
+    </Svg>
+  );
+}
+
+export const Iman = () => <Svg w={26} h={26} ancho={22}><path d="M13 24C2 16 0 10 4 5C8 1 12 3 13 7C14 3 18 1 22 5C26 10 24 16 13 24Z" fill={C.rosa} {...trazo} /></Svg>;
+
+export const DosTazas = ({ ancho = 58 }) => <div style={{ display: "flex", gap: 10 }}><Taza color="coral" llena ancho={ancho} /><Taza color="lila" llena ancho={ancho} /></div>;
+
+// Los dibujos que la config pide por nombre (`dibujo`)
+export const DIBUJOS = {
+  tazas: <DosTazas ancho={64} />, camara: <Camara />, taza: <Taza color="coral" llena ancho={72} />, frasco: <Frasco color="rosa" ancho={54} />, receta: <Receta ancho={62} />,
+  etiqueta: <Frasco color="azul" etiqueta ancho={50} />, recetaHuecos: <Receta completa={false} ancho={62} />, tazaMia: <Taza color="rosa" ancho={66} />, tazaOtro: <Taza color="azul" ancho={66} />,
+};
+
+// Color fijo de cada opción, por su lugar en la lista; "Otro" es de papel
+export const colorDe = (p, id) => {
+  const i = p.opciones.findIndex(o => o.id === id);
+  return i < 0 ? null : p.opciones[i].abreCampo ? "papel" : ORDEN_TAZAS[i % ORDEN_TAZAS.length];
+};
+// Lo elegido baja de la repisa a la barra
+export const Servida = ({ id, children }) => <div key={id} className="mc-quieto" style={{ animation: "mcBaja 340ms ease-out" }}>{children}</div>;
+
+export const Linea = ({ l, grande = false }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 7, borderTop: "2px dotted #CDBFA6", padding: grande ? "7px 0" : "4px 0", fontSize: grande ? 15 : undefined, fontWeight: 800, lineHeight: 1.25,
+    color: l.estado === "actual" ? C.rosaTexto : l.estado === "listo" ? C.tinta : C.tinta2 }}>
+    {l.estado === "listo" ? <Palomita /> : (
+      <span aria-hidden="true" style={{ width: 15, height: 15, boxSizing: "border-box", flexShrink: 0, borderRadius: "50%",
+        border: `2.5px solid ${l.estado === "actual" ? C.rosa : "#CDBFA6"}`, background: l.estado === "actual" ? C.rosa : "transparent" }} />
+    )}
+    <span style={{ minWidth: 0, overflowWrap: "anywhere", overflow: "hidden", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2 }}>{l.texto}</span>
+  </div>
+);
+
 // "Mi mensaje": lo que ya lleva armado. El lector de pantalla oye cada línea cuando cambia.
 export function Hojita({ partes, actual }) {
   return (
     <div className="mc-hojita" style={{ boxSizing: "border-box", background: C.papel, border: `2.5px solid ${C.linea}`, borderRadius: 12, padding: "7px 11px 5px", transform: "rotate(-2deg)", color: C.tinta }}>
       <div style={{ fontFamily: "'Baloo 2', 'Nunito', sans-serif", fontWeight: 800, fontSize: 15, lineHeight: 1.2 }}>Mi mensaje</div>
       <div aria-live="polite">
-        {lineasHojita(partes, actual).map(l => (
-          <div key={l.id} style={{ display: "flex", alignItems: "center", gap: 7, borderTop: "2px dotted #CDBFA6", padding: "4px 0", fontWeight: 800, lineHeight: 1.25,
-            color: l.estado === "actual" ? C.rosaTexto : l.estado === "listo" ? C.tinta : C.tinta2 }}>
-            {l.estado === "listo" ? <Palomita /> : (
-              <span aria-hidden="true" style={{ width: 15, height: 15, boxSizing: "border-box", flexShrink: 0, borderRadius: "50%",
-                border: `2.5px solid ${l.estado === "actual" ? C.rosa : "#CDBFA6"}`, background: l.estado === "actual" ? C.rosa : "transparent" }} />
-            )}
-            <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.texto}</span>
-          </div>
-        ))}
+        {lineasHojita(partes, actual).map(l => <Linea key={l.id} l={l} />)}
       </div>
     </div>
   );

@@ -5,10 +5,8 @@ import React, { useState } from "react";
 import { T, titleStyle } from "../../ui";
 import { Carrusel } from "../../componentes/Lectura";
 import { sinEmoji } from "../../../logic/mundos";
-import { C, Taza, Frasco, Camara, Receta } from "./piezas";
+import { C, DIBUJOS } from "./piezas";
 
-const DosTazas = () => <div style={{ display: "flex", gap: 14 }}><Taza color="coral" llena ancho={64} /><Taza color="lila" llena ancho={64} /></div>;
-const DIBUJOS = { tazas: <DosTazas />, camara: <Camara />, taza: <Taza color="coral" llena ancho={72} />, frasco: <Frasco color="rosa" ancho={54} />, receta: <Receta ancho={62} /> };
 const parrafo = { margin: "10px 0 0", textAlign: "center", fontSize: 16.5, fontWeight: 700, lineHeight: 1.45, color: C.tinta };
 
 // Se toca para voltear. Las dos caras ocupan el mismo espacio, para que nada brinque.
@@ -56,9 +54,8 @@ function TarjetaPapel({ c, i, activa }) {
   );
 }
 
-export default function LecturaCocina({ p, respuestas, setResp }) {
-  const idx = Math.min(respuestas.lecturaIdx || 0, p.tarjetas.length - 1);
-  return <Carrusel tarjetas={p.tarjetas} idx={idx} onIdx={i => setResp({ lecturaIdx: i })} margen={14} lleno Tarjeta={TarjetaPapel} />;
+export default function LecturaCocina({ p, idx, onIdx }) {
+  return <Carrusel tarjetas={p.tarjetas} idx={idx} onIdx={onIdx} margen={14} lleno Tarjeta={TarjetaPapel} />;
 }
 // Llena el escenario, y los puntos de arriba cuentan las tarjetas (la lectura no es un paso)
 LecturaCocina.lleno = true;

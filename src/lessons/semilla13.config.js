@@ -62,6 +62,8 @@ const SALTAR_CONSTRUCTOR = "cuesta";
 const constructor = {
   c_paso: {
     tipo: "escribir",
+    pieza: "escribir",
+    hojita: "paso",
     paso: 5,
     arriba: "Piensa en algo que te molesta de tu pareja.",
     // Semilla no.10: la pista del detective, en chiquito arriba (solo si marcó "necesitamos hablar")
@@ -95,6 +97,8 @@ const constructor = {
   },
   c_necesito: {
     tipo: "elegir_una",
+    pieza: "frascos",
+    hojita: "necesidad",
     paso: 5,
     titulo: "Lo que necesito",
     campo: "cNecesito",
@@ -109,6 +113,8 @@ const constructor = {
   },
   c_pido: {
     tipo: "escribir",
+    pieza: "escribir",
+    hojita: "pido",
     paso: 5,
     titulo: "Lo que pido",
     campo: "cPido",
@@ -124,6 +130,7 @@ const constructor = {
   },
   c_frase: {
     tipo: "frase_final",
+    pieza: "mensaje",
     paso: 5,
     titulo: "Arma tu mensaje",
     imagen: img("06_mensaje"),
@@ -166,7 +173,7 @@ export function misionesCnv(r = {}) {
   ];
 }
 
-const juego = (paso, id, extra) => ({ tipo: "clasificar", paso, campo: id, campoTablero: `tablero_${id}`, boton: "Continuar", ...extra });
+const juego = (paso, id, extra) => ({ tipo: "clasificar", pieza: "juego", paso, campo: id, campoTablero: `tablero_${id}`, boton: "Continuar", ...extra });
 
 export const SEMILLA_13 = {
   id: "semilla13",
@@ -262,8 +269,8 @@ export const SEMILLA_13 = {
     observacion: juego(1, "observacion", {
       titulo: "¿Observación o juicio?",
       cajas: [
-        { id: "observacion", label: "Observación", imagen: img("02_camara", 96, 96) },
-        { id: "juicio", label: "Juicio" },
+        { id: "observacion", label: "Observación", dibujo: "camara" },
+        { id: "juicio", label: "Juicio", dibujo: "etiqueta" },
       ],
       tarjetas: [
         { id: "nunca", texto: '"Nunca me ayudas"', caja: "juicio", retro: "El 'nunca' pone al otro a la defensiva.", equivocada: "El 'nunca' pone al otro a la defensiva." },
@@ -279,8 +286,8 @@ export const SEMILLA_13 = {
     sentimiento: juego(2, "sentimiento", {
       titulo: "¿Sentimiento o falso sentimiento?",
       cajas: [
-        { id: "sentimiento", label: "Sentimiento" },
-        { id: "falso", label: "Falso sentimiento" },
+        { id: "sentimiento", label: "Sentimiento", dibujo: "tazaMia" },
+        { id: "falso", label: "Falso sentimiento", dibujo: "tazaOtro" },
       ],
       tarjetas: [
         ["ignorada", "Ignorada", "falso"], ["triste", "Triste", "sentimiento"], ["manipulado", "Manipulado", "falso"],
@@ -299,6 +306,7 @@ export const SEMILLA_13 = {
       ["necesidad_3", "r3", '"Me siento cansada"', [["equipo", "Sentir que somos equipo en la casa"], ["aventura", "Aventura"], ["reconocimiento", "Reconocimiento"]], "La lección dice: sentir que somos equipo en la casa", "peticion"],
     ].map(([id, ronda, frase, opciones, leccion, siguiente]) => [id, {
       tipo: "elegir_una",
+      pieza: "frascos",
       paso: 3,
       imagen: img("04_necesidad"),
       titulo: "¿Qué necesidad hay detrás?",
@@ -315,8 +323,8 @@ export const SEMILLA_13 = {
     peticion: juego(4, "peticion", {
       titulo: "¿Petición concreta o vaga?",
       cajas: [
-        { id: "concreta", label: "Concreta" },
-        { id: "vaga", label: "Vaga" },
+        { id: "concreta", label: "Concreta", dibujo: "receta" },
+        { id: "vaga", label: "Vaga", dibujo: "recetaHuecos" },
       ],
       tarjetas: [
         { id: "quieras", texto: '"Quiero que me quieras más"', caja: "vaga", retro: "¿Qué tendría que hacer exactamente?", equivocada: "¿Qué tendría que hacer exactamente?" },
@@ -333,6 +341,7 @@ export const SEMILLA_13 = {
     // 07 · Paso 6 · COMPARTIBLE (mochi)
     cuesta: {
       tipo: "elegir_una",
+      pieza: "ollitas",
       paso: 6,
       titulo: "¿Qué paso te cuesta más?",
       imagen: img("07_cuesta"),
@@ -353,6 +362,7 @@ export const SEMILLA_13 = {
     // 08 · Misión
     mision: {
       tipo: "elegir_plan",
+      pieza: "refri",
       titulo: "Elige tu misión",
       imagen: img("08_mision"),
       campo: "accion",
@@ -365,6 +375,7 @@ export const SEMILLA_13 = {
     // 09
     sembrada: {
       tipo: "sembrada",
+      pieza: "sembrada",
       mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 09_sembrada.png
       sinAtras: true,
       titulo: "¡Semilla sembrada!",

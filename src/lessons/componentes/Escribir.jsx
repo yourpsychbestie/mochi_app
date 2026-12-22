@@ -10,10 +10,10 @@ import { Titulo, NotaPrivada, TarjetaCita } from "./base";
 import Escala from "./Escala";
 import { insertarPista, textoListo, valor } from "../../logic/leccionFlow";
 
-export default function Escribir({ p, respuestas, setResp }) {
+// La lógica del campo (texto, pistas y aviso), sin dibujo. La usan también los mundos (src/lessons/mundos).
+export function useEscribir(p, respuestas, setResp) {
   const ref = useRef(null);
   const v = respuestas[p.campo] || {};
-  const cita = p.citar ? respuestas[p.citar]?.texto : null;
   const texto = v.texto || "";
   const aviso = valor(p.aviso, respuestas);
   const cambiar = patch => setResp({ [p.campo]: { texto, compartido: !!v.compartido, ...patch } });
@@ -21,6 +21,12 @@ export default function Escribir({ p, respuestas, setResp }) {
     cambiar({ texto: insertarPista(texto, x.inserta, p.pistas || []) });
     setTimeout(() => { const el = ref.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0);
   };
+  return { ref, v, texto, aviso, cambiar, pista };
+}
+
+export default function Escribir({ p, respuestas, setResp }) {
+  const { ref, v, texto, aviso, cambiar, pista } = useEscribir(p, respuestas, setResp);
+  const cita = p.citar ? respuestas[p.citar]?.texto : null;
   return (
     <>
       {textoListo(cita) && <TarjetaCita>{cita.trim()}</TarjetaCita>}

@@ -18,7 +18,7 @@ export default function TarjetaRetro({ texto, cita, id, titulo, imagen }) {
   return (
     <div ref={ref} aria-live="polite" style={{ marginTop: 18 }}>
       {textoListo(texto) && (
-        <div key={id ?? texto} style={{ background: T.pinkBg, border: `1.5px solid ${T.pink}`, borderRadius: 20, padding: "14px 18px", textAlign: "center",
+        <div key={id ?? texto} className="ml-retro" style={{ background: T.pinkBg, border: `1.5px solid ${T.pink}`, borderRadius: 20, padding: "14px 18px", textAlign: "center",
           color: T.text, fontSize: 15.5, fontWeight: 700, lineHeight: 1.45, animation: `mlIn ${T.anim}` }}>
           {imagen && <div className="ml-dibujo" style={{ width: 64, margin: "0 auto 8px" }}><PandaArt img={imagen} /></div>}
           {textoListo(titulo) && <div style={{ marginBottom: 4, fontSize: 17, fontWeight: 800 }}>{titulo}</div>}

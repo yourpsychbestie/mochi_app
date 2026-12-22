@@ -21,6 +21,7 @@ import LessonFlow from "../LessonFlow";
 import Autoevaluar, { FilasJuntas } from "./Autoevaluar";
 import { EscalasJuntas, MapaJunto } from "./MochiCompartido";
 import PlanJunto from "./PlanJunto";
+import { mundoDe } from "../mundos";
 import MisMensajes from "./MisMensajes";
 import MisVentanitas from "./MisVentanitas";
 import { cambiarMensaje, borrarMensaje } from "../../logic/semilla13";
@@ -127,6 +128,14 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
         <Autoevaluar key="horas" p={{ ...horas, titulo: c.horas.botonHoy }} respuestas={horasHoy} setResp={setHorasHoy} />
       </LessonScreen>
     );
+  }
+
+  // Semillas con su propio mundo: la misma información, dibujada en su lugar. `suya` solo si los dos terminaron.
+  const Mundo = mundoDe(config)?.Completada;
+  if (Mundo) {
+    return <Mundo config={config} mias={mias} suya={abierto ? suya : null} estado={estado} nombreYo={nombreYo} nombrePareja={nombrePareja} mensajes={mensajes}
+      onCambiar={(id, cambios) => onActualizar({ mensajes: cambiarMensaje(mensajes, id, cambios) })}
+      onBorrar={id => onActualizar({ mensajes: borrarMensaje(mensajes, id) })} onArmar={() => setArmando(true)} onCerrar={onCerrar} />;
   }
 
   return (

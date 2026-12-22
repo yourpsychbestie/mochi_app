@@ -1,7 +1,18 @@
 // La cocina de la Semilla no.13: "El cafecito para platicar".
 import Escenario from "./Escenario";
 import LecturaCocina from "./LecturaCocina";
+import JuegoCocina from "./JuegoCocina";
 import Tazas from "./Tazas";
+import Frascos from "./Frascos";
+import EscribirHojita from "./EscribirHojita";
+import MensajeListo from "./MensajeListo";
+import Ollitas from "./Ollitas";
+import Refri from "./Refri";
+import Sembrada from "./Sembrada";
+import Completada from "./Completada";
 import { Hojita } from "./piezas";
 
-export const COCINA = { Escenario, Hojita, piezas: { lectura: LecturaCocina, tazas: Tazas } };
+export const COCINA = {
+  Escenario, Hojita, Completada,
+  piezas: { lectura: LecturaCocina, juego: JuegoCocina, tazas: Tazas, frascos: Frascos, escribir: EscribirHojita, mensaje: MensajeListo, ollitas: Ollitas, refri: Refri, sembrada: Sembrada },
+};

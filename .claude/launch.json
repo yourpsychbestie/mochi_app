@@ -36,6 +36,17 @@
         "--strictPort"
       ],
       "port": 4180
+    },
+    {
+      "name": "prueba-semillas",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--port",
+        "4190",
+        "--strictPort"
+      ],
+      "port": 4190
     }
   ]
 }

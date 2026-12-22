@@ -370,6 +370,11 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   // El texto del botón puede depender de la respuesta (Semilla no.12: "Entendido" después de una precaución)
   let contenido, boton = <PrimaryButton onClick={continuar} disabled={!habilitado}>{valor(p.boton, respuestas)}</PrimaryButton>, centrado = false;
 
+  // Semillas con su propio mundo (config.mundo): la pieza dibuja lo mismo a su manera; lo demás no cambia
+  const pieza = piezaDe(config, p);
+  const Pieza = juntas ? null : pieza;
+  const con = Normal => Pieza || Normal;
+
   switch (p.tipo) {
     case "lista_frases":
       contenido = <ListaFrases p={p} frases={frases} setFrases={setFrases} />;
@@ -425,10 +430,12 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
         </>
       );
       break;
-    case "elegir_plan":
-      contenido = <ElegirPlan p={p} opciones={opcionesPlan} eleccion={eleccion} setEleccion={setEleccion}
+    case "elegir_plan": {
+      const Plan = con(ElegirPlan);
+      contenido = <Plan p={p} opciones={opcionesPlan} eleccion={eleccion} setEleccion={setEleccion}
         sugerido={valor(p.sugerido, respuestas) || null} />;
       break;
+    }
     case "acuerdo": {
       const seguir = agregado => {
         if (avanzando.current) return;
@@ -444,6 +451,10 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     }
     case "sembrada": {
       const item = planVivo || reto;
+      if (Pieza) {
+        contenido = <Pieza p={p} mision={item && { texto: item.actividad ?? textoReto(item), detalle: detallesPlan(config, item).filter(Boolean).join(" · ") }} />;
+        break;
+      }
       contenido = (
         <>
           <div style={{ marginTop: 12 }}>
@@ -603,29 +614,36 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     // ── Semilla no.7: pasos reutilizables (src/lessons/componentes) ──
     case "lectura": {
       const idx = Math.min(respuestas.lecturaIdx || 0, p.tarjetas.length - 1);
-      contenido = <Lectura p={p} idx={idx} onIdx={i => setResp({ lecturaIdx: i })} />;
+      const Lee = con(Lectura);
+      contenido = <Lee p={p} idx={idx} onIdx={i => setResp({ lecturaIdx: i })} />;
       if (idx < p.tarjetas.length - 1) boton = <PrimaryButton onClick={() => setResp({ lecturaIdx: idx + 1 })}>{p.botonSiguiente}</PrimaryButton>;
       break;
     }
-    case "clasificar":
+    case "clasificar": {
+      const Juego = con(JuegoClasificar);
       contenido = (
         // `campoTablero` (Semilla no.13): cada juego guarda su propio tablero cuando hay varios en la semilla
-        <JuegoClasificar p={p} tablero={respuestas[p.campoTablero || "tablero"] || (respuestas[p.campo]?.terminado ? tableroCompleto(p) : {})}
+        <Juego p={p} tablero={respuestas[p.campoTablero || "tablero"] || (respuestas[p.campo]?.terminado ? tableroCompleto(p) : {})}
           onTablero={tablero => setResp({ [p.campoTablero || "tablero"]: tablero, ...(juegoTerminado(p, tablero) ? { [p.campo]: { terminado: true } } : {}) })} />
       );
       break;
+    }
     case "elegir_varias":
       contenido = <ElegirVarias p={p} respuestas={respuestas} setResp={setResp} />;
       break;
-    case "elegir_una":
-      contenido = <ElegirUna p={pantallaResuelta(p, respuestas)} respuestas={respuestas} setResp={setResp} />;
+    case "elegir_una": {
+      const Una = con(ElegirUna);
+      contenido = <Una p={pantallaResuelta(p, respuestas)} respuestas={respuestas} setResp={setResp} />;
       break;
+    }
     case "escala":
       contenido = <Escala p={p} respuestas={respuestas} setResp={setResp} />;
       break;
-    case "escribir":
-      contenido = <Escribir p={p.deOtras ? { ...p, pistaOtra: valor(p.deOtras, otras) } : p} respuestas={respuestas} setResp={setResp} />;
+    case "escribir": {
+      const Campo = con(Escribir);
+      contenido = <Campo p={p.deOtras ? { ...p, pistaOtra: valor(p.deOtras, otras) } : p} respuestas={respuestas} setResp={setResp} {...(Pieza ? { partes: config.hojita?.(respuestas) } : {})} />;
       break;
+    }
     // ── Semilla no.8 ──
     case "mapa":
       contenido = <DosCampos p={p} respuestas={respuestas} setResp={setResp} nombrePareja={nombrePareja} />;
@@ -651,7 +669,8 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
         if (p.fin) { onTerminar(config.resultado(r, { eleccion }), reto); return; }
         ir(r);
       };
-      contenido = <FraseFinal p={p} respuestas={respuestas} setResp={setResp} />;
+      const Frase = con(FraseFinal);
+      contenido = <Frase p={p} respuestas={respuestas} setResp={setResp} />;
       boton = <PrimaryButton onClick={guardar} disabled={!habilitado}>{valor(p.boton, respuestas)}</PrimaryButton>;
       break;
     }
@@ -711,11 +730,9 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = null;
   }
 
-  // Semillas con su propio mundo (config.mundo): la pieza dibuja lo mismo a su manera; lo demás no cambia
-  const Pieza = juntas ? null : piezaDe(config, p);
-  if (Pieza) contenido = <Pieza p={p} respuestas={respuestas} setResp={setResp} />;
-
-  if (juntas) contenido = <MochiCompartido p={p} respuestas={respuestas} setResp={setResp} suya={suya} nombreYo={nombreYo} nombrePareja={nombrePareja} />;
+  const Juntas = juntas && pieza?.Juntas; // las dos respuestas, dibujadas por el mundo
+  if (Juntas) contenido = <Juntas p={p} respuestas={respuestas} suya={suya} nombreYo={nombreYo} nombrePareja={nombrePareja} />;
+  else if (juntas) contenido = <MochiCompartido p={p} respuestas={respuestas} setResp={setResp} suya={suya} nombreYo={nombreYo} nombrePareja={nombrePareja} />;
   // Todavía no se juntan: quién lo verá o, si ya contestó, a quién espera
   else if (p.mochi && config.mochi) contenido = (
     <>
@@ -736,12 +753,14 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   const onAtras = !config.atras || p.sinAtras || (enLectura && !respuestas.lecturaIdx) ? undefined
     : enLectura ? () => setResp({ lecturaIdx: respuestas.lecturaIdx - 1 }) : escenaIdx ? () => setResp({ [p.campo]: { ...respuestas[p.campo], idx: escenaIdx - 1 } }) : atras;
 
-  if (Pieza) {
+  if (Pieza || Juntas) {
     const { Escenario, Hojita } = mundoDe(config);
+    const V = Pieza || {};
     return (
-      <Escenario paso={p.paso} total={config.totalPasos} {...Pieza.avance?.({ p, respuestas })} lleno={Pieza.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={config.portada?.etiqueta}
-        barra={Pieza.Barra && <Pieza.Barra p={p} respuestas={respuestas} />} hojita={p.hojita && Hojita ? <Hojita partes={config.hojita(respuestas)} actual={p.hojita} /> : null}>
-        <div key={pantalla} style={{ animation: `mlIn ${T.anim}`, height: Pieza.lleno ? "100%" : undefined }}>{contenido}</div>
+      <Escenario paso={p.paso} total={config.totalPasos} {...V.avance?.({ p, respuestas })} lleno={V.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={config.portada?.etiqueta}
+        barra={V.Barra && <V.Barra p={p} respuestas={respuestas} />} panda={!V.sinPanda} altoMin={V.altoMin}
+        hojita={p.hojita && Hojita && !V.sinHojita ? <Hojita partes={config.hojita(respuestas)} actual={p.hojita} /> : null}>
+        <div key={juntas ? `${pantalla}_mochi` : pantalla} style={{ animation: `mlIn ${T.anim}`, ...(V.lleno ? { height: "100%" } : { minHeight: "100%", display: "flex", flexDirection: "column" }) }}>{contenido}</div>
       </Escenario>
     );
   }
