@@ -37,7 +37,38 @@ function Eye({ x, expression }) {
   );
 }
 
+// Caritas de las emociones del diario (ojos, cejas y boca completos)
+const TRAZO = { fill: "none", stroke: INK, strokeWidth: 5.5, strokeLinecap: "round", strokeLinejoin: "round" };
+const EMOCION = {
+  calma: { trazos: "M60 98 Q70 109 80 98 M120 98 Q130 109 140 98 M87 111 Q100 127 113 111" },
+  cansancio: { trazos: "M60 101 H80 M120 101 H140", bostezo: true },
+  tristeza: { ojos: true, trazos: "M89 124 Q100 112 111 124 M58 86 L76 80 M142 86 L124 80", lagrima: true },
+  ansiedad: { ojos: true, trazos: "M58 82 L76 78 M142 82 L124 78 M84 120 q5 -8 10 0 t10 0 t10 0" },
+  enojo: { ojos: true, trazos: "M57 80 L79 89 M143 80 L121 89 M90 121 H110" },
+  neutral: { ojos: true, trazos: "M91 116 Q100 121 109 116" },
+};
+
+function CaraEmocion({ cara }) {
+  return (
+    <g>
+      {cara.ojos && <><Eye x={70} /><Eye x={130} /></>}
+      <path d={cara.trazos} {...TRAZO} />
+      {cara.bostezo && <ellipse cx={100} cy={119} rx={6} ry={7} fill={INK} />}
+      {cara.lagrima && <path d="M146 110 q-9 13 0 17 q9 -4 0 -17Z" fill="#fff" stroke={INK} strokeWidth={3} />}
+    </g>
+  );
+}
+
 function Face({ expression }) {
+  if (EMOCION[expression]) {
+    return (
+      <g>
+        <ellipse cx={48} cy={118} rx={11} ry={6} fill={CHEEK} />
+        <ellipse cx={152} cy={118} rx={11} ry={6} fill={CHEEK} />
+        <CaraEmocion cara={EMOCION[expression]} />
+      </g>
+    );
+  }
   return (
     <g>
       <ellipse cx={51} cy={117} rx={10.5} ry={5.5} fill={CHEEK} />
@@ -84,7 +115,8 @@ function Half({ side, filled, fill, expression, clipId, sw, showMissing }) {
  *  - one true   → split halves, the missing one dashed (esperando)
  *  - both true  → full mochi; if it was split before, the halves slide together and it pops
  * color: "lavanda" | "verde" | "rosa" or any CSS color.
- * expression: "contento" | "feliz" | "sorprendido" | "enamorado".
+ * expression: "contento" | "feliz" | "sorprendido" | "enamorado",
+ *   y las del diario: "calma" | "cansancio" | "tristeza" | "ansiedad" | "enojo" | "neutral".
  * separado: both halves filled but still apart; turning it off plays the join animation.
  * showMissing: false draws a lone half without the dashed outline of the other one (avatars).
  * weight: outline width in drawing units; raise it for small sizes (the default reads well from ~120px).
