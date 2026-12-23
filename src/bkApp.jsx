@@ -78,7 +78,7 @@ import { EXERCISE_SKILLS, DIFFICULTY_EMOJI, DIFFICULTY_LABEL, SKILL_XP_PER_EX, S
 import { CONOCE_LEVELS, CONOCE_CATS, CONOCE_QUICK, CONOCE_CAT_ICON, CONOCE_LEVEL_ICON } from "./content/conocete";
 import { BURBUJA_SECTIONS, BURBUJA_ITEM_MAP, BURBUJA_LEVELS } from "./content/burbuja";
 import { CONSEJOS_DIARIOS } from "./content/consejos";
-import { DIARIO_TYPES } from "./content/diario";
+import DiarioPersonal from "./components/Diario";
 import { OB } from "./content/onboarding";
 import { TEST_AREAS, TEST_LABELS, TEST_COLORS } from "./content/test";
 import { DAILY_LESSONS } from "./content/lecciones";
@@ -2901,233 +2901,6 @@ function TestStatsSection({ testScores, onRetakeTest, lastTestDate, streakInfo }
       >
         🔄 Volver a hacer el test
       </button>
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════════════
-// DIARIO PERSONAL — Con técnicas ABCD y registro de conflictos
-// ═══════════════════════════════════════════════════════
-
-// `semillasHechas`: ids de las semillas terminadas (el tipo "La técnica del detective" aparece con la Semilla no.10)
-function DiarioPersonal({ entries, onSave, user, onBack, initialType = null, semillasHechas = [] }) {
-  const [view, setView] = useState(initialType ? "new" : "list"); // "list" | "new" | "detail"
-  const [selType, setSelType] = useState(initialType);
-  const [draft, setDraft] = useState({});
-  const [selEntry, setSelEntry] = useState(null);
-  const [err, setErr] = useState("");
-  const [keepOnly, setKeepOnly] = useState(false);
-
-  // Filtrar solo las entradas del usuario actual (privadas)
-  const myEntries = Object.values(entries || {}).filter(entry =>
-    entry.authorEmail === user?.email || entry.authorUid === user?.uid || (!entry.authorEmail && !entry.authorUid)
-  );
-
-  const sortedEntries = [...myEntries].sort((a, b) => String(b.ts || "").localeCompare(String(a.ts || "")));
-  const firstFilled = entry => Object.values(entry?.prompts || {}).find(v => String(v || "").trim().length > 0) || "";
-
-  const fmtDate = ts => {
-    const d = new Date(ts);
-    const today = new Date(); const yesterday = new Date(); yesterday.setDate(today.getDate()-1);
-    if (d.toDateString() === today.toDateString()) return "Hoy";
-    if (d.toDateString() === yesterday.toDateString()) return "Ayer";
-    return d.toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"short" });
-  };
-  const fmtTime = ts => new Date(ts).toLocaleTimeString("es-MX", { hour:"2-digit", minute:"2-digit" });
-
-  const handleSave = () => {
-    const type = DIARIO_TYPES.find(t => t.id === selType);
-    if (!type) return;
-    const filled = type.prompts.filter(p => (draft[p.key] || "").trim().length > 0);
-    if (filled.length === 0) { setErr("Escribe al menos una respuesta para poder guardar."); return; }
-    const now = new Date();
-    const ts = now.toISOString();
-    onSave({ id: ts, ts, dateKey: getDateKeyLocal(now), type: selType, prompts: { ...draft }, keepOnlyConclusion: keepOnly });
-    setDraft({}); setSelType(null); setErr(""); setKeepOnly(false);
-    if (initialType && onBack) { onBack(); return; }
-    setView("list");
-  };
-
-  if (view === "new" && selType) {
-    const type = DIARIO_TYPES.find(t => t.id === selType);
-    const abcdFieldHelp = {
-      a: "Describe solo lo que se vio, como si fueras una cámara. Sin adivinar intenciones.",
-      b: "Escribe la frase exacta que se te vino a la mente, incluso si suena extrema.",
-      c: "Nombra emoción + reacción. Por ejemplo: ansiedad + me callé / enojo + discutí.",
-      d: "Busca una versión más amplia y realista, sin negar lo que sentiste.",
-    };
-    return (
-      <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
-          <button onClick={() => { if (initialType && onBack) onBack(); else setView("list"); }} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2, marginBottom: 4 }}>{type.label}</div>
-          <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>{type.sub}</div>
-        </div>
-        <div style={{ padding: "10px 14px 0" }}>
-          {/* Mensaje de privacidad */}
-          <div style={{ background:"#fff3cd", borderRadius:14, padding:14, marginBottom:10, border:`1.5px solid #ffc107` }}>
-            <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.9rem", color:"#856404", marginBottom:6 }}>🔒 Solo tú puedes ver esto</div>
-            <div style={{ fontSize:"0.8rem", color:"#856404", lineHeight:1.6 }}>
-              Este diario es tuyo. Tu pareja no tiene acceso a estas entradas: se guardan en tu cuenta personal,
-              nunca en el espacio compartido. Puedes escribir sin filtro.
-            </div>
-          </div>
-          
-          {selType === "abcd" && (
-            <div style={{ background:"#eef6ea", borderRadius:14, padding:14, marginBottom:10, border:`1.5px solid ${C.border}` }}>
-              <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.9rem", color:C.dark, marginBottom:6 }}>¿Qué es ABCD y qué significa reestructurar?</div>
-              <div style={{ fontSize:"0.8rem", color:C.inkM, lineHeight:1.6, marginBottom:8 }}>
-                ABCD es una forma simple de ordenar tu mente cuando te activas. Reestructurar no es mentirte:
-                es pasar de un pensamiento automático que duele a una idea más completa y justa.
-              </div>
-              <div style={{ background:C.white, borderRadius:10, padding:"9px 10px", border:`1px solid ${C.border}`, fontSize:"0.75rem", color:C.inkM, lineHeight:1.55 }}>
-                <b>Ejemplo:</b> A: "No respondió en 2 horas". B: "Seguro ya no le importo".
-                C: "Ansiedad, me cerré". D: "Puede traer mucho encima; cuando pueda, pregunto con calma".
-              </div>
-            </div>
-          )}
-          {type.prompts.map(p => (
-            <div key={p.key} style={{ background: C.white, borderRadius: 14, padding: 14, marginBottom: 10, border: `1.5px solid ${C.border}` }}>
-              <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.9rem", color:C.dark, marginBottom:7 }}>{p.label}</div>
-              {selType === "abcd" && abcdFieldHelp[p.key] && (
-                <div style={{ fontSize:"0.76rem", color:C.inkL, lineHeight:1.55, marginBottom:8, background:C.cream, border:`1px solid ${C.border}`, borderRadius:9, padding:"7px 9px" }}>
-                  {abcdFieldHelp[p.key]}
-                </div>
-              )}
-              <textarea
-                value={draft[p.key] || ""}
-                onChange={e => { setDraft(d => ({ ...d, [p.key]: e.target.value })); if (err) setErr(""); }}
-                placeholder={p.hint}
-                rows={3}
-                style={{ width:"100%", border:`1.5px solid ${C.border}`, borderRadius:10, padding:"9px 11px", fontSize:"0.84rem", fontFamily:"'Nunito',sans-serif", resize:"none", outline:"none", boxSizing:"border-box", color:C.ink, lineHeight:1.6 }}
-              />
-            </div>
-          ))}
-          {(selType === "abcd" || selType === "discusion") && (
-            <label style={{ display:"flex", gap:10, alignItems:"flex-start", background:C.white, borderRadius:14, padding:"12px 14px", marginBottom:10, border:`1.5px solid ${C.border}`, cursor:"pointer" }}>
-              <input type="checkbox" checked={keepOnly} onChange={e => setKeepOnly(e.target.checked)} style={{ width:18, height:18, marginTop:2, accentColor:C.dark, flexShrink:0 }} />
-              <span>
-                <span style={{ display:"block", fontFamily:"'Baloo 2',sans-serif", fontSize:"0.88rem", color:C.dark }}>Guardar solo mi conclusión</span>
-                <span style={{ display:"block", fontSize:"0.76rem", color:C.inkM, lineHeight:1.5, marginTop:2 }}>
-                  Borra lo demás y deja únicamente {selType === "abcd" ? "la reestructuración (D)" : "el aprendizaje final"}.
-                  Si lo dejas sin marcar guardas todo, que es lo que te va a servir después para ver tus patrones.
-                </span>
-              </span>
-            </label>
-          )}
-          {err && (
-            <div style={{ background:"#fdecea", border:"1.5px solid #f5c2c0", borderRadius:12, padding:"10px 12px", marginBottom:10, fontSize:"0.8rem", color:"#a83a34", lineHeight:1.5 }}>{err}</div>
-          )}
-          <div style={{ display:"flex", gap:10, marginTop:4 }}>
-            <button onClick={() => { if (initialType && onBack) onBack(); else { setSelType(null); setErr(""); setView("new"); } }} style={{ flex:1, padding:13, background:C.cream, border:`1.5px solid ${C.border}`, borderRadius:14, fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", cursor:"pointer", color:C.inkM }}>← {initialType ? "Volver" : "Tipo"}</button>
-            <button onClick={handleSave} style={{ flex:2, padding:13, background:C.dark, color:C.cream2, border:"none", borderRadius:14, fontFamily:"'Baloo 2',sans-serif", fontSize:"0.95rem", cursor:"pointer", boxShadow:"0 4px 0 rgba(0,0,0,0.2)" }}>Guardar entrada ✓</button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (view === "new") {
-    return (
-      <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
-          <button onClick={() => setView("list")} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2, marginBottom: 4 }}>📓 Diario</div>
-          <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>¿Qué tipo de entrada?</div>
-        </div>
-        <div style={{ padding: "10px 14px 0" }}>
-          {DIARIO_TYPES.filter(t => !t.soloConSemilla || semillasHechas.includes(t.soloConSemilla)).map(t => (
-            <div key={t.id} onClick={() => { setSelType(t.id); setErr(""); }}
-              style={{ background:C.white, borderRadius:16, padding:"14px 16px", marginBottom:10, cursor:"pointer", border:`1.5px solid ${C.border}`, boxShadow:`0 3px 0 ${C.border}` }}>
-              <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.05rem", color:C.dark }}>{t.label}</div>
-              <div style={{ fontSize:"0.8rem", color:C.inkM, marginTop:3 }}>{t.sub}</div>
-            </div>
-          ))}
-          <button onClick={() => setView("list")} style={{ width:"100%", padding:12, background:"transparent", border:`1.5px solid ${C.border}`, borderRadius:14, fontFamily:"'Baloo 2',sans-serif", fontSize:"0.9rem", cursor:"pointer", color:C.inkM, marginTop:4 }}>← Volver</button>
-        </div>
-      </div>
-    );
-  }
-
-  // list view
-  return (
-    <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
-        <button onClick={() => onBack && onBack()} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block", opacity: onBack ? 1 : 0, pointerEvents: onBack ? "auto" : "none" }}>←</button>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2, marginBottom: 4 }}>📓 Diario privado</div>
-        <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>Solo tú puedes ver esto 🔒</div>
-      </div>
-      <div style={{ padding: "10px 14px 0" }}>
-        <div style={{ background:"#fff3cd", borderRadius:14, padding:12, marginBottom:10, border:`1.5px solid #ffc107` }}>
-          <div style={{ fontSize:"0.8rem", color:"#856404", lineHeight:1.55 }}>
-            <strong>🔒 Tu espacio:</strong> tu pareja no tiene acceso a este diario. Se guarda en tu cuenta personal,
-            fuera del espacio compartido, y solo tú puedes abrirlo.
-          </div>
-        </div>
-        <button onClick={() => setView("new")} style={{ width:"100%", background:C.dark, color:C.cream2, border:"none", borderRadius:14, padding:"13px 16px", fontFamily:"'Baloo 2',sans-serif", fontSize:"1rem", cursor:"pointer", boxShadow:"0 4px 0 rgba(0,0,0,0.25)", marginBottom:14, textAlign:"left" }}>
-          + Nueva entrada 📝
-        </button>
-        {sortedEntries.length === 0 && (
-          <div style={{ textAlign:"center", padding:"40px 20px", color:C.inkL, fontSize:"0.88rem" }}>
-            <div style={{ fontSize:"2.5rem", marginBottom:10 }}>📓</div>
-            Tu diario está vacío. Empieza con una entrada hoy.
-          </div>
-        )}
-        {sortedEntries.map(entry => {
-          const type = DIARIO_TYPES.find(t => t.id === entry.type);
-          const firstPromptKey = type?.prompts?.[0]?.key;
-          const preview = (firstPromptKey ? (entry.prompts?.[firstPromptKey] || "") : "") || firstFilled(entry);
-          return (
-            <div key={entry.id} onClick={() => { setSelEntry(entry); }}
-              style={{ background:C.white, borderRadius:16, padding:"13px 15px", marginBottom:9, border:`1.5px solid ${C.border}`, boxShadow:`0 2px 0 ${C.border}`, cursor:"pointer" }}>
-              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:5 }}>
-                <div style={{ background:C.cream, borderRadius:8, padding:"3px 10px", fontSize:"0.72rem", fontWeight:800, color:C.dark }}>{type?.label || entry.type}</div>
-                <div style={{ fontSize:"0.7rem", color:C.inkL, fontWeight:700 }}>{fmtDate(entry.ts)} · {fmtTime(entry.ts)}</div>
-              </div>
-              {preview && <div style={{ fontSize:"0.84rem", color:C.inkM, lineHeight:1.55, overflow:"hidden", display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical" }}>{preview}</div>}
-            </div>
-          );
-        })}
-      </div>
-      {selEntry && (() => {
-        const type = DIARIO_TYPES.find(t => t.id === selEntry.type);
-        return (
-          <div style={{ position:"fixed", inset:0, background:"rgba(15,25,15,0.65)", zIndex:5000, display:"flex", alignItems:"flex-end" }} onClick={() => setSelEntry(null)}>
-            <div onClick={e => e.stopPropagation()} style={{ background:C.sandL, borderRadius:"22px 22px 0 0", width:"100%", maxHeight:"88vh", overflowY:"auto", border:`1.5px solid ${C.border}` }}>
-              <div style={{ background:C.dark, padding:"16px 18px 18px", borderRadius:"22px 22px 0 0" }}>
-                <div style={{ width:34, height:5, background:"rgba(255,255,255,0.2)", borderRadius:50, margin:"0 auto 12px" }}/>
-                <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.1rem", color:C.cream2 }}>{type?.label}</div>
-                <div style={{ fontSize:"0.75rem", color:`${C.cream}88`, marginTop:3 }}>{fmtDate(selEntry.ts)} · {fmtTime(selEntry.ts)}</div>
-              </div>
-              <div style={{ padding:"14px 16px 32px" }}>
-                {(type?.prompts || []).map(p => {
-                  const val = selEntry.prompts?.[p.key];
-                  if (!val) return null;
-                  return (
-                    <div key={p.key} style={{ background:C.white, borderRadius:12, padding:"11px 13px", marginBottom:9, border:`1.5px solid ${C.border}` }}>
-                      <div style={{ fontSize:"0.72rem", fontWeight:800, color:C.inkL, marginBottom:5, textTransform:"uppercase", letterSpacing:"0.5px" }}>{p.label}</div>
-                      <div style={{ fontSize:"0.86rem", color:C.ink, lineHeight:1.65 }}>{val}</div>
-                    </div>
-                  );
-                })}
-                {Object.entries(selEntry.prompts || {})
-                  .filter(([k, v]) => v && !(type?.prompts || []).some(p => p.key === k))
-                  .map(([k, v]) => (
-                    <div key={k} style={{ background:C.white, borderRadius:12, padding:"11px 13px", marginBottom:9, border:`1.5px solid ${C.border}` }}>
-                      <div style={{ fontSize:"0.72rem", fontWeight:800, color:C.inkL, marginBottom:5, textTransform:"uppercase", letterSpacing:"0.5px" }}>{k}</div>
-                      <div style={{ fontSize:"0.86rem", color:C.ink, lineHeight:1.65 }}>{String(v)}</div>
-                    </div>
-                  ))}
-                {selEntry.isPositiveOnly && (
-                  <div style={{ fontSize:"0.75rem", color:C.inkL, lineHeight:1.55, textAlign:"center", marginTop:4 }}>
-                    De esta entrada elegiste guardar solo tu conclusión.
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        );
-      })()}
     </div>
   );
 }
@@ -6796,6 +6569,8 @@ export default function App() {
       type: entry?.type,
       prompts,
       isPositiveOnly,
+      ...(entry?.emocion ? { emocion: entry.emocion } : {}),
+      ...(entry?.emocionTexto ? { emocionTexto: entry.emocionTexto } : {}),
       isPrivate: true,
       authorEmail: user?.email || null,
       authorUid: user?.uid || null,
@@ -6812,7 +6587,7 @@ export default function App() {
     // localStorage + progress/{uid} (documento privado del dueño, nunca el compartido)
     persistYoPrivate({ diarioEntries: next });
 
-    const msg = isPositiveOnly ? "📓 Guardé solo tu conclusión 🔒" : "📓 Entrada guardada en tu diario privado 🔒";
+    const msg = isPositiveOnly ? "Guardé solo tu conclusión 🔒" : "Tu mochi ya está en la cajita 🔒";
     if (premio) ganarBambu(5, `${msg} +5 bambú 🌿`);
     else toast(msg);
   };
