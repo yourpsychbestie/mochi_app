@@ -1,4 +1,4 @@
-// Acuerdos de la Burbuja y frases para mensajes de amor.
+// Acuerdos de la Burbuja.
 import { CONOCE_LEVELS } from "./conocete";
 
 export const BURBUJA_SECTIONS = [
@@ -89,14 +89,3 @@ export const BURBUJA_LEVELS = {
   2: { ...CONOCE_LEVELS[2], sub: "Hacia dónde vamos" },
   3: { ...CONOCE_LEVELS[3], sub: "Construir una vida juntos" },
 };
-
-export const LOVE_PROMPTS = [
-  { icon:"🌸", idea:"Hoy noté algo lindo en ti: " },
-  { icon:"💜", idea:"Gracias por... me hizo sentir " },
-  { icon:"🌍", idea:"Cuando estoy contigo pienso en " },
-  { icon:"🐼", idea:"Te extraño porque " },
-  { icon:"✨", idea:"Eres especial para mí porque " },
-  { icon:"🌿", idea:"Hoy me sonreí al recordar cuando " },
-  { icon:"🫶", idea:"Llevo todo el día pensando en decirte que " },
-  { icon:"💫", idea:"Cuando estás cerca siento " },
-];

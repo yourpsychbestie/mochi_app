@@ -56,6 +56,7 @@ import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriod
 import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, cancelarNotif, escucharPlanes } from "./lessons/notificaciones";
 import { MochiSVG, MOCHI_COLORS } from "./components/MochiSVG";
 import { BuzonSVG } from "./components/BuzonSVG";
+import Mensajes from "./components/Mensajes";
 import { claveBuzon, mensajesNuevos, textoNuevos } from "./logic/buzon";
 import Acuerdos from "./acuerdos/Acuerdos";
 import { firmar as firmarAcuerdoDoc, aceptar as aceptarAcuerdoDoc, cerrar as cerrarAcuerdoDoc } from "./acuerdos/estado";
@@ -71,7 +72,7 @@ import { getCaminoStage } from "./logic/camino";
 import { GARDEN_ITEMS, FLORES_RETIRADAS, PANDA_ACCESSORIES } from "./content/tienda";
 import { EXERCISE_SKILLS, DIFFICULTY_EMOJI, DIFFICULTY_LABEL, SKILL_XP_PER_EX, SKILL_LEVELS, CHEST_INTERVAL, CHEST_REWARDS, EXERCISES } from "./content/ejercicios";
 import { CONOCE_LEVELS, CONOCE_CATS, CONOCE_QUICK, CONOCE_CAT_ICON, CONOCE_LEVEL_ICON } from "./content/conocete";
-import { BURBUJA_SECTIONS, BURBUJA_ITEM_MAP, BURBUJA_LEVELS, LOVE_PROMPTS } from "./content/burbuja";
+import { BURBUJA_SECTIONS, BURBUJA_ITEM_MAP, BURBUJA_LEVELS } from "./content/burbuja";
 import { CONSEJOS_DIARIOS } from "./content/consejos";
 import { DIARIO_TYPES } from "./content/diario";
 import { OB } from "./content/onboarding";
@@ -3388,13 +3389,10 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
   const [libretaView, setLibretaView] = useState(null); // id de la libreta abierta
   const [privadosView, setPrivadosView] = useState(false);
   const [editingName, setEditingName] = useState(false);
-  const [showLoveModal, setShowLoveModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteModalClosing, setDeleteModalClosing] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deletingAccount, setDeletingAccount] = useState(false);
-  const [loveText, setLoveText] = useState("");
-  const [quickLove, setQuickLove] = useState(null);
   const [diarioView, setDiarioView] = useState(false);
   const [seccion, setSeccion] = useState(null);
   const [nameInput, setNameInput] = useState(user?.names || "");
@@ -3419,12 +3417,12 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
   const partnerMsgs = [...messages]
     .filter(m => m.senderEmail !== myEmail)
     .sort((a, b) => new Date(b?.time || 0).getTime() - new Date(a?.time || 0).getTime());
-  const recentPartnerMsgs = partnerMsgs.slice(0, 3);
 
   // Buzoncito: el aviso sigue hasta que se abre el buzón, no al entrar a Nosotros
   const buzonKey = claveBuzon(user);
   const [msgsVistos, setMsgsVistos] = useState(() => ls.get(buzonKey));
-  const numNuevos = mensajesNuevos(partnerMsgs, msgsVistos).length;
+  const msgsNuevos = mensajesNuevos(partnerMsgs, msgsVistos);
+  const numNuevos = msgsNuevos.length;
   const idsPareja = partnerMsgs.map(m => m.id).join("|");
   useEffect(() => {
     if (seccion !== "mensajes") return;
@@ -3463,15 +3461,6 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
   ];
 
   const save = () => { onSaveCoupleInfo(form); setEditMode(false); };
-  const submitLoveMessage = () => {
-    const clean = (quickLove || loveText).trim();
-    if (!clean) return;
-    onSendMessage(clean);
-    setShowLoveModal(false);
-    setLoveText("");
-    setQuickLove(null);
-  };
-
   const closeDeleteModal = useCallback(() => {
     if (deletingAccount || deleteModalClosing) return;
     setDeleteModalClosing(true);
@@ -3522,9 +3511,10 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     { id: "diario", label: "Mi diario", sub: "🔒 Solo tú", bg: NOS_MOCHI.diario.color, ink: "#3f5296" },
     ...(diagnostico ? [{ id: "test", label: "Punto de partida", sub: diagnostico.label || "Su test", bg: NOS_MOCHI.test.color, ink: "#1f6b62" }] : []),
   ];
-  const catActual = seccion === "mensajes"
-    ? { id: "mensajes", label: "Mensajes de amor", bg: MOCHI_COLORS.rosa, ink: "#b0406a" }
-    : NOS_CATS.find(c => c.id === seccion);
+  if (seccion === "mensajes") {
+    return <Mensajes mensajes={partnerMsgs} nuevos={msgsNuevos.map(m => m.id)} user={user} onEnviar={onSendMessage} onVolver={() => { setSeccion(null); window.scrollTo(0, 0); }} />;
+  }
+  const catActual = NOS_CATS.find(c => c.id === seccion);
 
   if (catActual) {
     return (
@@ -3534,7 +3524,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
             {/* Sobre su mismo color, el mochi va en un círculo claro para que resalte */}
             <div style={{ width: 84, height: 84, borderRadius: "50%", background: "rgba(255,255,255,0.7)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              {catActual.id === "mensajes" ? <BuzonSVG size={66} /> : <NosMochi id={catActual.id} size={66} />}
+              <NosMochi id={catActual.id} size={66} />
             </div>
             <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.dark, lineHeight: 1.1 }}>
               {catActual.label}
@@ -3547,30 +3537,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
           {seccion === "gratitud" && <GratitudSection user={user} gratitud={gratitud} onAddGratitud={onAddGratitud} />}
           {seccion === "logros" && <LogrosSection exDone={exDone} />}
           {seccion === "test" && <TestStatsSection testScores={testScores} onRetakeTest={onRetakeTest} lastTestDate={user?.lastTestDate} streakInfo={streakInfo} />}
-          {seccion === "mensajes" && (
-            <div style={{ background:C.white, borderRadius:18, padding:16, boxShadow:`0 3px 0 ${C.border}`, border:`1.5px solid ${C.border}` }}>
-              <button onClick={() => setShowLoveModal(true)} style={{ width:"100%", background:"#c05068", color:C.cream2, border:"none", borderRadius:12, padding:"12px 16px", fontFamily:"'Baloo 2',sans-serif", fontSize:"1rem", cursor:"pointer", boxShadow:"0 3px 0 rgba(0,0,0,0.18)" }}>
-                Manda un mensaje de amor
-              </button>
-              <div style={{ marginTop:12, background:C.cream, borderRadius:12, padding:12, border:`1px solid ${C.border}` }}>
-                <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.88rem", color:C.dark, marginBottom:6 }}>💌 Mensajes de tu pareja</div>
-                {!partnerMsgs.length ? (
-                  <div style={{ fontSize:"0.8rem", color:C.inkL, lineHeight:1.6 }}>Aquí verás los mensajes que te mande tu pareja. Solo tú los ves, y los tuyos solo los ve tu pareja.</div>
-                ) : (
-                  partnerMsgs.slice(0, 20).map((msg, i, arr) => (
-                    <div key={msg.id || i} style={{ background:C.white, borderRadius:10, padding:"9px 10px", border:`1px solid ${C.border}`, marginBottom:i === arr.length - 1 ? 0 : 8 }}>
-                      <div style={{ fontSize:"0.86rem", color:C.ink, lineHeight:1.65, fontWeight:700 }}>{msg.text}</div>
-                      <div style={{ fontSize:"0.7rem", color:C.inkL, fontWeight:700, marginTop:5 }}>
-                        De {msg.sender} · {new Date(msg.time).toLocaleDateString("es", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
         </div>
-        {showLoveModal && loveModal}
       </div>
     );
   }
@@ -3729,37 +3696,6 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         </div>
         <div style={{ fontSize: "0.65rem", color: C.inkL, textAlign: "center", paddingBottom: 4 }}>Mochi v1.0 · Hecho con 🐼 amor</div>
       </div>
-
-      {showLoveModal && (
-        <div style={{ position:"fixed", inset:0, background:"rgba(15,25,15,0.62)", zIndex:5000, display:"flex", alignItems:"flex-end" }} onClick={e => {
-          if (e.target === e.currentTarget) {
-            setShowLoveModal(false);
-            setLoveText("");
-            setQuickLove(null);
-          }
-        }}>
-          <div style={{ background:C.white, borderRadius:"22px 22px 0 0", padding:"16px 18px 44px", width:"100%", maxWidth:480, margin:"0 auto", border:`1.5px solid ${C.border}` }}>
-            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
-              <div style={{ width:34, height:5, background:C.sand, borderRadius:50 }}/>
-              <div onClick={() => { setShowLoveModal(false); setLoveText(""); setQuickLove(null); }} style={{ width:30, height:30, borderRadius:"50%", background:C.sand, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", fontSize:"1rem", color:C.inkM, fontWeight:800 }}>✕</div>
-            </div>
-            <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.3rem", color:C.dark, marginBottom:2 }}>💌 Mensajito de amor</div>
-            <div style={{ fontSize:"0.78rem", color:C.inkL, marginBottom:14, fontWeight:600 }}>+5 bambú 🌿 · Lo que envíes aparece también en los globos del jardín</div>
-            <div style={{ display:"flex", flexDirection:"column", gap:6, marginBottom:14 }}>
-              {LOVE_PROMPTS.map((p, i) => (
-                <div key={i} onClick={() => { setQuickLove(p.idea); setLoveText(p.idea); }} style={{ display:"flex", alignItems:"center", gap:10, background:loveText===p.idea?C.cream:C.sandL, borderRadius:11, padding:"9px 12px", cursor:"pointer", border:`1.5px solid ${loveText===p.idea?C.olive:C.border}`, transition:"all 0.15s" }}>
-                  <span style={{ fontSize:"1.1rem" }}>{p.icon}</span>
-                  <span style={{ fontSize:"0.78rem", color:C.inkM, lineHeight:1.4, flex:1 }}>{p.idea}</span>
-                  {loveText===p.idea && <span style={{ fontSize:"0.7rem", color:C.olive, fontWeight:800 }}>✓</span>}
-                </div>
-              ))}
-            </div>
-            <div style={{ fontSize:"0.7rem", fontWeight:800, color:C.inkL, marginBottom:6, letterSpacing:"0.5px" }}>TU MENSAJE</div>
-            <TA value={loveText} onChange={v => { setLoveText(v); setQuickLove(null); }} placeholder="Escribe aquí... o edita una idea 💬" rows={3} style={{ marginBottom:12 }} />
-            <Btn onClick={submitLoveMessage} variant="salmon" style={{ width:"100%", fontSize:"1.05rem" }}>Enviar con amor 💌</Btn>
-          </div>
-        </div>
-      )}
 
       {showDeleteModal && (
         <div
@@ -7128,7 +7064,7 @@ export default function App() {
     return { skillUps, chestsUnlocked, rewardItems, streakBonus, masteryBonus, total, newStreak, newSkillLevels: nextSkillLevels };
   };
 
-  const sendMsg = text => {
+  const sendMsg = (text, intencion = null) => {
     if (!text || !text.trim()) return;
     const trimmedText = text.trim();
     if (trimmedText.length > MAX_MESSAGE_LENGTH) {
@@ -7139,13 +7075,13 @@ export default function App() {
       id: Date.now(), text: trimmedText,
       sender: getMyName(user, "Yo"),
       senderEmail: user?.email || "guest",
-      time: new Date().toISOString(), read: false
+      time: new Date().toISOString(), read: false, ...(intencion ? { intencion } : {})
     }, ...messages];
     const msg = {
       id: nextMessages[0].id, text: trimmedText,
       sender: getMyName(user, "Yo"),
       senderEmail: user?.email || "guest",
-      time: new Date().toISOString(), read: false
+      time: new Date().toISOString(), read: false, ...(intencion ? { intencion } : {})
     };
     // Always update local state first so UI doesn't freeze
     setMessages(nextMessages);
