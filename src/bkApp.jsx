@@ -20,6 +20,7 @@ import {
   fbSendNotif, fbListenNotifs, fbMarkNotifRead,
   fbSaveStreakInteraction, fbListenStreakInteractions,
   fbSaveStreakProfile, fbListenStreakProfile,
+  fbPegarEstampa, fbRecogerPremioAlbum,
   fbSaveDailyAnswer,
   fbSaveRaicesNos, fbNotarRaiz, fbListenRaicesNos, fbAgregarRaizSemilla,
   fbCrearVentanita, fbResponderVentanita, fbListenVentanitas,
@@ -57,6 +58,9 @@ import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, can
 import { MochiSVG, MOCHI_COLORS } from "./components/MochiSVG";
 import { BuzonSVG } from "./components/BuzonSVG";
 import Mensajes from "./components/Mensajes";
+import Album from "./components/Album";
+import { contarAlbum, sobresPendientes, pegar as pegarEstampa, entregarPremio } from "./logic/album";
+import { PAGINAS as PAGINAS_ALBUM } from "./content/album";
 import { claveBuzon, mensajesNuevos, textoNuevos } from "./logic/buzon";
 import Acuerdos from "./acuerdos/Acuerdos";
 import { firmar as firmarAcuerdoDoc, aceptar as aceptarAcuerdoDoc, cerrar as cerrarAcuerdoDoc } from "./acuerdos/estado";
@@ -70,7 +74,7 @@ import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, comp
 import { calcularAjusteJm, devolverFlores } from "./logic/bambu";
 import { getCaminoStage } from "./logic/camino";
 import { GARDEN_ITEMS, FLORES_RETIRADAS, PANDA_ACCESSORIES } from "./content/tienda";
-import { EXERCISE_SKILLS, DIFFICULTY_EMOJI, DIFFICULTY_LABEL, SKILL_XP_PER_EX, SKILL_LEVELS, CHEST_INTERVAL, CHEST_REWARDS, EXERCISES } from "./content/ejercicios";
+import { EXERCISE_SKILLS, DIFFICULTY_EMOJI, DIFFICULTY_LABEL, SKILL_XP_PER_EX, SKILL_LEVELS, EXERCISES } from "./content/ejercicios";
 import { CONOCE_LEVELS, CONOCE_CATS, CONOCE_QUICK, CONOCE_CAT_ICON, CONOCE_LEVEL_ICON } from "./content/conocete";
 import { BURBUJA_SECTIONS, BURBUJA_ITEM_MAP, BURBUJA_LEVELS } from "./content/burbuja";
 import { CONSEJOS_DIARIOS } from "./content/consejos";
@@ -213,23 +217,6 @@ function computeSkillLevels(exDone) {
     };
   });
   return levels;
-}
-
-function getExercisesCompletedByBoth(exDone) {
-  return EXERCISES.filter(ex => (exDone?.[ex.id] || 0) >= 1).length;
-}
-
-function getChestState(exDone, exChestState = {}) {
-  const bothCount = getExercisesCompletedByBoth(exDone);
-  const opened = exChestState?.opened || 0;
-  const available = Math.max(0, Math.floor(bothCount / CHEST_INTERVAL) - opened);
-  const nextAt = (opened + 1) * CHEST_INTERVAL;
-  const progress = bothCount - opened * CHEST_INTERVAL;
-  return { bothCount, opened, available, nextAt, progress, canOpen: available > 0 };
-}
-
-function getNextChestReward(openedCount) {
-  return CHEST_REWARDS[openedCount % CHEST_REWARDS.length];
 }
 
 // ═══════════════════════════════════════════════
@@ -1675,8 +1662,6 @@ function ExModal({ ex, onClose, onComplete, nameA, nameB, user, onGoToGarden }) 
 
   if (done) {
     const skillUps = reward?.skillUps || [];
-    const chestsUnlocked = reward?.chestsUnlocked;
-    const rewardItems = reward?.rewardItems || [];
     const streakBonus = reward?.streakBonus || 0;
     const masteryBonus = reward?.masteryBonus || 0;
     return (
@@ -1703,20 +1688,6 @@ function ExModal({ ex, onClose, onComplete, nameA, nameB, user, onGoToGarden }) 
                 {EXERCISE_SKILLS[s.skill].emoji} {EXERCISE_SKILLS[s.skill].label} subió a nivel {s.level}
               </div>
             ))}
-          </div>
-        )}
-
-        {chestsUnlocked && (
-          <div style={{ background: "#fff8e0", borderRadius: 12, padding: 12, margin: "0 0 14px", border: `1.5px solid #e8d840` }}>
-            <div style={{ fontSize: "1.4rem", marginBottom: 4 }}>🎁</div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1rem", color: C.dark }}>¡Cofre de pareja abierto!</div>
-            {rewardItems.length > 0 ? (
-              <div style={{ fontSize: "0.85rem", color: C.inkM, marginTop: 4 }}>
-                Ganaron: {rewardItems.map(r => `${r.emoji} ${r.label}`).join(", ")}
-              </div>
-            ) : (
-              <div style={{ fontSize: "0.85rem", color: C.inkM, marginTop: 4 }}>Bambú extra dentro ✨</div>
-            )}
           </div>
         )}
 
@@ -3382,7 +3353,7 @@ function NosMochi({ id, size, weight = 7 }) {
 }
 
 // PROFILE — Enhanced with more info fields
-function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onQuitarFotoMomento, onAgregarFotoMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
+function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onQuitarFotoMomento, onAgregarFotoMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAlbum, sobres = 0, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
   const [frasquitoView, setFrasquitoView] = useState(false);
@@ -3507,13 +3478,14 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     { id: "gratitud", label: "Gratitud", sub: numGratitud ? `${numGratitud} gracias` : "Den las gracias", bg: NOS_MOCHI.gratitud.color, ink: "#9a5418" },
     { id: "acuerdos", label: "Acuerdos", sub: `${numAcuerdos} firmado${numAcuerdos === 1 ? "" : "s"}`, bg: NOS_MOCHI.acuerdos.color, ink: "#b0406a" },
     ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", sub: "🔒 Solo tú", bg: NOS_MOCHI.frasquito.color, ink: "#8a3a80" }] : []),
-    { id: "logros", label: "Logros", sub: "Sus habilidades", bg: NOS_MOCHI.logros.color, ink: "#3a6b3f" },
+    { id: "logros", label: "Logros", sub: "Su álbum", bg: NOS_MOCHI.logros.color, ink: "#3a6b3f" },
     { id: "diario", label: "Mi diario", sub: "🔒 Solo tú", bg: NOS_MOCHI.diario.color, ink: "#3f5296" },
     ...(diagnostico ? [{ id: "test", label: "Punto de partida", sub: diagnostico.label || "Su test", bg: NOS_MOCHI.test.color, ink: "#1f6b62" }] : []),
   ];
   if (seccion === "mensajes") {
     return <Mensajes mensajes={partnerMsgs} nuevos={msgsNuevos.map(m => m.id)} user={user} onEnviar={onSendMessage} onVolver={() => { setSeccion(null); window.scrollTo(0, 0); }} />;
   }
+  if (seccion === "logros") return renderAlbum(() => { setSeccion(null); window.scrollTo(0, 0); });
   const catActual = NOS_CATS.find(c => c.id === seccion);
 
   if (catActual) {
@@ -3535,7 +3507,6 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         <div style={{ padding: "14px 14px 0", animation: "fadeIn 0.25s ease" }}>
           {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} onQuitarFoto={onQuitarFotoMomento} onAgregarFoto={onAgregarFotoMomento} />}
           {seccion === "gratitud" && <GratitudSection user={user} gratitud={gratitud} onAddGratitud={onAddGratitud} />}
-          {seccion === "logros" && <LogrosSection exDone={exDone} />}
           {seccion === "test" && <TestStatsSection testScores={testScores} onRetakeTest={onRetakeTest} lastTestDate={user?.lastTestDate} streakInfo={streakInfo} />}
         </div>
       </div>
@@ -3606,7 +3577,8 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         {LO_NUESTRO.map((c, i) => {
           const ancho = LO_NUESTRO.length % 2 === 1 && i === LO_NUESTRO.length - 1;
           return (
-            <button key={c.id} onClick={() => abrir(c.id)} aria-label={c.label} style={{ ...tarjeta, padding: ancho ? "12px 16px" : "18px 10px 14px", cursor: "pointer", display: "flex", flexDirection: ancho ? "row" : "column", alignItems: "center", gap: ancho ? 14 : 8, gridColumn: ancho ? "1 / -1" : "auto", minHeight: 44 }}>
+            <button key={c.id} onClick={() => abrir(c.id)} aria-label={c.id === "logros" && sobres ? `Logros, ${sobres} por abrir` : c.label} style={{ ...tarjeta, position: "relative", padding: ancho ? "12px 16px" : "18px 10px 14px", cursor: "pointer", display: "flex", flexDirection: ancho ? "row" : "column", alignItems: "center", gap: ancho ? 14 : 8, gridColumn: ancho ? "1 / -1" : "auto", minHeight: 44 }}>
+              {c.id === "logros" && sobres > 0 && <span style={{ position: "absolute", right: 10, top: 10, background: "#c05068", color: C.white, borderRadius: 20, padding: "2px 10px", fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "0.85rem" }}>{sobres === 1 ? "1 sobre" : `${sobres} sobres`}</span>}
               <NosMochi id={c.id} size={ancho ? 62 : 92} />
               <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "1.1rem", color: C.dark, lineHeight: 1.1 }}>{c.label}</div>
             </button>
@@ -5624,9 +5596,9 @@ export default function App() {
   const [water, setWater] = useState(40);
   const [garden, setGarden] = useState({});
   const [accessories, setAccessories] = useState({});
+  const [album, setAlbum] = useState(null); // Logros: { pegadas, premios }; null = aún no llega
   const [jm, setJm] = useState(null); // Jardín Mochi: { v, owned, slots, ropa, ropaOwned }
   const [exDone, setExDone] = useState({});
-  const [exChestState, setExChestState] = useState({ opened: 0 });
   const [exStreak, setExStreak] = useState({ count: 0, lastDate: null });
   const [messages, setMessages] = useState([]);
   const [conoce, setConoce] = useState({});
@@ -5704,12 +5676,13 @@ export default function App() {
       streakInteractions: s?.streakInteractions ?? streakInteractions,
       streakData: s?.streakData ?? streakData,
       jm: s?.jm ?? jm,
+      ...(s?.album ?? album ? { album: s?.album ?? album } : {}),
     };
     const k = saveKey(u || user);
     if (k) ls.set(k, payload); // keep local backup
     const uid = (u || user)?.uid;
     if (uid) fbSaveProgress(uid, payload).catch(() => {});
-  }, [streakData, streakInteractions, user, jm]);
+  }, [streakData, streakInteractions, user, jm, album]);
 
   useEffect(() => {
     screenRef.current = screen;
@@ -5803,7 +5776,6 @@ export default function App() {
         if (s.accessories) setAccessories(s.accessories);
         if (s.jm) setJm(s.jm);
         if (s.exDone) setExDone(s.exDone);
-        if (s.exChestState) setExChestState(s.exChestState);
         if (s.exStreak) setExStreak(s.exStreak);
         if (s.conoce) setConoce(s.conoce);
         if (s.burbuja) setBurbuja(s.burbuja);
@@ -5822,6 +5794,7 @@ export default function App() {
         if (s.streakData) setStreakData(prev => ({ ...prev, ...s.streakData }));
       }
     }
+    if (resolvedUser.isGuest || !resolvedUser.code) setAlbum(s?.album || {}); // con pareja, llega con el jardín
     // Listen to real-time messages if couple code exists
     if (resolvedUser.code && !resolvedUser.isGuest) {
       const unsub = fbListenMessages(resolvedUser.code, msgs => setMessages(msgs));
@@ -5883,6 +5856,7 @@ export default function App() {
 
     // Shared garden state (plants/accessories/water/happiness)
     unsubs.push(fbListenGardenState(code, data => {
+      setAlbum(prev => data?.album || prev || {});
       if (!data) return;
       if (data.garden && typeof data.garden === "object") setGarden(data.garden);
       if (data.accessories && typeof data.accessories === "object") setAccessories(data.accessories);
@@ -6387,6 +6361,41 @@ export default function App() {
     save(null, { bamboo: nb, happiness, water, garden: r.garden, accessories, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos });
     aviso(r.bambu);
   }, [user, garden, jm]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ─── LOGROS: álbum de estampas ───
+  const datosAlbum = useMemo(() => ({ lessonsDone, cuentas: contarAlbum({ messages, burbuja, conoce, gratitud, momentos, rachaMasLarga: streakData?.longestStreak }) }),
+    [lessonsDone, messages, burbuja, conoce, gratitud, momentos, streakData?.longestStreak]);
+  const sobresAlbum = useMemo(() => sobresPendientes(album, datosAlbum).length, [album, datosAlbum]);
+  const claveVistas = `mochi_album_vistas_${user?.uid || user?.code || "guest"}`;
+  const guardarAlbumLocal = (cambio) => save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos, ...cambio });
+  const pegarEnAlbum = (id, nivel) => {
+    const na = pegarEstampa(album, id, nivel);
+    setAlbum(prev => pegarEstampa(prev, id, nivel)); trigHappy();
+    if (user?.code && !user?.isGuest) fbPegarEstampa(user.code, id, nivel).catch(() => toast("No se pudo guardar la estampa. Inténtenlo otra vez"));
+    else guardarAlbumLocal({ album: na });
+  };
+  // true = ya quedó entregado (ahora o antes, desde el otro teléfono)
+  const recogerPremioAlbum = async (paginaId) => {
+    const { premio } = PAGINAS_ALBUM.find(p => p.id === paginaId);
+    try {
+      const conPareja = user?.code && !user?.isGuest;
+      const r = conPareja
+        ? await fbRecogerPremioAlbum(user.code, paginaId, g => entregarPremio(g, paginaId))
+        : entregarPremio({ album, garden }, paginaId);
+      const na = { ...album, premios: { ...(album?.premios || {}), [paginaId]: true } };
+      setAlbum(prev => ({ ...prev, premios: { ...(prev?.premios || {}), [paginaId]: true } }));
+      if (r && !conPareja) {
+        const ng = r.item ? { ...garden, [r.item]: true } : garden, nb = bamboo + r.bambu;
+        setGarden(ng); setBamboo(nb);
+        guardarAlbumLocal({ album: na, garden: ng, bamboo: nb });
+      }
+      toast(!r ? "Este premio ya está recogido 🐼" : r.item ? `${premio.nombre}: ya está en su jardín 🌿` : `+${r.bambu} bambú 🌿`);
+      return true;
+    } catch {
+      toast("Necesitan internet para recoger el premio. Aquí los espera");
+      return false;
+    }
+  };
 
   // ─── RAÍCES: hábitos diarios que riegan el jardín ───
   const raicesRole = user?.isOwner !== false ? "owner" : "partner";
@@ -6995,44 +7004,15 @@ export default function App() {
     }
     const streakBonus = newStreak.count >= 7 ? 30 : newStreak.count >= 3 ? 15 : 0;
 
-    // Chests: auto-open if available
-    const prevChest = getChestState(exDone, exChestState);
-    const nextChest = getChestState(nd, exChestState);
-    const chestsUnlocked = nextChest.canOpen;
-    const rewardItems = [];
-    let chestBamboo = 0;
-    let newChestState = { ...exChestState };
-    let newGarden = { ...garden };
-    let newAccessories = { ...accessories };
-
-    if (chestsUnlocked) {
-      const reward = getNextChestReward(exChestState.opened || 0);
-      newChestState = { opened: (exChestState.opened || 0) + 1 };
-      if (reward.type === "bamboo") {
-        chestBamboo += reward.amount;
-      } else if (reward.type === "garden") {
-        newGarden[reward.itemId] = true;
-        rewardItems.push(reward);
-      } else if (reward.type === "accessory") {
-        newAccessories[reward.itemId] = true;
-        rewardItems.push(reward);
-      }
-    }
-
     // Totals
     const masteryBonus = nd[ex.id] === 3 ? 30 : 0;
-    const total = pts + masteryBonus + streakBonus + chestBamboo;
+    const total = pts + masteryBonus + streakBonus;
     const nh = Math.min(100, happiness + 8);
 
     // Update states
     setHappiness(nh);
     setExDone(nd);
     setExStreak(newStreak);
-    setExChestState(newChestState);
-    if (chestsUnlocked) {
-      setGarden(newGarden);
-      setAccessories(newAccessories);
-    }
     trigHappy();
 
     const myName = getMyName(user, "Yo");
@@ -7051,17 +7031,16 @@ export default function App() {
     // Toast
     let toastMsg = masteryBonus ? `¡Maestría! +${total} bambú 🌟` : `+${total} bambú 🌿`;
     if (skillUps.length) toastMsg += ` · ${EXERCISE_SKILLS[skillUps[0].skill].emoji} nivel ${skillUps[0].level}`;
-    if (chestsUnlocked) toastMsg += ` · cofre desbloqueado 🎁`;
     toast(toastMsg);
 
     save(null, {
       bamboo: finalBamboo, happiness: nh, water,
-      garden: newGarden, accessories: newAccessories,
-      exDone: nd, exChestState: newChestState, exStreak: newStreak,
+      garden, accessories,
+      exDone: nd, exStreak: newStreak,
       messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos
     });
 
-    return { skillUps, chestsUnlocked, rewardItems, streakBonus, masteryBonus, total, newStreak, newSkillLevels: nextSkillLevels };
+    return { skillUps, streakBonus, masteryBonus, total, newStreak, newSkillLevels: nextSkillLevels };
   };
 
   const sendMsg = (text, intencion = null) => {
@@ -7569,7 +7548,7 @@ export default function App() {
     await fbLogout().catch(() => {});
     ls.set("mochi_last", null); setUser(null); setScreen("login");
     setBamboo(0); setHappiness(20); setWater(40); setGarden({});
-    setAccessories({}); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
+    setAccessories({}); setAlbum(null); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
     setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {}, longestStreak: 0 });
     setRaicesYo(RAICES_VACIO); setRaicesNos({}); setRaicesModo("yo");
     setLenguajes(LENGUAJES_VACIO); setTestsPrivados(TESTS_PRIVADOS_VACIO); setCheckinRetoId(null); setPlanAbiertoId(null); setCheckinPlanId(null);
@@ -7679,6 +7658,8 @@ export default function App() {
         {tab==="juntos" && <Juntos onBack={() => { setJuntosEx(null); setTab(juntosDesde); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
           renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
         {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onQuitarFotoMomento={quitarFotoMomento} onAgregarFotoMomento={agregarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
+          sobres={sobresAlbum}
+          renderAlbum={back => <Album album={album} datos={datosAlbum} garden={garden} vistasIniciales={ls.get(claveVistas)} onVistas={v => ls.set(claveVistas, v)} onPegar={pegarEnAlbum} onPremio={recogerPremioAlbum} onVolver={back}/>}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
           tieneFrasquito={lenguajes.frasquito.length > 0}
           renderFrasquito={back => <Frasquito frasquito={lenguajes.frasquito} retos={lenguajes.retos} onBack={back}/>}
@@ -7696,7 +7677,7 @@ export default function App() {
             return x.forUid === user?.uid || x.forUid === myNotifRole || (x.forUid === "partner" && myNotifRole === "partner");
           };
           const notifTypes = { "jardin":["ejercicio"], "raices":["raices"], "camino":["leccion","conoce"], "perfil":["racha","mensaje","gratitud","momento","acuerdo"] };
-          const nBadge = notifTypes[n.id] ? notifs.filter(x => isNotifForMe(x) && notifTypes[n.id].includes(x.type)).length : 0;
+          const nBadge = notifTypes[n.id] ? notifs.filter(x => isNotifForMe(x) && notifTypes[n.id].includes(x.type)).length + (n.id === "perfil" ? sobresAlbum : 0) : 0;
           const badge = nBadge > 0 ? nBadge : null;
           return (
             <div key={n.id} onClick={()=>{
@@ -7797,43 +7778,6 @@ export default function App() {
 // ═══════════════════════════════════════════════
 // BAUL SECTION — embedded in Perfil
 // ═══════════════════════════════════════════════
-// ═══════════════════════════════════════════════
-// GALERÍA DE LOGROS — habilidades ganadas en ejercicios
-// ═══════════════════════════════════════════════
-function LogrosSection({ exDone }) {
-  const skillLevels = useMemo(() => computeSkillLevels(exDone), [exDone]);
-  const maxLevel = SKILL_LEVELS.length - 1;
-
-  return (
-    <div style={{ background:C.white, borderRadius:20, boxShadow:`0 3px 0 ${C.border}`, border:`1.5px solid ${C.border}`, padding:16 }}>
-      <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.05rem", color:C.dark }}>🏆 Galería de logros</div>
-      <div style={{ fontSize:"0.75rem", color:C.inkL, fontWeight:700, marginTop:2, marginBottom:12 }}>Las habilidades que ganan con cada ejercicio</div>
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-        {Object.entries(EXERCISE_SKILLS).map(([skillKey, meta]) => {
-          const data = skillLevels[skillKey];
-          const locked = data.level === 0 && data.xp === 0;
-          const maxed = data.level >= maxLevel;
-          return (
-            <div key={skillKey} style={{ background: locked ? C.sandL : meta.color + "1f", borderRadius:16, padding:12, border:`1.5px solid ${locked ? C.border : meta.color + "60"}`, display:"flex", flexDirection:"column", gap:6, opacity: locked ? 0.7 : 1 }}>
-              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-                <div style={{ fontSize:"1.6rem", filter: locked ? "grayscale(1)" : "none" }}>{meta.emoji}</div>
-                <div style={{ fontSize:"0.68rem", fontWeight:800, color:C.inkM }}>{maxed ? "⭐ Máx." : `Nv. ${data.level}`}</div>
-              </div>
-              <div>
-                <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"0.9rem", color:C.dark }}>{meta.label}</div>
-                <div style={{ fontSize:"0.68rem", color:C.inkL, lineHeight:1.4 }}>{meta.desc}</div>
-              </div>
-              <div style={{ background:C.white, borderRadius:50, height:5, overflow:"hidden" }}>
-                <div style={{ width:`${maxed ? 100 : data.pct}%`, height:"100%", background:meta.color, borderRadius:50 }} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 // ═══════════════════════════════════════════════
 // BAÚL — Gratitud + Momentos
 // ═══════════════════════════════════════════════

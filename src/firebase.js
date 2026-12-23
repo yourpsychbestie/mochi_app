@@ -372,6 +372,27 @@ export const fbDevolverFlores = async (coupleCode, calcular) => {
   });
 };
 
+// ─── ÁLBUM DE ESTAMPAS (Logros) ───────────────────────
+// Vive en el documento del jardín; merge conserva lo que pegó la pareja.
+export const fbPegarEstampa = (coupleCode, id, nivel) =>
+  setDoc(doc(db, "garden", coupleCode), { coupleCode, album: { pegadas: { [id]: nivel } }, updatedAt: serverTimestamp() }, { merge: true });
+
+// Entrega el premio de una página una sola vez: `calcular(g)` recibe el documento del jardín.
+// null = la pareja ya lo recogió desde su teléfono.
+export const fbRecogerPremioAlbum = async (coupleCode, paginaId, calcular) => {
+  const bambooRef = doc(db, "bamboo", coupleCode);
+  const gardenRef = doc(db, "garden", coupleCode);
+  return runTransaction(db, async (tx) => {
+    const gardenSnap = await tx.get(gardenRef);
+    const bambooSnap = await tx.get(bambooRef);
+    const r = calcular(gardenSnap.exists() ? gardenSnap.data() : {});
+    if (!r) return null;
+    if (r.bambu) tx.set(bambooRef, { total: (bambooSnap.exists() ? (bambooSnap.data().total || 0) : 0) + r.bambu, updatedAt: serverTimestamp() }, { merge: true });
+    tx.set(gardenRef, { coupleCode, album: { premios: { [paginaId]: true } }, ...(r.item ? { garden: { [r.item]: true } } : {}), updatedAt: serverTimestamp() }, { merge: true });
+    return r;
+  });
+};
+
 // ─── GRATITUD (synced entries) ─────────────────────────
 export const fbAddGratitud = (coupleCode, entry) =>
   addDoc(collection(db, "gratitud"), { ...entry, coupleCode, createdAt: serverTimestamp() });
