@@ -57,6 +57,7 @@ import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, can
 import { MochiSVG, MOCHI_COLORS } from "./components/MochiSVG";
 import { BuzonSVG } from "./components/BuzonSVG";
 import Mensajes from "./components/Mensajes";
+import Loteria from "./components/Loteria";
 import { claveBuzon, mensajesNuevos, textoNuevos } from "./logic/buzon";
 import Acuerdos from "./acuerdos/Acuerdos";
 import { firmar as firmarAcuerdoDoc, aceptar as aceptarAcuerdoDoc, cerrar as cerrarAcuerdoDoc } from "./acuerdos/estado";
@@ -68,7 +69,6 @@ import { CUARTOS } from "./content/casa";
 import { avanceCuarto, itemsDeCuarto, textoAbre } from "./logic/casa";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
 import { calcularAjusteJm, devolverFlores } from "./logic/bambu";
-import { getCaminoStage } from "./logic/camino";
 import { GARDEN_ITEMS, FLORES_RETIRADAS, PANDA_ACCESSORIES } from "./content/tienda";
 import { EXERCISE_SKILLS, DIFFICULTY_EMOJI, DIFFICULTY_LABEL, SKILL_XP_PER_EX, SKILL_LEVELS, CHEST_INTERVAL, CHEST_REWARDS, EXERCISES } from "./content/ejercicios";
 import { CONOCE_LEVELS, CONOCE_CATS, CONOCE_QUICK, CONOCE_CAT_ICON, CONOCE_LEVEL_ICON } from "./content/conocete";
@@ -1022,14 +1022,14 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
         </div>
       </div>
 
-      {/* Juntos: juegos y ejercicios para hacer en persona */}
+      {/* Juntos: juegos para hacer en persona */}
       <div style={{ padding: "16px 14px 20px" }}>
         <button onClick={onOpenJuntos} style={{ width: "100%", background: C.olive, color: C.white, border: "none", borderRadius: 18, padding: "12px 16px", minHeight: 60, cursor: "pointer",
           boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
           <span aria-hidden="true" style={{ fontSize: "1.6rem" }}>🎲</span>
           <span style={{ flex: 1 }}>
             <span style={{ display: "block", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", fontWeight: 700, lineHeight: 1.15 }}>Juntos</span>
-            <span style={{ display: "block", fontFamily: "'Nunito',sans-serif", fontSize: "0.78rem", fontWeight: 800, opacity: 0.9 }}>Juegos y ejercicios para los dos</span>
+            <span style={{ display: "block", fontFamily: "'Nunito',sans-serif", fontSize: "0.78rem", fontWeight: 800, opacity: 0.9 }}>Juegos para los dos</span>
           </span>
           <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>›</span>
         </button>
@@ -2120,12 +2120,12 @@ function getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole) {
   });
 }
 
-function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPractice }) {
+function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep }) {
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
   const [step, setStep] = useState(null);
   const closeStep = useCallback(() => setStep(null), []);
-  // Al terminar una lección, invitar a practicarla en Juntos
+  // Al terminar una lección, invitar a practicarla ahí mismo
   const [pendingLesson, setPendingLesson] = useState(null);
   const [practice, setPractice] = useState(null);
   // Semilla recién terminada: lleva destellos mientras sigan en el Camino
@@ -2165,8 +2165,8 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
     return () => clearTimeout(t);
   }, [step]);
 
-  // Preguntas y acuerdos ocupan la pantalla; las lecciones se abren encima del mapa
-  const overlayStep = step && step.kind === "leccion";
+  // Preguntas y acuerdos ocupan la pantalla; las lecciones y sus ejercicios se abren encima del mapa
+  const overlayStep = step && (step.kind === "leccion" || step.kind === "ejercicio");
   if (step && !overlayStep) return renderStep(step, closeStep);
 
   return (
@@ -2202,8 +2202,8 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, onPrac
             <div style={{ fontSize: "0.82rem", color: C.inkM, lineHeight: 1.55, margin: "8px 0 16px" }}>
               Cuando estén en el mismo lugar, prueben esto para llevar la lección a la vida real. ⏱ {practice.time}
             </div>
-            <Btn onClick={() => { const ex = practice; setPractice(null); onPractice?.(ex); }} style={{ width: "100%", marginBottom: 8 }}>Hacerlo ahora →</Btn>
-            <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Mejor después (está en Jardín › Juntos)</button>
+            <Btn onClick={() => { const ex = practice; setPractice(null); openStep({ kind: "ejercicio", ex }); }} style={{ width: "100%", marginBottom: 8 }}>Hacerlo ahora →</Btn>
+            <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Ahora no</button>
           </div>
         </div>
       )}
@@ -3848,7 +3848,7 @@ const CAMINO_LESSONS = {
   2: ["attachment_styles", "de_escalation", "four_horsemen", "repair_attempts", "couples_communication"],
   3: ["emotional_flooding", "emotional_regulation", "cognitive_restructuring", "acceptance_commitment", "intimacy_vulnerability"],
 };
-// Ejercicio de Juntos que lleva cada lección a la práctica (siempre de su misma etapa o antes)
+// Ejercicio que lleva cada lección a la práctica (siempre de su misma etapa o antes)
 const CAMINO_LESSON_PRACTICE = {
   love_languages: "apreciacion", bids_connection: "presencia", positive_sentiment: "ojos", lesson8: "apreciacion",
   attachment_styles: "amor_idiomas", de_escalation: "respiracion", four_horsemen: "espejo", repair_attempts: "validacion", couples_communication: "espejo",
@@ -3864,7 +3864,7 @@ const LECCION_LENGUAJES = DAILY_LESSONS.find(l => l.id === "love_languages");
 const SEMILLAS_CAMINO = SEMILLAS.map(s => ({ ...LECCION_LENGUAJES, id: leccionCaminoId(s), title: s.portada.titulo, semillaId: s.id }));
 
 // Cada ronda: Lección → preguntas de Conócete → Acuerdos (+ test opcional); cofre al final de la etapa.
-// Los ejercicios presenciales viven en Juntos.
+// Los ejercicios presenciales se ofrecen al terminar cada lección.
 const CAMINO_STEPS = [1, 2, 3].flatMap(stage => {
   const lessons = CAMINO_LESSONS[stage].map(id => DAILY_LESSONS.find(l => l.id === id));
   // Primero las de respuesta rápida (tocar > escribir), sin repetir tema seguido
@@ -4270,759 +4270,54 @@ function Onboarding({ onDone }) {
 const LISTA_JUEGOS = [
   { id: "esto", emoji: "⚖️", nombre: "Esto o aquello", mins: 5, desc: "Elijan en secreto entre dos opciones y descubran cuánto coinciden.", Componente: JuegoEstoOAquello },
   { id: "tres", emoji: "❤️", nombre: "Gato", mins: 5, desc: "Corazones contra pandas. ¡Quien haga tres en línea gana!", Componente: JuegoTresEnRaya },
-  { id: "memoria", emoji: "🧠", nombre: "Memoria", mins: 10, desc: "Volteen cartas por turnos y encuentren pares. ¡Gana quien junte más!", Componente: JuegoMemoria },
+  { id: "memoria", img: "/jardin/obj/love_stone.webp", nombre: "Lotería de nosotros", mins: 10, desc: "Encuentren los pares y contesten una preguntita en cada uno.", Componente: JuegoLoteria },
   { id: "sopa", emoji: "🔍", nombre: "Sopa de letras", mins: 10, desc: "Encuentren juntos las palabras de amor antes de que acabe el tiempo.", Componente: JuegoSopaLetras },
-  { id: "scrabble", emoji: "🔤", nombre: "Palabritas", mins: 15, desc: "Armen palabras con pocas letras. ¡Las románticas valen más!", Componente: JuegoScrabble },
 ];
 
 // ═══════════════════════════════════════════════
-// JUNTOS — juegos y ejercicios para hacer en el mismo lugar
+// JUNTOS — juegos para cuando están en el mismo lugar
 // ═══════════════════════════════════════════════
-const JUNTOS_MOODS = [
-  { id: "reir", emoji: "😂", label: "Reírnos", sub: "Juegos rápidos para pasarla bien" },
-  { id: "conectar", emoji: "💞", label: "Conectar", sub: "Ejercicios suaves para sentirse cerca" },
-  { id: "serio", emoji: "🗣️", label: "Hablar en serio", sub: "Para cuando hay algo que platicar" },
-];
-const JUNTOS_TIMES = [[5, "5 min"], [15, "15 min"], [Infinity, "30+ min"]];
-// Etapa del camino que abre cada ejercicio (de lo más ligero a lo más profundo)
-const JUNTOS_EXERCISE_STAGE = {
-  apreciacion: 1, presencia: 1, respiracion: 1, ojos: 1,
-  amor_idiomas: 2, suenos: 2, validacion: 2, espejo: 2,
-  conflicto: 3, carta: 3, perdida: 3,
-};
-const JUNTOS_EXERCISE_MOOD = {
-  apreciacion: "conectar", respiracion: "conectar", presencia: "conectar", ojos: "conectar", amor_idiomas: "conectar", suenos: "conectar",
-  validacion: "serio", espejo: "serio", conflicto: "serio", carta: "serio", perdida: "serio",
-};
-const JUNTOS_ITEMS = [
-  ...LISTA_JUEGOS.map(j => ({ key: `g-${j.id}`, game: j, mood: "reir", mins: j.mins, emoji: j.emoji, title: j.nombre, desc: j.desc, stage: 1 })),
-  ...Object.keys(JUNTOS_EXERCISE_STAGE).map(id => {
-    const ex = EXERCISES.find(e => e.id === id);
-    return { key: `e-${id}`, ex, mood: JUNTOS_EXERCISE_MOOD[id], mins: parseInt(ex.time, 10) || 15, emoji: ex.emoji, title: ex.title, desc: ex.desc, stage: JUNTOS_EXERCISE_STAGE[id] };
-  }),
-];
-
-function Juntos({ user, conoce, burbuja, lessonsDone, exDone, renderExercise, initialExercise, onJuegoTerminado, onBack }) {
-  const myRole = user?.isOwner !== false ? "owner" : "partner";
-  const partnerRole = myRole === "owner" ? "partner" : "owner";
-  const [time, setTime] = useState(null);
-  const [mood, setMood] = useState(null);
+function Juntos({ user, onJuegoTerminado, onBack }) {
   const [game, setGame] = useState(null);
-  const [exercise, setExercise] = useState(initialExercise || null);
-  const closeExercise = useCallback(() => setExercise(null), []);
-
-  const stage = useMemo(() => getCaminoStage(getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole)),
-    [conoce, burbuja, lessonsDone, myRole, partnerRole]);
 
   if (game) {
     const { Componente } = game;
     return <Componente onBack={() => setGame(null)} user={user} onTerminar={() => onJuegoTerminado?.(game.id)} />;
   }
 
-  const isLocked = it => it.stage > stage;
-  const fits = it => (!time || it.mins <= time) && (!mood || it.mood === mood);
-  // Sugerencia: el ejercicio abierto más reciente que aún no han hecho
-  const pick = JUNTOS_ITEMS.filter(it => it.ex && !isLocked(it) && !exDone?.[it.ex.id]).sort((a, b) => b.stage - a.stage)[0];
-  const open = it => it.game ? setGame(it.game) : setExercise(it.ex);
-
-  const chip = (active, label, onClick) => (
-    <button key={label} onClick={onClick} style={{
-      flex: 1, borderRadius: 12, padding: "9px 6px", cursor: "pointer",
-      border: `1.5px solid ${active ? C.dark : C.border}`, background: active ? C.dark : C.white, color: active ? C.cream2 : C.ink,
-      fontFamily: "'Baloo 2',sans-serif", fontSize: "0.8rem", boxShadow: active ? "0 2px 0 rgba(0,0,0,0.18)" : `0 2px 0 ${C.border}` }}>
-      {label}
-    </button>
-  );
-
-  const card = it => {
-    const locked = isLocked(it);
-    const count = it.ex ? exDone?.[it.ex.id] || 0 : 0;
-    return (
-      <div key={it.key} onClick={locked ? undefined : () => open(it)} style={{
-        display: "flex", gap: 12, alignItems: "center", background: locked ? "#f1f0ee" : C.white, borderRadius: 16, padding: "12px 14px", marginBottom: 9,
-        border: `1.5px solid ${C.border}`, boxShadow: `0 2px 0 ${C.border}`, cursor: locked ? "default" : "pointer", opacity: locked ? 0.7 : 1 }}>
-        <div style={{ fontSize: "1.7rem", width: 40, textAlign: "center", filter: locked ? "grayscale(1)" : "none" }}>{it.emoji}</div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "0.98rem", color: locked ? C.inkL : C.dark, lineHeight: 1.2 }}>{it.title}</div>
-          <div style={{ fontSize: "0.74rem", color: C.inkL, fontWeight: 700, marginTop: 3 }}>
-            {locked ? `🔒 Se abre en ${CONOCE_LEVELS[it.stage].label}` : `⏱ ${it.mins} min${count ? ` · ✓ ${count === 1 ? "hecho" : `${count} veces`}` : ""}`}
-          </div>
-        </div>
-        {!locked && <div style={{ color: C.inkL, fontSize: "1.1rem" }}>›</div>}
-      </div>
-    );
-  };
-
-  const visible = JUNTOS_ITEMS.filter(fits);
-  const moods = JUNTOS_MOODS.filter(m => !mood || m.id === mood);
-
   return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 18px" }}>
         <button onClick={onBack} aria-label="Volver" style={{ background: "rgba(255,255,255,0.14)", border: "none", borderRadius: 50, padding: "7px 16px", minHeight: 44, color: C.cream2, fontFamily: "'Nunito',sans-serif", fontSize: "0.88rem", fontWeight: 800, cursor: "pointer", marginBottom: 8 }}>← Volver</button>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Juntos</div>
-        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Para cuando estén juntos, con un solo celular</div>
+        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Juegos para los dos, con un solo celular</div>
       </div>
 
-      <div style={{ padding: "14px 14px 4px" }}>
-        <div style={{ fontSize: "0.74rem", fontWeight: 800, color: C.inkL, letterSpacing: "0.3px", marginBottom: 6 }}>¿CUÁNTO TIEMPO TIENEN?</div>
-        <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-          {JUNTOS_TIMES.map(([v, label]) => chip(time === v, label, () => setTime(time === v ? null : v)))}
-        </div>
-        <div style={{ fontSize: "0.74rem", fontWeight: 800, color: C.inkL, letterSpacing: "0.3px", marginBottom: 6 }}>¿QUÉ SE LES ANTOJA?</div>
-        <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
-          {JUNTOS_MOODS.map(m => chip(mood === m.id, `${m.emoji} ${m.label}`, () => setMood(mood === m.id ? null : m.id)))}
-        </div>
-      </div>
-
-      {!time && !mood && pick && (
-        <div onClick={() => open(pick)} style={{ margin: "0 14px 14px", background: "linear-gradient(135deg, #e2f2dc 0%, #fff9e8 100%)", borderRadius: 18, padding: "14px 16px", border: "1.5px solid rgba(90,161,95,0.3)", boxShadow: "0 3px 0 rgba(90,161,95,0.18)", cursor: "pointer" }}>
-          <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#3f7a44", letterSpacing: "0.3px", marginBottom: 6 }}>✨ PARA SU PRÓXIMA CITA</div>
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <div style={{ fontSize: "2rem" }}>{pick.emoji}</div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.dark, lineHeight: 1.2 }}>{pick.title}</div>
-              <div style={{ fontSize: "0.76rem", color: C.inkM, fontWeight: 700, marginTop: 2 }}>⏱ {pick.mins} min · nuevo en su etapa</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div style={{ padding: "0 14px" }}>
-        {moods.map(m => {
-          const items = visible.filter(it => it.mood === m.id);
-          if (!items.length) return null;
-          return (
-            <div key={m.id} style={{ marginBottom: 10 }}>
-              <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.dark }}>{m.emoji} {m.label}</div>
-              <div style={{ fontSize: "0.76rem", color: C.inkL, fontWeight: 700, marginBottom: 8 }}>{m.sub}</div>
-              {items.map(card)}
-            </div>
-          );
-        })}
-        {!visible.length && (
-          <div style={{ background: C.white, borderRadius: 16, padding: 16, border: `1.5px solid ${C.border}`, fontSize: "0.84rem", color: C.inkM, fontWeight: 700, textAlign: "center" }}>
-            Nada cabe en ese tiempo. Prueben con un poquito más 😉
-          </div>
-        )}
-      </div>
-
-      {exercise && renderExercise(exercise, closeExercise)}
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// JUEGO 1: MEMORIA SINCRONIZADA
-// ═══════════════════════════════════════════════════════════════════════════════
-const EMOJIS_MEMORIA = ["❤️", "💋", "🌹", "💍", "🎁", "🍫", "🥂", "🌙"];
-
-function JuegoMemoria({ onBack, user, onTerminar }) {
-  const names = user?.names?.split("&") || ["Jugador 1", "Jugador 2"];
-  const nameA = names[0]?.trim() || "Jugador 1";
-  const nameB = names[1]?.trim() || "Jugador 2";
-
-  const [cards, setCards] = useState([]);
-  const [flipped, setFlipped] = useState([]);
-  const [matched, setMatched] = useState([]);
-  const [turn, setTurn] = useState(0); // 0 = jugador A, 1 = jugador B
-  const [scores, setScores] = useState([0, 0]);
-  const [gameOver, setGameOver] = useState(false);
-  const [showInstrucciones, setShowInstrucciones] = useState(true);
-  const [historial, setHistorial] = useState(() => {
-    const saved = localStorage.getItem(`mochi_memoria_historial_${user?.email || 'guest'}`);
-    return saved ? JSON.parse(saved) : { [nameA]: 0, [nameB]: 0 };
-  });
-
-  // Guardar historial cuando cambia
-  useEffect(() => {
-    localStorage.setItem(`mochi_memoria_historial_${user?.email || 'guest'}`, JSON.stringify(historial));
-  }, [historial, user?.email]);
-
-  useEffect(() => {
-    // Crear pares de cartas
-    const pairs = [...EMOJIS_MEMORIA, ...EMOJIS_MEMORIA];
-    const shuffled = pairs.sort(() => Math.random() - 0.5).map((emoji, i) => ({
-      id: i,
-      emoji,
-      isFlipped: false,
-      isMatched: false
-    }));
-    setCards(shuffled);
-  }, []);
-
-  const handleCardClick = (id) => {
-    if (flipped.length === 2) return;
-    if (matched.includes(id)) return;
-    if (flipped.includes(id)) return;
-
-    const newFlipped = [...flipped, id];
-    setFlipped(newFlipped);
-
-    if (newFlipped.length === 2) {
-      const [first, second] = newFlipped;
-      const firstCard = cards.find(c => c.id === first);
-      const secondCard = cards.find(c => c.id === second);
-
-      if (firstCard.emoji === secondCard.emoji) {
-        // Match!
-        setTimeout(() => {
-          setMatched([...matched, first, second]);
-          setFlipped([]);
-          const newScores = [...scores];
-          newScores[turn]++;
-          setScores(newScores);
-
-          if (matched.length + 2 === cards.length) {
-            setGameOver(true);
-            onTerminar?.();
-            // Actualizar historial
-            const winner = newScores[0] > newScores[1] ? nameA : newScores[1] > newScores[0] ? nameB : null;
-            if (winner) {
-              setHistorial(prev => ({ ...prev, [winner]: (prev[winner] || 0) + 1 }));
-            }
-          }
-        }, 500);
-      } else {
-        // No match - cambiar turno
-        setTimeout(() => {
-          setFlipped([]);
-          setTurn(turn === 0 ? 1 : 0);
-        }, 1000);
-      }
-    }
-  };
-
-  const resetGame = () => {
-    const pairs = [...EMOJIS_MEMORIA, ...EMOJIS_MEMORIA];
-    const shuffled = pairs.sort(() => Math.random() - 0.5).map((emoji, i) => ({
-      id: i,
-      emoji,
-      isFlipped: false,
-      isMatched: false
-    }));
-    setCards(shuffled);
-    setFlipped([]);
-    setMatched([]);
-    setTurn(0);
-    setScores([0, 0]);
-    setGameOver(false);
-  };
-
-  if (showInstrucciones) {
-    return (
-      <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
-          <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🧠 Memoria</div>
-        </div>
-
-        <div style={{ padding: "20px 16px" }}>
-          <div style={{ background: C.white, borderRadius: 16, padding: "20px", marginBottom: 16, border: `1.5px solid ${C.border}` }}>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", color: C.dark, marginBottom: 12 }}>
-              📋 Cómo jugar
-            </div>
-            <div style={{ fontSize: "0.9rem", color: C.inkM, lineHeight: 1.7 }}>
-              <p>1. <strong>Un solo celular:</strong> juegan los dos en el mismo, cuando estén juntos.</p>
-              <p>2. <strong>Por turnos:</strong> {nameA} y {nameB} se turnan para voltear cartas.</p>
-              <p>3. <strong>Pares:</strong> volteen dos cartas. Si son iguales, ¡suman punto y siguen!</p>
-              <p>4. <strong>Cambio:</strong> si no coinciden, le pasan el celular al otro.</p>
-              <p>5. <strong>Gana:</strong> quien junte más pares al final.</p>
-            </div>
-          </div>
-
-          {/* Historial */}
-          <div style={{ background: C.cream, borderRadius: 16, padding: "16px", marginBottom: 16, border: `1.5px solid ${C.border}` }}>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1rem", color: C.dark, marginBottom: 10 }}>
-              🏆 Victorias
-            </div>
-            <div style={{ display: "flex", gap: 10 }}>
-              <div style={{ flex: 1, textAlign: "center", background: C.white, borderRadius: 10, padding: "10px" }}>
-                <div style={{ fontSize: "0.8rem", color: C.inkL }}>{nameA}</div>
-                <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.5rem", color: C.dark }}>{historial[nameA] || 0}</div>
-              </div>
-              <div style={{ flex: 1, textAlign: "center", background: C.white, borderRadius: 10, padding: "10px" }}>
-                <div style={{ fontSize: "0.8rem", color: C.inkL }}>{nameB}</div>
-                <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.5rem", color: C.dark }}>{historial[nameB] || 0}</div>
-              </div>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setShowInstrucciones(false)}
-            style={{
-              width: "100%",
-              background: C.dark,
-              color: C.cream2,
-              border: "none",
-              borderRadius: 14,
-              padding: "16px",
-              fontFamily: "'Baloo 2',sans-serif",
-              fontSize: "1.1rem",
-              cursor: "pointer"
-            }}
-          >
-            ¡Empezar a jugar! 🎮
+      <div style={{ padding: "16px 14px 0" }}>
+        {LISTA_JUEGOS.map(j => (
+          <button key={j.id} onClick={() => setGame(j)} style={{
+            width: "100%", display: "flex", gap: 12, alignItems: "center", textAlign: "left", background: C.white, borderRadius: 16, padding: "14px", marginBottom: 10,
+            border: `1.5px solid ${C.border}`, boxShadow: `0 2px 0 ${C.border}`, cursor: "pointer", fontFamily: "'Nunito',sans-serif" }}>
+            <span aria-hidden="true" style={{ fontSize: "1.7rem", width: 40, textAlign: "center" }}>{j.img ? <img src={j.img} alt="" style={{ display: "block", width: 34, margin: "0 auto" }}/> : j.emoji}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.dark, lineHeight: 1.2 }}>{j.nombre}</span>
+              <span style={{ display: "block", fontSize: "0.8rem", color: C.inkM, fontWeight: 700, lineHeight: 1.4, marginTop: 3 }}>{j.desc}</span>
+              <span style={{ display: "block", fontSize: "0.74rem", color: C.inkL, fontWeight: 700, marginTop: 3 }}>⏱ {j.mins} min</span>
+            </span>
+            <span aria-hidden="true" style={{ color: C.inkL, fontSize: "1.1rem" }}>›</span>
           </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
-        <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🧠 Memoria</div>
-        <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>Turno de: {turn === 0 ? nameA : nameB}</div>
-      </div>
-
-      <div style={{ padding: "16px 14px" }}>
-        {/* Marcador */}
-        <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
-          <div style={{ flex: 1, background: turn === 0 ? C.olive : C.white, borderRadius: 12, padding: "12px", textAlign: "center", border: `1.5px solid ${C.border}` }}>
-            <div style={{ fontSize: "0.75rem", color: turn === 0 ? C.cream : C.inkL }}>{nameA}</div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.5rem", color: turn === 0 ? C.cream2 : C.dark }}>{scores[0]}</div>
-          </div>
-          <div style={{ flex: 1, background: turn === 1 ? C.olive : C.white, borderRadius: 12, padding: "12px", textAlign: "center", border: `1.5px solid ${C.border}` }}>
-            <div style={{ fontSize: "0.75rem", color: turn === 1 ? C.cream : C.inkL }}>{nameB}</div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.5rem", color: turn === 1 ? C.cream2 : C.dark }}>{scores[1]}</div>
-          </div>
-        </div>
-
-        {/* Grid de cartas */}
-        {!gameOver ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
-            {cards.map((card) => {
-              const isFlipped = flipped.includes(card.id) || matched.includes(card.id);
-              return (
-                <div
-                  key={card.id}
-                  onClick={() => handleCardClick(card.id)}
-                  style={{
-                    aspectRatio: "1",
-                    background: isFlipped ? C.white : C.olive,
-                    borderRadius: 12,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: "2rem",
-                    cursor: matched.includes(card.id) ? "default" : "pointer",
-                    border: `2px solid ${matched.includes(card.id) ? "#4a9a40" : C.border}`,
-                    boxShadow: `0 3px 0 ${matched.includes(card.id) ? "#4a9a40" : C.border}`,
-                    opacity: matched.includes(card.id) ? 0.6 : 1,
-                    transition: "all 0.3s"
-                  }}
-                >
-                  {isFlipped ? card.emoji : "💜"}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div style={{ textAlign: "center", padding: "40px 20px" }}>
-            <div style={{ fontSize: "4rem", marginBottom: 16 }}>🏆</div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.5rem", color: C.dark, marginBottom: 8 }}>
-              ¡Juego terminado!
-            </div>
-            <div style={{ fontSize: "1.1rem", color: C.inkM, marginBottom: 12 }}>
-              {scores[0] > scores[1] ? `¡Ganó ${nameA}!` : scores[1] > scores[0] ? `¡Ganó ${nameB}!` : "¡Empate!"}
-            </div>
-            {/* Historial actualizado */}
-            <div style={{ background: C.cream, borderRadius: 12, padding: "12px", marginBottom: 20, border: `1.5px solid ${C.border}` }}>
-              <div style={{ fontSize: "0.8rem", color: C.inkL, marginBottom: 6 }}>Victorias totales:</div>
-              <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-                <div><strong>{nameA}:</strong> {historial[nameA] || 0}</div>
-                <div>|</div>
-                <div><strong>{nameB}:</strong> {historial[nameB] || 0}</div>
-              </div>
-            </div>
-            <button
-              onClick={resetGame}
-              style={{
-                background: C.dark,
-                color: C.cream2,
-                border: "none",
-                borderRadius: 14,
-                padding: "14px 28px",
-                fontFamily: "'Baloo 2',sans-serif",
-                fontSize: "1rem",
-                cursor: "pointer"
-              }}
-            >
-              Jugar otra vez 🔄
-            </button>
-          </div>
-        )}
+        ))}
       </div>
     </div>
   );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// JUEGO 2: SCRABBLE MEJORADO
+// JUEGO 1: LOTERÍA DE NOSOTROS (antes Memoria; conserva su id para el premio del día)
 // ═══════════════════════════════════════════════════════════════════════════════
-// Diccionario básico de palabras válidas (las más comunes en español)
-const DICCIONARIO_PALABRAS = [
-  "AMOR", "BESO", "CASA", "DIA", "FLOR", "GATO", "HOLA", "ISLA", "JUGO", "LUNA",
-  "MANO", "NIÑO", "OSO", "PAZ", "QUESO", "ROSA", "SOL", "TE", "UNO", "VIDA",
-  "AGUA", "BARCO", "CIELO", "DULCE", "ESTRELLA", "FUEGO", "GUITARRA", "HIELO",
-  "IGLESIA", "JARDIN", "KIWI", "LIMON", "MONTAÑA", "NUBE", "OCEANO", "PALMA",
-  "QUESADILLA", "RATON", "SILLA", "TIGRE", "UVA", "VACA", "WIFI", "XILOFONO",
-  "YOGUR", "ZAPATO", "ABRAZO", "CORAZON", "FELIZ", "FAMILIA", "AMIGO", "NOVIO",
-  "NOVIA", "PAREJA", "BODA", "REGALO", "FLORES", "CENA", "BESOS", "CARIÑO",
-  "TEAMO", "BELLA", "GUAPO", "LINDA", "HERMOSA", "DIVINA", "ENCANTO", "SUEÑO",
-  "FUTURO", "HOGAR", "NIÑOS", "PERRO", "GATO", "PLAYA", "VIAJE", "MUSICA",
-  "BAILE", "CANTO", "RISA", "ALEgria", "SUERTE", "EXITO", "META", "LOGRO"
-];
-
-const VOCALES = ["A", "E", "I", "O", "U"];
-const CONSONANTES = ["B", "C", "D", "F", "G", "H", "J", "L", "M", "N", "Ñ", "P", "R", "S", "T", "V", "Y", "Z"];
-
-function JuegoScrabble({ onBack, user, onTerminar }) {
-  const names = user?.names?.split("&") || ["Jugador 1", "Jugador 2"];
-  const nameA = names[0]?.trim() || "Jugador 1";
-  const nameB = names[1]?.trim() || "Jugador 2";
-
-  const [letrasJugadorA, setLetrasJugadorA] = useState([]);
-  const [letrasJugadorB, setLetrasJugadorB] = useState([]);
-  const [turno, setTurno] = useState(0); // 0 = A, 1 = B
-  const [palabraActual, setPalabraActual] = useState([]);
-  const [scoreA, setScoreA] = useState(0);
-  const [scoreB, setScoreB] = useState(0);
-  const [mensaje, setMensaje] = useState("");
-  const [palabrasA, setPalabrasA] = useState([]);
-  const [palabrasB, setPalabrasB] = useState([]);
-  const [cambiosRestantes, setCambiosRestantes] = useState([3, 3]); // 3 cambios por jugador
-  const [showInstrucciones, setShowInstrucciones] = useState(true);
-
-  // Generar letras asegurando que haya al menos 2 vocales
-  const generarLetras = () => {
-    const letras = [];
-    // Al menos 2 vocales
-    for (let i = 0; i < 2; i++) {
-      letras.push(VOCALES[Math.floor(Math.random() * VOCALES.length)]);
-    }
-    // El resto aleatorio
-    while (letras.length < 7) {
-      const todas = [...VOCALES, ...CONSONANTES];
-      letras.push(todas[Math.floor(Math.random() * todas.length)]);
-    }
-    return letras.sort(() => Math.random() - 0.5);
-  };
-
-  useEffect(() => {
-    setLetrasJugadorA(generarLetras());
-    setLetrasJugadorB(generarLetras());
-  }, []);
-
-  const letrasActuales = turno === 0 ? letrasJugadorA : letrasJugadorB;
-  const setLetrasActuales = turno === 0 ? setLetrasJugadorA : setLetrasJugadorB;
-
-  const agregarLetra = (letra, index) => {
-    setPalabraActual([...palabraActual, { letra, index }]);
-    const nuevas = [...letrasActuales];
-    nuevas.splice(index, 1);
-    setLetrasActuales(nuevas);
-  };
-
-  const quitarLetra = (i) => {
-    const { letra, index } = palabraActual[i];
-    const nuevaPalabra = [...palabraActual];
-    nuevaPalabra.splice(i, 1);
-    setPalabraActual(nuevaPalabra);
-    
-    // Devolver la letra a su posición original
-    const nuevas = [...letrasActuales];
-    nuevas.splice(index, 0, letra);
-    setLetrasActuales(nuevas);
-  };
-
-  const calcularPuntos = (palabra) => {
-    const puntosLetra = { A:1, E:1, I:1, O:1, U:1, N:1, R:1, S:1, T:1, L:1, 
-                          D:2, G:2, B:3, C:3, M:3, P:3, F:4, H:4, V:4, Y:4, 
-                          J:8, K:8, Ñ:8, Q:8, W:8, X:10, Z:10 };
-    return palabra.split("").reduce((sum, l) => sum + (puntosLetra[l] || 1), 0);
-  };
-
-  const validarPalabra = () => {
-    const palabra = palabraActual.map(p => p.letra).join("");
-    
-    if (palabra.length < 2) {
-      setMensaje("Mínimo 2 letras");
-      return;
-    }
-
-    if (!DICCIONARIO_PALABRAS.includes(palabra)) {
-      setMensaje(`"${palabra}" no es una palabra válida`);
-      return;
-    }
-
-    const puntos = calcularPuntos(palabra);
-    
-    if (turno === 0) {
-      setScoreA(scoreA + puntos);
-      setPalabrasA([...palabrasA, palabra]);
-    } else {
-      setScoreB(scoreB + puntos);
-      setPalabrasB([...palabrasB, palabra]);
-    }
-
-    setMensaje(`¡${palabra}! +${puntos} pts`);
-    onTerminar?.();
-    setPalabraActual([]);
-    
-    // Reponer letras
-    const nuevas = [...letrasActuales];
-    while (nuevas.length < 7) {
-      const todas = [...VOCALES, ...CONSONANTES];
-      nuevas.push(todas[Math.floor(Math.random() * todas.length)]);
-    }
-    setLetrasActuales(nuevas);
-  };
-
-  const cambiarLetras = () => {
-    if (cambiosRestantes[turno] <= 0) {
-      setMensaje("No te quedan cambios");
-      return;
-    }
-    
-    const nuevosCambios = [...cambiosRestantes];
-    nuevosCambios[turno]--;
-    setCambiosRestantes(nuevosCambios);
-    
-    // Devolver letras de la palabra actual
-    const letrasDevueltas = palabraActual.map(p => p.letra);
-    const nuevas = [...letrasActuales, ...letrasDevueltas];
-    
-    // Cambiar todas las letras
-    setLetrasActuales(generarLetras());
-    setPalabraActual([]);
-    setMensaje(`Cambiaste todas tus letras (${nuevosCambios[turno]} restantes)`);
-  };
-
-  const pasarTurno = () => {
-    // Devolver letras de la palabra actual
-    const letrasDevueltas = palabraActual.map(p => p.letra);
-    const nuevas = [...letrasActuales, ...letrasDevueltas];
-    setLetrasActuales(nuevas);
-    
-    setPalabraActual([]);
-    setTurno(turno === 0 ? 1 : 0);
-    setMensaje("");
-  };
-
-  if (showInstrucciones) {
-    return (
-      <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
-          <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Palabritas</div>
-        </div>
-
-        <div style={{ padding: "20px 16px" }}>
-          <div style={{ background: C.white, borderRadius: 16, padding: "20px", marginBottom: 16, border: `1.5px solid ${C.border}` }}>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", color: C.dark, marginBottom: 12 }}>
-              📋 Cómo jugar
-            </div>
-            <div style={{ fontSize: "0.9rem", color: C.inkM, lineHeight: 1.7 }}>
-              <p>1. <strong>Por turnos:</strong> {nameA} y {nameB} juegan uno y uno.</p>
-              <p>2. <strong>Palabras:</strong> toquen las letras para armar una palabra.</p>
-              <p>3. <strong>Puntos:</strong> si la palabra existe en el diccionario, suma.</p>
-              <p>4. <strong>Cambios:</strong> cada quien tiene 3 cambios para pedir letras nuevas.</p>
-              <p>5. <strong>Gana:</strong> quien tenga más puntos al final.</p>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setShowInstrucciones(false)}
-            style={{
-              width: "100%",
-              background: C.dark,
-              color: C.cream2,
-              border: "none",
-              borderRadius: 14,
-              padding: "16px",
-              fontFamily: "'Baloo 2',sans-serif",
-              fontSize: "1.1rem",
-              cursor: "pointer"
-            }}
-          >
-            ¡Empezar a jugar! 🎮
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 20px" }}>
-        <button onClick={onBack} style={{ background: "none", border: "none", color: C.cream2, fontSize: "1.5rem", cursor: "pointer", marginBottom: 10, display: "block" }}>←</button>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", color: C.cream2 }}>🔤 Palabritas</div>
-        <div style={{ fontSize: "0.8rem", color: `${C.cream}88` }}>
-          Turno de: {turno === 0 ? nameA : nameB}
-        </div>
-      </div>
-
-      <div style={{ padding: "16px 14px" }}>
-        {/* Marcador */}
-        <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
-          <div style={{ flex: 1, background: turno === 0 ? C.olive : C.white, borderRadius: 12, padding: "12px", textAlign: "center", border: `1.5px solid ${C.border}` }}>
-            <div style={{ fontSize: "0.75rem", color: turno === 0 ? C.cream : C.inkL }}>{nameA}</div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.8rem", color: turno === 0 ? C.cream2 : C.dark }}>{scoreA}</div>
-            <div style={{ fontSize: "0.65rem", color: turno === 0 ? `${C.cream}88` : C.inkL }}>{palabrasA.length} palabras</div>
-          </div>
-          <div style={{ flex: 1, background: turno === 1 ? C.olive : C.white, borderRadius: 12, padding: "12px", textAlign: "center", border: `1.5px solid ${C.border}` }}>
-            <div style={{ fontSize: "0.75rem", color: turno === 1 ? C.cream : C.inkL }}>{nameB}</div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.8rem", color: turno === 1 ? C.cream2 : C.dark }}>{scoreB}</div>
-            <div style={{ fontSize: "0.65rem", color: turno === 1 ? `${C.cream}88` : C.inkL }}>{palabrasB.length} palabras</div>
-          </div>
-        </div>
-
-        {/* Mensaje */}
-        {mensaje && (
-          <div style={{ background: C.cream, borderRadius: 10, padding: "10px 14px", marginBottom: 12, textAlign: "center", border: `1.5px solid ${C.border}` }}>
-            <div style={{ fontSize: "0.9rem", color: C.dark, fontWeight: 700 }}>{mensaje}</div>
-          </div>
-        )}
-
-        {/* Palabra en construcción */}
-        <div style={{ background: C.white, borderRadius: 12, padding: "14px", marginBottom: 12, minHeight: 60, border: `1.5px solid ${C.border}` }}>
-          <div style={{ fontSize: "0.75rem", color: C.inkL, marginBottom: 8 }}>Tu palabra (toca para quitar):</div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", minHeight: 40 }}>
-            {palabraActual.map((p, i) => (
-              <button
-                key={i}
-                onClick={() => quitarLetra(i)}
-                style={{
-                  width: 40,
-                  height: 40,
-                  background: C.olive,
-                  border: "none",
-                  borderRadius: 8,
-                  fontFamily: "'Baloo 2',sans-serif",
-                  fontSize: "1.2rem",
-                  color: C.cream2,
-                  cursor: "pointer"
-                }}
-              >
-                {p.letra}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Letras disponibles */}
-        <div style={{ background: C.cream, borderRadius: 12, padding: "14px", marginBottom: 12, border: `1.5px solid ${C.border}` }}>
-          <div style={{ fontSize: "0.75rem", color: C.inkL, marginBottom: 8 }}>Tus letras (toca para usar):</div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {letrasActuales.map((letra, i) => (
-              <button
-                key={i}
-                onClick={() => agregarLetra(letra, i)}
-                style={{
-                  width: 40,
-                  height: 40,
-                  background: C.white,
-                  border: `2px solid ${C.border}`,
-                  borderRadius: 8,
-                  fontFamily: "'Baloo 2',sans-serif",
-                  fontSize: "1.2rem",
-                  color: C.dark,
-                  cursor: "pointer"
-                }}
-              >
-                {letra}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Botones de acción */}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button
-            onClick={validarPalabra}
-            style={{
-              flex: 2,
-              background: C.dark,
-              color: C.cream2,
-              border: "none",
-              borderRadius: 12,
-              padding: "12px",
-              fontFamily: "'Baloo 2',sans-serif",
-              fontSize: "0.9rem",
-              cursor: "pointer"
-            }}
-          >
-            ✓ Validar
-          </button>
-          <button
-            onClick={cambiarLetras}
-            disabled={cambiosRestantes[turno] <= 0}
-            style={{
-              flex: 1.5,
-              background: cambiosRestantes[turno] > 0 ? "#e8a030" : C.sand,
-              color: cambiosRestantes[turno] > 0 ? C.white : C.inkL,
-              border: "none",
-              borderRadius: 12,
-              padding: "12px",
-              fontFamily: "'Baloo 2',sans-serif",
-              fontSize: "0.85rem",
-              cursor: cambiosRestantes[turno] > 0 ? "pointer" : "not-allowed"
-            }}
-          >
-            🔄 Cambiar ({cambiosRestantes[turno]})
-          </button>
-          <button
-            onClick={pasarTurno}
-            style={{
-              flex: 1,
-              background: C.sand,
-              color: C.dark,
-              border: `2px solid ${C.border}`,
-              borderRadius: 12,
-              padding: "12px",
-              fontFamily: "'Baloo 2',sans-serif",
-              fontSize: "0.85rem",
-              cursor: "pointer"
-            }}
-          >
-            → Pasar
-          </button>
-        </div>
-
-        {/* Palabras formadas */}
-        {(palabrasA.length > 0 || palabrasB.length > 0) && (
-          <div style={{ marginTop: 20 }}>
-            <div style={{ fontSize: "0.8rem", color: C.inkL, marginBottom: 8 }}>Palabras formadas:</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {palabrasA.length > 0 && (
-                <div style={{ background: "#e8f4e8", borderRadius: 10, padding: "10px 12px" }}>
-                  <div style={{ fontSize: "0.75rem", color: C.olive, fontWeight: 700, marginBottom: 4 }}>{nameA}</div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                    {palabrasA.map((p, i) => (
-                      <span key={i} style={{ background: C.white, padding: "2px 8px", borderRadius: 6, fontSize: "0.8rem" }}>{p}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {palabrasB.length > 0 && (
-                <div style={{ background: "#fff0e8", borderRadius: 10, padding: "10px 12px" }}>
-                  <div style={{ fontSize: "0.75rem", color: "#e86040", fontWeight: 700, marginBottom: 4 }}>{nameB}</div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
-                    {palabrasB.map((p, i) => (
-                      <span key={i} style={{ background: C.white, padding: "2px 8px", borderRadius: 6, fontSize: "0.8rem" }}>{p}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+function JuegoLoteria({ onBack, user, onTerminar }) {
+  const { nameA, nameB } = getCoupleNames(user);
+  return <Loteria onBack={onBack} nombres={[nameA, nameB]} onTerminar={onTerminar} />;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -5082,7 +4377,7 @@ function MarcadorDos({ etiquetas, valores, activo }) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// JUEGO 3: ESTO O AQUELLO
+// JUEGO 2: ESTO O AQUELLO
 // ═══════════════════════════════════════════════════════════════════════════════
 const OPCIONES_ESTO_AQUELLO = [
   ["🏖️ Playa", "⛰️ Montaña"], ["☕ Café", "🍵 Té"], ["🐶 Perros", "🐱 Gatos"],
@@ -5271,7 +4566,7 @@ function JuegoEstoOAquello({ onBack, user, onTerminar }) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// JUEGO 4: TRES EN RAYA
+// JUEGO 3: TRES EN RAYA
 // ═══════════════════════════════════════════════════════════════════════════════
 const FICHAS_TRES = ["❤️", "🐼"];
 const LINEAS_TRES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
@@ -5383,7 +4678,7 @@ function JuegoTresEnRaya({ onBack, user, onTerminar }) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// JUEGO 5: SOPA DE LETRAS
+// JUEGO 4: SOPA DE LETRAS
 // ═══════════════════════════════════════════════════════════════════════════════
 const PALABRAS_SOPA = [
   "AMOR", "BESO", "ABRAZO", "CARIÑO", "LUNA", "CITA", "ROSA", "SUEÑO", "HOGAR",
@@ -5605,7 +4900,7 @@ const TAB_TIPS = {
   jardin: "Este es su jardín. Se riega con los hábitos que marcan en Raíces 💧 y lo decoran con bambú 🌿.",
   raices: "Aquí viven tus hábitos: en Yo, los que te cuidan a ti; en Nosotros, lo que haces tú para cuidar la relación. Cada uno riega el jardín 💧.",
   camino: "Su camino juntos: preguntas, lecciones y acuerdos, de lo más ligero a lo más serio. Lo gris es lo que aún no hacen.",
-  juntos: "Juegos y ejercicios para cuando estén en el mismo lugar. Elijan cuánto tiempo tienen y qué se les antoja.",
+  juntos: "Juegos para cuando estén en el mismo lugar, con un solo celular.",
   perfil: "Sus acuerdos, momentos, gratitud, mensajes de amor y tu diario privado.",
 };
 
@@ -5616,8 +4911,6 @@ export default function App() {
   const [screen, setScreen] = useState("login");
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState("jardin");
-  const [juntosDesde, setJuntosDesde] = useState("jardin"); // a dónde regresa Juntos
-  const [juntosEx, setJuntosEx] = useState(null); // ejercicio a abrir al llegar a Juntos desde el Camino
   const [toastMsg, setToastMsg] = useState(null);
   const [bamboo, setBamboo] = useState(0);
   const [happiness, setHappiness] = useState(20);
@@ -6487,8 +5780,8 @@ export default function App() {
     ganarBambu(5, "💗 Se lo hiciste saber +5 bambú 🌿");
   };
 
-  // Juntos no está en el menú: se abre desde el Jardín o al practicar una lección del Camino
-  const abrirJuntos = (ex, desde) => { setJuntosEx(ex); setJuntosDesde(desde); setTab("juntos"); window.scrollTo(0, 0); };
+  // Juntos no está en el menú: se abre desde el Jardín
+  const abrirJuntos = () => { setTab("juntos"); window.scrollTo(0, 0); };
 
   const raicesProgreso = (modo) => {
     const data = modo === "yo" ? raicesYo : raicesMine;
@@ -7653,7 +6946,7 @@ export default function App() {
       <style>{STYLES}</style>
       <div style={{ paddingBottom:72 }}>
         {tab==="jardin" && <Jardin gratitud={gratitud} pausa={showDailyGratitude} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
-          lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={() => abrirJuntos(null, "jardin")} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
+          lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={abrirJuntos} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
         {tab==="raices" && <Raices modo={raicesModo} onModo={setRaicesModo} progreso={{ yo: raicesProgreso("yo"), nosotros: raicesProgreso("nosotros") }}
           data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
           partnerName={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA} bamboo={bamboo} fecha={getDateKeyLocal()}
@@ -7662,7 +6955,7 @@ export default function App() {
           onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
           retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={tocarRetoRutina} renderCheckin={renderCheckinRutina}
           onDecidirSemilla={decidirHabitoSemillaNos} onToast={toast}/>}
-        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} onPractice={ex => abrirJuntos(ex, "camino")} bamboo={bamboo}
+        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} bamboo={bamboo}
           renderStep={(step, close) =>
             step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
@@ -7676,8 +6969,7 @@ export default function App() {
             : step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user} onTestCompleto={donarInvestigacion}/>
             : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>
             : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
-        {tab==="juntos" && <Juntos onBack={() => { setJuntosEx(null); setTab(juntosDesde); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} exDone={exDone} initialExercise={juntosEx}
-          renderExercise={(ex, close) => <Ejercicios step={{ kind: "ejercicio", ex }} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
+        {tab==="juntos" && <Juntos onBack={() => { setTab("jardin"); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user}/>}
         {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onQuitarFotoMomento={quitarFotoMomento} onAgregarFotoMomento={agregarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
           tieneFrasquito={lenguajes.frasquito.length > 0}
@@ -7688,14 +6980,14 @@ export default function App() {
       </div>
       <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, background:C.white, borderTop:`1.5px solid ${C.border}`, display:"flex", zIndex:1000, boxShadow:`0 -3px 0 ${C.line}` }}>
         {NAV.map(n => {
-          const active = tab === n.id || (tab === "juntos" && juntosDesde === n.id);
+          const active = tab === n.id || (tab === "juntos" && n.id === "jardin");
           const myNotifRole = user?.isOwner !== false ? "owner" : "partner";
           const isNotifForMe = (x) => {
             if (!x || x.read) return false;
             if (x.fromUid && user?.uid && x.fromUid === user.uid) return false;
             return x.forUid === user?.uid || x.forUid === myNotifRole || (x.forUid === "partner" && myNotifRole === "partner");
           };
-          const notifTypes = { "jardin":["ejercicio"], "raices":["raices"], "camino":["leccion","conoce"], "perfil":["racha","mensaje","gratitud","momento","acuerdo"] };
+          const notifTypes = { "raices":["raices"], "camino":["leccion","conoce","ejercicio"], "perfil":["racha","mensaje","gratitud","momento","acuerdo"] };
           const nBadge = notifTypes[n.id] ? notifs.filter(x => isNotifForMe(x) && notifTypes[n.id].includes(x.type)).length : 0;
           const badge = nBadge > 0 ? nBadge : null;
           return (
@@ -7704,7 +6996,6 @@ export default function App() {
               if (n.id === "raices" && badge) setRaicesModo("nosotros");
               setTab(n.id);
               window.scrollTo(0, 0);
-              setJuntosEx(null);
               // Mark related notifs as read
               const tabTypes = notifTypes[n.id] || [];
               notifs
