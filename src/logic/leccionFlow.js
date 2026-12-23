@@ -106,7 +106,8 @@ export function puedeContinuar(pantalla, { respuestas = {}, frases = [], eleccio
     case "elegir_plan":
       return [pantalla.campo, ...(pantalla.grupos || []).filter(g => !g.opcional).map(g => g.campo)].every(c => !!eleccion[c]);
     default:
-      return true;
+      // `lista(respuestas)`: la propia config dice cuándo se puede seguir (Semilla no.1)
+      return pantalla?.lista ? !!pantalla.lista(respuestas) : true;
   }
 }
 
@@ -400,22 +401,33 @@ export function insertarPista(actual = "", inicio, pistas = []) {
 
 // ── Reto diario de 7 días en la rutina personal (privado) ──
 // Cada día se registra { pensamiento, intensidadAntes, alternativas, intensidadDespues }.
-export function crearRetoDiario({ tipo, texto, dias = 7, ahora = Date.now() }) {
+// `desdeManana` (Semilla no.1): los días completos empiezan mañana, pero hoy ya se puede marcar.
+// `datos`: datos propios de la semilla (Semilla no.1: momento, canal e ideas para cada día).
+const finDiario = (dias, desdeManana, ahora) => {
   const fin = new Date(ahora);
   fin.setHours(0, 0, 0, 0);
-  fin.setDate(fin.getDate() + dias);
+  fin.setDate(fin.getDate() + dias + (desdeManana ? 1 : 0));
+  return fin.toISOString(); // medianoche después del último día
+};
+export function crearRetoDiario({ tipo, texto, dias = 7, desdeManana = false, datos, ahora = Date.now() }) {
   return {
     id: nuevoId(ahora),
     tipo,
     diario: true,
     texto,
     dias,
+    ...(datos || {}),
     registros: {},
     creadoEn: new Date(ahora).toISOString(),
-    fechaLimite: fin.toISOString(), // medianoche después del último día
+    fechaLimite: finDiario(dias, desdeManana, ahora),
     estado: "pendiente",
   };
 }
+// Repitió la semilla con la misión en curso: la misma misión con lo nuevo y sus días desde el principio
+export const actualizarRetoDiario = (reto, { texto, dias = 7, desdeManana = false, datos, ahora = Date.now() }) =>
+  ({ ...reto, texto, dias, ...(datos || {}), fechaLimite: finDiario(dias, desdeManana, ahora) });
+// Al terminar sus días, la persona elige seguir otros tantos (contando hoy)
+export const seguirRetoDiario = (reto, ahora = Date.now()) => ({ ...reto, fechaLimite: finDiario(reto.dias, false, ahora) });
 
 export const registrarDiario = (reto, fecha, entrada) => ({ ...reto, registros: { ...(reto.registros || {}), [fecha]: entrada } });
 

@@ -44,6 +44,8 @@ import CheckinReto, { CheckinPlan } from "./lessons/CheckinReto";
 import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
 import { LECCION_PALABRAS } from "./lessons/leccion1.config";
+import { PALABRAS_ANTERIOR } from "./lessons/leccion1Anterior.config";
+import { frasesNuevas, ideaDelDia, tocaAvisar } from "./logic/jacaranda";
 import { SEMILLA_TIEMPO } from "./lessons/semilla2.config";
 import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, SEMILLAS_RETIRADAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
 import RetoDiarioTCC, { ResumenRetoDiario } from "./lessons/RetoDiarioTCC";
@@ -53,7 +55,7 @@ import { SEMILLA_DBT } from "./lessons/semillaDbt.config";
 import CheckinCard from "./lessons/CheckinCard";
 import { PlanCard } from "./lessons/ui";
 import { detallesPlan, estadoPlanTexto } from "./lessons/LessonFlow";
-import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, reprogramarReto, retosEnRutina, textoReto, respuestasCompartibles, crearRetoDiario, registrarDiario } from "./logic/leccionFlow";
+import { fusionarFrasquito, retosParaCheckin, posponerReto, crearPlan, finPeriodo, planesParaCheckin, planPorResponder, crearRetoRutina, reprogramarReto, retosEnRutina, textoReto, respuestasCompartibles, crearRetoDiario, actualizarRetoDiario, seguirRetoDiario, registrarDiario } from "./logic/leccionFlow";
 import { programarCheckin, cancelarCheckin, escucharCheckin, programarNotif, cancelarNotif, escucharPlanes } from "./lessons/notificaciones";
 import { MochiSVG, MOCHI_COLORS } from "./components/MochiSVG";
 import { BuzonSVG } from "./components/BuzonSVG";
@@ -3605,7 +3607,7 @@ const spreadRounds = (list, n) => Array.from({ length: n }, (_, r) =>
 // Serie "Los 5 Lenguajes del Amor": cada semilla es su propia parada, con 2 preguntas de Conócete entre una y otra
 const PREGUNTAS_ENTRE_SEMILLAS = 2;
 const LECCION_LENGUAJES = DAILY_LESSONS.find(l => l.id === "love_languages");
-const SEMILLAS_CAMINO = SEMILLAS.map(s => ({ ...LECCION_LENGUAJES, id: leccionCaminoId(s), title: s.portada.titulo, semillaId: s.id }));
+const SEMILLAS_CAMINO = SEMILLAS.map(s => ({ ...LECCION_LENGUAJES, id: leccionCaminoId(s), title: s.caminoTitulo || s.portada.titulo, semillaId: s.id }));
 
 // Cada ronda: Lección → preguntas de Conócete → Acuerdos (+ test opcional); cofre al final de la etapa.
 // Los ejercicios presenciales se ofrecen al terminar cada lección.
@@ -5608,10 +5610,18 @@ export default function App() {
     if (sem.premiarSiYaLeida && lessonsDone[lessonId]?.[miRol] && !lenguajes.lecciones?.[id]) ganarBambu(sem.bambu, `Lección completada ✓ +${sem.bambu} bambú 🌿`);
     completeLesson(lessonId, sem.bambu);
     // Reto diario (semilla TCC): va a la rutina personal; no se duplica si ya hay uno en curso
+    // Con `reto.datos` (Semilla no.1) la misión en curso se actualiza con lo que eligió esta vez
     if (sem.reto?.diario) {
-      actualizarLenguajes(l => (l.retosRutina || []).some(r => r.tipo === sem.reto.tipo && r.estado === "pendiente") ? l
-        : { ...l, retosRutina: [...(l.retosRutina || []), crearRetoDiario({ tipo: sem.reto.tipo, texto: sem.reto.texto, dias: sem.reto.dias })] });
+      const datos = sem.reto.datos?.(resultado);
+      const nuevo = crearRetoDiario({ ...sem.reto, datos });
+      actualizarLenguajes(l => {
+        const enCurso = (l.retosRutina || []).find(r => r.tipo === sem.reto.tipo && r.estado === "pendiente");
+        if (!enCurso) return { ...l, retosRutina: [...(l.retosRutina || []), nuevo] };
+        return datos ? { ...l, retosRutina: l.retosRutina.map(r => (r === enCurso ? actualizarRetoDiario(r, { ...sem.reto, datos }) : r)) } : l;
+      });
     }
+    // Lo bonito que escribió se guarda en su frasquito (Semilla no.1)
+    if (sem.alFrasquito) actualizarLenguajes(l => ({ ...l, frasquito: fusionarFrasquito(l.frasquito, frasesNuevas(l.frasquito, sem.alFrasquito(resultado)), sem.id) }));
     // Mitad del mochi: solo los campos de `compartir` (lo privado, como comoSeSiente, no sale de aquí).
     // Va después de completeLesson para no pisar su actualización local (modo invitado).
     compartirSemilla(sem, resultado);
@@ -5645,11 +5655,14 @@ export default function App() {
     setCheckinRetoId(null);
     regarPorRaiz();
     ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿");
-    // A la pareja solo le llega que pasó algo bonito; la frase sigue siendo privada
-    if (user?.code && !user?.isGuest && partnerConnected) {
-      fbSaveBurbuja(user.code, `reto_${reto.id}`, { tipo: "reto", subtipo: reto.tipo, estado: "hecho", por: raicesRole, hechoEn, notado: false }).catch(() => {});
-      fbSendNotif(user.code, { type: "reto", msg: CHK.avisoPareja, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
-    }
+    avisarAlgoBonito(`reto_${reto.id}`, reto.tipo, hechoEn);
+  };
+  // A la pareja solo le llega que pasó algo bonito; la frase sigue siendo privada
+  const avisarAlgoBonito = (clave, subtipo, hechoEn) => {
+    if (!user?.code || user?.isGuest || !partnerConnected) return false;
+    fbSaveBurbuja(user.code, clave, { tipo: "reto", subtipo, estado: "hecho", por: raicesRole, hechoEn, notado: false }).catch(() => {});
+    fbSendNotif(user.code, { type: "reto", msg: CHK.avisoPareja, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
+    return true;
   };
   const retoPosponer = () => {
     const reto = retoEnCheckin;
@@ -5662,7 +5675,7 @@ export default function App() {
   const retoCambiar = ({ frase, canal }) => {
     const reto = retoEnCheckin;
     if (!reto) return;
-    const nuevo = { ...posponerReto(reto, LECCION_PALABRAS.reto.diasCheckin), frase, canal };
+    const nuevo = { ...posponerReto(reto, PALABRAS_ANTERIOR.reto.diasCheckin), frase, canal };
     cambiarReto(reto.id, () => nuevo);
     cancelarCheckin(reto).then(() => notifReto(nuevo));
     setCheckinRetoId(null);
@@ -5893,6 +5906,10 @@ export default function App() {
     const cfg = configDeReto(r);
     // Reto diario: se ve marcado si ya hizo el de hoy
     if (r.diario) {
+      if (cfg?.reto.detalles) {
+        const hoy = getDateKeyLocal(), idea = ideaDelDia(r, hoy);
+        return { ...r, estado: r.estado === "pendiente" && r.registros?.[hoy] ? "hecho" : r.estado, detalles: cfg.reto.detalles(r), titulo: cfg.portada.etiqueta, corazon: true, idea: idea && `${cfg.reto.idea}: ${idea}` };
+      }
       const listo = cfg?.pantallas?.listo;
       return { ...r, estado: r.estado === "pendiente" && r.registros?.[getDateKeyLocal()] ? "hecho" : r.estado, detalles: listo?.planDetalles || [], titulo: listo?.planTitulo };
     }
@@ -5908,7 +5925,8 @@ export default function App() {
       if (configDeReto(r)?.reto?.sinEjercicio) {
         const fecha = getDateKeyLocal();
         if (r.registros?.[fecha]) return; // ya marcó hoy
-        actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(x => (x.id === id ? registrarDiario(x, fecha, { hecho: true, creadoEn: new Date().toISOString() }) : x)) }));
+        const avisado = configDeReto(r).reto.avisaPareja && tocaAvisar(r, fecha) && avisarAlgoBonito(`reto_${r.id}_${fecha}`, r.tipo, new Date().toISOString());
+        actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(x => (x.id === id ? { ...registrarDiario(x, fecha, { hecho: true, creadoEn: new Date().toISOString() }), ...(avisado ? { avisadoEn: fecha } : {}) } : x)) }));
         regarPorRaiz();
         ganarBambu(5, "💗 +3 💧 · +5 bambú 🌿");
       } else setRetoDiarioId(id);
@@ -5926,6 +5944,11 @@ export default function App() {
     // Reto diario terminado: promedio antes y después, solo para la persona
     if (r.diario) {
       const cfg = configDeReto(r);
+      const c = cfg?.checkinRutina;
+      // Semilla no.1: al terminar sus días, decide si le sigue
+      if (c?.seguir) return <CheckinCard titulo={c.titulo} texto={c.pregunta} detalles={[r.texto]} si={c.seguir} no={c.boton}
+        onSi={() => actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(x => (x.id === r.id ? seguirRetoDiario(x) : x)) }))}
+        onNo={() => marcarRetoRutina(r.id, "hecho")} />;
       return cfg ? <ResumenRetoDiario config={cfg} reto={r} onTerminar={() => marcarRetoRutina(r.id, "hecho")} /> : null;
     }
     const c = configDeReto(r)?.checkinRutina || {};
@@ -6715,6 +6738,7 @@ export default function App() {
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
                 onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}
                 onTerminarLeccion={terminarLeccionLenguajes} onActualizarLeccion={actualizarLeccionTerminada} onCerrar={close}
+                onIrARutina={() => { if (!raicesYo.introVisto) marcarRaicesIntro(); setRaicesModo("nosotros"); setTab("raices"); window.scrollTo(0, 0); }}
                 ventanitas={ventanitasProps}
                 lessonsDone={lessonsDone} miRol={raicesRole} rolPareja={raicesPartnerRole}
                 nombreYo={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
@@ -6825,7 +6849,7 @@ export default function App() {
           onHecho={() => planHecho(planEnCheckin)} onOtroDia={c => planOtroDia(planEnCheckin, c)} onCerrar={cerrarCheckinPlan}/>
       )}
       {retoEnCheckin && (
-        <CheckinReto config={LECCION_PALABRAS} reto={retoEnCheckin} frasquito={lenguajes.frasquito}
+        <CheckinReto config={PALABRAS_ANTERIOR} reto={retoEnCheckin} frasquito={lenguajes.frasquito}
           onHecho={retoHecho} onPosponer={retoPosponer} onCambiar={retoCambiar} onCerrar={cerrarCheckin}/>
       )}
       <Toast msg={toastMsg}/>

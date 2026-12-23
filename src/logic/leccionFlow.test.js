@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { LECCION_PALABRAS as L, TODO_TEXTO } from "../lessons/leccion1.config";
+import { PALABRAS_ANTERIOR as L } from "../lessons/leccion1Anterior.config"; // sus retos y pantallas siguen probando el motor
+import { TODO_TEXTO } from "../lessons/textos";
 import {
   siguientePantalla, puedeContinuar, alternarOpcion, razonesVisibles, valor,
   fusionarFrasquito, crearReto, retosParaCheckin, posponerReto, notifIdDeReto,

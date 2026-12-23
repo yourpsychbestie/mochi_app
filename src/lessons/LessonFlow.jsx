@@ -215,11 +215,11 @@ export function detallesPlan(config, plan) {
 export const estadoPlanTexto = (config, plan) =>
   !plan ? null : plan.pendienteEnvio ? config.sinPareja : config.estados?.[plan.estado] ?? null;
 
-export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar, onAtrasInicio, suyas = null, nombreYo, nombrePareja, claveLocal, otras = null, ventanitas = null }) {
+export default function LessonFlow({ config, guardado, frasesIniciales, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminar, onCerrar, onAtrasInicio, suyas = null, nombreYo, nombrePareja, claveLocal, otras = null, ventanitas = null, onIrARutina }) {
   // `ventanitas` (Semilla no.14): { puedeEnviar, onGuardar(ventanita) } para guardar o enviar una ventanita al momento
   // `otras`: datos de otras semillas de esta misma persona (config.deOtras; Semilla no.13 lee la no.10). Solo se muestran.
   const [pantalla, setPantalla] = useState(guardado?.pantalla && config.pantallas[guardado.pantalla] ? guardado.pantalla : config.inicio);
-  const [respuestas, setRespuestas] = useState(guardado?.respuestas || {});
+  const [respuestas, setRespuestas] = useState(config.retomar ? config.retomar(guardado) : guardado?.respuestas || {});
   // La libreta empieza con lo que ya tenía guardado (se puede releer y editar)
   const [frases, setFrases] = useState(guardado?.frases || frasesIniciales || []);
   const [eleccion, setEleccion] = useState(guardado?.eleccion || {});
@@ -231,6 +231,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
 
   // Guarda el avance (pantalla, camino y borradores) para retomar si cierran la app
   useEffect(() => {
+    if (config.pantallas[pantalla].noGuardar) return undefined; // pantalla final: al volver, empieza de nuevo (Semilla no.1)
     // Los campos de config.soloLocal (p. ej. el juego o el medidor de la semilla DBT) nunca se guardan
     const guardables = config.soloLocal ? sinCamposLocales(respuestas, config.soloLocal) : respuestas;
     const t = setTimeout(() => onGuardarProgreso({ pantalla, respuestas: guardables, frases, eleccion, reto, plan, historial }), 300);
@@ -300,6 +301,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     // "¡Listo!" después de terminar: solo cierra
     if (p.tipo === "listo_reto") {
       onCerrar();
+      if (p.irA === "rutina") onIrARutina?.();
       return;
     }
     if (p.tipo === "lista_frases") {
@@ -557,7 +559,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = <PantallaJuntos p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     case "listo_reto":
-      contenido = <PantallaListoReto p={p} />;
+      contenido = Pieza ? <Pieza p={p} respuestas={respuestas} config={config} /> : <PantallaListoReto p={p} />;
       break;
     // ── Semilla de Regulación Emocional (DBT) ──
     case "herramienta":
@@ -721,13 +723,14 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = <Autoevaluar p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     case "escenas":
-      contenido = <ElegirEnSerie p={p} respuestas={respuestas} setResp={setResp} />;
+      contenido = React.createElement(con(ElegirEnSerie), { p, respuestas, setResp });
       break;
     case "reflexion":
       contenido = <PantallaReflexion p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     default:
-      contenido = null;
+      // Pantallas que solo existen en el mundo de su semilla (Semilla no.1)
+      contenido = Pieza ? <Pieza p={p} respuestas={respuestas} setResp={setResp} config={config} nombrePareja={nombrePareja} /> : null;
   }
 
   const Juntas = juntas && pieza?.Juntas; // las dos respuestas, dibujadas por el mundo
@@ -758,7 +761,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     const V = Pieza || {};
     return (
       <Escenario paso={p.paso} total={config.totalPasos} {...V.avance?.({ p, respuestas })} lleno={V.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={config.portada?.etiqueta}
-        barra={V.Barra && <V.Barra p={p} respuestas={respuestas} />} panda={!V.sinPanda} altoMin={V.altoMin}
+        fondo={V.fondo} barra={V.Barra && <V.Barra key={pantalla} p={p} respuestas={respuestas} setResp={setResp} config={config} />} panda={!V.sinPanda} altoMin={V.altoMin}
         hojita={p.hojita && Hojita && !V.sinHojita ? <Hojita partes={config.hojita(respuestas)} actual={p.hojita} /> : null}>
         <div key={juntas ? `${pantalla}_mochi` : pantalla} style={{ animation: `mlIn ${T.anim}`, ...(V.lleno ? { height: "100%" } : { minHeight: "100%", display: "flex", flexDirection: "column" }) }}>{contenido}</div>
       </Escenario>

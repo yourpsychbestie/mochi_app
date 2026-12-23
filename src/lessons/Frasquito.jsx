@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { T, LESSON_CSS, LockIcon, PhraseCard } from "./ui";
 import { RetoCard } from "./LessonFlow";
-import { LECCION_PALABRAS } from "./leccion1.config";
+import { PALABRAS_ANTERIOR as LECCION_PALABRAS } from "./leccion1Anterior.config"; // sus textos y los retos que ya estaban en curso
 import { estrellitas, sacarEstrellita, colorDeFrase } from "../logic/frasquito";
 import { usePantallaVisible } from "../usePantallaVisible";
 

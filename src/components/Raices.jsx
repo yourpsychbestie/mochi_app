@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { C } from "../constants/colors";
 import { RAICES_AREAS, RAICES_ICON, RAICES_CUSTOM_ICONS, RAICES_CUSTOM_COLORS, RAICES_MAX, RAICES_TEXTO_MAX } from "../content/raices";
 import { catalogoRaices, rutinaRaices, marcadosRaices, diasCuidando, mensajeRaices, diasRestantes, habitoVencido } from "../logic/raices";
+import { HeartIcon } from "../lessons/ui";
 
 const FONT = "'Baloo 2',sans-serif";
 const CARD_BG = "#fdfafc";
@@ -206,13 +207,14 @@ function FilaRetoSemilla({ r, onHecho }) {
   const on = r.estado === "hecho";
   const linea = (r.detalles || []).filter(Boolean).join(" · ");
   return (
-    <button onClick={() => !on && onHecho(r)} disabled={on} aria-label={`${r.titulo ? r.titulo + ": " : ""}${r.texto}${linea ? ". " + linea : ""}`} aria-pressed={on}
-      style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 66, padding: "8px 12px 8px 14px", borderRadius: 999, cursor: on ? "default" : "pointer", textAlign: "left",
+    <button onClick={() => !on && onHecho(r)} disabled={on} aria-label={`${r.titulo ? r.titulo + ": " : ""}${r.texto}${linea ? ". " + linea : ""}${r.idea ? ". " + r.idea : ""}`} aria-pressed={on}
+      style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 66, padding: "8px 12px 8px 14px", borderRadius: r.idea ? 30 : 999, cursor: on ? "default" : "pointer", textAlign: "left",
         background: ROSA_SEMILLA.suave, border: `1.5px solid ${ROSA_SEMILLA.fuerte}`, transition: "background 0.15s" }}>
-      <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: "50%", flexShrink: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.35rem" }}>🌱</span>
+      <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: "50%", flexShrink: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.35rem" }}>{r.corazon ? <HeartIcon size={24} color="#E8608C" /> : "🌱"}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontFamily: FONT, fontSize: "1.08rem", fontWeight: 700, color: C.ink, lineHeight: 1.15 }}>{r.texto}</span>
         {linea && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.88rem", fontWeight: 600, color: C.inkM, marginTop: 2 }}>{linea}</span>}
+        {r.idea && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.88rem", fontWeight: 700, color: "#9A3057", marginTop: 2, overflowWrap: "anywhere" }}>{r.idea}</span>}
       </span>
       <span key={on ? "on" : "off"} style={{ width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: on ? ROSA_SEMILLA.fuerte : "#fff", border: on ? "none" : `2px solid ${ROSA_SEMILLA.fuerte}`, color: "#fff", fontSize: "1.15rem", fontWeight: 800, animation: on ? "raizPop 0.35s ease" : "none" }}>{on ? "✓" : ""}</span>
     </button>

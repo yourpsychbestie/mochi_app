@@ -72,7 +72,7 @@ export function PortadaSemilla({ p, total, onEmpezar, onCerrar }) {
 }
 
 export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFrasquito, onGuardarLibreta, onCrearReto, onCrearPlan, obtenerPlan, onCrearRetoRutina, onCrearAcuerdo, onTerminarLeccion, onActualizarLeccion, onCerrar, semillaId, vistaInicial,
-  lessonsDone, miRol, rolPareja, nombreYo, nombrePareja, claveLocal, ventanitas = null }) {
+  lessonsDone, miRol, rolPareja, nombreYo, nombrePareja, claveLocal, ventanitas = null, onIrARutina }) {
   // `ventanitas` (Semilla no.14): { lista, puedeEnviar, onGuardar, onOcultar }
   // Con semillaId se abre esa semilla (desde su parada del Camino); sin él, la primera pendiente
   const fija = semillaId ? TODAS_SEMILLAS.find(s => s.id === semillaId) : null;
@@ -80,8 +80,8 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   // Semilla con respuestas compartidas ya terminada, abierta desde el Camino → su mochi
   // (o, si es totalmente privada, sus respuestas sin mochi: Semilla no.10)
   const verMochi = !!(fija && (leccion.mochi || leccion.completada?.privada) && datos?.lecciones?.[leccion.id]);
-  // La portada de la serie solo va antes de la Semilla no.1
-  const [vista, setVista] = useState(vistaInicial || (verMochi ? "mochi" : leccion.id === SEMILLAS[0].id ? "serie" : leccion.sinPortada ? "flujo" : "portada"));
+  // La portada de la serie iba antes de la Semilla no.1; ahora esa semilla empieza en su jacaranda
+  const [vista, setVista] = useState(vistaInicial || (verMochi ? "mochi" : leccion.sinPortada ? "flujo" : leccion.id === SEMILLAS[0].id ? "serie" : "portada"));
 
   const otras = leccion.deOtras ? leccion.deOtras(datos?.lecciones || {}) : null;
   const mochi = mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja);
@@ -146,7 +146,8 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
       onTerminar={(res, opts) => { onTerminarLeccion(leccion.id, res); if (opts?.seguir) return; if (fija) onCerrar(); else setVista("serie"); }}
       onCerrar={onCerrar}
       // Flecha "atrás" en la primera pantalla (semilla DBT): regresa a la portada
-      onAtrasInicio={() => setVista("portada")}
+      onAtrasInicio={() => (leccion.pantallas.portada ? onCerrar() : setVista("portada"))}
+      onIrARutina={onIrARutina}
     />
   );
 }

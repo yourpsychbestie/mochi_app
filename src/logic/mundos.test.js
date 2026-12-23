@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect } from "vitest";
 import { TODAS_SEMILLAS } from "../lessons/LenguajesSerie";
 import { SEMILLA_13 as S } from "../lessons/semilla13.config";
+import { LECCION_PALABRAS as S1 } from "../lessons/leccion1.config";
 import SemillaCompletada, { configArmar } from "../lessons/componentes/SemillaCompletada";
 import LessonFlow from "../lessons/LessonFlow";
 import { mundoDe, piezaDe } from "../lessons/mundos";
@@ -12,12 +13,28 @@ import { sinEmoji, lineasHojita } from "../logic/mundos";
 const P = S.pantallas;
 
 describe("mundos de las semillas", () => {
-  it("solo la Semilla no.13 tiene mundo; las demás se dibujan como siempre", () => {
-    for (const s of TODAS_SEMILLAS.filter(x => x !== S)) {
+  it("solo las Semillas no.1 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
+    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1)) {
       expect(mundoDe(s)).toBeNull();
       for (const p of Object.values(s.pantallas)) expect(piezaDe(s, p)).toBeNull();
     }
     expect(mundoDe(S)).toBeTruthy();
+  });
+  it("toda la Semilla no.1 pasa en la jacaranda y cada pantalla se dibuja", () => {
+    const r = { listones: ["risa", "x1"], propios: [{ id: "x1", texto: "Sus chistes" }], frase: { inicio: "Me encanta", hace: "cuando te ríes conmigo", siento: "porque me da calma" },
+      nudos: ["pena"], momento: "dormir", canal: "nota", juego: { idx: 0, respuestas: { especifico: "a" } } };
+    const nada = () => {};
+    for (const [pantalla, p] of Object.entries(S1.pantallas)) {
+      expect(piezaDe(S1, p), pantalla).toBeTruthy();
+      const html = renderToStaticMarkup(h(LessonFlow, { config: S1, guardado: { pantalla, respuestas: r }, nombrePareja: "Dani", onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
+      expect(html, pantalla).toContain(p.boton);
+      expect(html, pantalla).not.toMatch(/undefined|\{pareja\}|\[object|TODO|italic/);
+    }
+  });
+  it("Semilla no.1: sin nombre dice «tu pareja»; el avance de la versión anterior abre en la portada", () => {
+    const abrir = x => renderToStaticMarkup(h(LessonFlow, { config: S1, onGuardarProgreso() {}, onCerrar() {}, ...x }));
+    for (const nombrePareja of [undefined, "", "Persona B"]) expect(abrir({ nombrePareja, guardado: { pantalla: "listones" } })).toContain("¿Qué te encanta de tu pareja?");
+    expect(abrir({ guardado: { pantalla: "por_que", respuestas: { seLoDice: "no", motivos: [] }, frases: [{ id: "a", texto: "x" }] } })).toContain("La jacaranda de los deseos");
   });
   it("cada pieza que pide la config existe", () => {
     const pedidas = Object.values(P).filter(p => p.pieza);

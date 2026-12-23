@@ -1,12 +1,11 @@
-// Semilla no.1 de la serie "Los 5 Lenguajes del Amor": Palabras de Afirmación.
-// Todo el contenido y el flujo de la lección viven aquí. Las lecciones 2–5 copian
-// este archivo y cambian solo el contenido; el motor (LessonFlow) es el mismo.
-//
-// Textos: copiados EXACTOS de design/leccion1 (imágenes 01–07).
-// TODO_TEXTO = texto que falta escribir. Una ReasonCard con TODO_TEXTO se salta.
+// Semilla no.1 de la serie "Los 5 Lenguajes del Amor": "La jacaranda de los deseos" (palabras de afirmación).
+// Diseño aprobado por Johana el 23 dic 2026: docs/superpowers/specs/2026-12-23-semilla1-jacaranda-design.md
+// PROPUESTO = texto escrito por Claude, pendiente de su revisión.
+// La versión anterior está en leccion1Anterior.config.js (solo para retos que ya estaban en curso).
 
 import { TODO_TEXTO, IMG } from "./textos";
-import { textoListo } from "../logic/leccionFlow";
+import { PALABRAS_ANTERIOR } from "./leccion1Anterior.config";
+import { listonesColgados, fraseCompleta, armarFrase, retomarAnterior } from "../logic/jacaranda";
 
 export { TODO_TEXTO };
 
@@ -18,198 +17,207 @@ export const SERIE_LENGUAJES = {
   boton: "Empezar",
 };
 
-const MOTIVOS = [
-  { id: "me_da_pena", label: "Me da pena" },
-  { id: "ya_lo_sabe", label: "Creo que ya lo sabe" },
-  { id: "no_momento", label: "No encuentro el momento" },
-  { id: "mi_casa", label: "En mi casa no se decían estas cosas" },
-  { id: "distanciados", label: "Ahorita estamos distanciados" },
-  { id: "otra", label: "Otra", abreCampo: true },
-];
+const DIAS = 14;
+
+const LISTONES = {
+  tipo: "listones",
+  pieza: "listones",
+  titulo: "¿Qué te encanta de {pareja}?",
+  subtitulo: "Esto solo lo verás tú",
+  bandeja: "Toca un listón para colgarlo",
+  lleno: "Tu jacaranda ya está llena", // PROPUESTO
+  opciones: [
+    { id: "risa", label: "Su risa" },
+    { id: "escucha", label: "Me escucha" },
+    { id: "cuida", label: "Me cuida" },
+    { id: "paciencia", label: "Su paciencia" },
+    { id: "piensa", label: "Cómo piensa" },
+    { id: "esfuerzo", label: "Su esfuerzo" },
+    { id: "cree", label: "Cree en mí" },
+  ],
+  otro: "+ Escribir otro",
+  placeholder: "Su forma de…",
+  agregar: "Colgar",
+  boton: "Continuar",
+  lista: r => listonesColgados(LISTONES, r).length > 0,
+  siguiente: "juego",
+};
+
+const ARMA = {
+  tipo: "arma_frase",
+  pieza: "arma",
+  titulo: "Arma tu frase",
+  subtitulo: "Una pieza de cada color",
+  piezas: [
+    // PROPUESTO: "¿Cómo empiezas?", "¿Qué hace?" y las opciones que no están en el diseño
+    { id: "inicio", color: "rosa", pregunta: "¿Cómo empiezas?", opciones: ["Me encanta", "Me hace bien", "Me siento feliz"], otro: "+ Escribir la mía", placeholder: "Me gusta mucho" },
+    {
+      id: "hace", color: "amarillo", empieza: "cuando", pregunta: "¿Qué hace?", otro: "+ Escribir la mía", placeholder: "cuando me…",
+      // Cada listón colgado propone algo concreto de esa cualidad
+      deListones: {
+        risa: "cuando te ríes conmigo",
+        escucha: "cuando me escuchas sin prisa",
+        cuida: "cuando me preparas café",
+        paciencia: "cuando me tienes paciencia",
+        piensa: "cuando me cuentas lo que piensas",
+        esfuerzo: "cuando veo cuánto te esfuerzas",
+        cree: "cuando me dices que sí puedo",
+      },
+      opciones: ["cuando me preparas café", "cuando me escuchas sin prisa", "cuando te ríes conmigo"],
+    },
+    { id: "siento", color: "azul", empieza: "porque", pregunta: "¿Qué sientes tú?", opciones: ["porque siento que me cuidas", "porque me da calma", "porque me haces reír"], otro: "+ Escribir la mía", placeholder: "porque…" },
+  ],
+  agregar: "Listo",
+  boton: "Colgar mi frase",
+  lista: r => fraseCompleta(ARMA, r),
+  siguiente: "nudos",
+};
+
+const MOMENTO = {
+  tipo: "momento",
+  pieza: "momento",
+  titulo: "¿Cuándo se lo dices?",
+  subtitulo: "Elige un momento de tu día",
+  momentos: [
+    { id: "despertar", label: "Al despertar" },
+    { id: "despedirnos", label: "Al despedirnos" },
+    { id: "dormir", label: "Antes de dormir" },
+  ],
+  canalTitulo: "¿Cómo?",
+  canales: [
+    { id: "persona", label: "En persona" },
+    { id: "mensaje", label: "Mensaje" },
+    { id: "nota", label: "Nota" },
+  ],
+  bandeja: "Así se verá en tu rutina",
+  dias: `${DIAS} días`,
+  nota: "Solo tú verás tu frase",
+  boton: "Ponerlo en mi rutina",
+  lista: r => !!r.momento && !!r.canal,
+  completa: true, // aquí termina la semilla: guarda, da bambú y pone la misión en la rutina
+  siguiente: "final",
+};
+
+const etiqueta = (lista, id) => lista.find(x => x.id === id)?.label || "";
 
 export const LECCION_PALABRAS = {
   id: "palabras_afirmacion",
   serie: SERIE_LENGUAJES.id,
-  totalPasos: 5,
-  inicio: "cosas_bonitas",
+  mundo: "jacaranda",
+  caminoTitulo: "La jacaranda", // el nombre completo se encima con la siguiente parada
+  sinPortada: true, // la portada es la primera pantalla del mundo
+  atras: true,
+  inicio: "portada",
+  retomar: retomarAnterior,
 
   portada: {
     etiqueta: "Semilla no.1",
-    titulo: "Palabras de afirmación",
-    texto: "Las palabras bonitas a veces son un abrazo al corazón. Decir “te amo”, “te ves increíble hoy”, “gracias por existir” no nos cuesta nada y para el otro pueden significar mucho.",
-    imagen: IMG.corazon,
+    titulo: "La jacaranda de los deseos",
     boton: "Empezar",
   },
 
   pantallas: {
-    // 03
-    cosas_bonitas: {
-      tipo: "lista_frases",
-      paso: 1,
-      titulo: "Dime todas las cosas bonitas que piensas de tu pareja",
-      privado: "Esto solo lo verás tú",
-      pistasTitulo: "Pistas",
-      // Al tocar una pista se usa como placeholder del campo (no se agrega como texto)
-      pistas: ["Su forma de ser", "Algo de esta semana", "Cómo te trata", "Algo físico"],
-      placeholder: "Escribe otra cosa bonita…",
-      boton: "Continuar",
-      siguiente: "se_lo_dices",
+    portada: {
+      tipo: "inicio",
+      pieza: "portada",
+      titulo: "La jacaranda de los deseos",
+      subtitulo: "Di lo bonito que ya piensas",
+      bandeja: "Hoy vas a…",
+      pasos: ["Colgar", "Armar", "Decirlo"],
+      duracion: "Unos 5 minutos",
+      boton: "Empezar",
+      siguiente: "listones",
     },
+    listones: LISTONES,
 
-    // 04
-    se_lo_dices: {
-      tipo: "opcion_grande",
-      paso: 2,
-      imagen: IMG.sentados,
-      titulo: "¡Qué lindo! ¿Se lo dices?",
-      campo: "seLoDice",
+    // No hay respuesta mala: compara frases y muestra qué hace que una llegue más
+    juego: {
+      tipo: "escenas",
+      pieza: "juego",
+      campo: "juego",
+      titulo: "¿Cuál se siente más?",
+      subtitulo: "Toca la frase que más te llegaría",
+      escenas: [
+        { id: "especifico", correcta: "b", opciones: [{ id: "a", label: "Qué lindo detalle" }, { id: "b", label: "Me encantó que me esperaras para cenar" }],
+          clave: "Cuenta justo lo que viste", porque: "Lo específico se siente más de verdad" },
+        // PROPUESTO: rondas 2 y 3
+        { id: "sentir", correcta: "a", opciones: [{ id: "a", label: "Tu mensaje me calmó el día" }, { id: "b", label: "Eres lo máximo" }],
+          clave: "Di qué te hizo sentir", porque: "Así sabe que lo que hace te importa" },
+        { id: "sin_pero", correcta: "b", opciones: [{ id: "a", label: "Por fin lavaste los trastes" }, { id: "b", label: "Lavaste los trastes y pude descansar" }],
+          clave: "Quita el reclamo escondido", porque: "Un “por fin” le gana a lo bonito" },
+      ],
+      boton: "Siguiente",
+      siguiente: "arma",
+    },
+    arma: ARMA,
+
+    nudos: {
+      tipo: "nudos",
+      pieza: "nudos",
+      titulo: "¿Qué te frena?",
+      subtitulo: "Toca un nudo para soltarlo",
+      // PROPUESTO: los consejos, menos el de "Me da pena"
       opciones: [
-        { id: "si", label: "Sí" },
-        { id: "a_veces", label: "A veces" },
-        { id: "no", label: "No" },
+        { id: "pena", label: "Me da pena", tip: "Empieza por mensaje. También cuenta.", canal: "mensaje" },
+        { id: "sabe", label: "Ya lo sabe", tip: "Quizá sí. Escucharlo de ti se siente distinto." },
+        { id: "momento", label: "No encuentro el momento", tip: "Ahorita eliges uno fijo, en el siguiente paso." },
+        { id: "casa", label: "En mi casa no se decía", tip: "Se aprende con práctica. Una frase corta basta." },
+        { id: "otra", label: "Otra cosa", tip: "Empieza con algo chiquito. No tiene que salir perfecto." },
       ],
-      siguiente: r => (r.seLoDice === "si" ? "validacion" : "por_que"),
-    },
-
-    // 04a (camino "Sí")
-    validacion: {
-      tipo: "mensaje",
-      paso: 3,
-      imagen: IMG.corazon,
-      texto: "¡Qué bonito que se lo digas! Escuchar lo que tu pareja valora de ti ayuda a sentirse cerca.",
+      panda: "Con soltar uno ya puedes empezar",
       boton: "Continuar",
-      siguiente: "reaccion",
+      saltar: "Nada, me sale fácil", // PROPUESTO
+      saltarSoloAntes: true,
+      campo: "nudos",
+      valorSaltar: [],
+      lista: r => (r.nudos || []).length > 0,
+      siguiente: "momento",
     },
+    momento: MOMENTO,
 
-    // 04b (camino "Sí")
-    reaccion: {
-      tipo: "opciones",
-      modo: "radio",
-      paso: 3,
-      titulo: "¿Cómo reacciona tu pareja cuando se lo dices?",
-      campo: "reaccionPareja",
-      campoOtro: "reaccionOtra",
-      opciones: [
-        { id: "feliz", label: "Se pone feliz" },
-        { id: "apena", label: "Se apena" },
-        { id: "responde", label: "Me responde con algo bonito" },
-        { id: "poco", label: "No dice mucho" },
-        { id: "otra", label: "Otra", abreCampo: true },
-      ],
-      boton: "Continuar",
-      siguiente: "razones",
-    },
-
-    // 05 (caminos "A veces" y "No")
-    por_que: {
-      tipo: "opciones",
-      modo: "checkbox",
-      paso: 3,
-      titulo: r => (r.seLoDice === "a_veces" ? "¿Qué hace que a veces no?" : "¿Por qué?"),
-      subtitulo: "Puedes elegir varias",
-      campo: "motivos",
-      campoOtro: "motivoOtro",
-      opciones: MOTIVOS,
-      boton: "Continuar",
-      siguiente: "razones",
-    },
-
-    // ReasonCards entre 05 / 04b y 06. Si ningún motivo tiene texto, se salta.
-    razones: {
-      tipo: "razones",
-      paso: 3,
-      ids: r => (r.seLoDice === "si" ? (r.reaccionPareja === "poco" ? ["reaccion_poca"] : []) : r.motivos || []),
-      boton: "Continuar",
-      siguiente: "elige_una",
-    },
-
-    // 06
-    elige_una: {
-      tipo: "elegir_frase",
-      paso: 4,
-      titulo: r => (r.seLoDice === "si" ? "Elige una que todavía no le hayas dicho" : "Elige una para decírsela esta semana"),
-      canalTitulo: "¿Cómo se lo dirás?",
-      canales: [
-        { id: "persona", label: "En persona" },
-        { id: "mensaje", label: "Por mensaje" },
-        { id: "nota", label: "En una nota" },
-      ],
-      boton: "Guardar en Burbuja",
-      siguiente: "listo",
-    },
-
-    // 07
-    listo: {
-      tipo: "listo",
-      paso: 5,
-      imagen: IMG.abrazo,
-      titulo: "¡Semilla sembrada!",
-      texto: "Tus cosas bonitas quedaron guardadas en tu frasquito.",
-      retoTitulo: "Reto de la semana",
-      boton: "Terminar",
+    final: {
+      tipo: "listo_reto",
+      pieza: "final",
+      sinAtras: true, // la semilla ya quedó terminada
+      noGuardar: true, // al volver a abrirla empieza desde la portada
+      titulo: "¡Tu jacaranda floreció!",
+      subtitulo: r => `Mañana ${etiqueta(MOMENTO.momentos, r.momento).toLowerCase()} te toca esta`,
+      nota: "Tu pareja solo sabrá que le dijiste algo bonito",
+      boton: "Ir a mi rutina",
+      irA: "rutina",
       siguiente: null,
     },
   },
 
-  // Textos de las ReasonCards, por id de motivo. Los escribe la autora.
-  razones: {
-    me_da_pena: TODO_TEXTO,
-    ya_lo_sabe: TODO_TEXTO,
-    no_momento: TODO_TEXTO,
-    mi_casa: TODO_TEXTO,
-    distanciados: TODO_TEXTO,
-    otra: TODO_TEXTO,
-    reaccion_poca: TODO_TEXTO,
-  },
+  // Registro privado de la semilla (progress/{uid}); nada de esto llega a la pareja
+  resultado: r => ({
+    listones: listonesColgados(LISTONES, r).map(x => x.label),
+    frase: armarFrase(ARMA, r),
+    nudos: r.nudos || [],
+    momento: r.momento,
+    canal: r.canal,
+    completadaEn: new Date().toISOString(),
+  }),
+  alFrasquito: res => [res.frase, ...res.listones],
 
-  // Registro privado de la semilla, solo con los campos del camino elegido
-  resultado: r => {
-    const out = { seLoDice: r.seLoDice, completadaEn: new Date().toISOString() };
-    if (r.seLoDice === "si") {
-      out.reaccionPareja = r.reaccionPareja;
-      if (r.reaccionPareja === "otra" && textoListo(r.reaccionOtra)) out.reaccionOtra = r.reaccionOtra.trim();
-    } else {
-      out.motivos = r.motivos || [];
-      if (out.motivos.includes("otra") && textoListo(r.motivoOtro)) out.motivoOtro = r.motivoOtro.trim();
-    }
-    return out;
-  },
-
+  // Misión de 14 días en la rutina "Nosotros", solo en el teléfono de quien la hizo
   reto: {
-    tipo: "palabras_afirmacion",
-    diasCheckin: 3,
+    rutina: true,
+    diario: true,
+    sinEjercicio: true,
+    tipo: "decir_bonito",
+    texto: "Decirle algo bonito",
+    dias: DIAS,
+    desdeManana: true,
+    datos: res => ({ momento: res.momento, canal: res.canal, ideas: [res.frase, ...res.listones], ideasDesde: new Date().toISOString() }),
+    detalles: r => [etiqueta(MOMENTO.momentos, r.momento), etiqueta(MOMENTO.canales, r.canal)],
+    idea: "Idea de hoy", // PROPUESTO
+    avisaPareja: true, // sin la frase y máximo una vez cada 7 días
   },
+  // Al terminar los 14 días (PROPUESTO)
+  checkinRutina: { titulo: "¡14 días diciendo cosas bonitas!", pregunta: "¿Le sigues?", seguir: "Sí, 14 días más", boton: "Ya me sale solo" },
 
-  // Pantalla "Mi frasquito" (el título está en checkin.frasquitoTitulo)
-  frasquito: {
-    privado: "Solo tú lo ves",
-    sacar: "Sacar una estrellita",
-    otra: "Sacar otra",
-    guardar: "Regresarla al frasco",
-    salio: "Tu estrellita",
-    todas: "Ver todas",
-    todasTitulo: "Mis estrellitas",
-    reto: "Mi reto",
-    cerrar: "Cerrar",
-  },
-
-  // Check-in a los 3 días. Textos propuestos en la conversación y aprobados,
-  // pendientes de revisión final de la autora.
-  checkin: {
-    notifTitulo: "¿Se lo dijiste? 💗",
-    notifCuerpo: "Cuéntale a Mochi cómo te fue con tu reto.", // sin la frase, por privacidad en la pantalla bloqueada
-    frasquitoTitulo: "Mi frasquito",
-    titulo: "¿Se lo dijiste?",
-    si: "Sí",
-    todavia: "Todavía no",
-    graciasSi: "¿Cómo reaccionó?",
-    noCulpa: "Está bien. A veces da pena o no se da el momento. Puedes intentarlo otro día.",
-    moverSemana: "Moverlo una semana",
-    cambiar: "Cambiar frase o canal",
-    guardarCambio: "Guardar",
-    continuar: "Continuar",
-    avisoPareja: "Tu pareja te dijo algo bonito esta semana 💗",
-    loNote: "Lo noté 💗",
-    notadoAviso: "{nombre} lo notó 💗",
-  },
+  // "Mi frasquito" y los avisos a la pareja no cambian
+  frasquito: PALABRAS_ANTERIOR.frasquito,
+  checkin: PALABRAS_ANTERIOR.checkin,
 };
