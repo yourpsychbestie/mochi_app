@@ -1,11 +1,12 @@
 // Acuerdos y Negociación (rediseño "mochis rosas").
 // Pantallas: lista de acuerdos · detalle · bandeja de negociación · hilo · momento de firma.
 // Firman los dos: el mochi se junta cuando firma el segundo.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { usePantallaVisible } from "../usePantallaVisible";
 import { MochiSVG } from "../components/MochiSVG";
 import { BURBUJA_TONOS } from "../content/burbuja";
 import { estadoAcuerdo, mitades, otroRol } from "./estado";
+import { agruparPorCategoria, categoriaDe } from "./categorias";
 
 const K = {
   bg: "#F3EDFA",
@@ -377,7 +378,7 @@ function TarjetaNegociacion({ r, entry, est, rol, nombres, onAbrir, onFirmar }) 
           <MochiSVG left={m.owner} right={m.partner} separado color="rosa" size={72} weight={11} />
         </div>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 14.5, fontWeight: 700, color: K.ink2 }}>{r.sec.title}</div>
+          <div style={{ fontSize: 14.5, fontWeight: 700, color: K.ink2 }}>{categoriaDe(r).title}</div>
           <div style={{ fontFamily: K.title, fontWeight: 800, fontSize: 19, lineHeight: 1.2 }}>{r.item.q}</div>
         </div>
       </button>
@@ -395,12 +396,63 @@ const Subtitulo = ({ children }) => (
   <h2 style={{ fontFamily: K.title, fontWeight: 800, fontSize: 21, margin: "24px 24px 12px" }}>{children}</h2>
 );
 
+// ── Categoría que se abre y se cierra ──
+function Categoria({ cat, abierta, onAlternar, onAbrirAcuerdo, Icono }) {
+  const n = cat.firmados.length;
+  const panel = `ma-cat-${cat.id}`;
+  // Al abrir una se cierra la anterior: si estaba arriba, la que tocaron podría salirse de la pantalla
+  const botonRef = useRef(null);
+  const antes = useRef(abierta);
+  useEffect(() => {
+    if (abierta && !antes.current) botonRef.current?.scrollIntoView({ block: "nearest" });
+    antes.current = abierta;
+  }, [abierta]);
+  return (
+    <section style={{ ...cardStyle, margin: "0 20px 16px" }}>
+      <h2 style={{ margin: 0 }}>
+        <button ref={botonRef} type="button" onClick={onAlternar} aria-expanded={abierta} aria-controls={panel}
+          style={{ scrollMarginTop: "calc(var(--margen-arriba, 0px) + 28px)", display: "block", width: "100%", padding: 0, background: "none", border: "none", textAlign: "left", color: K.ink }}>
+          <span style={{ display: "flex", gap: 14, alignItems: "center" }}>
+            <IconoCategoria sec={cat} Icono={Icono} />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontFamily: K.title, fontWeight: 800, fontSize: 20, lineHeight: 1.15 }}>{cat.title}</span>
+              <span style={{ display: "block", fontSize: 14.5, color: K.ink2, fontWeight: 700 }}>{n ? `${n} de ${cat.total} firmados` : "Aún sin firmar"}</span>
+            </span>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", transform: abierta ? "rotate(180deg)" : "none", transition: "transform 160ms" }}>
+              <path d="M5 9l7 7 7-7" fill="none" stroke={K.ink2} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <span aria-hidden="true" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+            {Array.from({ length: cat.total }, (_, i) => <MiniMochi key={i} lleno={i < n} size={25} />)}
+          </span>
+        </button>
+      </h2>
+      <div id={panel} hidden={!abierta}>
+        {!n && (
+          <div style={{ marginTop: 14, fontSize: 15, fontWeight: 700, color: K.ink2, lineHeight: 1.4 }}>
+            Estas preguntas van apareciendo en su Camino. Cuando firmen una, la verán aquí.
+          </div>
+        )}
+        {cat.firmados.map(({ r, entry, est }) => (
+          <button key={r.item.id} type="button" onClick={() => onAbrirAcuerdo(r.item.id)}
+            style={{ display: "block", width: "100%", marginTop: 12, padding: "13px 16px", background: K.inner, border: "none", borderRadius: 22, textAlign: "left", color: K.ink }}>
+            <span style={{ display: "block", fontSize: 14, fontWeight: 700, color: K.ink2, lineHeight: 1.3 }}>{r.item.q}</span>
+            <span style={{ display: "block", fontSize: 17, fontWeight: 800, lineHeight: 1.3, margin: "3px 0 6px", overflowWrap: "anywhere" }}>{est.texto}</span>
+            <span style={{ display: "block", fontSize: 13, fontWeight: 700, color: K.ink2 }}>Firmado{entry.approvedAt ? ` · ${fmtDia(entry.approvedAt)}` : ""}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 // ── PRINCIPAL ──
-export default function Acuerdos({ burbuja, rol, nombres: nombresAB, secciones, total, Icono, step, onStepClose, onBack, acciones, extraArriba }) {
+export default function Acuerdos({ burbuja, rol, nombres: nombresAB, secciones, Icono, step, onStepClose, onBack, acciones, extraArriba }) {
   const otro = otroRol(rol);
   const nombres = { ...nombresAB, partnerDeMi: nombresAB[otro] };
   const [tab, setTab] = useState("acuerdos");
   const [abierto, setAbierto] = useState(null); // { id, vista: "hilo" | "detalle" | "firma" }
+  const [catAbierta, setCatAbierta] = useState(null); // una a la vez
 
   const refs = useMemo(() => {
     const map = {};
@@ -413,8 +465,9 @@ export default function Acuerdos({ burbuja, rol, nombres: nombresAB, secciones, 
     return { r, entry, est: estadoAcuerdo(entry, rol) };
   }), [refs, burbuja, rol]);
 
-  const firmados = lista.filter(x => x.est.tipo === "firmado")
-    .sort((a, b) => new Date(b.entry.approvedAt || 0) - new Date(a.entry.approvedAt || 0));
+  const categorias = useMemo(() => agruparPorCategoria(lista), [lista]);
+  const numFirmados = categorias.reduce((n, c) => n + c.firmados.length, 0);
+  const total = categorias.reduce((n, c) => n + c.total, 0);
   const esSemilla = x => x.r.sec.id === "semillas";
   const grupos = {
     responder: lista.filter(x => x.est.tipo === "responder" || x.est.tipo === "en_persona" || (x.est.tipo === "vacio" && esSemilla(x))),
@@ -447,8 +500,8 @@ export default function Acuerdos({ burbuja, rol, nombres: nombresAB, secciones, 
     if (ref_) {
       const entry = burbuja[actual.id] || {};
       if (actual.vista === "firma") {
-        return <Firma ref_={ref_} entry={entry} nombres={nombres} firmados={firmados.length} total={total}
-          onListo={() => { if (desdeCamino) onStepClose(); else { setTab("acuerdos"); setAbierto(null); } }} />;
+        return <Firma ref_={ref_} entry={entry} nombres={nombres} firmados={numFirmados} total={total}
+          onListo={() => { if (desdeCamino) onStepClose(); else { setTab("acuerdos"); setCatAbierta(categoriaDe(ref_).id); setAbierto(null); } }} />;
       }
       if (actual.vista === "detalle" || estadoAcuerdo(entry, rol).tipo === "firmado") {
         return <Detalle key={actual.id} ref_={ref_} entry={entry} nombres={nombres} volver={volverLabel} onVolver={cerrar} acciones={acc}
@@ -479,25 +532,10 @@ export default function Acuerdos({ burbuja, rol, nombres: nombresAB, secciones, 
       {onBack && <Volver label="Nosotros" onClick={onBack} />}
       <div style={{ textAlign: "center", marginTop: 8, padding: "0 16px" }}>
         <h1 style={{ fontFamily: K.title, fontWeight: 800, fontSize: 40, lineHeight: 1.1, margin: 0 }}>Acuerdos</h1>
-        <div style={{ fontSize: 15, color: K.ink2, fontWeight: 600, marginTop: 4 }}>
-          {tab === "acuerdos" ? "Sus reglas, acuerdos y mundo compartido · +10 bambú c/u" : "Acá negocian hasta llegar a un acuerdo."}
-        </div>
+        {tab === "acuerdos"
+          ? <Pill style={{ padding: "5px 16px", marginTop: 8 }}>{numFirmados} de {total} firmados</Pill>
+          : <div style={{ fontSize: 15, color: K.ink2, fontWeight: 600, marginTop: 4 }}>Acá negocian hasta llegar a un acuerdo.</div>}
       </div>
-
-      {tab === "acuerdos" && (
-        <div style={{ ...cardStyle, margin: "20px 20px 0" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 8 }}>
-            <h2 style={{ fontFamily: K.title, fontWeight: 800, fontSize: 19, margin: 0 }}>Sus acuerdos firmados</h2>
-            <Pill style={{ padding: "6px 14px", fontSize: 14, whiteSpace: "nowrap" }}>{firmados.length} de {total}</Pill>
-          </div>
-          <div role="img" aria-label={`${firmados.length} de ${total} acuerdos firmados`}
-            style={{ display: "grid", gridTemplateColumns: "repeat(10, minmax(0, 1fr))", gap: "8px 5px" }}>
-            {Array.from({ length: Math.max(total, firmados.length) }, (_, i) => (
-              <div key={i} style={{ display: "flex", justifyContent: "center" }}><MiniMochi lleno={i < firmados.length} size={28} /></div>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div style={{ display: "flex", gap: 12, margin: "20px 20px 0" }}>
         <TabBtn id="acuerdos">Acuerdos</TabBtn>
@@ -508,28 +546,10 @@ export default function Acuerdos({ burbuja, rol, nombres: nombresAB, secciones, 
 
       {tab === "acuerdos" && (
         <div style={{ marginTop: 20 }}>
-          {!firmados.length && (
-            <div style={{ ...cardStyle, margin: "0 20px", textAlign: "center", fontSize: 16, fontWeight: 700, color: K.ink2, lineHeight: 1.5 }}>
-              Aún no tienen acuerdos firmados. Las preguntas de acuerdos aparecen en su Camino; cuando firmen una, su mochi aparece aquí.
-            </div>
-          )}
-          {firmados.map(({ r, entry, est }) => (
-            <button key={r.item.id} type="button" onClick={() => setAbierto({ id: r.item.id, vista: "detalle" })} aria-label={`${r.sec.title}: ${est.texto}`}
-              style={{ ...cardStyle, display: "block", width: "calc(100% - 40px)", margin: "0 20px 18px", textAlign: "left", color: K.ink }}>
-              <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-                <IconoCategoria sec={r.sec} Icono={Icono} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: K.title, fontWeight: 800, fontSize: 20, lineHeight: 1.15 }}>{r.sec.title}</div>
-                  <div style={{ fontSize: 14.5, color: K.ink2, fontWeight: 700, lineHeight: 1.3 }}>{r.item.q}</div>
-                </div>
-              </div>
-              <div style={{ marginTop: 14, background: K.inner, borderRadius: 22, padding: "14px 16px" }}>
-                <div style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.3 }}>{est.texto}</div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 14, color: K.ink2, fontWeight: 700 }}>
-                  <MiniMochi lleno size={22} />Firmado{entry.approvedAt ? ` · ${fmtDia(entry.approvedAt)}` : ""}
-                </div>
-              </div>
-            </button>
+          {categorias.map(cat => (
+            <Categoria key={cat.id} cat={cat} Icono={Icono} abierta={catAbierta === cat.id}
+              onAlternar={() => setCatAbierta(v => (v === cat.id ? null : cat.id))}
+              onAbrirAcuerdo={id => setAbierto({ id, vista: "detalle" })} />
           ))}
         </div>
       )}

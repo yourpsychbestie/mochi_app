@@ -2229,11 +2229,10 @@ function BurbujaPlanes({ planes, myRole, onAbrir }) {
 function Burbuja({ step, onStepClose, onBack, burbuja, user, planes = [], onAbrirPlan, acciones }) {
   const { nameA, nameB } = getCoupleNames(user);
   const myRole = user?.isOwner !== false ? "owner" : "partner";
-  const total = CAMINO_STEPS.filter(st => st.kind === "acuerdo").length;
   const secciones = useMemo(() => seccionesBurbuja(burbuja), [burbuja]);
   const hayPlanes = !step && planes.some(p => p.estado !== "hecho");
   return (
-    <Acuerdos burbuja={burbuja} rol={myRole} nombres={{ owner: nameA, partner: nameB }} secciones={secciones} total={total}
+    <Acuerdos burbuja={burbuja} rol={myRole} nombres={{ owner: nameA, partner: nameB }} secciones={secciones}
       Icono={ConoceIcon} step={step} onStepClose={onStepClose} onBack={onBack} acciones={acciones}
       extraArriba={hayPlanes ? <div style={{ marginTop: 18 }}><BurbujaPlanes planes={planes} myRole={myRole} onAbrir={onAbrirPlan} /></div> : null} />
   );
