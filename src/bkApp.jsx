@@ -10,7 +10,7 @@ import {
   fbSaveTestAnswers, fbListenTest, fbResetTest,
   fbListenExSession, fbSendExMessage, fbStartExSession, fbCompleteExSession,
   fbListenBamboo, fbIncrementBamboo, fbSpendBamboo, fbGetBamboo,
-  fbSaveGardenState, fbListenGardenState, fbPurchaseGardenUpdate, fbRevertirJardinMochi,
+  fbSaveGardenState, fbListenGardenState, fbPurchaseGardenUpdate, fbRevertirJardinMochi, fbDevolverFlores,
   fbAddGratitud, fbListenGratitud,
   fbAddMomento, fbListenMomentos,
   fbAddMomentoConFoto, fbAgregarFotoMomento, fbQuitarFotoMomento, recordarFotoMomento,
@@ -66,9 +66,9 @@ import CasaMapa from "./components/CasaMapa";
 import { CUARTOS } from "./content/casa";
 import { avanceCuarto, itemsDeCuarto, textoAbre } from "./logic/casa";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
-import { calcularAjusteJm } from "./logic/bambu";
+import { calcularAjusteJm, devolverFlores } from "./logic/bambu";
 import { getCaminoStage } from "./logic/camino";
-import { GARDEN_ITEMS, PANDA_ACCESSORIES } from "./content/tienda";
+import { GARDEN_ITEMS, FLORES_RETIRADAS, PANDA_ACCESSORIES } from "./content/tienda";
 import { EXERCISE_SKILLS, DIFFICULTY_EMOJI, DIFFICULTY_LABEL, SKILL_XP_PER_EX, SKILL_LEVELS, CHEST_INTERVAL, CHEST_REWARDS, EXERCISES } from "./content/ejercicios";
 import { CONOCE_LEVELS, CONOCE_CATS, CONOCE_QUICK, CONOCE_CAT_ICON, CONOCE_LEVEL_ICON } from "./content/conocete";
 import { BURBUJA_SECTIONS, BURBUJA_ITEM_MAP, BURBUJA_LEVELS, LOVE_PROMPTS } from "./content/burbuja";
@@ -240,7 +240,7 @@ function getNextChestReward(openedCount) {
 // ═══════════════════════════════════════════════
 
 // Precios de esta tienda: con ellos se calculó el bambú devuelto al pasar al Jardín Mochi
-const PRECIOS_TIENDA_VIEJA = Object.fromEntries([...GARDEN_ITEMS, ...PANDA_ACCESSORIES, ...TIENDA_PANDAS].map(i => [i.id, i.cost || 0]));
+const PRECIOS_TIENDA_VIEJA = { ...FLORES_RETIRADAS, ...Object.fromEntries([...GARDEN_ITEMS, ...PANDA_ACCESSORIES, ...TIENDA_PANDAS].map(i => [i.id, i.cost || 0])) };
 
 // Al deshacer el Jardín Mochi: se quita lo que se devolvió y se regresa lo gastado en esa tienda
 const ajusteRevertirJm = (jm, garden, accessories) => calcularAjusteJm(jm, garden, accessories, PRECIOS_TIENDA_VIEJA);
@@ -6431,6 +6431,26 @@ export default function App() {
     save(null, { bamboo: nb, happiness, water, garden, accessories, jm: nj, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos });
     aviso();
   }, [user, jm]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // La peonía y el lirio ya no se venden (las flores nacen de las gracias): se quitan y se devuelve su bambú
+  const devolviendoFlores = useRef(false);
+  useEffect(() => {
+    const r = user && devolverFlores(garden, jm, FLORES_RETIRADAS);
+    if (!r || devolviendoFlores.current) return;
+    const aviso = n => toast(`Les devolvimos ${n} de bambú por sus flores 🌿`);
+    if (user.code && !user.isGuest) {
+      devolviendoFlores.current = true;
+      fbDevolverFlores(user.code, g => devolverFlores(g.garden, g.jm, FLORES_RETIRADAS))
+        .then(h => { if (h) { setBamboo(h.total); setGarden(g => ({ ...g, ...h.quitadas })); aviso(h.bambu); } })
+        .catch(() => {}) // sin red: se intenta de nuevo la próxima vez
+        .finally(() => { devolviendoFlores.current = false; });
+      return;
+    }
+    const nb = bamboo + r.bambu;
+    setBamboo(nb); setGarden(r.garden);
+    save(null, { bamboo: nb, happiness, water, garden: r.garden, accessories, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos });
+    aviso(r.bambu);
+  }, [user, garden, jm]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── RAÍCES: hábitos diarios que riegan el jardín ───
   const raicesRole = user?.isOwner !== false ? "owner" : "partner";

@@ -9,3 +9,14 @@ export function calcularAjusteJm(jm, garden, accessories, preciosViejos) {
   const gastado = suma(jm?.owned, JM_PRECIOS_OBJETOS, JM_REGALO_INICIAL) + suma(jm?.ropaOwned, JM_PRECIOS_ROPA);
   return gastado - devuelto;
 }
+
+// Flores retiradas de la tienda: cuánto se devuelve y cómo queda el jardín. null = no hay nada que devolver.
+// Quedan en `false` (no se borran) porque Firestore junta los campos del jardín al guardar.
+// Si falta deshacer el Jardín Mochi, se espera: ese ajuste también cuenta estas flores.
+export function devolverFlores(garden, jm, precios) {
+  if (jm?.v && !jm.revertido) return null;
+  const ids = Object.keys(precios).filter(id => garden?.[id]);
+  if (!ids.length) return null;
+  const quitadas = Object.fromEntries(ids.map(id => [id, false]));
+  return { bambu: ids.reduce((t, id) => t + precios[id], 0), quitadas, garden: { ...garden, ...quitadas } };
+}

@@ -355,6 +355,23 @@ export const fbRevertirJardinMochi = async (coupleCode, ajuste) => {
   });
 };
 
+// Quita las flores retiradas de la tienda y devuelve su bambú en un solo paso: `calcular(g)` recibe
+// el documento del jardín. Si la pareja ya lo hizo desde su teléfono, no encuentra nada y regresa null.
+export const fbDevolverFlores = async (coupleCode, calcular) => {
+  const bambooRef = doc(db, "bamboo", coupleCode);
+  const gardenRef = doc(db, "garden", coupleCode);
+  return runTransaction(db, async (tx) => {
+    const gardenSnap = await tx.get(gardenRef);
+    const bambooSnap = await tx.get(bambooRef);
+    const r = gardenSnap.exists() ? calcular(gardenSnap.data()) : null;
+    if (!r) return null;
+    const total = (bambooSnap.exists() ? (bambooSnap.data().total || 0) : 0) + r.bambu;
+    tx.set(bambooRef, { total, updatedAt: serverTimestamp() }, { merge: true });
+    tx.set(gardenRef, { garden: r.quitadas, updatedAt: serverTimestamp() }, { merge: true });
+    return { ...r, total };
+  });
+};
+
 // ─── GRATITUD (synced entries) ─────────────────────────
 export const fbAddGratitud = (coupleCode, entry) =>
   addDoc(collection(db, "gratitud"), { ...entry, coupleCode, createdAt: serverTimestamp() });

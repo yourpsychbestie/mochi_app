@@ -1,5 +1,9 @@
 // Catálogo de la tienda del jardín y de los pandas (incluye lo que solo sale en cofres).
 
+// Flores que ya no se venden: en el Jardín las flores solo nacen de las gracias.
+// A quien las tenía se le quitan y se le devuelve este bambú.
+export const FLORES_RETIRADAS = { peony: 15, lily: 20 };
+
 export const GARDEN_ITEMS = [
   // Plantas
   {id:"bamboo1",  cat:"plantas", name:"Bambú",        cost:20,  desc:"Trae serenidad"},
@@ -7,9 +11,7 @@ export const GARDEN_ITEMS = [
   {id:"lotus1",   cat:"plantas", name:"Loto rosa",     cost:25,  desc:"Rosa y tranquila"},
   {id:"lotus2",   cat:"plantas", name:"Loto blanco",   cost:30,  desc:"Pureza y paz"},
   {id:"willow",   cat:"plantas", name:"Sauce llorón",  cost:45,  desc:"Elegancia serena"},
-  {id:"peony",    cat:"plantas", name:"Peonía",        cost:15,  desc:"Flores de primavera"},
   {id:"cherry",   cat:"plantas", name:"Cerezo",        cost:80,  desc:"Belleza efímera"},
-  {id:"lily",     cat:"plantas", name:"Lirio azul",    cost:20,  desc:"Calma y claridad"},
   // Agua
   {id:"pond",     cat:"agua",    name:"Estanque",      cost:60,  desc:"Espejo del cielo"},
   {id:"koi1",     cat:"agua",    name:"Pez koi rojo",  cost:40,  desc:"Buena fortuna"},
