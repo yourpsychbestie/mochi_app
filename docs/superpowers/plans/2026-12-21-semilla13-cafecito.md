@@ -48,4 +48,4 @@
 - [ ] Recorrido de principio a fin, retomar a la mitad, dos cuentas de prueba, teclado, lector de pantalla y movimiento reducido. **Parada: Johana la recorre antes de publicar.**
   - Hecho el 21 dic 2026: recorrido completo, retomar a la mitad, doble toque, editar/borrar/armar mensajes, 320 px con textos largos, teclado simulado y movimiento reducido.
   - Falta: dos cuentas de prueba, celular real y lector de pantalla de verdad.
-- [ ] Cuando Johana la apruebe: prender la cocina para todos en `src/lessons/mundos/index.js` (hoy solo se ve en desarrollo).
+- [x] Johana la aprobó el 23 dic 2026: la cocina queda prendida para todos en `src/lessons/mundos/index.js`.
