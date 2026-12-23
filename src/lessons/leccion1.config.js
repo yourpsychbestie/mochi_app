@@ -180,6 +180,19 @@ export const LECCION_PALABRAS = {
     diasCheckin: 3,
   },
 
+  // Pantalla "Mi frasquito" (el título está en checkin.frasquitoTitulo)
+  frasquito: {
+    privado: "Solo tú lo ves",
+    sacar: "Sacar una estrellita",
+    otra: "Sacar otra",
+    guardar: "Regresarla al frasco",
+    salio: "Tu estrellita",
+    todas: "Ver todas",
+    todasTitulo: "Mis estrellitas",
+    reto: "Mi reto",
+    cerrar: "Cerrar",
+  },
+
   // Check-in a los 3 días. Textos propuestos en la conversación y aprobados,
   // pendientes de revisión final de la autora.
   checkin: {
