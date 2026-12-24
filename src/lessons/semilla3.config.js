@@ -1,202 +1,253 @@
-// Semilla no.3 de la serie "Los 5 Lenguajes del Amor": Regalos.
-// Todo el contenido y los caminos viven aquí; el motor (LessonFlow) es el mismo de las anteriores.
+// Semilla no.3 de la serie "Los 5 Lenguajes del Amor": "La cómoda de los detalles" (regalos).
+// Diseño aprobado por Johana el 24 dic 2026: prototipos/semillas/semilla3-todas.png
+// PROPUESTO = texto escrito por Claude que no estaba en el diseño, pendiente de su revisión.
+// Las `ayuda` son instrucciones para quien llega en ceros (pedidas y aprobadas por Johana el 24 dic 2026).
+// La versión anterior está en semilla3Anterior.config.js (misiones que ya estaban en curso y la libreta de Perfil).
 //
-// Textos: copiados EXACTOS de los diseños de la Semilla no.3 (imágenes 01–08).
-// TODO_TEXTO = texto que falta escribir. Una ReasonCard con TODO_TEXTO se salta.
-import { TODO_TEXTO, IMG, CUANDO, ULTIMA_VEZ, esReciente } from "./textos";
+// Base: los "lenguajes del amor" tienen poco respaldo (Impett, Park y Muise, 2024), así que la lección no los usa como
+// diagnóstico. Se apoya en sentir que tu pareja te entiende y te cuida (Reis), en que quien recibe un regalo no lo aprecia
+// más solo por ser más caro (Flynn y Adams, 2009) y en planes con día concreto (Gollwitzer y Sheeran, 2006).
 import { SERIE_LENGUAJES } from "./leccion1.config";
-import { textoListo } from "../logic/leccionFlow";
+import { REGALOS_ANTERIOR } from "./semilla3Anterior.config";
+import { pistasGuardadas, regaloElegido, textosRegalo, fraseTarjeta, fechaDeDia, cuandoEs, hoyClave, crearDetalle, moverDetalle } from "../logic/comoda";
+
+const DIAS = 14;
+
+// `mision`: cómo se lee en la rutina; `para`: cómo se lee en el final (si falta: "Una concha para Dani")
+// PROPUESTO: las opciones de los cajones, menos las de "Lo que mencionó", y todas las `mision` menos "Darle su concha"
+const PISTAS = {
+  tipo: "pistas",
+  pieza: "cajones",
+  titulo: "¿Qué le gusta a {pareja}?",
+  subtitulo: "Tus pistas solo las ves tú",
+  abierto: "menciono",
+  cajones: [
+    { id: "antojos", label: "Sus antojos", pregunta: "¿Qué se le antoja?", idea: "sus antojos", opciones: [
+      { id: "esquites", label: "Unos esquites", dibujo: "vaso", mision: "Invitarle unos esquites" },
+      { id: "helado", label: "Un helado", dibujo: "helado", mision: "Invitarle un helado" },
+      { id: "papitas", label: "Unas papitas", dibujo: "bolsa", mision: "Darle sus papitas" },
+    ] },
+    { id: "acabo", label: "Se le acabó", pregunta: "¿Qué se le acabó?", idea: "lo que se le acaba", opciones: [
+      { id: "shampoo", label: "Su shampoo", dibujo: "frasco", mision: "Darle un shampoo nuevo" },
+      { id: "crema", label: "Su crema", dibujo: "frasco", mision: "Darle una crema nueva" },
+      { id: "cafe_casa", label: "Su café", dibujo: "taza", mision: "Darle más de su café" },
+    ] },
+    { id: "menciono", label: "Lo que mencionó", pregunta: "¿Qué ha mencionado?", idea: "lo que menciona", opciones: [
+      { id: "concha", label: "Una concha", dibujo: "concha", mision: "Darle su concha" },
+      { id: "cafe", label: "Café de olla", dibujo: "taza", mision: "Invitarle un café de olla" },
+      { id: "libro", label: "Ese libro", dibujo: "libro", mision: "Darle ese libro" },
+      { id: "tacos", label: "Ir por tacos", dibujo: "taco", mision: "Ir por tacos", para: "Unos tacos con {pareja}" },
+    ] },
+    { id: "gustos", label: "Sus gustos", pregunta: "¿Qué le gusta?", idea: "lo que le gusta", opciones: [
+      { id: "flor", label: "Una flor", dibujo: "flor", mision: "Darle una flor" },
+      { id: "playlist", label: "Una playlist", dibujo: "disco", mision: "Armarle una playlist" },
+      { id: "dulce", label: "Un dulce", dibujo: "bolsa", mision: "Darle un dulce" },
+    ] },
+    // Los recuerdos no se regalan: llenan la tarjetita
+    { id: "recuerdos", label: "Recuerdos", pregunta: "¿Qué recuerdan juntos?", idea: "lo que recuerdan juntos", recuerdos: true, opciones: [
+      { id: "primer_cafe", label: "Nuestro primer café", dibujo: "taza" },
+      { id: "viaje", label: "Ese viaje", dibujo: "foto" },
+      { id: "cancion", label: "Nuestra canción", dibujo: "disco" },
+    ] },
+  ],
+  ayuda: "Toca un cajón y guarda lo que recuerdes. Caben 3 en cada uno.",
+  otro: "+ Escribir otra",
+  placeholder: "Le gusta…", // PROPUESTO
+  agregar: "Guardar", // PROPUESTO
+  boton: "Guardar mis pistas",
+  lista: r => (r.pistas || []).length > 0,
+  siguiente: "juego",
+};
+
+const ENVUELVE = {
+  tipo: "envuelve",
+  pieza: "envuelve",
+  titulo: "Envuelve tu detalle",
+  subtitulo: "Dale tu toque antes de regalarlo",
+  queTitulo: "¿Qué le das?",
+  ayuda: "Elige una de tus pistas o algo que no cuesta.",
+  siempre: [
+    { id: "notita", label: "Una notita", dibujo: "nota", mision: "Darle una notita" },
+    { id: "a_mano", label: "Algo hecho a mano", dibujo: "corazon", mision: "Hacerle algo a mano" }, // PROPUESTO
+  ],
+  papelTitulo: "Elige el papel",
+  papeles: [
+    { id: "amarillo", label: "Amarillo con corazones", color: "#FBE08A", patron: "corazones" },
+    { id: "azul", label: "Azul con bolitas", color: "#A9D3EE", patron: "bolitas" },
+    { id: "lila", label: "Lila con rayas", color: "#C9B3EC", patron: "rayas" },
+    { id: "verde", label: "Verde con corazones", color: "#B5D6A4", patron: "corazones" },
+    { id: "naranja", label: "Naranja con bolitas", color: "#F9B27C", patron: "bolitas" },
+  ],
+  tarjetaTitulo: "Tu tarjetita",
+  tarjetaAyuda: "Escribe por qué lo elegiste. Tú se lo dices o se lo copias en un papelito.",
+  tarjetaInicio: "Lo vi y me acordé de…",
+  tarjetaPlaceholder: "nuestro primer café",
+  para: "Para {pareja}",
+  boton: "Ya está envuelto",
+  lista: r => !!regaloElegido(PISTAS, ENVUELVE, r),
+  siguiente: "frenos",
+};
+
+const CUANDO = {
+  tipo: "cuando",
+  pieza: "cuando",
+  titulo: "¿Cuándo se lo das?",
+  subtitulo: "Toca un día de tu semana",
+  semana: "Esta semana",
+  proxima: "La próxima semana", // PROPUESTO: si ese día de esta semana ya pasó
+  dias: [["L", "Lunes"], ["M", "Martes"], ["M", "Miércoles"], ["J", "Jueves"], ["V", "Viernes"], ["S", "Sábado"], ["D", "Domingo"]],
+  presupuestoTitulo: "¿Con cuánto?",
+  presupuestos: [{ id: "nada", label: "Sin gastar" }, { id: "poquito", label: "Poquito" }, { id: "especial", label: "Algo especial" }],
+  bandeja: "Así se verá en tu rutina",
+  ayuda: "Cada noche guardas una pista. El día que elegiste le das su detalle.",
+  nota: "Solo tú lo ves. Será sorpresa.",
+  boton: "Ponerlo en mi rutina",
+  lista: r => typeof r.dia === "number",
+  completa: true, // aquí termina la semilla: guarda, da bambú y pone las dos misiones en la rutina
+  siguiente: "final",
+};
+
+const fechaElegida = r => fechaDeDia(r.dia ?? 0, hoyClave());
 
 export const SEMILLA_REGALOS = {
   id: "semilla3",
   serie: SERIE_LENGUAJES.id,
-  totalPasos: 5,
-  inicio: "detalles",
-  // Libreta privada (por usuario); nunca se comparte
-  libreta: "libretaPistas",
-  libretaTitulo: "Mi libreta de regalos", // nombre de la tarjeta en Perfil
+  mundo: "comoda",
+  caminoTitulo: "La cómoda", // el nombre completo se encima con la siguiente parada
+  sinPortada: true, // la portada es la primera pantalla del mundo
+  atras: true,
+  inicio: "portada",
 
-  portada: {
-    etiqueta: "Semilla no.3",
-    titulo: "Regalos",
-    texto: "El detalle y la intención importan más que el precio. Un café, una flor, una comida rica... Es una forma de decir: “pensé en ti”.",
-    imagen: IMG.corazon,
-    boton: "Empezar",
-    botonArriba: true,
-  },
+  portada: { etiqueta: "Semilla no.3", titulo: "La cómoda de los detalles", boton: "Empezar" },
 
   pantallas: {
-    // 02
-    detalles: {
-      tipo: "opciones",
-      modo: "checkbox",
-      max: 5,
-      paso: 1,
-      titulo: "¿Qué detalles te llenan más?",
-      subtitulo: "Elige hasta 5",
-      campo: "detallesFavoritos",
-      campoOtro: "detalleOtro",
+    portada: {
+      tipo: "inicio",
+      pieza: "portada",
+      titulo: "La cómoda de los detalles",
+      subtitulo: "Un buen detalle empieza por escuchar",
+      ayuda: "Guarda lo que le gusta a {pareja} y prepárale una sorpresa. No tienes que gastar.",
+      bandeja: "Hoy vas a…",
+      pasos: ["Abrir", "Envolver", "Regalar"],
+      duracion: "Unos 5 minutos",
+      boton: "Empezar",
+      siguiente: "pistas",
+    },
+    pistas: PISTAS,
+
+    // No hay respuesta mala: `otra` es lo que se dice cuando prefiere la que no es `correcta`
+    juego: {
+      tipo: "escenas",
+      pieza: "juego",
+      campo: "juego",
+      titulo: "¿Cuál llega más?",
+      subtitulo: "Toca el detalle que más te gustaría recibir",
+      escenas: [
+        { id: "atencion", correcta: "b", opciones: [{ id: "a", dibujo: "perfume", label: "Un perfume caro comprado de prisa" }, { id: "b", dibujo: "concha", label: "La concha que se le antojó" }],
+          clave: "Se nota que pusiste atención", porque: "Eso suele pesar más que el precio",
+          otra: { clave: "También se vale", porque: "Llega más si viste que lo quería" } }, // PROPUESTO
+        // PROPUESTO: rondas 2 y 3
+        { id: "gustos", correcta: "a", opciones: [{ id: "a", dibujo: "taza", label: "Un café como le gusta" }, { id: "b", dibujo: "flor", label: "Flores porque tocaba" }],
+          clave: "Conoces sus gustos", porque: "Saber cómo lo toma ya es un detalle",
+          otra: { clave: "Las flores también lucen", porque: "Llegan más si son sus favoritas" } },
+        { id: "palabras", correcta: "b", opciones: [{ id: "a", dibujo: "tarjeta", label: "Una tarjeta ya escrita" }, { id: "b", dibujo: "nota", label: "Dos líneas de tu letra" }],
+          clave: "Tiene algo tuyo", porque: "Dos líneas bastan para decir por qué",
+          otra: { clave: "También cuenta", porque: "Agrégale una línea tuya y llega más" } },
+      ],
+      boton: "Siguiente",
+      siguiente: "envuelve",
+    },
+    envuelve: ENVUELVE,
+
+    frenos: {
+      tipo: "frenos",
+      pieza: "frenos",
+      titulo: "¿Qué te frena?",
+      subtitulo: "Abre un cajón y mira qué hay adentro",
+      ayuda: "Toca lo que te detiene para dar un detalle. Puedes abrir varios.",
+      // PROPUESTO: los consejos, menos el de "No tengo dinero"
       opciones: [
-        { id: "pequenos", label: "Detalles pequeños" },
-        { id: "hecho_a_mano", label: "Algo hecho a mano" },
-        { id: "cartas", label: "Cartas o notas" },
-        { id: "recuerdo", label: "Un recuerdo de los dos" },
-        { id: "experiencias", label: "Experiencias" },
-        { id: "necesitaba", label: "Algo que necesitaba" },
-        { id: "sorpresas", label: "Sorpresas sin fecha especial" },
-        { id: "otro", label: "Otro", abreCampo: true },
+        { id: "dinero", label: "No tengo dinero", tip: "Una notita hecha por ti también cuenta", presupuesto: "nada" },
+        { id: "olvido", label: "Se me olvida", tip: "Ahorita eliges un día y queda en tu rutina" },
+        { id: "gusto", label: "¿Y si no le gusta?", tip: "Empieza por algo que ya mencionó" },
+        { id: "ideas", label: "No sé qué darle", tip: "Guarda una pista cada noche y ahí sale la idea" },
+        { id: "otra", label: "Otra cosa", tip: "Empieza chiquito. No tiene que salir perfecto" },
       ],
+      panda: "Lo pequeño también se siente",
       boton: "Continuar",
-      siguiente: "libreta",
+      saltar: "Nada, me sale fácil", // PROPUESTO
+      saltarSoloAntes: true,
+      campo: "frenos",
+      valorSaltar: [],
+      lista: r => (r.frenos || []).length > 0,
+      siguiente: "cuando",
     },
+    cuando: CUANDO,
 
-    // 03 · Libreta de pistas (privada)
-    libreta: {
-      tipo: "lista_frases",
-      paso: 2,
-      titulo: "¿Qué cosas has notado que le gustan a tu pareja?",
-      privado: "Esto solo lo verás tú",
-      pistasTitulo: "Inspiración",
-      // Al tocar una pista se usa como placeholder del campo (no se agrega como texto)
-      pistas: ["Algo que mencionó", "Algo que se le acabó", "Un antojo", "Sus hobbies"],
-      placeholder: "Escribe otra idea…",
-      boton: "Continuar",
-      siguiente: "ultima_vez",
-    },
-
-    // 04
-    ultima_vez: {
-      tipo: "opcion_grande",
-      paso: 3,
-      imagen: IMG.sentados,
-      titulo: "¿Cuándo fue la última vez que le diste un detalle sin ocasión especial?",
-      campo: "ultimaVez",
-      opciones: ULTIMA_VEZ,
-      siguiente: r => (esReciente(r.ultimaVez) ? "reaccion" : "impide"),
-    },
-
-    // 05 (camino "Esta semana" / "Este mes")
-    reaccion: {
-      tipo: "opciones",
-      modo: "checkbox",
-      paso: 4,
-      titulo: "¿Cómo reaccionó tu pareja?",
-      subtitulo: "Puedes elegir varias",
-      campo: "reaccion",
-      campoOtro: "reaccionOtra",
-      opciones: [
-        { id: "feliz", label: "Se puso feliz" },
-        { id: "sorprendio", label: "Se sorprendió" },
-        { id: "pena", label: "Le dio pena" },
-        { id: "no_dijo_mucho", label: "No dijo mucho" },
-        { id: "otra", label: "Otra", abreCampo: true },
-      ],
-      boton: "Continuar",
-      siguiente: "razones",
-    },
-
-    // 06 (camino "Hace meses" / "No me acuerdo")
-    impide: {
-      tipo: "opciones",
-      modo: "checkbox",
-      paso: 4,
-      titulo: "¿Qué te lo impide?",
-      subtitulo: "Puedes elegir varias",
-      campo: "impide",
-      campoOtro: "impideOtra",
-      opciones: [
-        { id: "regalo_dinero", label: "Dinero" },
-        { id: "regalo_no_se", label: "No sé qué le gusta" },
-        { id: "regalo_olvido", label: "Se me olvida" },
-        { id: "regalo_no_importante", label: "Siento que no es importante" },
-        { id: "regalo_miedo", label: "Me da miedo que no le guste" },
-        { id: "otra", label: "Otra", abreCampo: true },
-      ],
-      boton: "Continuar",
-      siguiente: "razones",
-    },
-
-    // ReasonCards: "No dijo mucho" en el camino de 05; un motivo por tarjeta en el de 06.
-    // Si ninguna tiene texto, se salta.
-    razones: {
-      tipo: "razones",
-      paso: 4,
-      ids: r => (esReciente(r.ultimaVez)
-        ? ((r.reaccion || []).includes("no_dijo_mucho") ? ["regalo_reaccion_poca"] : [])
-        : r.impide || []),
-      boton: "Continuar",
-      siguiente: "elige",
-    },
-
-    // 07
-    elige: {
-      tipo: "elegir_plan",
-      paso: 5,
-      titulo: "Elige tu misión: un detalle",
-      opcionesDe: "libreta",
-      campo: "idea",
-      grupos: [
-        { campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO },
-        {
-          campo: "presupuesto",
-          titulo: "Presupuesto (opcional)",
-          opcional: true,
-          opciones: [
-            { id: "hecho_a_mano", label: "Hecho a mano" },
-            { id: "pequeno", label: "Algo pequeño" },
-            { id: "especial", label: "Algo especial" },
-          ],
-        },
-      ],
-      // El diseño dice "Guardar en Burbuja", pero el reto ahora va a la rutina personal;
-      // se usa el texto del diseño de la Semilla no.4.
-      boton: "Agregar a mi rutina",
-      siguiente: "sembrada",
-    },
-
-    // 08
-    sembrada: {
-      tipo: "sembrada",
-      paso: 5,
-      imagen: IMG.abrazo,
-      titulo: "¡Semilla sembrada!",
-      planTitulo: "Misión de la semana",
-      boton: "Terminar",
+    final: {
+      tipo: "listo_reto",
+      pieza: "final",
+      sinAtras: true, // la semilla ya quedó terminada
+      noGuardar: true, // al volver a abrirla empieza desde la portada
+      titulo: "¡Tu cómoda está llena!",
+      subtitulo: r => `${cuandoEs(fechaElegida(r), hoyClave()).replace("Este ", "El ")} toca darle su detalle`,
+      nota: "{pareja} no sabrá nada hasta que se lo des",
+      ayuda: "Tus dos misiones están en Raíces, en la parte de Nosotros.",
+      boton: "Ir a mi rutina",
+      irA: "rutina",
       siguiente: null,
     },
   },
 
-  // Textos de las ReasonCards, por id. Los escribe la autora.
-  razones: {
-    regalo_reaccion_poca: TODO_TEXTO,
-    regalo_dinero: TODO_TEXTO,
-    regalo_no_se: TODO_TEXTO,
-    regalo_olvido: TODO_TEXTO,
-    regalo_no_importante: TODO_TEXTO,
-    regalo_miedo: TODO_TEXTO,
-  },
-
-  // Reto personal: se agrega a la rutina privada ("Nuestra rutina de hoy", solo en su teléfono)
-  reto: { rutina: true, tipo: "regalos", campoTexto: "idea" },
-
-  // Check-in en la rutina cuando pasa la fecha (sin notificaciones)
-  checkinRutina: { // mismos textos que las semillas 5 y 6
-    titulo: "¿Pudiste hacer tu misión de esta semana?",
-    si: "Sí, lo hice",
-    no: "No pude",
-    noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",
-  },
-
+  // Registro privado de la semilla (progress/{uid}); nada de esto llega a la pareja
   resultado: r => {
-    const out = { detallesFavoritos: r.detallesFavoritos || [], ultimaVez: r.ultimaVez, completadaEn: new Date().toISOString() };
-    if (out.detallesFavoritos.includes("otro") && textoListo(r.detalleOtro)) out.detalleOtro = r.detalleOtro.trim();
-    if (esReciente(r.ultimaVez)) {
-      out.reaccion = r.reaccion || [];
-      if (out.reaccion.includes("otra") && textoListo(r.reaccionOtra)) out.reaccionOtra = r.reaccionOtra.trim();
-    } else {
-      out.impide = r.impide || [];
-      if (out.impide.includes("otra") && textoListo(r.impideOtra)) out.impideOtra = r.impideOtra.trim();
-    }
-    return out;
+    const regalo = regaloElegido(PISTAS, ENVUELVE, r);
+    return {
+      pistas: pistasGuardadas(PISTAS, r).map(x => ({ cajon: x.cajon, texto: x.label })),
+      detalle: regalo?.label || null,
+      mision: regalo && textosRegalo(regalo).mision,
+      papel: r.papel || ENVUELVE.papeles[0].id,
+      tarjeta: fraseTarjeta(PISTAS, r),
+      frenos: r.frenos || [],
+      presupuesto: r.presupuesto || null,
+      dia: fechaElegida(r),
+      completadaEn: new Date().toISOString(),
+    };
+  },
+  // Se suman a "Mi libreta de regalos" (Perfil), privada; se lee y se edita ahí con su pantalla de siempre
+  libretaDePistas: REGALOS_ANTERIOR.libreta,
+
+  // 1) Hábito de 14 días en la rutina "Nosotros", solo en el teléfono de quien la hizo. Al tocarlo se abre la cómoda
+  reto: {
+    rutina: true,
+    diario: true,
+    tipo: "pistas",
+    texto: "Guardar una pista de {pareja}",
+    dias: DIAS,
+    desdeManana: true,
+    datos: () => ({ ideas: PISTAS.cajones.map(c => c.idea), ideasDesde: new Date().toISOString() }),
+    detalles: () => ["Cada noche", `${DIAS} días`],
+    idea: "Hoy fíjate en", // PROPUESTO
+    // La cómoda de cada noche (PROPUESTO)
+    pista: { ...PISTAS, titulo: "¿Qué notaste hoy?", ayuda: "Guarda algo que mencionó, se le antojó o le gustó.", boton: "Guardar mi pista", saltar: "Hoy no noté nada" },
+  },
+  // Al terminar los 14 días (PROPUESTO)
+  checkinRutina: { titulo: "¡14 días guardando pistas!", pregunta: "¿Le sigues?", seguir: "Sí, 14 días más", boton: "Ya me sale solo" },
+
+  // 2) El detalle, para el día que eligió. También privado
+  mision: {
+    tipo: "detalle",
+    crear: (res, ahora) => crearDetalle({ tipo: "detalle", texto: res.mision, tarjeta: res.tarjeta, presupuesto: res.presupuesto, fecha: res.dia, ahora }),
+    detalles: (r, hoy) => [cuandoEs(r.dia, hoy), "tu misión", CUANDO.presupuestos.find(x => x.id === r.presupuesto)?.label.toLowerCase()],
+    tarjeta: "Tarjetita", // PROPUESTO
+    mover: moverDetalle,
+    // PROPUESTO
+    checkin: {
+      titulo: "¿Ya le diste su detalle?",
+      si: "Sí, se lo di",
+      no: "Todavía no",
+      noPude: "Está bien, hay semanas así.",
+      reprogramar: { titulo: "¿Lo pasamos a otro día?", opciones: [{ id: "hoy", label: "Hoy" }, { id: "manana", label: "Mañana" }, { id: "este_fin", label: "Este fin" }] },
+    },
   },
 };

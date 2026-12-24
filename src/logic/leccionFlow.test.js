@@ -192,7 +192,7 @@ describe("planes", () => {
 });
 
 // ── Semillas no.3 y no.4 ──
-import { SEMILLA_REGALOS as S3 } from "../lessons/semilla3.config";
+import { REGALOS_ANTERIOR as S3 } from "../lessons/semilla3Anterior.config";
 import { SERVICIO_ANTERIOR as S4 } from "../lessons/semilla4Anterior.config"; // lo que ya estaba en curso
 import { crearRetoRutina, retosEnRutina, textoReto } from "./leccionFlow";
 

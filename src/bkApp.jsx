@@ -45,8 +45,11 @@ import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
 import { LECCION_PALABRAS } from "./lessons/leccion1.config";
 import { PALABRAS_ANTERIOR } from "./lessons/leccion1Anterior.config";
-import { frasesNuevas, ideaDelDia, tocaAvisar } from "./logic/jacaranda";
+import { frasesNuevas, ideaDelDia, nombreO, tocaAvisar } from "./logic/jacaranda";
 import { TIEMPO_ANTERIOR as SEMILLA_TIEMPO } from "./lessons/semilla2Anterior.config"; // planes que ya estaban en curso
+import { REGALOS_ANTERIOR } from "./lessons/semilla3Anterior.config"; // "Mi libreta de regalos"
+import PistaDelDia from "./lessons/mundos/comoda/PistaDelDia";
+import { conNombre } from "./lessons/componentes/base";
 import { SERVICIO_ANTERIOR } from "./lessons/semilla4Anterior.config"; // "Mi libreta de ayuda" de quien ya la tenía
 import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, SEMILLAS_RETIRADAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
 import RetoDiarioTCC, { ResumenRetoDiario } from "./lessons/RetoDiarioTCC";
@@ -5623,6 +5626,11 @@ export default function App() {
         return datos ? { ...l, retosRutina: l.retosRutina.map(r => (r === enCurso ? actualizarRetoDiario(r, { ...sem.reto, datos }) : r)) } : l;
       });
     }
+    // La cómoda (Semilla no.3): sus pistas van a su libreta y su detalle a la rutina, para el día que eligió. Todo es privado.
+    // Si repite la semilla, el detalle que seguía pendiente se cambia por el nuevo
+    if (sem.libretaDePistas) guardarPistas(sem.libretaDePistas, resultado.pistas.map(x => x.texto));
+    if (sem.mision && resultado.mision) actualizarLenguajes(l => ({ ...l, retosRutina: [
+      ...(l.retosRutina || []).filter(r => !(r.tipo === sem.mision.tipo && r.estado === "pendiente")), sem.mision.crear(resultado)] }));
     // Lo bonito que escribió se guarda en su frasquito (Semilla no.1)
     if (sem.alFrasquito) actualizarLenguajes(l => ({ ...l, frasquito: fusionarFrasquito(l.frasquito, frasesNuevas(l.frasquito, sem.alFrasquito(resultado)), sem.id) }));
     // La conclusión va directo a la rutina "Nosotros" de los dos (Semilla no.2; en la no.4, solo si lo sumó)
@@ -5881,6 +5889,7 @@ export default function App() {
   };
 
   // ─── SEMILLAS no.3 y no.4: libretas privadas, retos en la rutina y acuerdo para Burbuja ───
+  const guardarPistas = (nombre, textos) => actualizarLenguajes(l => ({ ...l, [nombre]: [...(l[nombre] || []), ...frasesNuevas(l[nombre], textos)] }));
   const guardarLibreta = (nombre, frases) => actualizarLenguajes(l => ({ ...l,
     [nombre]: frases.map(f => ({ id: f.id, texto: f.texto.trim(), creadoEn: f.creadoEn || new Date().toISOString() })) }));
 
@@ -5892,7 +5901,8 @@ export default function App() {
     return reto;
   };
   // Con las semillas reemplazadas, para los retos que alguien ya tenía en curso (reto diario de la TCC anterior)
-  const configDeReto = r => [...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
+  const configDeReto = r => [...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => (s.reto?.rutina && s.reto.tipo === r.tipo) || s.mision?.tipo === r.tipo);
+  const misionDe = r => { const m = configDeReto(r)?.mision; return m?.tipo === r.tipo ? m : null; }; // el detalle de la Semilla no.3
   const marcarRetoRutina = (id, estado) => {
     const ahora = new Date();
     actualizarLenguajes(l => {
@@ -5910,18 +5920,21 @@ export default function App() {
   };
   // "No pude" → elegir otra fecha (semillas con checkinRutina.reprogramar)
   const reprogramarRetoRutina = (id, cuando) => actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(r => (r.id === id
-    ? reprogramarReto(r, cuando, { vence: configDeReto(r)?.reto.vence }) : r)) }));
+    ? misionDe(r)?.mover(r, cuando) || reprogramarReto(r, cuando, { vence: configDeReto(r)?.reto.vence }) : r)) }));
+  const nombreDeMiPareja = getCoupleNames(user)[raicesRole === "owner" ? "nameB" : "nameA"];
   const retosRutinaHoy = retosEnRutina(lenguajes.retosRutina || [], getDateKeyLocal()).map(r => {
     const cfg = configDeReto(r);
     // Reto diario: se ve marcado si ya hizo el de hoy
     if (r.diario) {
       if (cfg?.reto.detalles) {
         const hoy = getDateKeyLocal(), idea = ideaDelDia(r, hoy);
-        return { ...r, estado: r.estado === "pendiente" && r.registros?.[hoy] ? "hecho" : r.estado, detalles: cfg.reto.detalles(r), titulo: cfg.portada.etiqueta, corazon: true, idea: idea && `${cfg.reto.idea}: ${idea}` };
+        return { ...r, texto: conNombre(r.texto, nombreO(nombreDeMiPareja)), estado: r.estado === "pendiente" && r.registros?.[hoy] ? "hecho" : r.estado, detalles: cfg.reto.detalles(r), titulo: cfg.portada.etiqueta, corazon: true, idea: idea && `${cfg.reto.idea}: ${idea}` };
       }
       const listo = cfg?.pantallas?.listo;
       return { ...r, estado: r.estado === "pendiente" && r.registros?.[getDateKeyLocal()] ? "hecho" : r.estado, detalles: listo?.planDetalles || [], titulo: listo?.planTitulo };
     }
+    const mision = misionDe(r);
+    if (mision) return { ...r, detalles: mision.detalles(r, getDateKeyLocal()), titulo: cfg.portada.etiqueta, corazon: true, idea: r.tarjeta && `${mision.tarjeta}: ${r.tarjeta}` };
     return { ...r, texto: textoReto(r), detalles: cfg ? detallesPlan(cfg, r) : [], titulo: cfg?.pantallas?.sembrada?.planTitulo };
   });
   // Tocar un reto diario abre su ejercicio corto; los demás se marcan como hechos
@@ -5960,7 +5973,7 @@ export default function App() {
         onNo={() => marcarRetoRutina(r.id, "hecho")} />;
       return cfg ? <ResumenRetoDiario config={cfg} reto={r} onTerminar={() => marcarRetoRutina(r.id, "hecho")} /> : null;
     }
-    const c = configDeReto(r)?.checkinRutina || {};
+    const c = misionDe(r)?.checkin || configDeReto(r)?.checkinRutina || {};
     return <CheckinCard titulo={c.titulo} texto={r.texto} detalles={r.detalles} si={c.si} no={c.no} noPude={c.noPude} reprogramar={c.reprogramar}
       onReprogramar={cuando => reprogramarRetoRutina(r.id, cuando)}
       onSi={() => marcarRetoRutina(r.id, "hecho")} onNo={() => marcarRetoRutina(r.id, "no_pude")} />;
@@ -6017,7 +6030,7 @@ export default function App() {
       if (partnerConnected) fbSendNotif(user.code, { type: "acuerdo", msg: acuerdo.aviso, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
     }
   };
-  const libretasPerfil = [...SEMILLAS, SERVICIO_ANTERIOR].filter(s => s.libreta && (lenguajes[s.libreta] || []).length > 0).map(s => ({
+  const libretasPerfil = [...SEMILLAS, REGALOS_ANTERIOR, SERVICIO_ANTERIOR].filter(s => s.libreta && (lenguajes[s.libreta] || []).length > 0).map(s => ({
     id: s.libreta,
     label: s.libretaTitulo,
     render: back => <Libreta p={s.pantallas.libreta} frases={lenguajes[s.libreta]} onGuardar={f => guardarLibreta(s.libreta, f)} onBack={back}/>,
@@ -6830,7 +6843,11 @@ export default function App() {
             semillasHechas={Object.keys(lenguajes.lecciones || {})} onBack={() => setDiarioTipoAbierto(null)} />
         </div>
       )}
-      {retoDiarioAbierto && configDeReto(retoDiarioAbierto) && (
+      {retoDiarioAbierto && configDeReto(retoDiarioAbierto)?.reto.pista && (
+        <PistaDelDia key={retoDiarioAbierto.id} config={configDeReto(retoDiarioAbierto)} reto={retoDiarioAbierto} libreta={lenguajes.libretaPistas}
+          onGuardar={pistas => { guardarPistas("libretaPistas", pistas); guardarRetoDiario({ hecho: true, creadoEn: new Date().toISOString() }); }} onCerrar={() => setRetoDiarioId(null)}/>
+      )}
+      {retoDiarioAbierto && configDeReto(retoDiarioAbierto) && !configDeReto(retoDiarioAbierto).reto.pista && (
         <RetoDiarioTCC key={retoDiarioAbierto.id} config={configDeReto(retoDiarioAbierto)} onGuardar={guardarRetoDiario} onCerrar={() => setRetoDiarioId(null)}/>
       )}
       {tab === "jardin" && retoDeParejaSinNotar && !retoEnCheckin && (

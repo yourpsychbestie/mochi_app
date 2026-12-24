@@ -5,6 +5,7 @@ import { TODAS_SEMILLAS } from "../lessons/LenguajesSerie";
 import { SEMILLA_13 as S } from "../lessons/semilla13.config";
 import { LECCION_PALABRAS as S1 } from "../lessons/leccion1.config";
 import { SEMILLA_TIEMPO as S2 } from "../lessons/semilla2.config";
+import { SEMILLA_REGALOS as S3 } from "../lessons/semilla3.config";
 import { SEMILLA_SERVICIO as S4 } from "../lessons/semilla4.config";
 import { SEMILLA_CONTACTO as S5 } from "../lessons/semilla5.config";
 import { SEMILLA_APEGO as S6 } from "../lessons/semilla6.config";
@@ -18,8 +19,8 @@ import { sinEmoji, lineasHojita } from "../logic/mundos";
 const P = S.pantallas;
 
 describe("mundos de las semillas", () => {
-  it("solo las Semillas no.1, no.2, no.4, no.5, no.6, no.8 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
-    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2 && x !== S4 && x !== S5 && x !== S6 && x !== S8)) {
+  it("solo las Semillas no.1, no.2, no.3, no.4, no.5, no.6, no.8 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
+    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2 && x !== S3 && x !== S4 && x !== S5 && x !== S6 && x !== S8)) {
       expect(mundoDe(s)).toBeNull();
       for (const p of Object.values(s.pantallas)) expect(piezaDe(s, p)).toBeNull();
     }
@@ -44,6 +45,17 @@ describe("mundos de las semillas", () => {
       const html = renderToStaticMarkup(h(LessonFlow, { config: S2, guardado: { pantalla, respuestas }, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
       expect(html, pantalla).toContain(p.boton);
       expect(html, pantalla).not.toMatch(/undefined|NaN|\[object|TODO|italic/);
+    }
+  });
+  it("toda la Semilla no.3 pasa en la cómoda y cada pantalla se dibuja, con respuestas y sin ellas", () => {
+    const r = { cajon: "gustos", pistas: [{ id: "concha", cajon: "menciono" }, { id: "x1", cajon: "gustos", texto: "Sus tenis" }, { id: "viaje", cajon: "recuerdos" }], juego: { idx: 0, respuestas: { atencion: "a" } },
+      regalo: "x1", papel: "lila", frenos: ["dinero"], presupuesto: "nada", dia: 4 };
+    const nada = () => {};
+    for (const respuestas of [r, {}]) for (const nombrePareja of ["Dani", undefined]) for (const [pantalla, p] of Object.entries(S3.pantallas)) {
+      expect(piezaDe(S3, p), pantalla).toBeTruthy();
+      const html = renderToStaticMarkup(h(LessonFlow, { config: S3, guardado: { pantalla, respuestas }, nombrePareja, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
+      expect(html, pantalla).toContain(p.boton);
+      expect(html, pantalla).not.toMatch(/undefined|NaN|\{pareja\}|\[object|TODO|italic/);
     }
   });
   it("toda la Semilla no.4 pasa en la casita y cada pantalla se dibuja, con respuestas y sin ellas", () => {

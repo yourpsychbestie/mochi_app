@@ -2,6 +2,7 @@
 // Un mundo = { Escenario, piezas }. Una pantalla con `pieza` se dibuja con esa pieza dentro del Escenario;
 // sin `pieza` (o sin mundo) se dibuja como siempre. La lógica, lo que se guarda y los botones no cambian.
 import { COCINA } from "./cocina";
+import { COMODA } from "./comoda";
 import { JACARANDA } from "./jacaranda";
 import { FUERTE } from "./fuerte";
 import { CASITA } from "./casita";
@@ -13,7 +14,8 @@ import { COCHINITO } from "./cochinito";
 // La casita (Semilla no.4) y la cobija (Semilla no.5): aprobadas el 24 dic 2026.
 // El puente (Semilla no.6): aprobado el 24 dic 2026.
 // El cochinito (Semilla no.8): aprobado el 24 dic 2026.
-const MUNDOS = { cocina: COCINA, jacaranda: JACARANDA, fuerte: FUERTE, casita: CASITA, cobija: COBIJA, puente: PUENTE, cochinito: COCHINITO };
+// La cómoda (Semilla no.3): aprobada el 24 dic 2026.
+const MUNDOS = { comoda: COMODA, cocina: COCINA, jacaranda: JACARANDA, fuerte: FUERTE, casita: CASITA, cobija: COBIJA, puente: PUENTE, cochinito: COCHINITO };
 
 export const mundoDe = config => MUNDOS[config?.mundo] || null;
 export const piezaDe = (config, p) => mundoDe(config)?.piezas[p?.pieza] || null;
