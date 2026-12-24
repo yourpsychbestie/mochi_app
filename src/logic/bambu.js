@@ -20,3 +20,14 @@ export function devolverFlores(garden, jm, precios) {
   const quitadas = Object.fromEntries(ids.map(id => [id, false]));
   return { bambu: ids.reduce((t, id) => t + precios[id], 0), quitadas, garden: { ...garden, ...quitadas } };
 }
+
+// Premios: terminar una lección vale más que leer el consejo del día
+export const BAMBU_LECCION = 20;
+export const BAMBU_CONSEJO = 5;
+
+// true solo la primera vez del día para esa clave (mensajes, gracias, juegos)
+export function primeraDelDia(ls, clave, hoy) {
+  if (ls.get(clave) === hoy) return false;
+  ls.set(clave, hoy);
+  return true;
+}

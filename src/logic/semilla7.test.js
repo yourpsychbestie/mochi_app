@@ -25,7 +25,7 @@ describe("Semilla no.7 conectada al Camino", () => {
     for (const p of Object.values(P)) if (p.siguiente) expect(P[p.siguiente]).toBeTruthy();
     expect(Object.values(P).map(p => p.paso).filter(Boolean)).toEqual([1, 2, 3, 4, 5]);
     expect(S.totalPasos).toBe(5);
-    expect(S.bambu).toBe(5);
+    expect(S.bambu).toBe(20);
   });
 });
 

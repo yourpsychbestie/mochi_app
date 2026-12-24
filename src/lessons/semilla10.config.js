@@ -129,7 +129,7 @@ export const SEMILLA_TCC10 = {
   caminoId: "cognitive_restructuring", // la parada de la semilla TCC anterior
   totalPasos: 6,
   puntos: true,
-  bambu: 5,
+  bambu: 20,
   premiarSiYaLeida: true, // quien hizo la versión anterior también recibe sus +5 al terminar esta
   atras: true,
   sinPortada: true,
@@ -307,7 +307,7 @@ export const SEMILLA_TCC10 = {
       mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 09_sembrada.png
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
-      premio: "+5 bambú",
+      premio: "+20 bambú",
       texto: "Tu misión ya está en tu rutina de Raíces 🌱",
       planTitulo: "Misión de la semana",
       boton: "Terminar",

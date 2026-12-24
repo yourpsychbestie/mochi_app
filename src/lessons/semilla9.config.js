@@ -77,7 +77,7 @@ export const SEMILLA_REGLA = {
   caminoId: "lesson8", // conserva la parada vieja del Camino ("La regla de los 5 gestos al día")
   totalPasos: 4,
   puntos: true,
-  bambu: 5,
+  bambu: 20,
   premiarSiYaLeida: true,
   atras: true,
   sinPortada: true,
@@ -210,7 +210,7 @@ export const SEMILLA_REGLA = {
       mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 08_sembrada.png
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
-      premio: "+5 bambú",
+      premio: "+20 bambú",
       texto: "Tu misión ya está en tu rutina de Raíces 🌱",
       planTitulo: "Misión de la semana",
       boton: "Terminar",

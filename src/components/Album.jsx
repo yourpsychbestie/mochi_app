@@ -12,7 +12,7 @@ const NUNITO = "'Nunito',sans-serif";
 const LINEA = "#3e3c3e";
 const TINTA = "#3f2f5a";
 
-const CSS = `
+export const CSS = `
 .alb button { font-family: ${FONT}; font-weight: 800; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .alb button:focus-visible { outline: 3px solid #8b6fc9; outline-offset: 2px; }
 .alb-borde { filter: drop-shadow(2.5px 0 #fff) drop-shadow(-2.5px 0 #fff) drop-shadow(0 2.5px #fff) drop-shadow(0 -2.5px #fff) drop-shadow(0 2px 2px #3f2f5a55); }
@@ -36,14 +36,14 @@ const CSS = `
 
 const quieto = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const esperar = ms => new Promise(r => setTimeout(r, ms));
-const vibrar = v => { try { navigator.vibrate?.(v); } catch { /* sin vibración */ } };
+export const vibrar = v => { try { navigator.vibrate?.(v); } catch { /* sin vibración */ } };
 
 const COLORES = ["#ffd75e", "#e8608c", "#a9dbe3", "#bfe3c4", "#fff", "#b8a0e8"];
-function confeti(x, y, n, fuerza) {
+export function confeti(x, y, n, fuerza) {
   if (quieto()) return;
   for (let i = 0; i < n; i++) {
     const d = document.createElement("i");
-    d.style.cssText = `position:fixed;z-index:3200;width:11px;height:11px;border-radius:3px;pointer-events:none;left:${x}px;top:${y}px;background:${COLORES[i % COLORES.length]}`;
+    d.style.cssText = `position:fixed;z-index:5700;width:11px;height:11px;border-radius:3px;pointer-events:none;left:${x}px;top:${y}px;background:${COLORES[i % COLORES.length]}`;
     document.body.append(d);
     const a = Math.random() * Math.PI * 2, v = fuerza * (0.4 + Math.random() * 0.7), dx = Math.cos(a) * v, dy = Math.sin(a) * v;
     d.animate([{ transform: "none" }, { transform: `translate(${dx}px,${dy - 40}px) rotate(300deg)`, offset: 0.45, easing: "ease-in" },
@@ -68,19 +68,19 @@ const Sobre = ({ dorado }) => (
 );
 
 const boton = { display: "block", width: "100%", minHeight: 54, padding: "8px 14px", borderRadius: 20, background: "#e8608c", color: "#fff", fontSize: "1.3rem", boxShadow: "0 5px 0 #b8456c" };
-const Boton = ({ children, ...p }) => <button type="button" {...p} style={{ ...boton, opacity: p.disabled ? 0.6 : 1 }}>{children}</button>;
+export const Boton = ({ children, ...p }) => <button type="button" {...p} style={{ ...boton, opacity: p.disabled ? 0.6 : 1 }}>{children}</button>;
 
 const Globito = ({ children, style }) => (
   <span style={{ position: "absolute", zIndex: 4, minWidth: 32, height: 32, padding: "0 6px", boxSizing: "border-box", borderRadius: 30, background: "#e8608c", color: "#fff", border: `2.5px solid ${LINEA}`, fontFamily: FONT, fontWeight: 800, fontSize: "1.1rem", lineHeight: "29px", textAlign: "center", ...style }}>{children}</span>
 );
 
-// Fondo de fiesta a pantalla completa
-function Capa({ etiqueta, onCerrar, children }) {
+// Fondo de fiesta a pantalla completa. `encima` = también tapa las hojas del Camino
+export function Capa({ etiqueta, onCerrar, encima = false, children }) {
   const caja = useRef(null);
   useEffect(() => { caja.current?.focus({ preventScroll: true }); }, []);
   return (
     <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={etiqueta} onKeyDown={e => { if (e.key === "Escape") onCerrar?.(); }}
-      style={{ position: "fixed", inset: 0, zIndex: 3000, background: "#5d4390", overflow: "hidden", color: "#fff", textAlign: "center", animation: "albEntra 0.22s", outline: "none" }}>
+      style={{ position: "fixed", inset: 0, zIndex: encima ? 5600 : 3000, background: "#5d4390", overflow: "hidden", color: "#fff", textAlign: "center", animation: "albEntra 0.22s", outline: "none" }}>
       <div aria-hidden="true" style={{ position: "absolute", left: "50%", top: "42%", width: 1700, height: 1700, margin: -850, borderRadius: "50%", background: "repeating-conic-gradient(#6f53a6 0 10deg, transparent 10deg 20deg)", animation: "albGira 40s linear infinite" }} />
       <div style={{ position: "relative", height: "100%", maxWidth: 420, margin: "0 auto", boxSizing: "border-box", padding: "calc(max(var(--margen-arriba, 0px), 16px) + 48px) 22px calc(env(safe-area-inset-bottom, 0px) + 26px)", display: "flex", flexDirection: "column" }}>{children}</div>
       {onCerrar && <button type="button" onClick={onCerrar} aria-label="Cerrar" style={{ position: "absolute", right: 12, top: "calc(max(var(--margen-arriba, 0px), 16px) + 2px)", width: 44, height: 44, fontSize: "1.4rem", color: "#fff" }}>✕</button>}
@@ -88,7 +88,7 @@ function Capa({ etiqueta, onCerrar, children }) {
   );
 }
 
-const Titulo = ({ children, grande }) => <h2 aria-live="polite" style={{ margin: 0, fontFamily: FONT, fontWeight: 800, fontSize: grande ? "2.4rem" : "1.95rem", lineHeight: 1.05 }}>{children}</h2>;
+export const Titulo = ({ children, grande }) => <h2 aria-live="polite" style={{ margin: 0, fontFamily: FONT, fontWeight: 800, fontSize: grande ? "2.4rem" : "1.95rem", lineHeight: 1.05 }}>{children}</h2>;
 
 // Sobre a pantalla completa: tocar → tiembla → se rompe → estampa
 function AbrirSobre({ sobre, onPegar, onCerrar }) {

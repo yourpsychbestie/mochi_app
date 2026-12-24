@@ -22,6 +22,16 @@ describe("acomodo con todo puesto", () => {
       || [a, b].sort().join() === "heart_gate,pandas"; // los pandas van bajo el arco
     expect(encimados([...objetos, pandas(PANDAS, PANDAS.h), caja("casita", CASITA)], permitido)).toEqual([]);
   });
+  it("jardín sin estanque: la tinita de los lotos no choca con el puente ni con los árboles", () => {
+    const sinLago = objetos.filter(o => !["pond", "lotus_pad", "koi1", "koi2", "lotus1", "lotus2"].includes(o.id));
+    const t = caja("tina", OBJETOS.tina);
+    expect(sinLago.filter(o => choque(t, o) > 0).map(o => o.id)).toEqual([]);
+    // los lotos se mueven con ella
+    for (const id of ["lotus1", "lotus2"]) {
+      const l = OBJETOS[id].tina;
+      expect(l.x > t.x0 && l.x < t.x1 && l.y > t.y0 && l.y < t.y1, id).toBe(true);
+    }
+  });
   it("jardín: las flores de gracias no tapan nada ni se enciman", () => {
     const flores = LUGARES_FLOR.map(([x, y]) => caja(`flor ${x},${y}`, { x, y, ...FLOR }));
     expect(flores).toHaveLength(40);

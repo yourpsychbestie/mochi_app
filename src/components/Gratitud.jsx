@@ -57,6 +57,7 @@ export function HojaGracias({ pareja, onPlantar, onCerrar, diaria = false }) {
   const [texto, setTexto] = useState("");
   const [cualidad, setCualidad] = useState(null);
   const [plantada, setPlantada] = useState(false);
+  const [conBambu, setConBambu] = useState(false); // solo la primera flor del día
   const campo = useRef(null);
   const frase = textoGracias(texto);
   const elegida = cualidadDe(cualidad);
@@ -75,7 +76,7 @@ export function HojaGracias({ pareja, onPlantar, onCerrar, diaria = false }) {
   const plantar = () => {
     if (!listo || plantada) return;
     if (diaria) setPlantada(true);
-    onPlantar({ text: frase, cualidad });
+    setConBambu(onPlantar({ text: frase, cualidad }) === true);
   };
   const pregunta = { display: "block", fontFamily: FONT, fontWeight: 800, fontSize: "1.05rem", color: C.dark, margin: "13px 0 7px" };
 
@@ -95,7 +96,7 @@ export function HojaGracias({ pareja, onPlantar, onCerrar, diaria = false }) {
         </div>
 
         {plantada ? (
-          <div role="status" style={{ textAlign: "center", padding: "18px 0 10px", fontWeight: 800, fontSize: "1rem", color: C.inkM }}>Ya está en el campo de {pareja}. +5 bambú 🌿</div>
+          <div role="status" style={{ textAlign: "center", padding: "18px 0 10px", fontWeight: 800, fontSize: "1rem", color: C.inkM }}>Ya está en el campo de {pareja}.{conBambu && " +5 bambú 🌿"}</div>
         ) : (
           <>
             <label htmlFor="grat-texto" style={pregunta}>Gracias por…</label>

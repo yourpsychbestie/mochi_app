@@ -20,7 +20,7 @@ import {
   fbSendNotif, fbListenNotifs, fbMarkNotifRead,
   fbSaveStreakInteraction, fbListenStreakInteractions,
   fbSaveStreakProfile, fbListenStreakProfile,
-  fbPegarEstampa, fbRecogerPremioAlbum,
+  fbPegarEstampa, fbRecogerPremioAlbum, fbEntregarRegalos,
   fbSaveDailyAnswer,
   fbSaveRaicesNos, fbNotarRaiz, fbListenRaicesNos, fbAgregarRaizSemilla,
   fbCrearVentanita, fbResponderVentanita, fbListenVentanitas,
@@ -79,7 +79,9 @@ import BotonMusica from "./components/BotonMusica";
 import { CUARTOS } from "./content/casa";
 import { avanceCuarto, itemsDeCuarto, textoAbre } from "./logic/casa";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
-import { calcularAjusteJm, devolverFlores } from "./logic/bambu";
+import { calcularAjusteJm, devolverFlores, primeraDelDia, BAMBU_LECCION, BAMBU_CONSEJO } from "./logic/bambu";
+import { calcularEntrega, regalosPendientes, aplicarEntrega, seVende } from "./logic/regalos";
+import Regalo from "./components/Regalo";
 import { GARDEN_ITEMS, FLORES_RETIRADAS, PANDA_ACCESSORIES } from "./content/tienda";
 import { EXERCISE_SKILLS, DIFFICULTY_EMOJI, DIFFICULTY_LABEL, SKILL_XP_PER_EX, SKILL_LEVELS, EXERCISES } from "./content/ejercicios";
 import { CONOCE_LEVELS, CONOCE_CATS, CONOCE_QUICK, CONOCE_CAT_ICON, CONOCE_LEVEL_ICON } from "./content/conocete";
@@ -877,18 +879,26 @@ function InvitePartnerBox({ user, compact = false }) {
   );
 }
 
-function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices, lessonsDone, rachaMasLarga, gratitud, pausa, silencio }) {
-  const [shopTab, setShopTab] = useState("plantas");
-  const [enCasa, setEnCasa] = useState(false);
-  const [cuartoId, setCuartoId] = useState("sala");
+// Avisa mientras una lección está en pantalla, se cierre como se cierre
+function MientrasAbierta({ onCambio }) {
+  useEffect(() => { onCambio(true); return () => onCambio(false); }, [onCambio]);
+  return null;
+}
+
+function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices, lessonsDone, rachaMasLarga, gratitud, pausa, silencio, inicio }) {
+  // `inicio` = { cuarto }: entrar directo a ese cuarto de la casita (al recibir un mueble)
+  const [shopTab, setShopTab] = useState(inicio?.cuarto ? "casa" : "plantas");
+  const [enCasa, setEnCasa] = useState(!!inicio?.cuarto);
+  const [cuartoId, setCuartoId] = useState(inicio?.cuarto || "sala");
   const avanceCasa = useMemo(() => ({ lessonsDone, rachaMasLarga }), [lessonsDone, rachaMasLarga]);
   const cuarto = CUARTOS.find(c => c.id === cuartoId);
   const cuartoAbierto = avanceCuarto(cuarto, avanceCasa).abierto;
   const cats = [{id:"plantas",label:"🌿 Plantas"},{id:"agua",label:"🐟 Agua"},{id:"cielo",label:"☁️ Cielo"},{id:"deco",label:"🏮 Deco"},{id:"especial",label:"✨ Especiales"},{id:"accesorios",label:"🐼 Pandas"}];
   const enPandas = shopTab === "accesorios";
-  const shopItems = enCasa && !enPandas ? itemsDeCuarto(cuarto) : (enPandas
+  const shopItems = (enCasa && !enPandas ? itemsDeCuarto(cuarto) : (enPandas
     ? TIENDA_PANDAS
-    : GARDEN_ITEMS.filter(i => i.cat === shopTab)).filter(i => i && i.id && typeof i.cost === "number" && i.cost > 0);
+    : GARDEN_ITEMS.filter(i => i.cat === shopTab)).filter(i => i && i.id && typeof i.cost === "number" && i.cost > 0))
+    .filter(i => enPandas || seVende(i, garden)); // los regalos de las lecciones no se compran
 
   const dry = water < 20;
   const withering = water < 40;
@@ -2491,7 +2501,7 @@ function ConsejoDelDiaSection({ user, onClaimReward, openRef }) {
           gap: 8,
         }}
       >
-        <span>{claimedDay === dayKey ? "💡 Consejo del Día · leído ✓" : "💡 Consejo del Día · +15 bambú"}</span>
+        <span>{claimedDay === dayKey ? "💡 Consejo del Día · leído ✓" : `💡 Consejo del Día · +${BAMBU_CONSEJO} bambú`}</span>
         <span style={{ fontSize: "0.9rem" }}>🐼</span>
       </button>
 
@@ -2573,7 +2583,7 @@ function ConsejoDelDiaSection({ user, onClaimReward, openRef }) {
                 <span style={{ fontSize: "1.8rem" }}>💡</span>
                 <div>
                   <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.2rem", color: C.dark }}>Consejo del día</div>
-                  <div style={{ fontSize: "0.75rem", color: C.inkL, fontWeight: 700 }}>#{consejo.id} · +15 bambú 🌿</div>
+                  <div style={{ fontSize: "0.75rem", color: C.inkL, fontWeight: 700 }}>#{consejo.id} · +{BAMBU_CONSEJO} bambú 🌿</div>
                 </div>
               </div>
               <button 
@@ -3894,7 +3904,7 @@ function LeccionDia({ lessonsDone, onComplete }) {
             <button onClick={() => { onComplete(open.id); setReading(false); }}
               style={{ width:"100%", background:C.olive, color:C.cream2, border:"none", borderRadius:14, padding:16,
                 fontFamily:"'Baloo 2',sans-serif", fontSize:"1.05rem", cursor:"pointer", boxShadow:"0 4px 0 rgba(0,0,0,0.2)" }}>
-              ✓ Leímos esto juntos · +10 bambú 🌿
+              ✓ Leímos esto juntos · +{BAMBU_LECCION} bambú 🌿
             </button>
           ) : (
             <div style={{ textAlign:"center", background:C.cream, borderRadius:14, padding:14, border:`1.5px solid ${C.border}` }}>
@@ -3914,7 +3924,7 @@ function LeccionDia({ lessonsDone, onComplete }) {
     <div style={{ background:C.sandL, minHeight:"100vh", paddingBottom:80 }}>
       <div style={{ background:C.dark, padding:"max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 24px" }}>
         <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.9rem", color:C.cream2 }}>Lecciones</div>
-        <div style={{ color:`${C.cream}88`, fontSize:"0.86rem", fontWeight:600, marginTop:4 }}>Psicología de pareja · +10 bambú por lección 🌿</div>
+        <div style={{ color:`${C.cream}88`, fontSize:"0.86rem", fontWeight:600, marginTop:4 }}>Psicología de pareja · +{BAMBU_LECCION} bambú por lección 🌿</div>
       </div>
 
       {/* Today's lesson highlight */}
@@ -5470,6 +5480,34 @@ export default function App() {
     }
   };
 
+  // ─── REGALOS DE LAS LECCIONES: llegan de sorpresa cuando la primera persona termina ───
+  const [regalosNuevos, setRegalosNuevos] = useState([]);
+  const [leccionAbierta, setLeccionAbierta] = useState(false);
+  const [inicioJardin, setInicioJardin] = useState(null);
+  // `local` = lo recién ganado en modo sin cuenta, que el estado todavía no trae
+  const entregarRegalos = async (lecciones, local = {}) => {
+    const conPareja = user?.code && !user?.isGuest;
+    const r = conPareja
+      ? await fbEntregarRegalos(user.code, g => calcularEntrega(g, lecciones)).catch(() => null) // sin red: llega después
+      : calcularEntrega({ garden, album, jm }, lecciones);
+    if (!r) return;
+    if (!conPareja) {
+      const n = aplicarEntrega({ garden, album }, r), nb = (local.bamboo ?? bamboo) + r.bambu;
+      setGarden(n.garden); setAlbum(n.album); setBamboo(nb);
+      guardarAlbumLocal({ ...local, ...n, bamboo: nb });
+    }
+    setRegalosNuevos(prev => [...prev, ...r.regalos]);
+  };
+  // Los que faltan: lecciones de antes de que hubiera regalos, o terminadas sin internet.
+  // La espera deja que lo entregue primero el teléfono de quien acaba de terminar.
+  const regalosAtrasados = regalosPendientes(album, lessonsDone).join();
+  useEffect(() => {
+    if (!user || screen !== "main" || !regalosAtrasados || (jm?.v && !jm.revertido)) return;
+    const t = setTimeout(() => entregarRegalos(regalosAtrasados.split(",")), 6000);
+    return () => clearTimeout(t);
+  }, [user, screen, regalosAtrasados, jm]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (tab !== "jardin") setInicioJardin(null); }, [tab]);
+
   // ─── RAÍCES: hábitos diarios que riegan el jardín ───
   const raicesRole = user?.isOwner !== false ? "owner" : "partner";
   const raicesPartnerRole = raicesRole === "owner" ? "partner" : "owner";
@@ -5496,11 +5534,7 @@ export default function App() {
 
   // Juegos de Juntos: +5 la primera partida terminada de cada juego al día
   const premiarJuego = (id) => {
-    const k = `mochi_juego_premio_${yoKey}_${id}`;
-    const hoy = getDateKeyLocal();
-    if (ls.get(k) === hoy) return;
-    ls.set(k, hoy);
-    ganarBambu(5, "🎲 ¡Buena partida! +5 bambú 🌿");
+    if (primeraDelDia(ls, `mochi_juego_premio_${yoKey}_${id}`, getDateKeyLocal())) ganarBambu(5, "🎲 ¡Buena partida! +5 bambú 🌿");
   };
 
   // Cada hábito cumplido (primera vez del día) riega un poco
@@ -6063,12 +6097,13 @@ export default function App() {
     setHappiness(nh);
   };
 
-  const completeLesson = async (lessonId, bambu = 10) => {
+  const completeLesson = async (lessonId, bambu = BAMBU_LECCION) => {
     const myKey = user?.isOwner !== false ? "owner" : "partner";
     const myName = getMyName(user, "Yo");
     if (lessonsDone[lessonId]?.[myKey]) return; // already done by me
     if (user?.code && !user?.isGuest) {
       await fbSaveLessonRead(user.code, lessonId, myKey).catch(() => {});
+      entregarRegalos([lessonId]);
       const nb = await fbIncrementBamboo(user.code, bambu).catch(() => bamboo + bambu);
       setBamboo(nb); trigHappy();
       toast(`Lección completada ✓ +${bambu} bambú 🌿`);
@@ -6078,6 +6113,7 @@ export default function App() {
       const nl = { ...lessonsDone, [lessonId]: { ...(lessonsDone[lessonId] || {}), [myKey]: true } };
       setLessonsDone(nl);
       const nb = bamboo + bambu; setBamboo(nb); trigHappy();
+      entregarRegalos([lessonId], { bamboo: nb, lessonsDone: nl });
       toast(`Lección completada ✓ +${bambu} bambú 🌿`);
       trackDailyInteraction("exercise");
     }
@@ -6204,8 +6240,11 @@ export default function App() {
       const prev = ls.get(key) || [];
       ls.set(key, [msg, ...prev]);
     }
-    const nb = bamboo + 5; setBamboo(nb); trigHappy();
-    toast("💌 Mensaje enviado. Solo tu pareja lo verá +5 bambú");
+    // Bambú solo con el primer mensaje del día: se pueden mandar todos los que quieran
+    const premio = primeraDelDia(ls, `mochi_mensaje_premio_${yoKey}`, getDateKeyLocal());
+    const nb = bamboo + (premio ? 5 : 0);
+    if (premio) ganarBambu(5); else trigHappy();
+    toast(`💌 Mensaje enviado. Solo tu pareja lo verá${premio ? " +5 bambú" : ""}`);
     trackDailyInteraction("message");
     save(null, { bamboo:nb, happiness, water, garden, accessories, exDone, messages:nextMessages, conoce, burbuja, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
   };
@@ -6510,31 +6549,37 @@ export default function App() {
   const addGratitud = async (entry, { quiet = false } = {}) => {
     const myName = getMyName(user, "Yo");
     const enriched = { ...entry, authorName: myName, authorUid: user?.uid || null, time: new Date().toISOString(), date: new Date().toLocaleDateString("es", {day:"numeric",month:"short"}) };
+    // Bambú solo con la primera flor del día
+    const clave = `mochi_gracias_premio_${yoKey}`;
+    const premio = primeraDelDia(ls, clave, getDateKeyLocal());
     trigHappy();
     if (user?.code && !user?.isGuest) {
       try {
         await fbAddGratitud(user.code, enriched);
       } catch {
+        if (premio) ls.set(clave, null);
         toast("No se pudo plantar la flor. Inténtalo otra vez.");
         return;
       }
-      const nb = await fbIncrementBamboo(user.code, 5).catch(() => bamboo + 5);
-      setBamboo(nb);
+      if (premio) setBamboo(await fbIncrementBamboo(user.code, 5).catch(() => bamboo + 5));
       trackDailyInteraction("gratitude");
       // Notify partner
       if (user?.uid) fbSendNotif(user.code, { type:"gratitud", msg:`${myName} plantó una flor de gracias para ti 🌼`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
       const ng = [{ ...enriched, id: Date.now() }, ...gratitud];
       setGratitud(ng);
-      setBamboo(b => b + 5);
+      if (premio) setBamboo(b => b + 5);
       trackDailyInteraction("gratitude");
     }
-    if (!quiet) toast("Flor plantada. +5 bambú 🌿");
+    if (!quiet) toast(premio ? "Flor plantada. +5 bambú 🌿" : "Flor plantada 🌿");
   };
 
+  // Devuelve si esta flor dio bambú, para que la hoja lo diga
   const submitDailyGratitude = (entry) => {
+    const premio = ls.get(`mochi_gracias_premio_${yoKey}`) !== getDateKeyLocal();
     addGratitud(entry, { quiet: true });
     ls.set(`mochi_gratitude_dismissed_${user?.email || user?.uid || "guest"}`, getDateKeyLocal());
+    return premio;
   };
 
   const dismissDailyGratitude = () => {
@@ -6650,7 +6695,7 @@ export default function App() {
   };
 
   const claimDailyTip = async () => {
-    const reward = 15;
+    const reward = BAMBU_CONSEJO;
     const message = `Consejo del día leído +${reward} bambú 🌿`;
     trigHappy();
     trackDailyInteraction("consejo");
@@ -6742,6 +6787,9 @@ export default function App() {
 
   if (screen === "login") return <><style>{STYLES}</style><Login onLogin={afterLogin}/></>;
   if (screen === "onboarding") return <><style>{STYLES}</style><Onboarding onDone={()=>setScreen("main")}/></>;
+  // El regalo espera a que cierren la lección y no interrumpe lo que se escribe en Perfil ni un juego
+  const regaloVisible = regalosNuevos.length > 0 && !leccionAbierta && ["jardin", "camino", "raices"].includes(tab)
+    && !(showDailyGratitude || ventanitaAbierta || planAbierto || retoDiarioAbierto || diarioTipoAbierto || retoEnCheckin || planEnCheckin);
   const relTestFallback = (
     <div style={{ minHeight:"100vh", background:C.sandL, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px 20px", fontFamily:"'Nunito',sans-serif" }}>
       <div style={{ fontFamily:"'Baloo 2',sans-serif", color:C.dark, fontSize:"1.2rem", marginBottom:8 }}>Hubo un error en el test</div>
@@ -6756,7 +6804,7 @@ export default function App() {
     <div style={{ fontFamily:"'Nunito',sans-serif", maxWidth:480, margin:"0 auto", minHeight:"100vh", background:C.sandL, position:"relative" }}>
       <style>{STYLES}</style>
       <div style={{ paddingBottom:72 }}>
-        {tab==="jardin" && <Jardin gratitud={gratitud} pausa={showDailyGratitude} silencio={!!(ventanitaAbierta || planAbierto || retoDiarioAbierto || diarioTipoAbierto)} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
+        {tab==="jardin" && <Jardin key={inicioJardin?.n || 0} inicio={inicioJardin} gratitud={gratitud} pausa={showDailyGratitude} silencio={!!(ventanitaAbierta || planAbierto || retoDiarioAbierto || diarioTipoAbierto)} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
           lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={abrirJuntos} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
         {tab==="raices" && <Raices modo={raicesModo} onModo={setRaicesModo} progreso={{ yo: raicesProgreso("yo"), nosotros: raicesProgreso("nosotros") }}
           data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
@@ -6768,7 +6816,7 @@ export default function App() {
           onDecidirSemilla={raicesModo === "yo" ? decidirHabitoSemillaYo : decidirHabitoSemillaNos} onToast={toast}/>}
         {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} bamboo={bamboo}
           renderStep={(step, close) =>
-            step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
+            step.kind === "leccion" && step.lesson?.semillaId ? <><MientrasAbierta onCambio={setLeccionAbierta}/><LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
                 onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}
@@ -6777,10 +6825,10 @@ export default function App() {
                 ventanitas={ventanitasProps}
                 lessonsDone={lessonsDone} miRol={raicesRole} rolPareja={raicesPartnerRole}
                 nombreYo={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
-                nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/>
+                nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/></>
             : step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user} onTestCompleto={donarInvestigacion}/>
             : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>
-            : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
+            : <><MientrasAbierta onCambio={setLeccionAbierta}/><Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/></>}/>}
         {tab==="juntos" && <Juntos onBack={() => { setTab("jardin"); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user}/>}
         {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onQuitarFotoMomento={quitarFotoMomento} onAgregarFotoMomento={agregarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
           sobres={sobresAlbum}
@@ -6892,6 +6940,11 @@ export default function App() {
           onHecho={retoHecho} onPosponer={retoPosponer} onCambiar={retoCambiar} onCerrar={cerrarCheckin}/>
       )}
       <Toast msg={toastMsg}/>
+      {regaloVisible && (
+        <Regalo key={regalosNuevos.map(r => r.leccion).join()} regalos={regalosNuevos} avance={{ lessonsDone, rachaMasLarga: streakData?.longestStreak || 0 }}
+          onCerrar={() => setRegalosNuevos([])}
+          onVer={cuarto => { setRegalosNuevos([]); setInicioJardin({ cuarto, n: Date.now() }); setTab("jardin"); window.scrollTo(0, 0); }}/>
+      )}
       {showDailyGratitude && (
         <HojaGracias diaria
           pareja={(user?.isOwner !== false ? getCoupleNames(user).nameB : getCoupleNames(user).nameA)}

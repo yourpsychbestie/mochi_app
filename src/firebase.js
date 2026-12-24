@@ -393,6 +393,22 @@ export const fbRecogerPremioAlbum = async (coupleCode, paginaId, calcular) => {
   });
 };
 
+// Entrega los regalos de las lecciones una sola vez por pareja: `calcular(g)` recibe el documento del jardín.
+// null = ya llegaron (desde el otro teléfono).
+export const fbEntregarRegalos = async (coupleCode, calcular) => {
+  const bambooRef = doc(db, "bamboo", coupleCode);
+  const gardenRef = doc(db, "garden", coupleCode);
+  return runTransaction(db, async (tx) => {
+    const gardenSnap = await tx.get(gardenRef);
+    const bambooSnap = await tx.get(bambooRef);
+    const r = calcular(gardenSnap.exists() ? gardenSnap.data() : {});
+    if (!r) return null;
+    if (r.bambu) tx.set(bambooRef, { total: (bambooSnap.exists() ? (bambooSnap.data().total || 0) : 0) + r.bambu, updatedAt: serverTimestamp() }, { merge: true });
+    tx.set(gardenRef, { coupleCode, album: { regalos: r.entregados }, ...(Object.keys(r.garden).length ? { garden: r.garden } : {}), updatedAt: serverTimestamp() }, { merge: true });
+    return r;
+  });
+};
+
 // ─── GRATITUD (synced entries) ─────────────────────────
 export const fbAddGratitud = (coupleCode, entry) =>
   addDoc(collection(db, "gratitud"), { ...entry, coupleCode, createdAt: serverTimestamp() });

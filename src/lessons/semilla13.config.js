@@ -182,7 +182,7 @@ export const SEMILLA_13 = {
   mundo: "cocina", // "El cafecito para platicar" (src/lessons/mundos/cocina)
   hojita: r => partesMensaje(r),
   puntos: true,
-  bambu: 5,
+  bambu: 20,
   premiarSiYaLeida: true,
   atras: true,
   sinPortada: true,
@@ -379,7 +379,7 @@ export const SEMILLA_13 = {
       mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 09_sembrada.png
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
-      premio: "+5 bambú",
+      premio: "+20 bambú",
       texto: "Tu misión ya está en tu rutina de Raíces 🌱",
       planTitulo: "Misión de la semana",
       boton: "Terminar",

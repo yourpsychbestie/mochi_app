@@ -127,7 +127,7 @@ export const SEMILLA_ACT = {
   caminoId: "acceptance_commitment", // ocupa la parada vieja del Camino ("La aceptación y el compromiso")
   totalPasos: 6,
   puntos: true,
-  bambu: 5,
+  bambu: 20,
   premiarSiYaLeida: true,
   atras: true,
   sinPortada: true,
@@ -303,7 +303,7 @@ export const SEMILLA_ACT = {
       mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 09_sembrada.png
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
-      premio: "+5 bambú",
+      premio: "+20 bambú",
       texto: "Tu misión ya está en tu rutina de Raíces 🌱",
       planTitulo: "Misión de la semana",
       boton: "Terminar",

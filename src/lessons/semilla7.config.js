@@ -30,7 +30,7 @@ export const SEMILLA_OFERTAS = {
   caminoId: "bids_connection", // conserva la parada vieja del Camino ("Las ofertas de conexión")
   totalPasos: 5,
   puntos: true, // progreso con puntos, uno por paso (la lectura y la misión no cuentan)
-  bambu: 5,
+  bambu: 20,
   premiarSiYaLeida: true, // también da el bambú si ya había leído la lección vieja
   atras: true,
   sinPortada: true, // empieza directo en las tarjetas de la lección
@@ -217,7 +217,7 @@ export const SEMILLA_OFERTAS = {
       mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 08_sembrada.png
       sinAtras: true, // la misión ya está en la rutina: regresar la duplicaría
       titulo: "¡Semilla sembrada!",
-      premio: "+5 bambú",
+      premio: "+20 bambú",
       texto: "Tu misión ya está en tu rutina de Raíces 🌱",
       planTitulo: "Misión de la semana",
       boton: "Terminar",

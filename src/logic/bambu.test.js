@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { calcularAjusteJm, devolverFlores } from "./bambu";
+import { calcularAjusteJm, devolverFlores, BAMBU_LECCION, BAMBU_CONSEJO, primeraDelDia } from "./bambu";
+import { TODAS_SEMILLAS } from "../lessons/LenguajesSerie";
 import { FLORES_RETIRADAS, GARDEN_ITEMS } from "../content/tienda";
 
 // Precios de la tienda vieja (inventados para el test)
@@ -55,5 +56,20 @@ describe("devolverFlores (peonía y lirio ya no se venden)", () => {
   });
   it("ya no están en la tienda", () => {
     expect(GARDEN_ITEMS.filter(i => i.id in FLORES_RETIRADAS)).toEqual([]);
+  });
+});
+
+describe("premios de bambú", () => {
+  it("una lección vale más que leer el consejo", () => {
+    expect(BAMBU_LECCION).toBe(20);
+    expect(BAMBU_CONSEJO).toBe(5);
+    TODAS_SEMILLAS.forEach(s => expect(s.bambu ?? BAMBU_LECCION, s.id).toBe(BAMBU_LECCION));
+  });
+  it("mensajes y gracias dan bambú solo la primera vez del día", () => {
+    const m = {}, ls = { get: k => m[k], set: (k, v) => { m[k] = v; } };
+    expect(primeraDelDia(ls, "gracias_a", "2026-12-24")).toBe(true);
+    expect(primeraDelDia(ls, "gracias_a", "2026-12-24")).toBe(false);
+    expect(primeraDelDia(ls, "mensaje_a", "2026-12-24")).toBe(true);
+    expect(primeraDelDia(ls, "gracias_a", "2026-12-25")).toBe(true);
   });
 });

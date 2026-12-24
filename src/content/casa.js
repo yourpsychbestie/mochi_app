@@ -22,6 +22,7 @@ export const CUARTOS = [
     { id: "librero", name: "Librero", cost: 60, w: 171, h: 234, en: [[1792, 448]] },
     { id: "reloj", name: "Reloj", cost: 20, w: 117, h: 115, en: [[1796, 178]], capa: 0 },
     { id: "cuadro", name: "Cuadro", cost: 20, w: 110, h: 130, en: [[2200, 224]], capa: 0 },
+    { id: "cochinito", name: "Cochinito", cost: 60, w: 154, h: 136, en: [[2573, 266]], capa: 0 },
     { id: "lampara", name: "Lámpara", cost: 40, w: 111, h: 245, en: [[2192, 490]], luz: [0, -210, 133] },
     { id: "tocadiscos", name: "Tocadiscos", cost: 65, w: 155, h: 196, en: [[2352, 476]] },
     { id: "tele", name: "Tele retro", cost: 85, w: 171, h: 200, en: [[2555, 480]] },
