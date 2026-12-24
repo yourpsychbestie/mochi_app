@@ -14,8 +14,8 @@ const DIAS = 14;
 const CUARTOS = {
   tipo: "cuartos",
   pieza: "cuartos",
-  titulo: "¿Qué te aligera el día?",
-  subtitulo: "Toca un cuarto y préndele la luz",
+  titulo: "¿Qué ayuda te gusta recibir?", // Aprobado por Johana, 24 dic 2026
+  subtitulo: "Toca lo que te aligera el día. Cada ayuda prende una luz.",
   campo: "ayudas",
   propias: "ayudasPropias",
   max: 10,
@@ -25,7 +25,7 @@ const CUARTOS = {
     { id: "pendiente", label: "Un pendiente" },
     { id: "cuidarme", label: "Cuidarme" },
   ],
-  bandeja: "También prende luces…",
+  bandeja: "También me ayuda…",
   opciones: [
     { id: "pasar", label: "Pasar por mí" },
     { id: "limpiar", label: "Limpiar" },
@@ -43,8 +43,8 @@ const CUARTOS = {
 const MOCHILA = {
   tipo: "mochila",
   pieza: "mochila",
-  titulo: "¿Qué trae cargando {pareja}?",
-  subtitulo: "Toca lo que crees que le pesa. Solo lo ves tú.",
+  titulo: "¿Qué le pesa a {pareja}?", // Aprobado por Johana, 24 dic 2026
+  subtitulo: "Ahora piensa en su día y toca lo que crees que trae cargando. Solo lo ves tú.",
   campo: "carga",
   propias: "cargaPropias",
   max: 6,
@@ -73,7 +73,7 @@ const TARJETAS = {
   tipo: "tarjetas",
   pieza: "tarjetas",
   titulo: "Lo que no se ve",
-  subtitulo: "Voltea las tarjetas y mira qué hay atrás",
+  subtitulo: "Cada tarea tiene una parte que casi nadie nota. Voltea las tarjetas para verla.", // Aprobado por Johana, 24 dic 2026
   voltear: "Toca para voltear",
   tarjetas: [
     { id: "trastes", label: "Lavar los trastes", atras: "Notar que ya no hay jabón", mueble: "fregadero" },
@@ -93,15 +93,15 @@ const TARJETAS = {
 const BALANZA = {
   tipo: "balanza",
   pieza: "balanza",
-  titulo: "¿Cómo va el reparto?",
-  subtitulo: "Mueve el corazón a como lo sientes hoy",
+  titulo: "¿Cómo se reparten las tareas?", // Aprobado por Johana, 24 dic 2026
+  subtitulo: "Mueve el corazón hacia quien sientes que hace más",
   yo: "Yo",
   escala: ["Hago más", "Parejo", "{pareja} hace más"],
   bandeja: "¿Qué te gustaría?",
   // PROPUESTO: la pista que sale al elegir cada una
   opciones: [
     { id: "asi", label: "Así me gusta", pista: "Díselo hoy. Lo que funciona también se agradece" },
-    { id: "soltar", label: "Soltar algo", pista: "Pide una sola cosa y di cuándo la necesitas" },
+    { id: "soltar", label: "Hacer menos", pista: "Pide una sola cosa y di cuándo la necesitas" },
     { id: "encargarme", label: "Encargarme de algo", pista: "En el siguiente paso eliges de qué" },
     { id: "platicarlo", label: "Platicarlo", pista: "Busquen un rato tranquilo, no a media discusión" },
   ],
@@ -115,7 +115,7 @@ const ENCARGO = {
   tipo: "encargo",
   pieza: "encargo",
   titulo: "Yo me encargo",
-  subtitulo: "Arma tu frase: un momento y una ayuda",
+  subtitulo: "Ahora te toca a ti: elige cuándo y de qué te encargas", // Aprobado por Johana, 24 dic 2026
   vacioCuando: "un momento", // PROPUESTO
   vacioAyuda: "una ayuda", // PROPUESTO
   claro: "Si lo dejas claro, es más fácil cumplirlo",
@@ -164,12 +164,13 @@ export const SEMILLA_SERVICIO = {
       tipo: "inicio",
       pieza: "portada",
       titulo: "La casita de las ayudas",
-      subtitulo: "Cada ayuda prende una luz",
+      subtitulo: "Descubre qué ayuda necesita cada quien y elige una para {pareja}", // Aprobado por Johana, 24 dic 2026
+      ayuda: "Ayudarse con lo de diario hace que nadie cargue con todo.",
       prender: "Prender la luz de la cocina", // PROPUESTO: solo lo lee el lector de pantalla
       bandeja: "Hoy vas a…",
-      pasos: ["Notar", "Platicar", "Ayudar"],
-      duracion: "Unos 5 minutos",
-      boton: "Prender la primera luz",
+      pasos: ["Di qué ayuda te gusta recibir", "Piensa qué le pesa a {pareja}", "Elige de qué te encargas tú"],
+      duracion: "Unos 5 minutos. Tus respuestas solo las ves tú.",
+      boton: "Empezar",
       siguiente: "cuartos",
     },
     cuartos: CUARTOS,

@@ -128,8 +128,8 @@ export const SEMILLA_REGALOS = {
       subtitulo: "Un buen detalle empieza por escuchar",
       ayuda: "Guarda lo que le gusta a {pareja} y prepárale una sorpresa. No tienes que gastar.",
       bandeja: "Hoy vas a…",
-      pasos: ["Abrir", "Envolver", "Regalar"],
-      duracion: "Unos 5 minutos",
+      pasos: ["Guarda pistas de lo que le gusta", "Prepara un detalle", "Elige qué día dárselo"], // Aprobado por Johana, 24 dic 2026
+      duracion: "Unos 5 minutos. Solo tú lo ves.",
       boton: "Empezar",
       siguiente: "pistas",
     },

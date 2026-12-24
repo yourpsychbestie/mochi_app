@@ -1,15 +1,17 @@
 // La casita a oscuras. Tocar el corazón prende la cocina: es una probadita de lo que sigue.
 import React, { useState } from "react";
 import { Corazon } from "../jacaranda/dibujos";
-import { Encabezado, Ficha, Fila, Nota, TituloBandeja } from "../jacaranda/base";
+import { conNombre } from "../../componentes/base";
+import { nombreO } from "../../../logic/jacaranda";
+import { Encabezado, Resumen } from "../jacaranda/base";
 import { C, Casa, Cuarto } from "./dibujos";
 
-export default function Portada({ p }) {
+export default function Portada({ p, nombrePareja }) {
   const [luz, setLuz] = useState(false);
   return (
     <div className="mc-noche" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-      <Encabezado titulo={p.titulo}>{p.subtitulo}</Encabezado>
-      <Casa corazon={luz}>
+      <Encabezado titulo={p.titulo}>{conNombre(p.subtitulo, nombreO(nombrePareja))}</Encabezado>
+      <Casa corazon={luz} min="min(250px, 25vh)">{/* en teléfonos chicos se encoge para que se vean los pasos */}
         <Cuarto id="cocinar" prendido={luz} onClick={() => setLuz(!luz)} aria-label={p.prender} />
         {["super", "pendiente", "cuidarme"].map(id => <Cuarto key={id} id={id} />)}
         {!luz && (
@@ -22,10 +24,4 @@ export default function Portada({ p }) {
   );
 }
 Portada.fondo = C.nocheOscura;
-Portada.Barra = ({ p }) => (
-  <>
-    <TituloBandeja>{p.bandeja}</TituloBandeja>
-    <Fila>{p.pasos.map((x, i) => <Ficha key={x} color={[C.durazno, C.amarillo, C.azul][i]}>{x}</Ficha>)}</Fila>
-    <Nota>{p.duracion}</Nota>
-  </>
-);
+Portada.Barra = ({ p, nombrePareja }) => <Resumen p={p} pareja={nombreO(nombrePareja)} colores={[C.durazno, C.amarillo, C.azul]} />;

@@ -1,6 +1,7 @@
 // Piezas de interfaz que comparten las pantallas de la jacaranda.
 import React, { useState } from "react";
 import { T, titleStyle } from "../../ui";
+import { conNombre } from "../../componentes/base";
 import { textoListo } from "../../../logic/leccionFlow";
 import { C } from "./dibujos";
 
@@ -52,3 +53,19 @@ export function Globo({ lado = "izq", color = "#fff", orilla, children }) {
     </span>
   );
 }
+
+// Portadas de las Semillas no.1 a no.4: para qué sirve, los pasos en frases completas y cuánto dura / quién lo ve
+export const Resumen = ({ p, pareja, colores }) => (
+  <>
+    {p.ayuda && <p style={{ margin: "0 0 10px", textAlign: "center", color: C.tinta2, fontSize: 15, fontWeight: 700, lineHeight: 1.35 }}>{conNombre(p.ayuda, pareja)}</p>}
+    <TituloBandeja>{p.bandeja}</TituloBandeja>
+    <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 7 }}>
+      {p.pasos.map((x, i) => (
+        <li key={x} style={{ display: "flex", alignItems: "center", gap: 10, color: C.tinta, fontSize: 15.5, fontWeight: 700, lineHeight: 1.25 }}>
+          <span style={{ width: 28, height: 28, boxSizing: "border-box", flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 9, border: `2.2px solid ${C.linea}`, background: colores[i], fontFamily: T.fontTitle, fontWeight: 800, fontSize: 15 }}>{i + 1}</span>{conNombre(x, pareja)}
+        </li>
+      ))}
+    </ol>
+    <Nota>{conNombre(p.duracion, pareja)}</Nota>
+  </>
+);

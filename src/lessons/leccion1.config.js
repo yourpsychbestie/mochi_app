@@ -23,8 +23,8 @@ const LISTONES = {
   tipo: "listones",
   pieza: "listones",
   titulo: "¿Qué te encanta de {pareja}?",
-  subtitulo: "Esto solo lo verás tú",
-  bandeja: "Toca un listón para colgarlo",
+  subtitulo: "Elige una cualidad o varias. Solo tú las ves.", // Aprobado por Johana, 24 dic 2026
+  bandeja: "Toca lo que te encanta y se cuelga en el árbol",
   lleno: "Tu jacaranda ya está llena", // PROPUESTO
   opciones: [
     { id: "risa", label: "Su risa" },
@@ -47,7 +47,7 @@ const ARMA = {
   tipo: "arma_frase",
   pieza: "arma",
   titulo: "Arma tu frase",
-  subtitulo: "Una pieza de cada color",
+  subtitulo: "Elige una opción en cada pregunta. Es lo que le vas a decir a tu pareja.", // Aprobado por Johana, 24 dic 2026
   piezas: [
     // PROPUESTO: "¿Cómo empiezas?", "¿Qué hace?" y las opciones que no están en el diseño
     { id: "inicio", color: "rosa", pregunta: "¿Cómo empiezas?", opciones: ["Me encanta", "Me hace bien", "Me siento feliz"], otro: "+ Escribir la mía", placeholder: "Me gusta mucho" },
@@ -77,7 +77,7 @@ const MOMENTO = {
   tipo: "momento",
   pieza: "momento",
   titulo: "¿Cuándo se lo dices?",
-  subtitulo: "Elige un momento de tu día",
+  subtitulo: "Elige un momento de tu día y cómo se lo vas a decir", // Aprobado por Johana, 24 dic 2026
   momentos: [
     { id: "despertar", label: "Al despertar" },
     { id: "despedirnos", label: "Al despedirnos" },
@@ -121,10 +121,11 @@ export const LECCION_PALABRAS = {
       tipo: "inicio",
       pieza: "portada",
       titulo: "La jacaranda de los deseos",
-      subtitulo: "Di lo bonito que ya piensas",
+      subtitulo: "Aprende a decirle a {pareja} lo que te gusta de su forma de ser", // Aprobado por Johana, 24 dic 2026
+      ayuda: "Escuchar algo bonito y sincero ayuda a sentirse cerca.",
       bandeja: "Hoy vas a…",
-      pasos: ["Colgar", "Armar", "Decirlo"],
-      duracion: "Unos 5 minutos",
+      pasos: ["Elige lo que te encanta de {pareja}", "Arma una frase bonita", "Decide cuándo decírsela"],
+      duracion: "Unos 5 minutos. Tus respuestas solo las ves tú.",
       boton: "Empezar",
       siguiente: "listones",
     },
@@ -136,7 +137,7 @@ export const LECCION_PALABRAS = {
       pieza: "juego",
       campo: "juego",
       titulo: "¿Cuál se siente más?",
-      subtitulo: "Toca la frase que más te llegaría",
+      subtitulo: "Toca la frase que más te gustaría escuchar",
       escenas: [
         { id: "especifico", correcta: "b", opciones: [{ id: "a", label: "Qué lindo detalle" }, { id: "b", label: "Me encantó que me esperaras para cenar" }],
           clave: "Cuenta justo lo que viste", porque: "Lo específico se siente más de verdad" },
@@ -154,8 +155,8 @@ export const LECCION_PALABRAS = {
     nudos: {
       tipo: "nudos",
       pieza: "nudos",
-      titulo: "¿Qué te frena?",
-      subtitulo: "Toca un nudo para soltarlo",
+      titulo: "¿Qué te cuesta de decir cosas bonitas?", // Aprobado por Johana, 24 dic 2026
+      subtitulo: "Toca lo que te pasa y te damos una idea",
       // PROPUESTO: los consejos, menos el de "Me da pena"
       opciones: [
         { id: "pena", label: "Me da pena", tip: "Empieza por mensaje. También cuenta.", canal: "mensaje" },
@@ -164,7 +165,7 @@ export const LECCION_PALABRAS = {
         { id: "casa", label: "En mi casa no se decía", tip: "Se aprende con práctica. Una frase corta basta." },
         { id: "otra", label: "Otra cosa", tip: "Empieza con algo chiquito. No tiene que salir perfecto." },
       ],
-      panda: "Con soltar uno ya puedes empezar",
+      panda: "Con una idea ya puedes empezar",
       boton: "Continuar",
       saltar: "Nada, me sale fácil", // PROPUESTO
       saltarSoloAntes: true,

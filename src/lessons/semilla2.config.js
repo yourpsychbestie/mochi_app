@@ -13,8 +13,8 @@ const DIAS = 14;
 const COJINES = {
   tipo: "cojines",
   pieza: "cojines",
-  titulo: "¿Qué ratitos te llenan?",
-  subtitulo: "Con ellos armas su fuerte",
+  titulo: "¿Qué te gusta hacer en pareja?", // Aprobado por Johana, 24 dic 2026
+  subtitulo: "Cada cosa que elijas es un cojín para su fuerte",
   bandeja: "Toca un cojín para meterlo",
   lleno: "Su fuerte ya está lleno", // PROPUESTO
   opciones: [
@@ -39,9 +39,9 @@ const CELULARES = {
   tipo: "celulares",
   pieza: "celulares",
   titulo: "A dormir, celulares",
-  subtitulo: "Toca cada cel para arroparlo",
+  subtitulo: "Su ratito es sin celular. Toca cada uno para guardarlo.", // Aprobado por Johana, 24 dic 2026
   cels: [{ id: "rosa", label: "Arropar el cel rosa" }, { id: "azul", label: "Arropar el cel azul" }],
-  bandeja: "¿Dónde van a dormir?",
+  bandeja: "¿Dónde los van a guardar?",
   lugares: [{ id: "canasta", label: "En la canasta" }, { id: "cuarto", label: "Otro cuarto" }],
   otro: "+ Otro lugar",
   placeholder: "En el cajón", // PROPUESTO
@@ -55,10 +55,10 @@ const CELULARES = {
 const FRENOS = {
   tipo: "frenos",
   pieza: "frenos",
-  titulo: "¿Qué se los impide?",
-  subtitulo: "Toca uno y rescata el ratito",
-  bandeja: "Su plan de rescate",
-  vacio: "Elige arriba qué los frena y aquí sale su plan", // PROPUESTO
+  titulo: "¿Qué les quita tiempo juntos?", // Aprobado por Johana, 24 dic 2026
+  subtitulo: "Toca lo que más les pasa y te damos un plan",
+  bandeja: "Su plan para ese día",
+  vacio: "Elige arriba qué les pasa y aquí sale su plan", // PROPUESTO
   // PROPUESTO: los planes, menos el de Cansancio
   opciones: [
     { id: "cansancio", label: "Cansancio", si: "Si llegan sin energía…", entonces: "entonces se acuestan a oír 3 canciones" },
@@ -70,8 +70,8 @@ const FRENOS = {
   ],
   planOtro: { si: "Si se atraviesa “{freno}”…", entonces: "entonces lo hacen de 5 minutos" },
   nota: "Un plan chiquito es más fácil de cumplir",
-  otro: "+ Otra cosa nos frena",
-  placeholder: "Nos frena…", // PROPUESTO
+  otro: "+ Otra cosa",
+  placeholder: "Nos quita tiempo…", // PROPUESTO
   agregar: "Listo",
   boton: "Continuar",
   saltar: "Nada, nos sale fácil", // PROPUESTO
@@ -85,7 +85,7 @@ const RATITO = {
   tipo: "ratito",
   pieza: "ratito",
   titulo: "Arma su ratito",
-  subtitulo: "Elige una opción de cada fila",
+  subtitulo: "Elige una opción de cada fila. Lo van a probar 14 días.", // Aprobado por Johana, 24 dic 2026
   queTitulo: "¿Qué?",
   cuandoTitulo: "¿Cuándo?",
   cuantoTitulo: "¿Cuánto?",
@@ -125,10 +125,11 @@ export const SEMILLA_TIEMPO = {
       tipo: "inicio",
       pieza: "portada",
       titulo: "El fuerte de cobijas",
-      subtitulo: "Un ratito juntos, sin pantallas",
+      subtitulo: "Planea mínimo 10 minutos al día con {pareja}, sin celular", // Aprobado por Johana, 24 dic 2026
+      ayuda: "Ponerse atención, aunque sea poquito, ayuda a sentirse cerca.",
       bandeja: "Hoy vas a…",
-      pasos: ["Armarlo", "Apagar cels", "Disfrutar"],
-      duracion: "Unos 5 minutos",
+      pasos: ["Elige qué te gusta hacer en pareja", "Decide dónde guardar los celulares", "Arma su ratito: qué, cuándo y cuánto"],
+      duracion: "Unos 5 minutos. {pareja} solo verá el plan.",
       boton: "Empezar",
       siguiente: "cojines",
     },
@@ -138,7 +139,7 @@ export const SEMILLA_TIEMPO = {
       pieza: "juego",
       campo: "juego",
       titulo: "¿Juntos o solo cerca?",
-      subtitulo: "Toca la escena donde hay conexión",
+      subtitulo: "Toca la escena donde sí se ponen atención",
       escenas: [
         { id: "cel", correcta: "b", opciones: [{ id: "a", dibujo: "cel", label: "Cada quien en su cel" }, { id: "b", dibujo: "platica", label: "Se cuentan su día" }],
           clave: "Estar presente es mirarse", porque: "No hacen falta horas. Diez minutos con toda tu atención cuentan mucho." },

@@ -78,9 +78,9 @@ export function Cuarto({ id, prendido, children, marca, ...boton }) {
 }
 
 // `foquitos`: cuántas luces de más cuelgan del techo; `corazon`: la ventanita del techo prendida
-export function Casa({ corazon, foquitos = 0, fiesta, pandas = PANDA.sentados, children }) {
+export function Casa({ corazon, foquitos = 0, fiesta, pandas = PANDA.sentados, min = "min(300px, 41vh)", children }) {
   return (
-    <Escena h={ALTO_CASA} piso={PISO_CASA} min="min(300px, 41vh)">
+    <Escena h={ALTO_CASA} piso={PISO_CASA} min={min}>
       <Capa h={ALTO_CASA}>
         <path d="M44 8A22 22 0 1 0 71 36A18 18 0 0 1 44 8Z" fill={C.luz} />
         {ESTRELLAS.map(([x, y, t], i) => <Estrella key={i} x={x} y={y} t={t} i={i} />)}
