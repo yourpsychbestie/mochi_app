@@ -2,15 +2,13 @@
 import React from "react";
 import { IMG } from "../../textos";
 import { conNombre } from "../../componentes/base";
-import { alternarListon, colgarPropio, listonesColgados, MAX_LISTONES } from "../../../logic/jacaranda";
+import { alternarListon, colgarPropio, listonesColgados, nombreO, MAX_LISTONES } from "../../../logic/jacaranda";
 import { C, COLORES, Escena, Liston } from "./dibujos";
 import { EscribirPropio, Encabezado, Ficha, Fila, TituloBandeja } from "./base";
 
 // Hasta 3, como en el diseño; con más, dos hileras
 const TRES = [[86, 105], [195, 137], [304, 105]];
 const SEIS = [[86, 78], [195, 62], [304, 78], [98, 158], [195, 148], [292, 158]];
-// Sin nombre (o con el genérico de la app) se dice "tu pareja"
-export const nombreO = n => (!n?.trim() || /^Persona [AB]$/.test(n) ? "tu pareja" : n);
 const colorDe = (p, r, id) => {
   const i = p.opciones.findIndex(o => o.id === id);
   return COLORES[(i >= 0 ? i : p.opciones.length + (r.propios || []).findIndex(x => x.id === id)) % COLORES.length];

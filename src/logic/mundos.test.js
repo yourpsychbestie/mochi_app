@@ -5,6 +5,7 @@ import { TODAS_SEMILLAS } from "../lessons/LenguajesSerie";
 import { SEMILLA_13 as S } from "../lessons/semilla13.config";
 import { LECCION_PALABRAS as S1 } from "../lessons/leccion1.config";
 import { SEMILLA_TIEMPO as S2 } from "../lessons/semilla2.config";
+import { SEMILLA_SERVICIO as S4 } from "../lessons/semilla4.config";
 import SemillaCompletada, { configArmar } from "../lessons/componentes/SemillaCompletada";
 import LessonFlow from "../lessons/LessonFlow";
 import { mundoDe, piezaDe } from "../lessons/mundos";
@@ -14,8 +15,8 @@ import { sinEmoji, lineasHojita } from "../logic/mundos";
 const P = S.pantallas;
 
 describe("mundos de las semillas", () => {
-  it("solo las Semillas no.1, no.2 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
-    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2)) {
+  it("solo las Semillas no.1, no.2, no.4 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
+    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2 && x !== S4)) {
       expect(mundoDe(s)).toBeNull();
       for (const p of Object.values(s.pantallas)) expect(piezaDe(s, p)).toBeNull();
     }
@@ -40,6 +41,16 @@ describe("mundos de las semillas", () => {
       const html = renderToStaticMarkup(h(LessonFlow, { config: S2, guardado: { pantalla, respuestas }, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
       expect(html, pantalla).toContain(p.boton);
       expect(html, pantalla).not.toMatch(/undefined|NaN|\[object|TODO|italic/);
+    }
+  });
+  it("toda la Semilla no.4 pasa en la casita y cada pantalla se dibuja, con respuestas y sin ellas", () => {
+    const r = { ayudas: ["cocinar", "limpiar", "x1"], ayudasPropias: [{ id: "x1", texto: "Sacar al perro" }], carga: ["no_se"], volteadas: ["cita"], enLaCabeza: "pareja", reparto: -2, deseo: "soltar", cuando: "cenar", encargo: "pasar", conPareja: true };
+    const nada = () => {};
+    for (const respuestas of [r, {}]) for (const nombrePareja of ["Dani", undefined]) for (const [pantalla, p] of Object.entries(S4.pantallas)) {
+      expect(piezaDe(S4, p), pantalla).toBeTruthy();
+      const html = renderToStaticMarkup(h(LessonFlow, { config: S4, guardado: { pantalla, respuestas }, nombrePareja, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
+      expect(html, pantalla).toContain(p.boton);
+      expect(html, pantalla).not.toMatch(/undefined|NaN|\{pareja\}|\[object|TODO|italic/);
     }
   });
   it("Semilla no.1: sin nombre dice «tu pareja»; el avance de la versión anterior abre en la portada", () => {

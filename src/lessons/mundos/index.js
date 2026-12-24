@@ -4,9 +4,11 @@
 import { COCINA } from "./cocina";
 import { JACARANDA } from "./jacaranda";
 import { FUERTE } from "./fuerte";
+import { CASITA } from "./casita";
 
 // La cocina (Semilla no.13) y la jacaranda (Semilla no.1): aprobadas por Johana el 23 dic 2026. También el fuerte (Semilla no.2).
-const MUNDOS = { cocina: COCINA, jacaranda: JACARANDA, fuerte: FUERTE };
+// La casita (Semilla no.4): aprobada el 24 dic 2026.
+const MUNDOS = { cocina: COCINA, jacaranda: JACARANDA, fuerte: FUERTE, casita: CASITA };
 
 export const mundoDe = config => MUNDOS[config?.mundo] || null;
 export const piezaDe = (config, p) => mundoDe(config)?.piezas[p?.pieza] || null;

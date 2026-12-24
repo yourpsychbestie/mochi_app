@@ -293,7 +293,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     if (p.completa) {
       avanzando.current = true;
       const r = p.porDefecto && !respuestas[p.campo] ? { ...respuestas, [p.campo]: p.porDefecto } : respuestas;
-      onTerminar(config.resultado(r), { seguir: true });
+      onTerminar(config.resultado(r, { nombrePareja }), { seguir: true });
       setRespuestas(r);
       ir(r);
       return;
@@ -301,7 +301,8 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     // "¡Listo!" después de terminar: solo cierra
     if (p.tipo === "listo_reto") {
       onCerrar();
-      if (p.irA === "rutina") onIrARutina?.();
+      if (p.irA === "rutina") onIrARutina?.("nosotros");
+      if (p.irA === "rutina_yo") onIrARutina?.("yo");
       return;
     }
     if (p.tipo === "lista_frases") {
@@ -559,7 +560,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = <PantallaJuntos p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     case "listo_reto":
-      contenido = Pieza ? <Pieza p={p} respuestas={respuestas} config={config} /> : <PantallaListoReto p={p} />;
+      contenido = Pieza ? <Pieza p={p} respuestas={respuestas} config={config} nombrePareja={nombrePareja} /> : <PantallaListoReto p={p} />;
       break;
     // ── Semilla de Regulación Emocional (DBT) ──
     case "herramienta":
@@ -730,7 +731,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       break;
     default:
       // Pantallas que solo existen en el mundo de su semilla (Semilla no.1)
-      contenido = Pieza ? <Pieza p={p} respuestas={respuestas} setResp={setResp} config={config} nombrePareja={nombrePareja} /> : null;
+      contenido = Pieza ? <Pieza p={p} respuestas={respuestas} setResp={setResp} config={config} nombrePareja={nombrePareja} vinculada={!!ventanitas?.puedeEnviar} /> : null;
   }
 
   const Juntas = juntas && pieza?.Juntas; // las dos respuestas, dibujadas por el mundo
@@ -761,7 +762,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     const V = Pieza || {};
     return (
       <Escenario paso={p.paso} total={config.totalPasos} {...V.avance?.({ p, respuestas })} lleno={V.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={config.portada?.etiqueta}
-        fondo={V.fondo} barra={V.Barra && <V.Barra key={pantalla} p={p} respuestas={respuestas} setResp={setResp} config={config} vinculada={!!ventanitas?.puedeEnviar} />} panda={!V.sinPanda} altoMin={V.altoMin}
+        fondo={V.fondo} barra={V.Barra && <V.Barra key={pantalla} p={p} respuestas={respuestas} setResp={setResp} config={config} nombrePareja={nombrePareja} vinculada={!!ventanitas?.puedeEnviar} />} panda={!V.sinPanda} altoMin={V.altoMin}
         hojita={p.hojita && Hojita && !V.sinHojita ? <Hojita partes={config.hojita(respuestas)} actual={p.hojita} /> : null}>
         <div key={juntas ? `${pantalla}_mochi` : pantalla} style={{ animation: `mlIn ${T.anim}`, ...(V.lleno ? { height: "100%" } : { minHeight: "100%", display: "flex", flexDirection: "column" }) }}>{contenido}</div>
       </Escenario>

@@ -47,6 +47,7 @@ import { LECCION_PALABRAS } from "./lessons/leccion1.config";
 import { PALABRAS_ANTERIOR } from "./lessons/leccion1Anterior.config";
 import { frasesNuevas, ideaDelDia, tocaAvisar } from "./logic/jacaranda";
 import { TIEMPO_ANTERIOR as SEMILLA_TIEMPO } from "./lessons/semilla2Anterior.config"; // planes que ya estaban en curso
+import { SERVICIO_ANTERIOR } from "./lessons/semilla4Anterior.config"; // "Mi libreta de ayuda" de quien ya la tenía
 import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, SEMILLAS_RETIRADAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
 import RetoDiarioTCC, { ResumenRetoDiario } from "./lessons/RetoDiarioTCC";
 import Libreta from "./lessons/Libreta";
@@ -5624,8 +5625,12 @@ export default function App() {
     }
     // Lo bonito que escribió se guarda en su frasquito (Semilla no.1)
     if (sem.alFrasquito) actualizarLenguajes(l => ({ ...l, frasquito: fusionarFrasquito(l.frasquito, frasesNuevas(l.frasquito, sem.alFrasquito(resultado)), sem.id) }));
-    // La conclusión va directo a la rutina "Nosotros" de los dos (Semilla no.2)
-    if (sem.habito) agregarHabitoSemillaNos(sem.habito(resultado), sem);
+    // La conclusión va directo a la rutina "Nosotros" de los dos (Semilla no.2; en la no.4, solo si lo sumó)
+    const habitoNos = sem.habito?.(resultado);
+    if (habitoNos) agregarHabitoSemillaNos(habitoNos, sem);
+    // …o a la rutina privada "Yo", sin avisarle a la pareja (Semilla no.4)
+    const habitoYo = sem.habitoYo?.(resultado);
+    if (habitoYo) agregarHabitoSemillaYo(habitoYo, sem);
     // Mitad del mochi: solo los campos de `compartir` (lo privado, como comoSeSiente, no sale de aquí).
     // Va después de completeLesson para no pisar su actualización local (modo invitado).
     compartirSemilla(sem, resultado);
@@ -5979,13 +5984,26 @@ export default function App() {
     }
     if (!habito.sinToast) toast(`🌱 Quedó en "Nuestra rutina" por ${habito.dias || 14} días`);
   };
+  // Hábito privado: se queda en los datos de quien hizo la semilla. La pantalla final ya dice que quedó en su rutina
+  const agregarHabitoSemillaYo = (habito, config) => {
+    const next = agregarHabitoSemilla(raicesYo, crearHabitoSemilla({ semillaId: config.id, etiqueta: config.portada?.etiqueta || "Semilla", habito }, getDateKeyLocal()));
+    setRaicesYo(next);
+    persistYoPrivate({ raicesYo: next });
+  };
+  const decidirHabitoSemillaYo = (h, decision) => {
+    const next = decidirHabitoSemilla(raicesYo, h.id, decision);
+    setRaicesYo(next);
+    persistYoPrivate({ raicesYo: next });
+    toast(decision === "seguir" ? "🌱 Se queda en tu rutina" : "🌸 Gracias por cuidarlo estos días");
+  };
   // Al vencer, cada quien decide en su propia rutina
   const decidirHabitoSemillaNos = (h, decision) => {
     const next = decidirHabitoSemilla(raicesMine, h.id, decision);
     setRaicesNos(prev => ({ ...prev, [raicesRole]: next }));
     persistRaicesNos(next);
     if (decision === "acuerdo") {
-      const sem = TODAS_SEMILLAS.find(s => s.id === h.semilla?.id);
+      // Una semilla que se rediseñó guarda su acuerdo en la versión anterior
+      const sem = [...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => s.id === h.semilla?.id && s.acuerdo);
       if (sem?.acuerdo) crearAcuerdoBurbuja(sem.acuerdo);
       toast("💬 Lo pasamos a Burbuja");
     } else toast(decision === "seguir" ? "🌱 Se queda en nuestra rutina" : "🌸 Gracias por cuidarlo estos días");
@@ -5999,7 +6017,7 @@ export default function App() {
       if (partnerConnected) fbSendNotif(user.code, { type: "acuerdo", msg: acuerdo.aviso, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
     }
   };
-  const libretasPerfil = SEMILLAS.filter(s => s.libreta && (lenguajes[s.libreta] || []).length > 0).map(s => ({
+  const libretasPerfil = [...SEMILLAS, SERVICIO_ANTERIOR].filter(s => s.libreta && (lenguajes[s.libreta] || []).length > 0).map(s => ({
     id: s.libreta,
     label: s.libretaTitulo,
     render: back => <Libreta p={s.pantallas.libreta} frases={lenguajes[s.libreta]} onGuardar={f => guardarLibreta(s.libreta, f)} onBack={back}/>,
@@ -6734,7 +6752,7 @@ export default function App() {
           onGuardarRutina={(sel, custom) => guardarRutinaRaices(raicesModo, sel, custom)}
           onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
           retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={tocarRetoRutina} renderCheckin={renderCheckinRutina}
-          onDecidirSemilla={decidirHabitoSemillaNos} onToast={toast}/>}
+          onDecidirSemilla={raicesModo === "yo" ? decidirHabitoSemillaYo : decidirHabitoSemillaNos} onToast={toast}/>}
         {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} bamboo={bamboo}
           renderStep={(step, close) =>
             step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
@@ -6742,7 +6760,7 @@ export default function App() {
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
                 onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}
                 onTerminarLeccion={terminarLeccionLenguajes} onActualizarLeccion={actualizarLeccionTerminada} onCerrar={close}
-                onIrARutina={() => { if (!raicesYo.introVisto) marcarRaicesIntro(); setRaicesModo("nosotros"); setTab("raices"); window.scrollTo(0, 0); }}
+                onIrARutina={modo => { if (!raicesYo.introVisto) marcarRaicesIntro(); setRaicesModo(modo === "yo" ? "yo" : "nosotros"); setTab("raices"); window.scrollTo(0, 0); }}
                 ventanitas={ventanitasProps}
                 lessonsDone={lessonsDone} miRol={raicesRole} rolPareja={raicesPartnerRole}
                 nombreYo={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}

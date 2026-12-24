@@ -222,7 +222,7 @@ function FilaRetoSemilla({ r, onHecho }) {
 }
 
 // Hábito que vino de una semilla y ya cumplió sus días: cada quien decide qué hacer con él
-function CheckinHabitoSemilla({ h, onDecidir }) {
+function CheckinHabitoSemilla({ h, modo, onDecidir }) {
   const opcion = (id, label, primario) => (
     <button onClick={() => onDecidir(h, id)} style={{ width: "100%", borderRadius: 999, padding: "11px 14px", fontFamily: FONT, fontSize: "1rem", fontWeight: 700, cursor: "pointer",
       border: primario ? "none" : `1.5px solid ${ROSA_SEMILLA.fuerte}`, background: primario ? ROSA_SEMILLA.fuerte : "#fff", color: primario ? "#fff" : C.ink }}>{label}</button>
@@ -236,9 +236,9 @@ function CheckinHabitoSemilla({ h, onDecidir }) {
           <span style={{ display: "block", fontFamily: FONT, fontSize: "1.05rem", fontWeight: 700, color: C.ink, lineHeight: 1.15 }}>{h.texto}</span>
         </span>
       </div>
-      <div style={{ fontFamily: FONT, fontSize: "1.12rem", fontWeight: 800, color: C.dark, textAlign: "center", margin: "12px 0 10px" }}>Ya pasaron sus días de prueba. ¿Lo siguen?</div>
+      <div style={{ fontFamily: FONT, fontSize: "1.12rem", fontWeight: 800, color: C.dark, textAlign: "center", margin: "12px 0 10px" }}>Ya pasaron sus días de prueba. {modo === "yo" ? "¿Le sigues?" : "¿Lo siguen?"}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {opcion("seguir", "Se queda en nuestra rutina", true)}
+        {opcion("seguir", modo === "yo" ? "Se queda en mi rutina" : "Se queda en nuestra rutina", true)}
         {opcion("soltar", "Ya cumplió su función")}
         {h.semilla?.id && !h.sinAcuerdo && opcion("acuerdo", "Volverlo acuerdo en Burbuja")}
       </div>
@@ -290,7 +290,7 @@ function RutinaHoy({ modo, data, partnerData, partnerName, fecha, onToggle, onNo
           {retosSemilla.map(r => (r.vencido && renderCheckin
             ? <div key={r.id}>{renderCheckin(r)}</div>
             : <FilaRetoSemilla key={r.id} r={r} onHecho={x => onRetoSemilla?.(x.id, "hecho")} />))}
-          {porRevisar.map(h => <CheckinHabitoSemilla key={h.id} h={h} onDecidir={(x, d) => onDecidirSemilla?.(x, d)} />)}
+          {porRevisar.map(h => <CheckinHabitoSemilla key={h.id} h={h} modo={modo} onDecidir={(x, d) => onDecidirSemilla?.(x, d)} />)}
           {rutina.map(h => {
             const on = hechos.includes(h.id);
             const notado = notadosPorPareja.includes(h.id);
