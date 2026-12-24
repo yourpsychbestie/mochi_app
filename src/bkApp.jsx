@@ -71,6 +71,7 @@ import { SemillaSVG } from "./components/SemillaSVG";
 import { TIENDA_PANDAS, ponerPrenda } from "./components/TiendaArt";
 import JardinMapa from "./components/JardinMapa";
 import CasaMapa from "./components/CasaMapa";
+import BotonMusica from "./components/BotonMusica";
 import { CUARTOS } from "./content/casa";
 import { avanceCuarto, itemsDeCuarto, textoAbre } from "./logic/casa";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
@@ -872,7 +873,7 @@ function InvitePartnerBox({ user, compact = false }) {
   );
 }
 
-function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices, lessonsDone, rachaMasLarga, gratitud, pausa }) {
+function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices, lessonsDone, rachaMasLarga, gratitud, pausa, silencio }) {
   const [shopTab, setShopTab] = useState("plantas");
   const [enCasa, setEnCasa] = useState(false);
   const [cuartoId, setCuartoId] = useState("sala");
@@ -906,6 +907,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <BotonMusica silencio={silencio} onError={() => showToast("No se pudo cargar la música. Intenta otra vez.")}/>
             <div onClick={sky.cycle} title={sky.mode === "auto" ? "Automático según la hora" : "Toca para volver a automático"}
               style={{ background: "rgba(255,255,255,0.14)", borderRadius: 10, padding: "6px 10px", cursor: "pointer", textAlign: "center", lineHeight: 1.1 }}>
               <div style={{ fontSize: "1.05rem" }}>{sky.night ? "🌙" : "☀️"}</div>
@@ -6721,7 +6723,7 @@ export default function App() {
     <div style={{ fontFamily:"'Nunito',sans-serif", maxWidth:480, margin:"0 auto", minHeight:"100vh", background:C.sandL, position:"relative" }}>
       <style>{STYLES}</style>
       <div style={{ paddingBottom:72 }}>
-        {tab==="jardin" && <Jardin gratitud={gratitud} pausa={showDailyGratitude} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
+        {tab==="jardin" && <Jardin gratitud={gratitud} pausa={showDailyGratitude} silencio={!!(ventanitaAbierta || planAbierto || retoDiarioAbierto || diarioTipoAbierto)} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
           lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={abrirJuntos} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
         {tab==="raices" && <Raices modo={raicesModo} onModo={setRaicesModo} progreso={{ yo: raicesProgreso("yo"), nosotros: raicesProgreso("nosotros") }}
           data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
