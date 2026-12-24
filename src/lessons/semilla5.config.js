@@ -1,125 +1,234 @@
-// Semilla no.5 de la serie "Los 5 Lenguajes del Amor": Contacto Físico.
-// Todo el contenido y los caminos viven aquí; el motor (LessonFlow) es el mismo de las anteriores.
+// Semilla no.5 de la serie "Los 5 Lenguajes del Amor": "Nuestra cobija" (contacto físico).
+// Diseño aprobado por Johana el 24 dic 2026: prototipos/semillas/semilla5-todas.png
+// La gente llega en ceros: cada pantalla dice de qué va y qué hay que hacer (pedido de Johana, 24 dic 2026).
+// PROPUESTO = texto escrito por Claude que no estaba en el diseño, pendiente de su revisión.
+// La versión anterior está en semilla5Anterior.config.js (solo para misiones que ya estaban en curso).
 //
-// Textos: copiados EXACTOS de los diseños de la Semilla no.5 (imágenes 01–08).
-// TODO_TEXTO = texto que falta escribir. Una ReasonCard con TODO_TEXTO se salta.
+// Enfoque: preferencias y consentimiento. Ninguna respuesta es "mejor" que otra y el gesto siempre es ofrecer o
+// preguntar. Sin contadores, rachas ni metas de "más contacto".
+// Base: contacto afectuoso y bienestar en la pareja (Jakubiak y Feeney), sentir que el otro responde a lo que
+// necesitas (Reis) y planes "cuando pase X, hago Y" (Gollwitzer).
 //
-// Enfoque: preferencias y consentimiento. Ninguna respuesta es "mejor" que otra;
-// el reto siempre es ofrecer o preguntar. Sin contadores, rachas ni metas de "más contacto".
-//
-// Caminos según "¿Cómo te sientes con el contacto que tienen hoy?":
-//   Me gusta así                  → elige → sembrada
-//   Quisiera más / Quisiera menos → ReasonCard → elige → sembrada
-//   Es complicado                 → cierre sin reto → fin (no se crea reto)
-import { TODO_TEXTO, IMG, CUANDO } from "./textos";
+// Caminos según "Tu chimenea" (privada):
+//   Me gusta así                  → gesto → final
+//   Quisiera más / Quisiera menos → consejo → gesto → final
+//   Es complicado                 → cierre con cuidado → fin (sin gesto en la rutina)
 import { SERIE_LENGUAJES } from "./leccion1.config";
-import { textoListo } from "../logic/leccionFlow";
+import { momentosCon, gestoElegido, detalleGesto, retomarAnterior } from "../logic/cobija";
+
+const DIAS = 14;
 
 const caminoSegun = r =>
-  r.comoSeSiente === "es_complicado" ? "complicado"
-    : r.comoSeSiente === "me_gusta_asi" ? "elige"
-      : "razones";
+  r.comoSeSiente === "es_complicado" ? "cierre"
+    : r.comoSeSiente === "me_gusta_asi" ? "gesto"
+      : "consejo";
+
+const PARCHES = {
+  tipo: "parches",
+  pieza: "parches",
+  titulo: "¿Qué contacto te gusta?",
+  subtitulo: "Cada parche es una forma de contacto. {pareja} verá los tuyos cuando terminen los dos.", // PROPUESTO: introducción e instrucciones
+  bandeja: "Toca lo que te gusta, hasta 5",
+  lleno: "¡Ya son 5! Toca uno en la cobija para quitarlo", // PROPUESTO
+  campo: "contactoFavorito",
+  modo: "checkbox",
+  max: 5,
+  // `corto`: cómo se parte en dos renglones dentro del parche
+  opciones: [
+    { id: "abrazos", label: "Abrazos" },
+    { id: "mano", label: "Tomarnos de la mano", corto: "Tomarnos\nde la mano" },
+    { id: "acurrucarnos", label: "Acurrucarnos" },
+    { id: "besos", label: "Besos" },
+    { id: "masajes", label: "Masajes" },
+    { id: "cerca", label: "Sentarnos cerca", corto: "Sentarnos\ncerca" },
+    { id: "pelo", label: "Caricias en el pelo", corto: "Caricias\nen el pelo" },
+    // Excluyente: al marcarla se desmarcan las demás, y al marcar otra se desmarca ella
+    { id: "poco_contacto", label: "Prefiero poco contacto", corto: "Prefiero\npoco contacto", excluyente: true },
+  ],
+  boton: "Continuar",
+  lista: r => (r.contactoFavorito || []).length > 0,
+  siguiente: "momentos",
+};
+
+const MOMENTOS = {
+  tipo: "escenas",
+  pieza: "momentos",
+  campo: "momentos",
+  titulo: "¿Una o dos cobijas?",
+  subtitulo: "Imagina este momento con {pareja}. ¿Qué se te antoja?", // PROPUESTO: introducción e instrucciones
+  // PROPUESTO: los momentos, menos "Al despertar" (salen de los que ya tenía la versión anterior, con los mismos ids)
+  escenas: [
+    { id: "reencontrarnos", label: "Al reencontrarnos", dibujo: "casa" },
+    { id: "publico", label: "En público", dibujo: "arbol" },
+    { id: "despertar", label: "Al despertar", dibujo: "sol" },
+    { id: "dia_pesado", label: "Después de un día pesado", dibujo: "nube" },
+    { id: "viendo_algo", label: "Viendo una peli", dibujo: "tele" },
+    { id: "enojo", label: "Cuando me enojo", dibujo: "rayo" },
+    { id: "triste", label: "En un día triste", dibujo: "gotas" },
+    { id: "antes_dormir", label: "Antes de dormir", dibujo: "luna" },
+  ],
+  una: "Una para los dos",
+  unaQuiere: "Quiero cercanía", // PROPUESTO
+  dos: "Cada quien la suya",
+  dosQuiere: "Quiero mi espacio", // PROPUESTO
+  bandeja: "Las dos son cariño",
+  nota: "Pedir espacio no es querer menos",
+  depende: "Depende del día",
+  saltarEste: "Saltar este",
+  cuenta: "Momento {n} de {total}",
+  privacidad: "{pareja} lo verá cuando terminen los dos", // PROPUESTO: estas respuestas también se comparten
+  boton: "Siguiente",
+  siguiente: "pregunta",
+};
+
+// Tres pantallas de práctica con globos: ofrecer, decir "ahorita no" y recibirlo. Ninguna respuesta está mal.
+const PREGUNTA = {
+  tipo: "dialogo",
+  pieza: "dialogo",
+  titulo: "Primero, pregunta",
+  subtitulo: "{pareja} llegó de un día pesado. Antes de dar un abrazo, pregunta qué necesita.", // PROPUESTO: introducción e instrucciones
+  bandeja: "Toca la frase que más te quede",
+  campo: "frasePregunta",
+  antes: { suya: "Uf, qué día…" }, // PROPUESTO: antes de elegir
+  opciones: [
+    { id: "abrazo_escuche", label: "¿Quieres un abrazo o que te escuche?", respuesta: "Escúchame tantito" },
+    { id: "cerquita", label: "¿Me siento cerquita de ti?", respuesta: "Sí, ven" }, // PROPUESTO: respuesta
+    { id: "aqui_estoy", label: "Aquí estoy, tú me dices", respuesta: "Gracias, dame un ratito" }, // PROPUESTO: respuesta
+  ],
+  nota: "Un “ahorita no” también se vale. No es rechazo.",
+  boton: "Practicar el “ahorita no”",
+  lista: r => !!r.frasePregunta,
+  siguiente: "decir_no",
+};
+// PROPUESTO: las dos pantallas siguientes completas
+const DECIR_NO = {
+  tipo: "dialogo",
+  pieza: "dialogo",
+  titulo: "Te toca decirlo",
+  subtitulo: "{pareja} te ofrece un abrazo y hoy no se te antoja. Practica decirlo con cariño.",
+  bandeja: "Toca la frase que más te quede",
+  campo: "fraseNo",
+  antes: { suya: "¿Un abrazo?" },
+  opciones: [
+    { id: "gracias", label: "Ahorita no, gracias", respuesta: "Va, aquí ando" },
+    { id: "al_rato", label: "Ahorita no, ¿al rato?", respuesta: "Al rato está bien" },
+    { id: "otra_cosa", label: "Ahorita no, ¿mejor platicamos?", respuesta: "Sí, cuéntame" },
+  ],
+  nota: "No tienes que dar explicaciones.",
+  boton: "Ahora, recibirlo",
+  lista: r => !!r.fraseNo,
+  siguiente: "recibir_no",
+};
+const RECIBIR_NO = {
+  tipo: "dialogo",
+  pieza: "dialogo",
+  titulo: "Te toca recibirlo",
+  subtitulo: "Le ofreciste un abrazo a {pareja} y te dijo “ahorita no”. Practica responder con calma.",
+  bandeja: "Toca la frase que más te quede",
+  campo: "fraseRecibir",
+  antes: { suya: "Ahorita no" },
+  opciones: [
+    { id: "gracias_decirme", label: "Va, gracias por decirme", respuesta: "Gracias por entender" },
+    { id: "aqui_ando", label: "Está bien, aquí ando", respuesta: "Qué bonito, gracias" },
+    { id: "espacio", label: "¿Te dejo un ratito a solas?", respuesta: "Sí, un ratito" },
+  ],
+  nota: "Si un “no” se respeta, el próximo “sí” es de verdad.",
+  boton: "Continuar",
+  lista: r => !!r.fraseRecibir,
+  siguiente: "chimenea",
+};
+
+const GESTO = {
+  tipo: "gesto",
+  pieza: "gesto",
+  titulo: "Elige tu gesto",
+  subtitulo: "Es algo chiquito para practicar 14 días. Siempre se ofrece, nunca se impone.", // PROPUESTO: introducción e instrucciones
+  // Siempre ofrecer, preguntar o respetar; nunca imponer
+  gestos: [
+    { id: "preguntar_abrazo", label: "Preguntarle si quiere un abrazo", icon: "abrazo", color: "#f8cfe0" },
+    // PROPUESTO: al caminar no quedan "Al despertar" ni "Al llegar"
+    { id: "mano_caminar", label: "Ofrecerle la mano al caminar", icon: "manos-juntas", color: "#fbdcc0",
+      momentos: { despertar: { label: "Al salir", detalle: "Al salir de casa" }, llegar: { label: "De regreso", detalle: "De regreso a casa" } } },
+    { id: "respetar_espacio", label: "Respetar su ratito de espacio", icon: "luna", color: "#dccdf5" },
+  ],
+  momentosTitulo: "¿En qué momento?",
+  momentos: [
+    { id: "despertar", label: "Al despertar" },
+    { id: "llegar", label: "Al llegar", detalle: "Al llegar a casa" },
+    { id: "noche", label: "En la noche" },
+  ],
+  bandeja: "Así se verá en tu rutina",
+  vacio: "Tu gesto", // PROPUESTO: antes de elegir
+  dias: `${DIAS} días`,
+  nota: "Solo tú la ves, en Yo",
+  boton: "Ponerlo en mi rutina",
+  lista: r => { const x = gestoElegido(GESTO, r); return !!x.gesto && !!x.momento; },
+  completa: true, // aquí termina la semilla: guarda, comparte la cobija, da bambú y pone el gesto en la rutina
+  siguiente: "final",
+};
 
 export const SEMILLA_CONTACTO = {
   id: "semilla5",
   serie: SERIE_LENGUAJES.id,
-  totalPasos: 5,
-  inicio: "contacto",
+  mundo: "cobija",
+  caminoTitulo: "Nuestra cobija",
+  sinPortada: true, // la portada es la primera pantalla del mundo
+  atras: true,
+  inicio: "portada",
+  retomar: retomarAnterior,
 
-  // Campos que se comparten con la pareja (mecánica del mochi: se ven cuando los dos terminan).
-  // comoSeSiente, el camino y el reto son PRIVADOS y nunca van aquí.
-  compartir: ["contactoFavorito", "momentosDisfruta", "momentosEspacio", "espacioOtro"],
+  // Campos que se comparten con la pareja: se ven cuando los dos terminan.
+  // comoSeSiente, el camino, las frases practicadas y el gesto son PRIVADOS y nunca van aquí.
+  compartir: ["contactoFavorito", "momentosDisfruta", "momentosEspacio", "momentosDepende"],
 
-  // Vista del mochi al abrir la semilla ya terminada desde el Camino (MochiRespuestas).
-  // Textos adaptados de la pantalla de mochi de Conócete; {pareja} = nombre de la pareja.
+  // Al abrirla ya terminada: las dos cobijas. PROPUESTO: todos los textos
   mochi: {
-    esperando: "Tu mitad está lista. Se abre cuando {pareja} termine la semilla.",
-    parejaLista: "{pareja} ya puso su mitad. Termina la semilla para abrirlas.",
-    abierto: "",
-    vacio: "",
-    boton: "Volver a mis semillas",
+    titulo: "Sus dos cobijas",
+    tituloEspera: "Tu cobija está lista",
+    esperando: "Se abre para los dos cuando {pareja} termine",
+    falta: "Falta la cobija de {pareja}",
+    abierto: "Lo que le gusta a cada quien",
+    tuya: "Tu cobija",
+    suya: "La cobija de {pareja}",
+    enComun: "Les gusta a los dos",
+    sinComun: "Tienen gustos distintos, y se vale. Pregúntense qué se les antoja hoy.",
+    una: "Una para los dos",
+    dos: "Cada quien la suya",
+    depende: "Depende del día",
+    nota: "Aunque ya lo sepan, pregunten cada vez.",
+    boton: "Volver al camino",
   },
+  // Nombres de momentos que solo tenía la versión anterior: alguien pudo haberla terminado antes
+  momentosAntes: { despedirnos: "Al despedirnos", abruma: "Cuando algo me abruma" },
 
-  portada: {
-    etiqueta: "Semilla no.5",
-    titulo: "Contacto físico",
-    texto: "A veces el cuerpo dice lo que las palabras no alcanzan. Más allá de los besos y las caricias, esto también significa tomarse de la mano, abrazarse, sentarse cerca.", // PROPUESTO: revisar (antes terminaba en "abrazarse...")
-    imagen: IMG.abrazo,
-    boton: "Empezar",
-    botonArriba: true,
-  },
+  portada: { etiqueta: "Semilla no.5", titulo: "Nuestra cobija", boton: "Empezar" },
 
   pantallas: {
-    // 02
-    contacto: {
-      tipo: "opciones",
-      modo: "checkbox",
-      max: 5,
-      paso: 1,
-      titulo: "¿Qué contacto te llena más?",
-      subtitulo: "Elige hasta 5",
-      campo: "contactoFavorito",
-      opciones: [
-        { id: "abrazos", label: "Abrazos" },
-        { id: "mano", label: "Tomarnos de la mano" },
-        { id: "besos", label: "Besos" },
-        { id: "pelo", label: "Caricias en el pelo" },
-        { id: "masajes", label: "Masajes" },
-        { id: "acurrucarnos", label: "Acurrucarnos" },
-        { id: "cerca", label: "Sentarnos cerca" },
-        // Excluyente: al marcarla se desmarcan las demás, y al marcar otra se desmarca ella
-        { id: "poco_contacto", label: "Prefiero poco contacto", excluyente: true },
-      ],
-      boton: "Continuar",
-      siguiente: "disfrutas",
+    portada: {
+      tipo: "inicio",
+      pieza: "portada",
+      titulo: "Nuestra cobija",
+      subtitulo: "El contacto con cariño puede dar calma y acercarlos. Descubre cuál te gusta y cuándo.", // PROPUESTO: introducción e instrucciones
+      bandeja: "Así funciona",
+      pasos: ["Coses el contacto que te gusta", "Juegas: ¿cercanía o espacio?", "Practicas preguntar y decir “ahorita no”", "Eliges un gesto para tu rutina"],
+      duracion: "Unos 5 minutos",
+      boton: "Empezar",
+      siguiente: "parches",
     },
+    parches: PARCHES,
+    momentos: MOMENTOS,
+    pregunta: PREGUNTA,
+    decir_no: DECIR_NO,
+    recibir_no: RECIBIR_NO,
 
-    // 03
-    disfrutas: {
-      tipo: "opciones",
-      modo: "checkbox",
-      paso: 2,
-      titulo: "¿Cuándo lo disfrutas más?",
-      subtitulo: "Puedes elegir varias",
-      campo: "momentosDisfruta",
-      opciones: [
-        { id: "despertar", label: "Al despertar" },
-        { id: "despedirnos", label: "Al despedirnos" },
-        { id: "reencontrarnos", label: "Al reencontrarnos" },
-        { id: "triste", label: "Cuando estoy triste" },
-        { id: "viendo_algo", label: "Viendo algo juntos" },
-        { id: "antes_dormir", label: "Antes de dormir" },
-      ],
-      boton: "Continuar",
-      siguiente: "espacio",
-    },
-
-    // 04
-    espacio: {
-      tipo: "opciones",
-      modo: "checkbox",
-      paso: 3,
-      titulo: "¿Cuándo prefieres espacio?",
-      subtitulo: "Puedes elegir varias",
-      campo: "momentosEspacio",
-      campoOtro: "espacioOtro",
-      opciones: [
-        { id: "enojo", label: "Cuando me enojo" },
-        { id: "dia_pesado", label: "Después de un día pesado" },
-        { id: "publico", label: "En público" },
-        { id: "abruma", label: "Cuando algo me abruma" },
-        { id: "otro", label: "Otro", abreCampo: true },
-      ],
-      boton: "Continuar",
-      siguiente: "como_te_sientes",
-    },
-
-    // 05 · Privada: nunca se le muestra a la pareja
-    como_te_sientes: {
-      tipo: "opcion_grande",
-      paso: 4,
-      imagen: IMG.corazon,
-      titulo: "¿Cómo te sientes con el contacto que tienen hoy?",
+    // Privada: nunca se le muestra a la pareja
+    chimenea: {
+      tipo: "chimenea",
+      pieza: "chimenea",
+      titulo: "Tu chimenea",
+      subtitulo: "Una pausa para ti: ¿cómo te sientes con el contacto que tienen?",
+      privado: "Solo tú lo ves",
+      bandeja: "Toca el leño que diga cómo te sientes",
       campo: "comoSeSiente",
       opciones: [
         { id: "me_gusta_asi", label: "Me gusta así" },
@@ -127,25 +236,42 @@ export const SEMILLA_CONTACTO = {
         { id: "quisiera_menos", label: "Quisiera menos" },
         { id: "es_complicado", label: "Es complicado" },
       ],
+      boton: "Continuar",
+      lista: r => !!r.comoSeSiente,
       siguiente: caminoSegun,
     },
 
-    // ReasonCard (camino "Quisiera más" / "Quisiera menos"). Sin texto, se salta.
-    razones: {
-      tipo: "razones",
-      paso: 4,
-      ids: r => (r.comoSeSiente ? [`contacto_${r.comoSeSiente}`] : []),
+    // "Quisiera más" / "Quisiera menos": los textos de la versión anterior, repartidos en la pantalla
+    consejo: {
+      tipo: "consejo",
+      pieza: "consejo",
+      privado: "Solo tú lo ves",
+      bandeja: "Puedes decirlo así", // PROPUESTO
+      textos: {
+        quisiera_mas: {
+          titulo: "Pedir más contacto es válido",
+          subtitulo: "Ayuda decir qué te gustaría en concreto",
+          frase: "¿Me abrazas un ratito cuando llegues?",
+          porque: "Es más fácil de cumplir que “Ya nunca me abrazas”.",
+          nota: "Si tu pareja dice “ahorita no”, puede ser cansancio o su momento del día. Intenten en otro rato.",
+        },
+        quisiera_menos: {
+          titulo: "También es válido querer menos",
+          subtitulo: "Ayuda decirlo con cariño y proponer otra forma de estar juntos",
+          frase: "Hoy no tengo ganas de abrazos, ¿vemos una peli juntos?",
+          porque: "Así tu pareja sabe que la quieres cerca.",
+        },
+      },
       boton: "Continuar",
-      siguiente: "elige",
+      siguiente: "gesto",
     },
 
-    // 06 · Es complicado: cierre sin reto, no se agrega nada a la rutina
-    complicado: {
-      tipo: "cierre_sin_reto",
-      paso: 4,
-      imagen: IMG.te,
+    // Es complicado: cierre sin gesto, no se agrega nada a la rutina
+    cierre: {
+      tipo: "cierre",
+      pieza: "cierre",
       titulo: "Está bien que sea complicado",
-      // Contenido de la tarjeta; cada elemento es un párrafo
+      privado: "Solo tú lo ves",
       // El tercer párrafo deja a propósito un camino hacia la terapia.
       parrafos: [
         "El contacto físico puede traer muchas cosas: el cansancio, el estrés, cómo te sientes con tu cuerpo o experiencias que dejaron huella.",
@@ -153,65 +279,44 @@ export const SEMILLA_CONTACTO = {
         "Si el contacto te trae recuerdos difíciles o te hace sentir mal, hablarlo con una psicóloga o un psicólogo puede ayudarte mucho.",
       ],
       boton: "Terminar",
+      fin: true,
       siguiente: null,
     },
 
-    // 07
-    elige: {
-      tipo: "elegir_plan",
-      paso: 5,
-      titulo: "Elige tu misión",
-      campo: "accion",
-      // Lista fija: siempre ofrecer o preguntar, nunca imponer
-      opciones: [
-        { id: "preguntar_abrazo", label: "Preguntarle cómo le gusta que le abrace" },
-        { id: "mano_caminar", label: "Ofrecerle la mano al caminar" },
-        { id: "respetar_espacio", label: "Respetar su momento de espacio" },
-      ],
-      grupos: [{ campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO }],
-      boton: "Agregar a mi rutina",
-      siguiente: "sembrada",
-    },
-
-    // 08
-    sembrada: {
-      tipo: "sembrada",
-      paso: 5,
-      imagen: IMG.abrazo,
-      titulo: "¡Semilla sembrada!",
-      planTitulo: "Misión de la semana",
-      boton: "Terminar",
+    gesto: GESTO,
+    final: {
+      tipo: "listo_reto",
+      pieza: "final",
+      sinAtras: true, // la semilla ya quedó terminada
+      noGuardar: true, // al volver a abrirla se ven las dos cobijas
+      titulo: "¡Tu cobija está lista!",
+      subtitulo: "Se abre para los dos cuando {pareja} termine",
+      yaTermino: "{pareja} ya terminó la suya. Ábranlas desde el camino", // PROPUESTO
+      yaEsta: "Ya está en tu rutina",
+      nota: `Cuando lo hagas, márcalo en Raíces. Son ${DIAS} días, a tu ritmo.`, // PROPUESTO
+      boton: "Ir a mi rutina",
+      irA: "rutina_yo",
       siguiente: null,
     },
-  },
-
-  // Textos de las ReasonCards, por respuesta de la pantalla 05. Los escribe la autora.
-  razones: {
-    contacto_quisiera_mas: "Pedir más contacto es válido. Ayuda decir qué te gustaría en concreto: “¿Me abrazas un ratito cuando llegues?” es más fácil de cumplir que “Ya nunca me abrazas”. Si tu pareja dice “ahorita no”, puede ser cansancio o su momento del día. Intenten en otro rato.",
-    contacto_quisiera_menos: "También es válido querer menos contacto. Ayuda decirlo con cariño y proponer otra forma de estar juntos: “Hoy no tengo ganas de abrazos, ¿vemos una peli juntos?”. Así tu pareja sabe que la quieres cerca.",
-  },
-
-  // Reto personal: se agrega a la rutina privada (actos que hace por su pareja cada día). No va a Burbuja.
-  reto: { rutina: true, tipo: "contacto_fisico", campoTexto: "accion" },
-
-  // Check-in en la rutina cuando pasa la fecha (sin notificaciones)
-  // noPude = mensaje amable al tocar "No pude".
-  checkinRutina: {
-    titulo: "¿Pudiste hacer tu misión de esta semana?",
-    si: "Sí, lo hice",
-    no: "No pude",
-    noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",
   },
 
   resultado: r => {
-    const out = {
+    const { gesto, momento } = gestoElegido(GESTO, r);
+    return {
       contactoFavorito: r.contactoFavorito || [],
-      momentosDisfruta: r.momentosDisfruta || [],
-      momentosEspacio: r.momentosEspacio || [],
-      comoSeSiente: r.comoSeSiente,
+      momentosDisfruta: momentosCon(MOMENTOS, r, "una"),
+      momentosEspacio: momentosCon(MOMENTOS, r, "dos"),
+      momentosDepende: momentosCon(MOMENTOS, r, "depende"),
+      comoSeSiente: r.comoSeSiente || null,
+      // Con "Es complicado" no se pone nada en la rutina, aunque antes haya elegido un gesto y regresado
+      gesto: r.comoSeSiente !== "es_complicado" && gesto && momento ? { id: gesto.id, texto: gesto.label, detalle: detalleGesto(momento) } : null,
       completadaEn: new Date().toISOString(),
     };
-    if (out.momentosEspacio.includes("otro") && textoListo(r.espacioOtro)) out.espacioOtro = r.espacioOtro.trim();
-    return out;
+  },
+
+  // Al terminar, el gesto va a la rutina privada "Yo" por 14 días. No se le avisa a la pareja y no va a acuerdos.
+  habitoYo: res => {
+    const g = GESTO.gestos.find(x => x.id === res.gesto?.id);
+    return g ? { texto: res.gesto.texto, detalle: res.gesto.detalle, icon: g.icon, color: g.color, para: "yo", dias: DIAS, sinAcuerdo: true } : null;
   },
 };

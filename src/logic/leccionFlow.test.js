@@ -263,7 +263,7 @@ describe("retos en la rutina", () => {
   });
 });
 
-import { SEMILLA_CONTACTO as S5 } from "../lessons/semilla5.config";
+import { CONTACTO_ANTERIOR as S5 } from "../lessons/semilla5Anterior.config"; // sus misiones en curso siguen funcionando
 import { opcionDesactivada } from "./leccionFlow";
 
 describe("Semilla no.5: opciones de contacto", () => {

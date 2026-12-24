@@ -5,12 +5,14 @@ import { T, titleStyle, PrimaryButton, PandaArt, LessonScreen } from "./ui";
 import LessonFlow from "./LessonFlow";
 import MochiRespuestas from "./MochiRespuestas";
 import { mochiSemilla } from "../logic/leccionFlow";
+import { mundoDe } from "./mundos";
 import { SERIE_LENGUAJES, LECCION_PALABRAS } from "./leccion1.config";
 import { SEMILLA_TIEMPO } from "./semilla2.config";
 import { SEMILLA_REGALOS } from "./semilla3.config";
 import { SEMILLA_SERVICIO } from "./semilla4.config";
 import { SERVICIO_ANTERIOR } from "./semilla4Anterior.config";
 import { SEMILLA_CONTACTO } from "./semilla5.config";
+import { CONTACTO_ANTERIOR } from "./semilla5Anterior.config";
 import { SEMILLA_COGNITIVA } from "./semillaCognitiva.config";
 import { SEMILLA_DBT } from "./semillaDbt.config";
 import { SEMILLA_APEGO } from "./semilla6.config";
@@ -34,9 +36,10 @@ export const SEMILLAS_SUELTAS = [SEMILLA_TCC10, SEMILLA_APEGO, SEMILLA_OFERTAS, 
 export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 // Semillas reemplazadas: ya no se abren, pero sus retos en curso (reto diario de la TCC anterior) siguen funcionando
 // en la rutina, y sus respuestas se quedan guardadas en los datos privados de cada quien.
-// La semilla DBT anterior: su Caja de emergencia en Perfil se queda para quien ya la tenía.
 // La Semilla no.4 anterior: su misión de la semana, su libreta en Perfil y su acuerdo.
-export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SERVICIO_ANTERIOR];
+// La Semilla no.5 anterior: las misiones que alguien ya tenía en su rutina.
+// La semilla DBT anterior: su Caja de emergencia en Perfil se queda para quien ya la tenía.
+export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SERVICIO_ANTERIOR, CONTACTO_ANTERIOR];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
 
@@ -98,6 +101,12 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   if (vista === "mochi" && leccion.completada) {
     return <SemillaCompletada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochi} claveLocal={claveLocal} otras={otras} ventanitas={ventanitas}
       onActualizar={cambios => onActualizarLeccion(leccion.id, cambios)} nombreYo={nombreYo} nombrePareja={nombrePareja} onCerrar={onCerrar} />;
+  }
+
+  // Semilla con su propia vista de terminada (Semilla no.5: las dos cobijas)
+  const Completada = mundoDe(leccion)?.Completada;
+  if (vista === "mochi" && Completada) {
+    return <Completada config={leccion} mias={datos.lecciones[leccion.id]} mochi={mochi} nombrePareja={nombrePareja} onCerrar={onCerrar} />;
   }
 
   if (vista === "mochi") {

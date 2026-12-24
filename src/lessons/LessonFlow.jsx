@@ -560,7 +560,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = <PantallaJuntos p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     case "listo_reto":
-      contenido = Pieza ? <Pieza p={p} respuestas={respuestas} config={config} nombrePareja={nombrePareja} /> : <PantallaListoReto p={p} />;
+      contenido = Pieza ? <Pieza p={p} respuestas={respuestas} config={config} nombrePareja={nombrePareja} suyas={suyas} /> : <PantallaListoReto p={p} />;
       break;
     // ── Semilla de Regulación Emocional (DBT) ──
     case "herramienta":
@@ -724,7 +724,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       contenido = <Autoevaluar p={p} respuestas={respuestas} setResp={setResp} />;
       break;
     case "escenas":
-      contenido = React.createElement(con(ElegirEnSerie), { p, respuestas, setResp });
+      contenido = React.createElement(con(ElegirEnSerie), { p, respuestas, setResp, nombrePareja });
       break;
     case "reflexion":
       contenido = <PantallaReflexion p={p} respuestas={respuestas} setResp={setResp} />;
