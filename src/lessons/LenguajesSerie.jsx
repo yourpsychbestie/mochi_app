@@ -16,6 +16,7 @@ import { CONTACTO_ANTERIOR } from "./semilla5Anterior.config";
 import { SEMILLA_COGNITIVA } from "./semillaCognitiva.config";
 import { SEMILLA_DBT } from "./semillaDbt.config";
 import { SEMILLA_APEGO } from "./semilla6.config";
+import { APEGO_ANTERIOR } from "./semilla6Anterior.config";
 import { SEMILLA_OFERTAS } from "./semilla7.config";
 import { SEMILLA_BANCO } from "./semilla8.config";
 import { BANCO_ANTERIOR } from "./semilla8Anterior.config";
@@ -38,10 +39,10 @@ export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 // Semillas reemplazadas: ya no se abren, pero sus retos en curso (reto diario de la TCC anterior) siguen funcionando
 // en la rutina, y sus respuestas se quedan guardadas en los datos privados de cada quien.
 // La Semilla no.4 anterior: su misión de la semana, su libreta en Perfil y su acuerdo.
-// La Semilla no.5 anterior: las misiones que alguien ya tenía en su rutina.
+// Las Semillas no.5 y no.6 anteriores: las misiones que alguien ya tenía en su rutina.
 // La semilla DBT anterior: su Caja de emergencia en Perfil se queda para quien ya la tenía.
 // La Semilla no.8 anterior: las misiones que alguien ya tenía en su rutina.
-export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SERVICIO_ANTERIOR, CONTACTO_ANTERIOR, BANCO_ANTERIOR];
+export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, SERVICIO_ANTERIOR, CONTACTO_ANTERIOR, APEGO_ANTERIOR, BANCO_ANTERIOR];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
 

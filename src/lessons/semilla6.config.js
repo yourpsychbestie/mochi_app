@@ -1,37 +1,35 @@
-// Semilla no.6: El Apego: Cómo Nos Calmamos Juntos (Bowlby · Main · EFT).
-// Primera semilla después de la serie de los 5 Lenguajes del Amor. El motor (LessonFlow) es el mismo.
-//
-// Textos: copiados EXACTOS de los diseños (design/semilla6, imágenes 01–11) y del encargo.
-// TODO_TEXTO = texto que falta escribir.
+// Semilla no.6 "Apego y calma": el puente (Bowlby · Main · EFT).
+// Diseño aprobado por Johana el 24 dic 2026: prototipos/semillas/semilla6-todas.png
+// La gente llega en ceros: cada pantalla dice de qué va y qué hay que hacer (pedido de Johana, 24 dic 2026).
+// Los textos que no estaban en el diseño los aprobó Johana el 24 dic 2026 ("Me gustan así").
+// La versión anterior está en semilla6Anterior.config.js (solo para misiones que ya estaban en curso).
 //
 // Privacidad:
-//   - PRIVADO (solo su cuenta): respuestasTest, ansiedad, evitacion, resultado, conQuienSeguro y el reto.
-//   - COMPARTIDO con la pareja (mecánica del mochi): baile y meAyuda.
-//   - INVESTIGACIÓN (anónima, solo con el aviso aceptado al instalar): ver src/logic/investigacion.js.
-//     El texto libre (conQuienSeguro) nunca se dona.
+//   - PRIVADO (solo su cuenta): las 10 respuestas, el resultado y el gesto. La alarma y el juego ni siquiera se guardan al terminar.
+//   - COMPARTIDO cuando terminan los dos: solo las tablas del puente (meAyuda).
 //
-// Flujo: 02 regularnos → 03 un solo apego → 04 test (10) → 05 resultado → 06 seguro se construye
-//        → 07 con quién → 08 baile → 09 me ayuda → 10 elige → 11 sembrada
-import { TODO_TEXTO, IMG, CUANDO } from "./textos";
-import { venceReto } from "../logic/fechas";
+// Recorrido: portada → la alarma → cruza el río (test de 10) → tu forma de cruzar → ¿qué necesita? → ¿qué te da calma?
+//            → elige tu gesto (rutina "Yo", 14 días) → puente completo
 import { calcularApego6 } from "../logic/apego";
-import { textoListo } from "../logic/leccionFlow";
+import { respuestasRio, gestoPuente, textoGesto, retomarAnterior } from "../logic/puente";
+
+const DIAS = 14;
 
 // ── Test (04) ── editable: frases, orden, escala y umbral
 export const TEST_APEGO = {
   id: "apego6",
   frases: {
     // ANSIEDAD
-    a1: "Si mi pareja tarda en contestarme, pienso que algo pasa.", // PROPUESTO: revisar (antes: "Si tarda en contestarme, empiezo a pensar que algo pasa.")
+    a1: "Si mi pareja tarda en contestarme, pienso que algo pasa.", // revisar (antes: "Si tarda en contestarme, empiezo a pensar que algo pasa.")
     a2: "Necesito escuchar seguido que me quiere para sentirme en calma.",
     a3: "Me preocupa que un día deje de quererme.",
-    a4: "Cuando siento distante a mi pareja, no me calmo hasta que lo hablamos.", // PROPUESTO: revisar (antes: "Si siento distancia, insisto hasta que mi pareja me responda.")
+    a4: "Cuando siento distante a mi pareja, no me calmo hasta que lo hablamos.", // revisar (antes: "Si siento distancia, insisto hasta que mi pareja me responda.")
     a5: "Me cuesta calmarme si siento que hay enojo conmigo.",
     // EVITACIÓN
     e1: "Cuando discutimos, prefiero alejarme y pensarlo a solas.",
     e2: "Me cuesta pedirle ayuda aunque la necesite.",
-    e3: "Me incomoda cuando mi pareja quiere hablar de sentimientos.", // PROPUESTO: revisar (antes: "Me incomoda cuando quiere hablar de sentimientos.")
-    e4: "Si algo me pesa, prefiero no contárselo a mi pareja.", // PROPUESTO: revisar (antes: "Cuando algo me duele, prefiero no contárselo a mi pareja.")
+    e3: "Me incomoda cuando mi pareja quiere hablar de sentimientos.", // revisar (antes: "Me incomoda cuando quiere hablar de sentimientos.")
+    e4: "Si algo me pesa, prefiero no contárselo a mi pareja.", // revisar (antes: "Cuando algo me duele, prefiero no contárselo a mi pareja.")
     e5: "Cuando nos sentimos muy cerca, a veces necesito tomar distancia.",
   },
   // Orden intercalado en que se muestran
@@ -56,248 +54,271 @@ export const TEST_APEGO = {
   pausaFinal: 600, // ms de transición antes del resultado
 };
 
-const GESTOS = [
-  {
-    id: "nombrar",
-    label: "Ponle nombre a lo que sientes",
-    detalle: "“Me dio miedo cuando no me contestaste” en vez de “Nunca me haces caso”.",
-  },
-  {
-    id: "pedir_directo",
-    label: "Pide lo que necesitas de forma directa",
-    detalle: "“¿Me abrazas un ratito?” funciona mejor que esperar a que el otro lo adivine.",
-  },
-  {
-    id: "lugar_seguro",
-    label: "Sé un lugar seguro para el otro",
-    detalle: "Responde cuando te busca, aunque sea con un “ahorita no puedo, pero en un rato hablamos”.",
-  },
-];
 
-// Gesto con la etiqueta "Sugerido para ti" según el resultado (null = sin etiqueta). No se preselecciona.
-const GESTO_SUGERIDO = {
-  busca: "nombrar",
-  se_aleja: "lugar_seguro",
-  busca_y_se_aleja: "pedir_directo",
-  seguro: "lugar_seguro",
-  depende: null, // sin etiqueta
+const ALARMA = {
+  tipo: "alarma",
+  pieza: "alarma",
+  titulo: "La alarma",
+  subtitulo: "Imagina esto: le escribiste a {pareja} hace horas y no te ha contestado.",
+  mensajes: [{ texto: "¿Ya saliste?", hora: "2:10 p. m." }, { texto: "¿Todo bien?", hora: "5:40 p. m." }],
+  sinRespuesta: "Sin respuesta",
+  bandeja: "¿Qué te pasa a ti?",
+  instruccion: "Toca todo lo que sientas. No hay respuestas malas.",
+  campo: "alarma",
+  modo: "checkbox",
+  opciones: [
+    { id: "preocupo", label: "Me preocupo" },
+    { id: "enojo", label: "Me enojo" },
+    { id: "escribo", label: "Escribo otra vez" },
+    { id: "reviso", label: "Reviso el celular" },
+    { id: "alejo", label: "Me alejo" },
+    { id: "sigo", label: "Sigo con lo mío" },
+  ],
+  explica: "Es tu alarma: el cuerpo quiere sentir cerca a {pareja}. Le pasa a mucha gente.",
+  explicaSigo: "Tu alarma casi no sonó. También se vale: a cada quien le suena distinto.", // si solo toca "Sigo con lo mío"
+  boton: "Continuar",
+  lista: r => (r.alarma || []).length > 0,
+  siguiente: "rio",
+};
+
+// Las 10 frases del test, una por piedra. Tocar una respuesta avanza sola; la flecha regresa a la piedra anterior.
+const RIO = {
+  tipo: "escenas",
+  pieza: "rio",
+  campo: "rio",
+  titulo: "Cruza el río",
+  subtitulo: "Lee cada frase y di qué tanto se parece a ti. Cada respuesta te hace avanzar una piedra.",
+  escenas: TEST_APEGO.orden.map(id => ({ id, label: TEST_APEGO.frases[id] })),
+  escala: TEST_APEGO.escala,
+  cuenta: "Frase {n} de {total}",
+  privado: "Solo tú ves tus respuestas",
+  sinBoton: true,
+  boton: "Continuar",
+  siguiente: "resultado",
+};
+
+const JUEGO = {
+  tipo: "escenas",
+  pieza: "juego",
+  campo: "juego",
+  titulo: "¿Qué necesita?",
+  subtitulo: "A veces decimos una cosa y necesitamos otra. Adivina qué hay detrás de lo que dice {pareja}.",
+  bandeja: "¿Qué crees que quiere decir?",
+  instruccion: "Toca una respuesta.",
+  cuenta: "Ronda {n} de {total}",
+  acierto: "¡Eso puede ser!",
+  otra: "También podría ser:", // con cualquier otra respuesta; ninguna está mal
+  escenas: [
+    {
+      id: "haz", dice: "Haz lo que quieras", correcta: "importo",
+      opciones: [{ id: "igual", label: "“Me da igual”" }, { id: "pelear", label: "“Quiero pelear”" }, { id: "importo", label: "“Quiero saber que te importo”" }],
+      porque: "Detrás de un enojo a veces hay ganas de cercanía. Para saberlo, pregunta: “¿Qué necesitas?”",
+    },
+    {
+      id: "ahorita", dice: "Ahorita no quiero hablar", correcta: "calmarme",
+      opciones: [{ id: "calmarme", label: "“Necesito un rato para calmarme”" }, { id: "no_importas", label: "“No me importas”" }, { id: "castigo", label: "“Es tu castigo”" }],
+      porque: "Alejarse un rato a veces ayuda a calmarse. Para no quedarte con la duda, pregunta: “¿A qué hora lo hablamos?”",
+    },
+    {
+      id: "contestas", dice: "Nunca me contestas", correcta: "asuste",
+      opciones: [{ id: "culpa", label: "“Todo es tu culpa”" }, { id: "asuste", label: "“Me asusté y quería saber de ti”" }, { id: "pelear", label: "“Quiero pelear”" }],
+      porque: "Detrás de un reclamo a veces hay miedo. Para saberlo, pregunta: “¿Te preocupaste?”",
+    },
+  ],
+  boton: r => ((r.juego?.idx || 0) < 2 ? "Siguiente ronda" : "Continuar"),
+  siguiente: "calma",
+};
+
+// Compartido. Los ids son los de la versión anterior: quien ya la terminó conserva sus tablas.
+const CALMA = {
+  tipo: "calma",
+  pieza: "calma",
+  titulo: "¿Qué te da calma?",
+  subtitulo: "Cuando sientes a {pareja} lejos, hay cosas que te calman. Con ellas vas a armar un puente entre ustedes.",
+  falta: "+ Falta una tabla",
+  bandeja: "Me da calma…",
+  instruccion: "Toca hasta 3. Cada una se vuelve una tabla.",
+  lleno: "¡Ya son 3! Toca una para cambiarla.",
+  campo: "meAyuda",
+  modo: "checkbox",
+  max: 3,
+  opciones: [
+    { id: "abrace", label: "Un abrazo" },
+    { id: "estamos_bien", label: "Oír “estamos bien”" },
+    { id: "escuche", label: "Que me escuche" },
+    { id: "pregunte", label: "Oír “¿qué necesitas?”" },
+    { id: "rato_solas", label: "Un rato a solas" },
+    { id: "volvemos_hablar", label: "Saber cuándo hablar" },
+  ],
+  nota: "{pareja} verá tu puente cuando terminen los dos",
+  boton: "Continuar",
+  lista: r => (r.meAyuda || []).length > 0,
+  siguiente: "gesto",
+};
+
+const GESTO = {
+  tipo: "gesto",
+  pieza: "gesto",
+  titulo: "Elige tu gesto",
+  subtitulo: `Un gesto es algo pequeño que les da calma. Lo vas a practicar durante ${DIAS} días.`,
+  gestosTitulo: "1. ¿Qué vas a hacer?",
+  // Ids de la versión anterior. `rutina`: cómo sigue después del momento ("Al llegar a casa, …")
+  gestos: [
+    { id: "nombrar", label: "Decir lo que siento", ejemplo: "“Me dio miedo no saber de ti”", rutina: "le digo cómo me siento", icon: "burbuja-corazon", color: "#f8cfe0" },
+    { id: "pedir_directo", label: "Pedir lo que necesito", ejemplo: "“¿Me abrazas un ratito?”", rutina: "le pido lo que necesito", icon: "abrazo", color: "#fbe6a6" },
+    // con este gesto los momentos son partes del día, porque depende de cuándo te busque
+    { id: "lugar_seguro", label: "Responder cuando me busca", ejemplo: "“Ahorita no puedo, en un rato te marco”", rutina: "le respondo cuando me busca", icon: "manos-juntas", color: "#cfe3f5",
+      momentos: { despertar: { label: "En la mañana", detalle: "En la mañana" }, llegar: { label: "En la tarde", detalle: "En la tarde" }, noche: { label: "En la noche", detalle: "En la noche" } } },
+  ],
+  // Etiqueta según el resultado; no se preselecciona. "depende" no lleva etiqueta.
+  sugerido: { busca: "nombrar", se_aleja: "lugar_seguro", busca_y_se_aleja: "pedir_directo", seguro: "lugar_seguro" },
+  etiquetaSugerido: "Sugerido para ti",
+  momentosTitulo: "2. ¿En qué momento?",
+  momentos: [
+    { id: "despertar", label: "Al despertar" },
+    { id: "llegar", label: "Al llegar a casa" },
+    { id: "noche", label: "Al acostarme" },
+  ],
+  vistaTitulo: "Así se verá en tu rutina",
+  vacio: "Elige qué y cuándo",
+  privado: `Solo tú lo ves · ${DIAS} días`,
+  boton: "Agregar a mi rutina",
+  lista: r => { const x = gestoPuente(GESTO, r); return !!x.gesto && !!x.momento; },
+  completa: true, // aquí termina la semilla: guarda, comparte las tablas, da bambú y pone el gesto en la rutina
+  siguiente: "final",
 };
 
 export const SEMILLA_APEGO = {
   id: "semilla6",
   caminoId: "attachment_styles", // conserva la parada vieja del Camino ("Estilos de Apego")
-  totalPasos: TEST_APEGO.orden.length, // la barra solo aparece en el test
-  inicio: "regularnos",
+  caminoTitulo: "El puente",
+  mundo: "puente",
+  sinPortada: true, // la portada es la primera pantalla del mundo
+  atras: true,
+  inicio: "portada",
+  retomar: retomarAnterior,
 
-  // Se comparte con la pareja (mecánica del mochi). El resultado del test NUNCA va aquí.
-  compartir: ["baile", "meAyuda"],
-  // Campos que se pueden cambiar desde el mochi mientras la pareja no haya contestado
-  editablesHastaPareja: ["baile"],
+  // Se comparte con la pareja. Las respuestas del test, el resultado y el gesto NUNCA van aquí.
+  compartir: ["meAyuda"],
 
+  // Al abrirla ya terminada: los dos puentes.
   mochi: {
-    esperando: "Tu mitad está lista. Se abre cuando {pareja} termine la semilla.",
-    parejaLista: "{pareja} ya puso su mitad. Termina la semilla para abrirlas.",
-    abierto: "",
-    vacio: "",
-    boton: "Volver a mis semillas", // PROPUESTO: revisar (antes: "Seguir el camino")
+    tituloEspera: "Tu puente está listo",
+    esperando: "Se abre para los dos cuando {pareja} termine",
+    falta: "Falta el puente de {pareja}",
+    titulo: "Sus dos puentes",
+    abierto: "Esto le da calma a cada quien. Úsenlo cuando algo les preocupe.",
+    suya: "A {pareja} le da calma",
+    tuya: "A ti te da calma",
+    nota: "Aunque ya lo sepan, pregunten: “¿Qué necesitas?”",
+    boton: "Volver al camino",
   },
 
-  // Repetir el test desde la semilla terminada (solo test → resultado). Guarda el historial.
-  repetir: {
-    boton: "Volver a hacer el test", // PROPUESTO: revisar
-    inicio: "test",
-    fin: "resultado",
-    // {mes} = mes del último resultado; {titulo} = título de ese resultado
-    historial: "La vez pasada ({mes}): {titulo}",
-  },
-
-  portada: {
-    etiqueta: "Semilla no.6",
-    titulo: "Apego y calma",
-    subtitulo: "Bowlby · Main · EFT",
-    texto: "El apego es el lazo que nos hace buscar a alguien cuando tenemos miedo o tristeza. No es solo cosa de la infancia: toda la vida necesitamos personas que nos den seguridad. Y lo mejor: tu forma de apegarte no está escrita en piedra.",
-    imagen: IMG.abrazo,
-    boton: "Empezar",
-  },
+  portada: { etiqueta: "Semilla no.6", titulo: "Apego y calma", boton: "Empezar" },
 
   pantallas: {
-    // 02
-    regularnos: {
-      tipo: "texto",
-      titulo: "El apego es una forma de regularnos",
-      texto: "De bebés no sabíamos calmarnos: alguien nos cargaba, nos hablaba bonito y el cuerpo se tranquilizaba. A eso se le llama co-regulación, y de adultos sigue pasando: un abrazo o una voz tranquila le avisan al cuerpo que no está en peligro. Por eso, cuando tu pareja no responde, a veces sientes algo más grande que enojo: el cuerpo lo vive como una alarma.",
-      imagen: IMG.abrazo,
-      boton: "Continuar",
-      siguiente: "un_solo_apego",
+    portada: {
+      tipo: "inicio",
+      pieza: "portada",
+      titulo: "Apego y calma",
+      subtitulo: "Hoy vas a armar un puente para llegar a {pareja} cuando algo te preocupe.",
+      vacio: "Todavía no hay puente",
+      bandeja: "¿Qué es el apego?",
+      explica: "Cuando algo te asusta o te duele, buscas a alguien que te dé calma. Ese lazo se llama apego.",
+      pasos: ["Descubre cómo buscas calma", "Arma un puente con lo que te ayuda", "Elige un gesto para tu rutina"],
+      boton: "Empezar",
+      siguiente: "alarma",
     },
+    alarma: ALARMA,
+    rio: RIO,
 
-    // 03
-    un_solo_apego: {
-      tipo: "texto",
-      imagen: IMG.te,
-      imagenArriba: true,
-      titulo: "No tenemos un solo apego",
-      texto: "Durante mucho tiempo se pensó que cada persona tenía “un” estilo de apego para toda la vida. Hoy sabemos que puedes sentir mucha seguridad con una amistad, ansiedad con tu pareja y distancia con papá o mamá. Cada relación tiene su propia historia y su propio nivel de confianza. Así que no eres “una persona ansiosa” o “una persona evitativa”: quizás en esta relación en particular te cuesta sentir seguridad.",
-      nota: "Responde pensando en tu relación de hoy. No hay respuestas buenas ni malas.", // PROPUESTO: revisar
-      boton: "Empezar test",
-      siguiente: "test",
-    },
-
-    // 04 · 10 frases en la misma pantalla. PRIVADO.
-    test: {
-      tipo: "test",
-      test: TEST_APEGO,
-      imagen: IMG.corazon,
-      campo: "respuestasTest",
-      anterior: "un_solo_apego", // la flecha en la primera frase regresa aquí
-      siguiente: "resultado",
-    },
-
-    // 05 · PRIVADO: no se comparte ni hay botón de compartir
+    // PRIVADO: no se comparte ni hay botón de compartir. Los textos están en `resultados`.
     resultado: {
-      tipo: "resultado",
-      etiqueta: "Lo que hoy más se parece a ti", // PROPUESTO: revisar (antes: "Tu resultado")
-      nota: "Tu resultado puede cambiar con el tiempo y con cada relación.", // PROPUESTO: revisar
-      imagen: IMG.abrazo,
+      tipo: "resultado_puente",
+      pieza: "resultado",
+      titulo: "¡Cruzaste el río!",
+      subtitulo: "Así cruzas tú cuando sientes lejos a {pareja}. Hoy es así y puede cambiar con el tiempo.",
+      etiqueta: "Lo que hoy más se parece a ti",
+      partes: { pasa: "Qué te pasa", porque: "Por qué", ayuda: "Qué te puede ayudar" },
+      privado: "Solo tú ves este resultado",
       boton: "Continuar",
-      siguiente: "seguro_se_construye",
+      siguiente: "juego",
     },
+    juego: JUEGO,
+    calma: CALMA,
+    gesto: GESTO,
 
-    // 06
-    seguro_se_construye: {
-      tipo: "texto",
-      titulo: "El apego seguro también se construye",
-      texto: "Mucha gente que tuvo una infancia difícil llega a un apego seguro de adulta. Se llama “apego seguro ganado”. La clave es mirar tu historia sin regañarte: reconocer lo que dolió, entender cómo te marcó y elegir qué quieres hacer distinto. Nadie necesita una infancia perfecta para llegar ahí.",
-      imagen: IMG.corazon,
-      boton: "Continuar",
-      siguiente: "con_quien",
-    },
-
-    // 07 · PRIVADO. Escribir es opcional.
-    con_quien: {
-      tipo: "texto_libre",
-      titulo: "¿Con quién sientes más seguridad y por qué?",
-      privado: "Esto solo lo verás tú",
-      placeholder: "Escribe aquí…",
-      campo: "conQuienSeguro",
-      boton: "Continuar",
-      siguiente: "baile",
-    },
-
-    // 08 · Compartido (mochi). Se puede cambiar mientras la pareja no haya contestado.
-    baile: {
-      tipo: "opcion_grande",
-      imagen: IMG.corazon,
-      titulo: "Cuando se sienten inseguros, ¿uno busca y el otro se aleja?",
-      campo: "baile",
-      opciones: [
-        { id: "yo_busco_pareja_se_aleja", label: "Yo busco y mi pareja se aleja" },
-        { id: "pareja_busca_yo_me_alejo", label: "Mi pareja busca y yo me alejo" },
-        { id: "los_dos_buscamos", label: "Los dos buscamos" },
-        { id: "los_dos_nos_alejamos", label: "Los dos nos alejamos" },
-        { id: "depende", label: "Depende" },
-      ],
-      siguiente: "me_ayuda",
-    },
-
-    // 09 · Compartido (mochi), recíproco. Opciones: TODO revisarlas (la autora).
-    me_ayuda: {
-      tipo: "opciones",
-      modo: "checkbox",
-      max: 3,
-      titulo: "Cuando me entra la inseguridad, me ayuda que…", // PROPUESTO: revisar (antes: "Cuando me siento inseguro/a, me ayuda que…")
-      subtitulo: "Elige hasta 3",
-      nota: "Tu pareja lo verá cuando los dos contesten.",
-      campo: "meAyuda",
-      opciones: [
-        { id: "abrace", label: "Me abrace" },
-        { id: "estamos_bien", label: "Me diga que estamos bien" },
-        { id: "escuche", label: "Me escuche sin querer resolver" },
-        { id: "pregunte", label: "Me pregunte qué necesito" },
-        { id: "rato_solas", label: "Me dé un rato a solas" },
-        { id: "volvemos_hablar", label: "Me diga cuándo volvemos a hablar" },
-      ],
-      boton: "Continuar",
-      siguiente: "elige",
-    },
-
-    // 10
-    elige: {
-      tipo: "elegir_plan",
-      titulo: "Elige tu misión: un gesto",
-      campo: "accion",
-      opciones: GESTOS,
-      sugerido: r => GESTO_SUGERIDO[calcularApego6(TEST_APEGO, r.respuestasTest)?.resultado] || null,
-      etiquetaSugerido: "Sugerido para ti",
-      grupos: [{ campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO }],
-      boton: "Agregar a mi rutina",
-      siguiente: "sembrada",
-    },
-
-    // 11
-    sembrada: {
-      tipo: "sembrada",
-      imagen: IMG.abrazo,
-      titulo: "¡Semilla sembrada!",
-      planTitulo: "Misión de la semana",
-      boton: "Terminar",
+    final: {
+      tipo: "listo_reto",
+      pieza: "final",
+      sinAtras: true, // la semilla ya quedó terminada
+      noGuardar: true, // al volver a abrirla se ven los dos puentes
+      titulo: "¡Tu puente está listo!",
+      // {cosas}: "Estas 3 cosas te ayudan" o "Esto te ayuda", según cuántas tablas eligió
+      subtitulo: "{cosas} a volver a la calma cuando sientes lejos a {pareja}.",
+      bandeja: "Tu gesto ya está en tu rutina",
+      nota: "Cuando lo hagas, márcalo en Raíces, en la parte “Yo”. Si un día se te pasa, no pierdes nada.",
+      comparte: "Cuando terminen los dos, {pareja} verá tu puente. Tus respuestas y tu gesto se quedan contigo.",
+      yaTermino: "{pareja} ya terminó. Abran sus puentes desde el camino. Tus respuestas y tu gesto se quedan contigo.",
+      boton: "Ver mi rutina",
+      irA: "rutina_yo",
       siguiente: null,
     },
   },
 
-  // Título y texto de 05 según el resultado
+  // Es autoconocimiento, no un diagnóstico: nunca se muestran números.
   resultados: {
     busca: {
       titulo: "Tiendes a buscar",
-      texto: "Hay quienes, cuando se sienten inseguros, buscan más: preguntan, reclaman, necesitan escuchar “aquí estoy” una y otra vez (apego ansioso). Ninguno lo hace por molestar. Son dos formas de protegerse que aprendimos en algún momento. Entender esto ayuda a dejar de tomarlo tan personal.",
+      pasa: "Buscas más: preguntas, escribes y quieres oír “aquí estoy”.",
+      porque: "No es por molestar. Es la forma en que aprendiste a protegerte.",
+      ayuda: "Decir lo que sientes sin reclamo: “Me dio miedo no saber de ti”.",
     },
     se_aleja: {
-      titulo: "Tiendes a alejarte", // PROPUESTO: revisar
-      texto: "Hay quienes hacen lo contrario: se alejan, se callan, “prefieren no hablar de eso” (apego evitativo). Ninguno lo hace por molestar. Son dos formas de protegerse que aprendimos en algún momento. Entender esto ayuda a dejar de tomarlo tan personal.",
+      titulo: "Tiendes a alejarte",
+      pasa: "Te guardas lo que sientes y prefieres pensarlo a solas.",
+      porque: "No es falta de cariño. Es la forma en que aprendiste a protegerte.",
+      ayuda: "Avisar antes de tomar tu espacio: “Necesito un rato, en la noche lo hablamos”.",
     },
-    // PROPUESTO: revisar (título y texto)
-    seguro: {
-      titulo: "Tiendes a confiar",
-      texto: "Cuando algo se mueve entre ustedes, sueles confiar en que pueden hablarlo y volver a estar bien (apego seguro). No quiere decir que nunca dudes: quiere decir que, cuando pasa, encuentras el camino de regreso.",
-    },
-    // PROPUESTO: revisar (título y texto)
     busca_y_se_aleja: {
       titulo: "Tiendes a buscar y a alejarte",
-      texto: "A veces necesitas mucho a tu pareja y, cuando se acerca, algo en ti quiere tomar distancia. Es querer y temer la cercanía al mismo tiempo (apego temeroso). Es una forma de protegerte que aprendiste en algún momento. Ponerle nombre ya ayuda.",
+      pasa: "Quieres mucha cercanía y, cuando llega, algo en ti pide distancia.",
+      porque: "Se puede querer y temer la cercanía a la vez. Así aprendiste a protegerte.",
+      ayuda: "Pedir algo pequeño y claro: “¿Me abrazas un ratito?”.",
     },
-    // PROPUESTO: revisar (título y texto). Zona media del test.
+    seguro: {
+      titulo: "Tiendes a confiar",
+      pasa: "Cuando algo les preocupa, sueles confiar en que pueden hablarlo.",
+      porque: "Sabes que pueden volver a estar bien, aunque a veces también dudes.",
+      ayuda: "Responder cuando {pareja} te busca: “Ahorita no puedo, en un rato te marco”.",
+    },
     depende: {
       titulo: "Depende del momento",
-      texto: "Tus respuestas quedaron en un punto medio: a veces buscas y a veces te alejas, según el día o el tema. Es muy común. Esta semana fíjate qué haces cuando algo te inquieta.",
+      pasa: "A veces buscas y a veces te alejas, según el día o el tema.",
+      porque: "Es muy común: no todos los días necesitas lo mismo.",
+      ayuda: "Fijarte en qué necesitas y decirlo: “Hoy quiero un ratito contigo”.",
     },
   },
 
-  // Reto personal: rutina privada (actos que hace por su pareja cada día). No va a Burbuja.
-  reto: { rutina: true, tipo: "apego", campoTexto: "accion", vence: venceReto },
-
-  // Check-in en la rutina cuando vence el reto (sin notificaciones). Mismos textos que la Semilla no.5.
-  checkinRutina: {
-    titulo: "¿Pudiste hacer tu misión de esta semana?",
-    si: "Sí, lo hice",
-    no: "No pude",
-    noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.", // PROPUESTO: revisar
-  },
-
-  // Lo que se guarda al terminar. `extra.eleccion` = gesto y cuándo de la pantalla 10.
-  resultado: (r, extra = {}) => {
-    const calc = calcularApego6(TEST_APEGO, r.respuestasTest);
-    const out = {
-      respuestasTest: { ...(r.respuestasTest || {}) },
+  resultado: r => {
+    const respuestasTest = respuestasRio(r);
+    const calc = calcularApego6(TEST_APEGO, respuestasTest);
+    const { gesto, momento } = gestoPuente(GESTO, r);
+    return {
+      respuestasTest,
       ansiedad: calc?.ansiedad ?? null,
       evitacion: calc?.evitacion ?? null,
       resultado: calc?.resultado ?? null,
+      meAyuda: r.meAyuda || [],
+      gesto: gesto?.id || null,
+      cuando: momento?.id || null,
       completadaEn: new Date().toISOString(),
     };
-    if (r.baile) out.baile = r.baile;
-    if (Array.isArray(r.meAyuda)) out.meAyuda = r.meAyuda;
-    if (textoListo(r.conQuienSeguro)) out.conQuienSeguro = r.conQuienSeguro.trim();
-    if (extra.eleccion?.accion) out.gesto = extra.eleccion.accion;
-    if (extra.eleccion?.cuando) out.cuando = extra.eleccion.cuando;
-    return out;
+  },
+
+  // Al terminar, el gesto va a la rutina privada "Yo" por 14 días. No se le avisa a la pareja y no va a acuerdos.
+  habitoYo: res => {
+    const { gesto, momento } = gestoPuente(GESTO, { gesto: res.gesto, momentoGesto: res.cuando });
+    return gesto && momento ? { texto: textoGesto(gesto, momento), icon: gesto.icon, color: gesto.color, para: "yo", dias: DIAS, sinAcuerdo: true } : null;
   },
 };
