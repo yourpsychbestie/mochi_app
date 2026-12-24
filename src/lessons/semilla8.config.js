@@ -1,290 +1,266 @@
-// Semilla no.8: El banco emocional de la pareja (John Gottman).
-// Objetivo: ver cómo está su saldo y aprender qué depósito le llega más al otro.
+// Semilla no.8: "El cochinito del cariño" (el banco emocional de John Gottman).
+// Diseño aprobado por Johana el 24 dic 2026: prototipos/semillas/semilla8-todas.png
+// La gente llega en ceros: cada pantalla dice de qué va y qué hay que hacer.
+// Los textos que no estaban en el diseño los aprobó Johana el 24 dic 2026.
+// La versión anterior está en semilla8Anterior.config.js (solo para misiones que ya estaban en curso).
 //
-// Textos: copiados EXACTOS del encargo (Semilla8_para_Claude_Code.md) o de la Semilla no.7 ("Continuar", candado, check-in).
-// TODO_TEXTO = texto que falta escribir.
+// Enfoque: notar y sumar momentos buenos. Nunca se cuenta quién puso más: el 5 a 1 es una observación, no una meta.
+// Base: balance de momentos positivos y negativos al discutir e intentos de reparación (Gottman), sentir que el otro
+// responde a lo que necesitas (Reis) y planes "cuando pase X, hago Y" (Gollwitzer).
 //
 // Privacidad:
-//   - PRIVADO (solo su cuenta): clasificar, interpretacion, el reto, lo que adivinó en los mapas y si le atinó.
-//   - COMPARTIBLE (mochi, cuando los dos terminan): saldo, historialSaldo, su respuesta en cada mapa y depositos.
-import { TODO_TEXTO } from "./textos";
-import { venceReto } from "../logic/fechas";
-import { textoListo } from "../logic/leccionFlow";
+//   - PRIVADO (solo su cuenta): los juegos, lo que adivinó y su moneda de cada día.
+//   - COMPARTIBLE (cuando los dos terminan): saldo (qué tan lleno lo siente) y depositos (sus tres monedas favoritas).
+import { faltan, planElegido, retomarAnterior, textoFaltan } from "../logic/cochinito";
 
-// Ilustraciones de la autora: van en public/lessons/semilla8/ con estos nombres.
-// Mientras falte el archivo, la pantalla deja el espacio con su nombre.
-const img = (nombre, w = 300, h = 200) => ({ src: `/lessons/semilla8/${nombre}.png`, w, h });
+const DIAS = 14;
 
-const PRIVADO = "Esto solo lo verás tú";
-const COMPARTIDO = "Tu pareja lo verá cuando los dos contesten.";
-const TITULO = "☀️ El Banco Emocional de la Pareja";
-
-const CUANDO_8 = [
-  { id: "hoy", label: "Hoy" },
-  { id: "este_fin", label: "Este finde" },
-  { id: "esta_semana", label: "Esta semana" },
+// `suya`: cómo se dice cuando es de la pareja. Los ids gracias, mi_dia y reirnos vienen de la versión anterior
+export const MONEDAS = [
+  { id: "mensaje", icono: "mensaje", label: "Un mensaje\na media mañana" },
+  { id: "mi_dia", icono: "pregunta", label: "Que pregunte\ncómo me fue", suya: "Que pregunte\ncómo le fue" },
+  { id: "cafecito", icono: "cafe", label: "Que me haga\nun cafecito", suya: "Que le haga\nun cafecito" },
+  { id: "reirnos", icono: "risa", label: "Reírnos\nde algo" },
+  { id: "gracias", icono: "flor", label: "Que me dé\nlas gracias", suya: "Que le dé\nlas gracias" },
+  { id: "escuche", icono: "celular", label: "Que me escuche\nsin celular", suya: "Que le escuche\nsin celular" },
+  { id: "trastes", icono: "casa", label: "Que lave\nlos trastes" },
+  { id: "caminar", icono: "arbol", label: "Salir a\ncaminar" },
+  { id: "serie", icono: "tele", label: "Ver una serie\nen pareja" },
 ];
-
-// Paso 2: la tarjeta depende de las dos alcancías (la primera que aplique)
-export function retroSaldo(a, b) {
-  if (a <= 2 && b <= 2) return "Es momento de depositar, sin buscar culpables.";
-  if (Math.abs(a - b) >= 2) return "Cada quien lo vive distinto. Vale la pena preguntarse por qué.";
-  return "Sigan así: cada día cuenta.";
-}
-
-// Paso 5: cada depósito y la misión en que se convierte para la pareja
-const DEPOSITOS = [
-  { id: "gracias", label: "Que me digas gracias", mision: "Agradecerle algo concreto", ejemplo: "Gracias por esperarme para cenar." },
-  { id: "mi_dia", label: "Que me preguntes por mi día", mision: "Preguntarle por su día y escuchar", ejemplo: "¿Qué fue lo mejor y lo peor de hoy?" },
-  { id: "abrazo", label: "Un abrazo", mision: "Darle un abrazo largo", ejemplo: "Sin prisa, al llegar a casa." },
-  { id: "buenos_dias", label: "Un mensaje de buenos días", mision: "Mandarle un mensaje de buenos días", ejemplo: "Buenos días, que te vaya bonito." },
-  { id: "te_acuerdes", label: "Que te acuerdes de lo que te conté", mision: "Preguntarle por algo que me contó", ejemplo: "¿Cómo te fue con lo que me contaste?" },
-  { id: "reirnos", label: "Reírnos juntos", mision: "Hacerle reír", ejemplo: "Mándale ese meme que te acordó a ustedes." },
-  { id: "detalle", label: "Un detalle sorpresa", mision: "Darle un detalle sorpresa", ejemplo: "Su snack favorito, sin razón." },
+// Las que solo tenía la versión anterior: alguien pudo haberla terminado antes
+const MONEDAS_ANTES = [
+  { id: "abrazo", icono: "corazon", label: "Un abrazo" },
+  { id: "buenos_dias", icono: "mensaje", label: "Un mensaje de buenos días" },
+  { id: "te_acuerdes", icono: "pregunta", label: "Acordarse de lo que se cuentan" },
+  { id: "detalle", icono: "corazon", label: "Un detalle sorpresa" },
 ];
-const MISIONES_GENERALES = ["gracias", "te_acuerdes", "buenos_dias"];
+export const monedasDe = ids => (Array.isArray(ids) ? ids : []).map(id => [...MONEDAS, ...MONEDAS_ANTES].find(m => m.id === id)).filter(Boolean);
 
-// Tres misiones: primero lo que eligió la pareja (con etiqueta) y, si faltan, las generales sin repetir
-export function misionesBanco(respuestas, suyas) {
-  const elegidas = (suyas?.depositos || []).filter(id => DEPOSITOS.some(d => d.id === id)).slice(0, 3);
-  const ids = [...elegidas, ...MISIONES_GENERALES.filter(id => !elegidas.includes(id))].slice(0, 3);
-  return ids.map(id => {
-    const d = DEPOSITOS.find(x => x.id === id);
-    const leLlena = elegidas.includes(id);
-    return { id, label: d.mision, detalle: d.ejemplo, leLlena, ...(leLlena ? { etiqueta: "Le llena a {pareja}" } : {}) };
-  });
-}
+const JUEGO = {
+  tipo: "escenas",
+  pieza: "juego",
+  campo: "juego",
+  titulo: "¿Mete o saca moneda?",
+  subtitulo: "Este cochinito guarda el cariño de los dos.\nLo bonito mete monedas. Lo que lastima las saca.",
+  bandeja: "Lee lo que pasó",
+  pregunta: "¿Qué pasa con el cochinito?",
+  // Lo que lastima siempre lo hace "tú", para no señalar a la pareja
+  escenas: [
+    { id: "entrevista", texto: "{pareja} se acordó de tu entrevista\ny te preguntó cómo te fue", correcta: "mete", porque: "Acordarse de lo tuyo es decirte “me importas”." },
+    { id: "sarcasmo", texto: "Llega tarde y le dices con sarcasmo:\n“¡Qué milagro!”", correcta: "saca", porque: "El sarcasmo lastima aunque suene a broma. Ayuda más decir “me preocupé”." },
+    { id: "meme", texto: "{pareja} te manda un meme\nque le recordó a ti", correcta: "mete", porque: "Es chiquito y cuenta: dice “pensé en ti”." },
+    { id: "celular", texto: "Te cuenta su día y le contestas\nsin dejar de ver el celular", correcta: "saca", porque: "No hubo pelea, pero puede sentirse como “no me importa”. Voltear a ver ayuda." },
+    { id: "gracias", texto: "Le dices: “Gracias por lavar los trastes,\nme salvaste el día”", correcta: "mete", porque: "Un gracias que dice por qué llega mucho más." },
+    { id: "perdon", texto: "Le hablas feo y al ratito le dices:\n“Perdón por el tono”", correcta: "mete", porque: "Una moneda salió, y pedir perdón mete otra. Reparar también es cariño." },
+  ],
+  mete: "Mete moneda",
+  saca: "Saca moneda",
+  resultado: { mete: "Aquí entra una moneda", saca: "Aquí sale una moneda" },
+  pista: "Toca una respuesta. Te decimos por qué.",
+  cuenta: "Situación {n} de {total}",
+  boton: "Siguiente",
+  ocultarBotonHastaHecho: true,
+  siguiente: "cinco",
+};
 
-const mapa = (clave, titulo, siguiente) => ({
-  tipo: "mapa",
-  paso: 3,
-  titulo,
-  imagen: img("04_mapas"),
-  campo: "mapas",
-  clave,
-  tuRespuesta: "Tu respuesta",
-  adivinanza: "¿Qué crees que contestó {pareja}?",
-  max: 120,
-  atine: [{ valor: true, label: "Le atiné" }, { valor: false, label: "Ahora ya sé" }],
-  mochi: {},
-  nota: COMPARTIDO,
-  boton: "Continuar",
-  saltar: "Saltar",
-  siguiente,
-});
+const CINCO = {
+  tipo: "cinco",
+  pieza: "cinco",
+  titulo: "Una sale, cinco entran",
+  subtitulo: "Discutir es normal y a veces se sale una moneda.\nEstos gestos ayudan a meter otras.",
+  dijiste: "Se te salió decir:\n“Tú siempre igual”",
+  bandeja: "Toca cinco gestos que ayudarían",
+  campo: "gestos",
+  modo: "checkbox",
+  max: 5,
+  opciones: [
+    { id: "escuchar", label: "Escuchar sin\ninterrumpir" },
+    { id: "razon", label: "Decir “en eso\ntienes razón”" },
+    { id: "perdon", label: "Pedir perdón\npor el tono" },
+    { id: "preguntar", label: "Preguntar “¿tú\ncómo lo ves?”" },
+    { id: "chiste", label: "Hacer un chiste\nque relaje" },
+    { id: "calma", label: "Decir “te quiero,\nvamos con calma”" },
+  ],
+  porqueTitulo: "¿Por qué cinco?",
+  porque: "John Gottman, psicólogo, observó que las parejas estables tienen unos cinco momentos buenos por uno malo al discutir. Es una pista, no una cuenta.",
+  boton: r => (faltan(r.gestos, 5) ? textoFaltan(faltan(r.gestos, 5)) : "Siguiente"),
+  lista: r => faltan(r.gestos, 5) === 0,
+  siguiente: "hoy",
+};
 
-const RETRO_OLVIDO = "Cuando la cuenta está llena, tendemos a interpretar los errores del otro con más cariño.";
+const HOY = {
+  tipo: "hoy",
+  pieza: "hoy",
+  titulo: "¿Cómo lo sientes hoy?",
+  subtitulo: "Piensa en las últimas dos semanas.\n¿Qué tan lleno está su cochinito de cariño?",
+  bandeja: "Toca el que más se parezca",
+  campo: "saldo",
+  niveles: [
+    { valor: 1, label: "Vacío", monedas: 0, texto: "Se vale sentirlo así, y se vale decirlo." },
+    { valor: 2, label: "Poquito", monedas: 2, texto: "Hay algo guardado y mucho espacio para más." },
+    { valor: 3, label: "A la mitad", monedas: 5, texto: "Hay cariño guardado y espacio para más." },
+    { valor: 4, label: "Casi lleno", monedas: 8, texto: "Hay bastante guardado para los días difíciles." },
+    { valor: 5, label: "Lleno", monedas: 11, texto: "Qué bonito momento. Disfrútenlo." },
+  ],
+  cierre: "No hay culpables: es cómo lo sientes hoy.",
+  antes: { titulo: "No hay respuesta mala", texto: "Contesta lo que sientes tú,\naunque tu pareja lo sienta distinto." }, // antes de elegir
+  privacidad: "Tu pareja verá tu respuesta cuando los dos terminen.",
+  boton: "Siguiente",
+  lista: r => !!r.saldo,
+  siguiente: "favoritas",
+};
+
+const FAVORITAS = {
+  tipo: "favoritas",
+  pieza: "favoritas",
+  titulo: "Tus monedas favoritas",
+  subtitulo: "A cada persona le llenan cosas distintas.\nElige las tres que más te llenan a ti.",
+  campo: "depositos",
+  modo: "checkbox",
+  max: 3,
+  opciones: MONEDAS,
+  listo: "¡Ya tienes tus tres!",
+  secreto: "Tu pareja las verá cuando los dos terminen. Por ahora son tu secreto.",
+  boton: "Guardar mis monedas",
+  lista: r => faltan(r.depositos, 3) === 0,
+  siguiente: "adivina",
+};
+
+const ADIVINA = {
+  tipo: "adivina",
+  pieza: "adivina",
+  titulo: "Adivina sus monedas",
+  subtitulo: "¿Qué tres cosas le llenan más a tu pareja?\nNo tienes que saberlo: es un juego.",
+  imagino: "Lo que imagino",
+  bandeja: "Toca las que crees que eligió",
+  campo: "adivino",
+  modo: "checkbox",
+  max: 3,
+  opciones: MONEDAS,
+  cuandoTitulo: "¿Cuándo se descubren?",
+  cuando: "Cuando los dos terminen, verán las reales. Si no le atinas, ¡qué bien! Ya sabes algo nuevo de tu pareja.",
+  boton: r => (faltan(r.adivino, 3) ? textoFaltan(faltan(r.adivino, 3)) : "Siguiente"),
+  lista: r => faltan(r.adivino, 3) === 0,
+  siguiente: "moneda",
+};
+
+const MONEDA = {
+  tipo: "moneda",
+  pieza: "moneda",
+  titulo: "Tu moneda de cada día",
+  subtitulo: `Elige un detalle chiquito para tu pareja.\nLo haces tú, una vez al día, durante ${DIAS} días.`,
+  accionTitulo: "1. ¿Qué vas a hacer?",
+  // `label` va a la rutina; `corto` es cómo se parte en la tarjeta; `plan`, cómo se dice en "Así queda tu plan"
+  acciones: [
+    { id: "preguntar", label: "Preguntarle cómo le fue", corto: "Preguntarle\ncómo le fue", plan: "le voy a preguntar cómo le fue", icon: "burbuja-corazon" },
+    { id: "gusto", label: "Decirle algo que me gustó", corto: "Decirle algo\nque me gustó", plan: "le voy a decir algo que me gustó", icon: "estrella" },
+    { id: "cafecito", label: "Hacerle un cafecito", corto: "Hacerle\nun cafecito", plan: "le voy a hacer un cafecito", icon: "taza" },
+    { id: "mensaje", label: "Mandarle un mensaje bonito", corto: "Mandarle un\nmensaje bonito", plan: "le voy a mandar un mensaje bonito", icon: "sobre-corazon" },
+  ],
+  propia: { label: "Escribir otra idea", placeholder: "Ej. Dejarle una notita", max: 40, icon: "regalo" },
+  momentoTitulo: "2. ¿En qué momento?",
+  momentoTexto: "Pégalo a algo que ya haces para que no se te olvide.",
+  momentos: [
+    { id: "despertar", label: "Al despertar" },
+    { id: "comer", label: "A la hora de comer" },
+    { id: "tarde", label: "Al vernos en la tarde" },
+    { id: "dormir", label: "Antes de dormir" },
+  ],
+  planTitulo: "Así queda tu plan",
+  planVacio: "Elige qué vas a hacer y en qué momento", // antes de elegir
+  privado: "Solo tú lo ves en tu rutina.",
+  boton: "Guardar en mi rutina",
+  lista: r => { const x = planElegido(MONEDA, r); return !!x.accion && !!x.momento; },
+  completa: true, // aquí termina la semilla: guarda, comparte, da bambú y pone la moneda en la rutina
+  siguiente: "final",
+};
 
 export const SEMILLA_BANCO = {
   id: "semilla8",
-  caminoId: "positive_sentiment", // conserva la parada vieja del Camino ("El banco emocional de la pareja")
-  totalPasos: 5,
-  puntos: true,
-  bambu: 5,
+  mundo: "cochinito",
+  caminoId: "positive_sentiment", // conserva la parada vieja del Camino
+  bambu: 20,
   premiarSiYaLeida: true,
+  sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
-  sinPortada: true,
-  inicio: "lectura",
+  inicio: "portada",
+  retomar: retomarAnterior,
 
-  compartir: ["saldo", "historialSaldo", "mapas", "depositos"],
-  // De los mapas solo sale la respuesta propia: lo que adivinó y si le atinó se queda en su cuenta
-  alCompartir: { mapas: m => Object.fromEntries(Object.entries(m || {}).map(([k, v]) => [k, { mia: v?.mia ?? null }])) },
-  soloLocal: ["tablero"],
+  // Solo esto se comparte con la pareja, y se ve cuando los dos terminan
+  compartir: ["saldo", "depositos"],
 
-  portada: { etiqueta: "Semilla no.8", titulo: TITULO },
+  // Al abrirla ya terminada: los dos cochinitos.
+  mochi: {
+    titulo: "Sus dos cochinitos",
+    abierto: "Los dos terminaron. Esto contestó cada quien.",
+    tituloEspera: "Tu cochinito está listo",
+    esperando: "Verán las respuestas de los dos cuando {pareja} termine",
+    tuyas: "Tus monedas favoritas",
+    suyas: "Las monedas favoritas de {pareja}",
+    atinaste: { todas: "¡Le atinaste a todas!", algunas: "Le atinaste a {n} de {total}", ninguna: "No le atinaste, y ya sabes algo nuevo" },
+    marca: "Las que tienen palomita son las que adivinaste.",
+    sienten: "Qué tan lleno lo sienten",
+    tu: "Tú",
+    retro: {
+      bajito: "Es momento de meter monedas, sin buscar culpables.",
+      distinto: "Cada quien lo vive distinto. Pregúntense qué les haría sentirlo más lleno.",
+      parecido: "Lo sienten parecido. Sigan así: cada día cuenta.",
+    },
+    platicar: "Para platicar: ¿qué moneda te gustaría recibir esta semana?",
+    boton: "Volver al camino",
+  },
+
+  portada: { etiqueta: "Semilla no.8", titulo: "El cochinito del cariño", boton: "Empezar" },
 
   pantallas: {
-    // 01 · Lectura
-    lectura: {
-      tipo: "lectura",
-      botonSiguiente: "Siguiente",
+    portada: {
+      tipo: "inicio",
+      pieza: "portada",
+      titulo: "El cochinito del cariño",
+      subtitulo: "Imagina que su relación tiene una alcancía.\nEn vez de dinero, guarda el cariño de los dos.",
+      bandeja: "Así funciona",
+      pasos: [
+        { titulo: "Un detalle bonito", texto: "mete una moneda", flecha: "mete" },
+        { titulo: "Algo que lastima", texto: "saca una moneda", flecha: "saca" },
+        { titulo: "Si hay monedas guardadas", texto: "los días difíciles pesan menos" },
+      ],
+      nota: "Van a jugar un ratito. Cada quien en su teléfono.",
       boton: "Empezar",
-      tarjetas: [
-        {
-          etiqueta: "Semilla no.8",
-          titulo: TITULO,
-          autor: "John Gottman",
-          subtitulo: "🏦 El banco emocional",
-          imagen: img("01_lectura_banco"),
-          texto: 'Imagina que su relación tiene una cuenta de ahorro. Cada momento positivo es un depósito: una sonrisa, un "gracias", un abrazo. Cada momento negativo es un retiro: una crítica, un comentario frío, una pelea. Todas las parejas tienen retiros. Lo que hace la diferencia es cuánto han ahorrado antes, porque eso decide qué tanto aguanta la relación cuando llegan los días difíciles.',
-        },
-        {
-          titulo: "Lo que dicen los estudios",
-          imagen: img("01_lectura_estudios"),
-          texto: "Gottman observó a muchas parejas hablando de un tema en el que no estaban de acuerdo. Las parejas estables tenían, en promedio, 5 interacciones positivas por cada negativa. En las que terminaron separándose, era casi de una a una.",
-        },
-        {
-          titulo: "La proporción 5 a 1",
-          imagen: img("01_lectura_5a1"),
-          texto: 'Por cada momento negativo, la relación necesita alrededor de cinco positivos para mantenerse sana. Pelear es normal y también es parte de una relación. La idea es mantener el saldo a favor, para que cuando llegue la tormenta tengan reservas. Gottman también observó que, cuando la cuenta está llena, tendemos a interpretar los errores del otro con más cariño: "seguro tuvo un mal día". Cuando está vacía, cualquier detalle se siente como un ataque.',
-        },
-        {
-          titulo: "Cómo depositar",
-          imagen: img("01_lectura_depositar"),
-          texto: "Con pequeños momentos de todos los días: agradecer, notar algo bonito, reírse juntos, mandar un mensaje de buenos días, recordar algo que tu pareja te contó. No tiene que ser algo grandioso. Lo que más llena la cuenta es la constancia.",
-        },
-        {
-          titulo: "Conocer el mundo de tu pareja",
-          imagen: img("01_lectura_mapas"),
-          texto: 'Gottman le llama "mapas del amor" a lo mucho que sabemos de la vida interna de nuestra pareja: sus miedos, sus sueños, el nombre de sus amigos, lo que le preocupa esta semana... Preguntar con interés genuino y acordarse de esos detalles es una de las formas más bonitas de depositar, porque le dice al otro: "me importa conocerte".',
-        },
-      ],
-      siguiente: "clasificar",
+      siguiente: "juego",
     },
-
-    // 02 · Paso 1 · PRIVADO
-    clasificar: {
-      tipo: "clasificar",
-      paso: 1,
-      titulo: "¿Depósito o retiro?",
-      campo: "clasificar",
-      cajas: [
-        { id: "deposito", label: "Depósito", imagen: img("02_deposito", 100, 80) },
-        { id: "retiro", label: "Retiro", imagen: img("02_retiro", 100, 80) },
-      ],
-      // equivocada: lo que se explica si la suelta en otra caja
-      tarjetas: [
-        { id: "cena", texto: '"Gracias por hacer la cena"', caja: "deposito", retro: "Un gracias concreto llena la cuenta.", equivocada: TODO_TEXTO },
-        { id: "sarcasmo", texto: '"¿Otra vez llegas tarde?" con sarcasmo', caja: "retiro", retro: "El sarcasmo saca más de lo que parece.", equivocada: TODO_TEXTO },
-        { id: "entrevista", texto: "Acordarte de que tenía entrevista y preguntarle cómo le fue", caja: "deposito", retro: "Esto es un mapa del amor en acción.", equivocada: TODO_TEXTO },
-        { id: "celular", texto: "Contestar sin despegar los ojos del celular", caja: "retiro", retro: "Es girar lejos, aunque no haya pelea.", equivocada: TODO_TEXTO },
-        { id: "abrazo", texto: "Un abrazo largo al llegar", caja: "deposito", retro: "Pequeño y constante, así se llena.", equivocada: TODO_TEXTO },
-      ],
-      boton: "Continuar",
-      siguiente: "saldo",
-    },
-
-    // 03 · Paso 2 · COMPARTIBLE (mochi)
-    saldo: {
-      tipo: "escala",
-      paso: 2,
-      titulo: "¿Cómo sientes su cuenta esta semana?",
-      campo: "saldo",
-      niveles: [1, 2, 3, 4, 5].map(n => img(`03_alcancia_${n}`, 100, 100)),
-      extremos: ["Vacía", "Llena"],
-      mochi: { retro: retroSaldo },
-      nota: COMPARTIDO,
-      boton: "Continuar",
-      saltar: "Saltar",
-      siguiente: "mapa_preocupa",
-    },
-
-    // 04 · Paso 3 · COMPARTIBLE (mochi), tres preguntas
-    mapa_preocupa: mapa("preocupa", "¿Qué te preocupa esta semana?", "mapa_risa"),
-    mapa_risa: mapa("risa", "¿Qué te hizo reír últimamente?", "mapa_sueno"),
-    mapa_sueno: mapa("sueno", "¿Con qué sueñas estos días?", "olvido"),
-
-    // 05 · Paso 4 · PRIVADO
-    olvido: {
-      tipo: "elegir_una",
-      paso: 4,
-      titulo: "Tu pareja olvidó comprar lo que le pediste. ¿Qué piensas primero?",
-      imagen: img("05_olvido"),
-      campo: "interpretacion",
-      opciones: [
-        { id: "dia_pesado", label: '"Seguro tuvo un día pesado"' },
-        { id: "nunca_le_importa", label: '"Nunca le importa lo que le pido"',
-          retro: { texto: RETRO_OLVIDO, cita: "Puede ser señal de que la cuenta anda baja. Esta semilla es justo para eso." } },
-        { id: "se_lo_recuerdo", label: '"Se le olvidó, se lo recuerdo"' },
-      ],
-      privado: PRIVADO,
-      retro: { texto: RETRO_OLVIDO },
-      boton: "Continuar",
-      saltar: "Saltar",
-      siguiente: "depositos",
-    },
-
-    // 06 · Paso 5 · COMPARTIBLE (mochi)
-    depositos: {
-      tipo: "elegir_varias",
-      paso: 5,
-      modo: "checkbox",
-      max: 3,
-      contador: "{n} de {max}",
-      titulo: "¿Qué depósitos te llenan más a ti?",
-      imagen: img("06_depositos"),
-      campo: "depositos",
-      opciones: DEPOSITOS.map(({ id, label }) => ({ id, label })),
-      mochi: { titulo: "Lo que más le llena a {pareja}" },
-      nota: COMPARTIDO,
-      boton: "Continuar",
-      saltar: "Saltar",
-      siguiente: "mision",
-    },
-
-    // 07 · Misión: sale de lo que eligió la pareja
-    mision: {
-      tipo: "elegir_plan",
-      titulo: "Elige tu misión",
-      imagen: img("07_mision"),
-      campo: "accion",
-      opciones: misionesBanco,
-      grupos: [{ campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO_8 }],
-      boton: "Agregar a mi rutina",
-      siguiente: "sembrada",
-    },
-
-    // 08
-    sembrada: {
-      tipo: "sembrada",
-      mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 08_sembrada.png
-      sinAtras: true,
-      titulo: "¡Semilla sembrada!",
-      premio: "+5 bambú",
-      texto: "Tu misión ya está en tu rutina de Raíces 🌱",
-      planTitulo: "Misión de la semana",
-      boton: "Terminar",
+    juego: JUEGO,
+    cinco: CINCO,
+    hoy: HOY,
+    favoritas: FAVORITAS,
+    adivina: ADIVINA,
+    moneda: MONEDA,
+    final: {
+      tipo: "listo_reto",
+      pieza: "final",
+      sinAtras: true, // la semilla ya quedó terminada
+      noGuardar: true, // al volver a abrirla se ven los dos cochinitos
+      titulo: "¡Cochinito lleno!",
+      subtitulo: "Ya sabes qué le mete cariño a su relación.\nAhora toca hacerlo poquito a poquito.",
+      bandeja: "Tu misión ya está en tu rutina",
+      dias: DIAS,
+      nota: "Está en Raíces y solo tú la ves. Si un día se te pasa, sigues al siguiente. No pierdes nada.",
+      boton: "Ver mi rutina",
+      irA: "rutina_yo",
       siguiente: null,
     },
   },
 
-  mochi: { esperando: "Esperando a {pareja}", boton: "Volver a mis semillas" },
-
-  // Al volver a abrirla
-  completada: {
-    saldo: { pantalla: "saldo", botonHoy: "¿Cómo está la cuenta hoy?", historial: "historialSaldo" },
-    mapas: ["mapa_preocupa", "mapa_risa", "mapa_sueno"],
-    bloques: [{ pantalla: "depositos", titulo: "Lo que más le llena a {pareja}" }],
-    platicar: {
-      titulo: "Para platicar",
-      preguntas: [
-        "¿Cómo está su banco emocional ahora?",
-        "¿Están depositando o retirando más?",
-        "¿Qué pequeño depósito podrían hacer esta semana?",
-      ],
-    },
-    propias: ["olvido", "depositos"],
-    notaPrivada: PRIVADO,
-  },
-
-  // Reto personal: rutina privada de quien hizo la semilla. No va a Burbuja.
-  reto: { rutina: true, tipo: "banco", campoTexto: "accion", vence: venceReto, extra: op => ({ leLlena: !!op.leLlena }) },
-
-  // Check-in en la rutina cuando vence: mismos textos de la Semilla no.7
-  checkinRutina: {
-    titulo: "¿Pudiste hacer tu misión de esta semana?",
-    si: "Lo hice",
-    no: "No pude",
-    noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",
-    reprogramar: { titulo: "¿Cuándo?", opciones: CUANDO_8 },
-  },
-
-  // Lo que se guarda al terminar (sin undefined: Firestore no los acepta)
   resultado: (r = {}) => {
-    const limpio = t => (textoListo(t) ? t.trim() : null);
-    const unMapa = k => {
-      const m = r.mapas?.[k] || {};
-      return { mia: limpio(m.mia), adivinanza: limpio(m.adivinanza), ...(typeof m.atine === "boolean" ? { atine: m.atine } : {}) };
-    };
-    const ahora = new Date().toISOString();
+    const { accion, momento } = planElegido(MONEDA, r);
     return {
-      clasificar: { terminado: r.clasificar?.terminado === true },
       saldo: r.saldo ?? null,
-      historialSaldo: r.saldo ? [{ valor: r.saldo, fecha: ahora }] : [],
-      mapas: { preocupa: unMapa("preocupa"), risa: unMapa("risa"), sueno: unMapa("sueno") },
-      interpretacion: r.interpretacion ?? null,
       depositos: r.depositos || [],
-      completadaEn: ahora,
+      adivino: r.adivino || [],
+      moneda: accion && momento ? { id: accion.id, texto: accion.label, detalle: momento.label, icon: accion.icon } : null,
+      completadaEn: new Date().toISOString(),
     };
   },
+
+  // Al terminar, su moneda va a la rutina privada "Yo" por 14 días. No se le avisa a la pareja y no va a acuerdos.
+  habitoYo: ({ moneda }) => (moneda ? { texto: moneda.texto, detalle: moneda.detalle, icon: moneda.icon, color: "#f8cfe0", para: "yo", dias: DIAS, sinAcuerdo: true } : null),
 };

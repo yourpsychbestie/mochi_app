@@ -145,7 +145,7 @@ export const DAILY_LESSONS = [
     "/lessons/attachment_styles-5.png"
     ] },
 
-  { id:"positive_sentiment", emoji:"☀️", title:"El banco emocional de la pareja",
+  { id:"positive_sentiment", emoji:"☀️", title:"El cochinito del cariño",
     fullCardImages: true,
     tag:"Gottman",
     intro:"Gottman descubrió que para que una relación sea estable, necesita una proporción de 5 a 1: cinco interacciones positivas por cada negativa.",

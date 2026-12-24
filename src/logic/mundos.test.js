@@ -7,6 +7,7 @@ import { LECCION_PALABRAS as S1 } from "../lessons/leccion1.config";
 import { SEMILLA_TIEMPO as S2 } from "../lessons/semilla2.config";
 import { SEMILLA_SERVICIO as S4 } from "../lessons/semilla4.config";
 import { SEMILLA_CONTACTO as S5 } from "../lessons/semilla5.config";
+import { SEMILLA_BANCO as S8 } from "../lessons/semilla8.config";
 import SemillaCompletada, { configArmar } from "../lessons/componentes/SemillaCompletada";
 import LessonFlow from "../lessons/LessonFlow";
 import { mundoDe, piezaDe } from "../lessons/mundos";
@@ -16,8 +17,8 @@ import { sinEmoji, lineasHojita } from "../logic/mundos";
 const P = S.pantallas;
 
 describe("mundos de las semillas", () => {
-  it("solo las Semillas no.1, no.2, no.4, no.5 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
-    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2 && x !== S4 && x !== S5)) {
+  it("solo las Semillas no.1, no.2, no.4, no.5, no.8 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
+    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2 && x !== S4 && x !== S5 && x !== S8)) {
       expect(mundoDe(s)).toBeNull();
       for (const p of Object.values(s.pantallas)) expect(piezaDe(s, p)).toBeNull();
     }

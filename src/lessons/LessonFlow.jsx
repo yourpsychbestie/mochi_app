@@ -226,7 +226,11 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   const [reto, setReto] = useState(guardado?.reto || null);
   const [plan, setPlan] = useState(guardado?.plan || null);
   // Pantallas por las que pasó, para la flecha "atrás" (semillas con config.atras)
-  const [historial, setHistorial] = useState(Array.isArray(guardado?.historial) ? guardado.historial : []);
+  const [historial, setHistorial] = useState(() => {
+    // Si la semilla se rehízo mientras iba a la mitad, sus pantallas viejas ya no existen: no se puede regresar a ellas
+    const previas = Array.isArray(guardado?.historial) ? guardado.historial : [];
+    return config.pantallas[guardado?.pantalla] ? previas.filter(id => config.pantallas[id]) : [];
+  });
   const avanzando = useRef(false);
 
   // Guarda el avance (pantalla, camino y borradores) para retomar si cierran la app
@@ -725,6 +729,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
       break;
     case "escenas":
       contenido = React.createElement(con(ElegirEnSerie), { p, respuestas, setResp, nombrePareja });
+      if (p.ocultarBotonHastaHecho && !habilitado) boton = null; // sale cuando ya contestó y leyó por qué (Semilla no.8)
       break;
     case "reflexion":
       contenido = <PantallaReflexion p={p} respuestas={respuestas} setResp={setResp} />;
