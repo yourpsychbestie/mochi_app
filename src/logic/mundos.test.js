@@ -4,6 +4,7 @@ import { describe, it, expect } from "vitest";
 import { TODAS_SEMILLAS } from "../lessons/LenguajesSerie";
 import { SEMILLA_13 as S } from "../lessons/semilla13.config";
 import { LECCION_PALABRAS as S1 } from "../lessons/leccion1.config";
+import { SEMILLA_TIEMPO as S2 } from "../lessons/semilla2.config";
 import SemillaCompletada, { configArmar } from "../lessons/componentes/SemillaCompletada";
 import LessonFlow from "../lessons/LessonFlow";
 import { mundoDe, piezaDe } from "../lessons/mundos";
@@ -13,8 +14,8 @@ import { sinEmoji, lineasHojita } from "../logic/mundos";
 const P = S.pantallas;
 
 describe("mundos de las semillas", () => {
-  it("solo las Semillas no.1 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
-    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1)) {
+  it("solo las Semillas no.1, no.2 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
+    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2)) {
       expect(mundoDe(s)).toBeNull();
       for (const p of Object.values(s.pantallas)) expect(piezaDe(s, p)).toBeNull();
     }
@@ -29,6 +30,16 @@ describe("mundos de las semillas", () => {
       const html = renderToStaticMarkup(h(LessonFlow, { config: S1, guardado: { pantalla, respuestas: r }, nombrePareja: "Dani", onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
       expect(html, pantalla).toContain(p.boton);
       expect(html, pantalla).not.toMatch(/undefined|\{pareja\}|\[object|TODO|italic/);
+    }
+  });
+  it("toda la Semilla no.2 pasa en el fuerte y cada pantalla se dibuja", () => {
+    const r = { cojines: ["platicar", "x1"], propios: [{ id: "x1", texto: "Armar legos" }], dormidos: ["rosa"], freno: "cansancio", que: "platicar", cuando: "cenar", juego: { idx: 0, respuestas: { cel: "a" } } };
+    const nada = () => {};
+    for (const respuestas of [r, {}]) for (const [pantalla, p] of Object.entries(S2.pantallas)) {
+      expect(piezaDe(S2, p), pantalla).toBeTruthy();
+      const html = renderToStaticMarkup(h(LessonFlow, { config: S2, guardado: { pantalla, respuestas }, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
+      expect(html, pantalla).toContain(p.boton);
+      expect(html, pantalla).not.toMatch(/undefined|NaN|\[object|TODO|italic/);
     }
   });
   it("Semilla no.1: sin nombre dice «tu pareja»; el avance de la versión anterior abre en la portada", () => {

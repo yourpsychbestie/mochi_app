@@ -1,206 +1,196 @@
-// Semilla no.2 de la serie "Los 5 Lenguajes del Amor": Tiempo de Calidad.
-// Todo el contenido y los caminos viven aquí; el motor (LessonFlow) es el mismo de la no.1.
+// Semilla no.2 de la serie "Los 5 Lenguajes del Amor": "El fuerte de cobijas" (tiempo de calidad).
+// Diseño aprobado por Johana el 23 dic 2026: prototipos/semillas/semilla2-todas.png
+// PROPUESTO = texto escrito por Claude que no estaba en el diseño, pendiente de su revisión.
+// La versión anterior está en semilla2Anterior.config.js (solo para planes que ya estaban en curso).
 //
-// Textos: copiados EXACTOS de los diseños de la Semilla no.2 (imágenes 01–08).
-// TODO_TEXTO = texto que falta escribir. Una ReasonCard con TODO_TEXTO se salta.
-import { TODO_TEXTO, IMG, CUANDO, ULTIMA_VEZ, esReciente } from "./textos";
+// Base: atención compartida y respuesta a lo que el otro cuenta (Reis; Gottman), interrupciones por el celular
+// en la pareja (McDaniel y Coyne; Roberts y David) y planes "si pasa X, entonces Y" (Gollwitzer).
 import { SERIE_LENGUAJES } from "./leccion1.config";
-import { textoListo } from "../logic/leccionFlow";
+import { cojinesElegidos, celsDormidos, lugarElegido, planRescate, ratito, ratitoListo, detalleRatito, cuandoEstrenan, retomarAnterior } from "../logic/fuerte";
+
+const DIAS = 14;
+
+const COJINES = {
+  tipo: "cojines",
+  pieza: "cojines",
+  titulo: "¿Qué ratitos te llenan?",
+  subtitulo: "Con ellos armas su fuerte",
+  bandeja: "Toca un cojín para meterlo",
+  lleno: "Su fuerte ya está lleno", // PROPUESTO
+  opciones: [
+    { id: "platicar", label: "Platicar" },
+    { id: "bailar", label: "Bailar" },
+    { id: "caminar", label: "Caminar" },
+    // En el ratito solo puede ser "Al cenar" (PROPUESTO: "Cenar juntos")
+    { id: "cenar", label: "Cenar", soloCuando: "cenar", enPlan: "Cenar juntos" },
+    { id: "juego", label: "Un juego" },
+    { id: "serie", label: "Ver una serie" },
+    { id: "musica", label: "Oír música" },
+  ],
+  otro: "+ Escribir otro",
+  placeholder: "Un ratito para…", // PROPUESTO
+  agregar: "Meter", // PROPUESTO
+  boton: "Continuar",
+  lista: r => cojinesElegidos(COJINES, r).length > 0,
+  siguiente: "juego",
+};
+
+const CELULARES = {
+  tipo: "celulares",
+  pieza: "celulares",
+  titulo: "A dormir, celulares",
+  subtitulo: "Toca cada cel para arroparlo",
+  cels: [{ id: "rosa", label: "Arropar el cel rosa" }, { id: "azul", label: "Arropar el cel azul" }],
+  bandeja: "¿Dónde van a dormir?",
+  lugares: [{ id: "canasta", label: "En la canasta" }, { id: "cuarto", label: "Otro cuarto" }],
+  otro: "+ Otro lugar",
+  placeholder: "En el cajón", // PROPUESTO
+  agregar: "Listo",
+  nota: "¿Viven lejos? Dejen solo la videollamada",
+  boton: "Buenas noches, cel",
+  lista: r => celsDormidos(CELULARES, r),
+  siguiente: "frenos",
+};
+
+const FRENOS = {
+  tipo: "frenos",
+  pieza: "frenos",
+  titulo: "¿Qué se los impide?",
+  subtitulo: "Toca uno y rescata el ratito",
+  bandeja: "Su plan de rescate",
+  vacio: "Elige arriba qué los frena y aquí sale su plan", // PROPUESTO
+  // PROPUESTO: los planes, menos el de Cansancio
+  opciones: [
+    { id: "cansancio", label: "Cansancio", si: "Si llegan sin energía…", entonces: "entonces se acuestan a oír 3 canciones" },
+    { id: "horarios", label: "Horarios", si: "Si hoy no coinciden…", entonces: "entonces se mandan un audio contándose el día" },
+    { id: "dinero", label: "Dinero", si: "Si no hay para salir…", entonces: "entonces caminan 10 minutos y platican" },
+    { id: "familia", label: "La familia", si: "Si hay gente en casa…", entonces: "entonces salen un ratito a tomar aire" },
+    { id: "celular", label: "El celular", si: "Si suena el cel…", entonces: "entonces lo ven hasta que acabe su ratito" },
+    { id: "ideas", label: "Sin ideas", si: "Si no saben qué hacer…", entonces: "entonces eligen un cojín de su fuerte" },
+  ],
+  planOtro: { si: "Si se atraviesa “{freno}”…", entonces: "entonces lo hacen de 5 minutos" },
+  nota: "Un plan chiquito es más fácil de cumplir",
+  otro: "+ Otra cosa nos frena",
+  placeholder: "Nos frena…", // PROPUESTO
+  agregar: "Listo",
+  boton: "Continuar",
+  saltar: "Nada, nos sale fácil", // PROPUESTO
+  saltarSoloAntes: true,
+  campo: "freno",
+  lista: r => !!planRescate(FRENOS, r),
+  siguiente: "ratito",
+};
+
+const RATITO = {
+  tipo: "ratito",
+  pieza: "ratito",
+  titulo: "Arma su ratito",
+  subtitulo: "Elige una opción de cada fila",
+  queTitulo: "¿Qué?",
+  cuandoTitulo: "¿Cuándo?",
+  cuantoTitulo: "¿Cuánto?",
+  // `hasta`: hora en que ese momento de hoy ya pasó y se estrena mañana
+  cuandos: [
+    { id: "manana", label: "En la mañana", hasta: 10, manana: "temprano" },
+    { id: "cenar", label: "Al cenar", hasta: 21 },
+    { id: "noche", label: "En la noche", hasta: 24 },
+  ],
+  cuantos: [{ id: "10", label: "10 min" }, { id: "20", label: "20 min" }, { id: "30", label: "30 min" }],
+  bandeja: "Así se verá en su rutina",
+  dias: `${DIAS} días`,
+  nota: "También la verá tu pareja, en Nosotros",
+  notaSinPareja: "Por ahora solo queda en tu rutina", // PROPUESTO: cuando todavía no se vinculan
+  boton: "Ponerlo en la rutina",
+  lista: r => ratitoListo(COJINES, RATITO, r),
+  completa: true, // aquí termina la semilla: guarda, da bambú y pone el hábito en la rutina
+  siguiente: "final",
+};
+
+const elRatito = r => ratito(COJINES, RATITO, r);
 
 export const SEMILLA_TIEMPO = {
   id: "semilla2",
   serie: SERIE_LENGUAJES.id,
-  totalPasos: 5,
-  inicio: "momentos",
+  mundo: "fuerte",
+  caminoTitulo: "El fuerte",
+  sinPortada: true, // la portada es la primera pantalla del mundo
+  atras: true,
+  inicio: "portada",
+  retomar: retomarAnterior,
 
-  // 01 · Portada: el botón va debajo del texto y los pandas abajo
-  portada: {
-    etiqueta: "Semilla no.2",
-    titulo: "Tiempo de calidad",
-    texto: "Hay parejas que pasan horas juntas sin tener nunca tiempo de calidad. Lo más importante es estar presente y tener la intención de disfrutar ese momento.",
-    imagen: IMG.te,
-    boton: "Empezar",
-    botonArriba: true,
-  },
+  portada: { etiqueta: "Semilla no.2", titulo: "El fuerte de cobijas", boton: "Empezar" },
 
   pantallas: {
-    // 02
-    momentos: {
-      tipo: "opciones",
-      modo: "checkbox",
-      max: 5,
-      otroRequiereTexto: true, // "Otro" vacío no cuenta (no podría salir en el plan)
-      paso: 1,
-      titulo: "¿Qué momentos juntos te llenan más?",
-      subtitulo: "Elige hasta 5",
-      campo: "momentosFavoritos",
-      campoOtro: "momentoOtro",
-      opciones: [
-        { id: "peliculas", label: "Ver películas" },
-        { id: "caminar", label: "Salir a caminar" },
-        { id: "platicar_comiendo", label: "Platicar mientras comen" },
-        { id: "bailar", label: "Salir a bailar" },
-        { id: "cenar", label: "Salir a cenar" },
-        { id: "conciertos", label: "Ir a conciertos" },
-        { id: "otro", label: "Otro", abreCampo: true },
+    portada: {
+      tipo: "inicio",
+      pieza: "portada",
+      titulo: "El fuerte de cobijas",
+      subtitulo: "Un ratito juntos, sin pantallas",
+      bandeja: "Hoy vas a…",
+      pasos: ["Armarlo", "Apagar cels", "Disfrutar"],
+      duracion: "Unos 5 minutos",
+      boton: "Empezar",
+      siguiente: "cojines",
+    },
+    cojines: COJINES,
+    juego: {
+      tipo: "escenas",
+      pieza: "juego",
+      campo: "juego",
+      titulo: "¿Juntos o solo cerca?",
+      subtitulo: "Toca la escena donde hay conexión",
+      escenas: [
+        { id: "cel", correcta: "b", opciones: [{ id: "a", dibujo: "cel", label: "Cada quien en su cel" }, { id: "b", dibujo: "platica", label: "Se cuentan su día" }],
+          clave: "Estar presente es mirarse", porque: "No hacen falta horas. Diez minutos con toda tu atención cuentan mucho." },
+        // PROPUESTO: rondas 2 y 3
+        { id: "serie", correcta: "a", opciones: [{ id: "a", dibujo: "tele_platica", label: "Comentan la serie" }, { id: "b", dibujo: "tele_cel", label: "La serie de fondo" }],
+          clave: "Compartir es comentarlo", porque: "Ver algo juntos une más cuando se ríen o lo platican." },
+        { id: "lejos", correcta: "b", opciones: [{ id: "a", dibujo: "llamada_cel", label: "En llamada, viendo otra cosa" }, { id: "b", dibujo: "llamada", label: "Diez minutos de pura llamada" }],
+          clave: "De lejos también se puede", porque: "Lo que acerca es la atención, no la distancia." },
       ],
-      boton: "Continuar",
-      siguiente: "ultima_vez",
+      boton: "Siguiente",
+      siguiente: "celulares",
     },
-
-    // 03
-    ultima_vez: {
-      tipo: "opcion_grande",
-      paso: 2,
-      imagen: IMG.sentados,
-      titulo: "¿Cuándo fue la última vez que tuvieron un momento así?",
-      campo: "ultimaVez",
-      opciones: ULTIMA_VEZ,
-      siguiente: r => (esReciente(r.ultimaVez) ? "especial" : "impide"),
-    },
-
-    // 04 (camino "Esta semana" / "Este mes")
-    especial: {
-      tipo: "opciones",
-      modo: "checkbox",
-      paso: 3,
-      titulo: "¿Qué lo hizo especial?",
-      subtitulo: "Puedes elegir varias",
-      campo: "especial",
-      campoOtro: "especialOtra",
-      opciones: [
-        { id: "sin_celular", label: "Estábamos sin celular" },
-        { id: "platicamos", label: "Platicamos mucho" },
-        { id: "algo_nuevo", label: "Hicimos algo nuevo" },
-        { id: "nos_reimos", label: "Nos reímos" },
-        { id: "otra", label: "Otra", abreCampo: true },
-      ],
-      boton: "Continuar",
-      siguiente: "plan",
-    },
-
-    // 05 (camino "Hace meses" / "No me acuerdo")
-    impide: {
-      tipo: "opciones",
-      modo: "checkbox",
-      paso: 3,
-      titulo: "¿Qué se los impide?",
-      subtitulo: "Puedes elegir varias",
-      campo: "impide",
-      campoOtro: "impideOtra",
-      opciones: [
-        { id: "impide_trabajo", label: "Trabajo u horarios" },
-        { id: "impide_cansancio", label: "Cansancio" },
-        { id: "impide_celular", label: "El celular" },
-        { id: "impide_dinero", label: "Dinero" },
-        { id: "impide_familia", label: "Hijos o familia" },
-        { id: "impide_no_saben", label: "No sabemos qué hacer" },
-        { id: "otra", label: "Otra", abreCampo: true },
-      ],
-      boton: "Continuar",
-      siguiente: "razones",
-    },
-
-    // ReasonCards después de 05. Si ningún motivo tiene texto, se salta.
-    razones: {
-      tipo: "razones",
-      paso: 3,
-      ids: r => r.impide || [],
-      boton: "Continuar",
-      siguiente: "plan",
-    },
-
-    // 06
-    plan: {
-      tipo: "elegir_plan",
-      paso: 4,
-      titulo: "Elige tu misión: un plan",
-      opcionesDe: "momentos",
-      campo: "plan",
-      grupos: [{ campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO }],
-      toggle: { campo: "sinCelulares", label: "Sin celulares", porDefecto: true },
-      boton: "Enviar invitación",
-      siguiente: "sembrada",
-    },
-
-    // 07
-    sembrada: {
-      tipo: "sembrada",
-      paso: 5,
-      imagen: IMG.abrazo,
-      titulo: "¡Semilla sembrada!",
-      planTitulo: "Plan de la semana",
-      boton: "Terminar",
+    celulares: CELULARES,
+    frenos: FRENOS,
+    ratito: RATITO,
+    final: {
+      tipo: "listo_reto",
+      pieza: "final",
+      sinAtras: true, // la semilla ya quedó terminada
+      noGuardar: true, // al volver a abrirla empieza desde la portada
+      titulo: "¡Su fuerte está listo!",
+      subtitulo: r => cuandoEstrenan(elRatito(r).cuando || RATITO.cuandos[1]),
+      cojines: r => { const x = elRatito(r); return [x.que?.label, x.cuanto?.label, x.cuando?.label].filter(Boolean); },
+      yaEsta: "Ya está en su rutina de Nosotros",
+      nota: `${DIAS} días para probarlo, a su ritmo`,
+      boton: "Ir a la rutina",
+      irA: "rutina",
       siguiente: null,
     },
   },
 
-  // Textos de las ReasonCards, por id de motivo. Los escribe la autora.
-  razones: {
-    impide_trabajo: TODO_TEXTO,
-    impide_cansancio: TODO_TEXTO,
-    impide_celular: TODO_TEXTO,
-    impide_dinero: TODO_TEXTO,
-    impide_familia: TODO_TEXTO,
-    impide_no_saben: TODO_TEXTO,
-  },
+  // Registro privado de la semilla (progress/{uid}): los cojines y lo que los frena no le llegan a la pareja
+  resultado: r => ({
+    cojines: cojinesElegidos(COJINES, r).map(x => x.label),
+    lugarCels: lugarElegido(CELULARES, r) === "otro" ? r.lugarOtro : CELULARES.lugares.find(x => x.id === lugarElegido(CELULARES, r))?.label,
+    freno: r.freno === "otro" ? r.frenoOtro : r.freno || null,
+    rescate: planRescate(FRENOS, r),
+    ratito: detalleRatito(elRatito(r)),
+    completadaEn: new Date().toISOString(),
+  }),
 
-  // Estado del plan en la tarjeta "Plan de la semana"
-  estados: {
-    esperando_pareja: "Esperando a tu pareja",
-    aceptado: "¡Ya quedó!",
-    reprogramado: "Nuevo día por confirmar",
-    hecho: "¡Lo hicieron!",
-  },
-  // Se muestra en lugar del estado si la pareja todavía no está vinculada (el plan queda guardado)
-  sinPareja: "Se envía cuando se vinculen",
-
-  plan: { tipo: "tiempo_calidad" },
-
-  // 08 · Invitación (la ve la pareja)
-  invitacion: {
-    imagen: IMG.sentados,
-    titulo: "¡Tu pareja te invitó a un plan!",
-    planTitulo: "Plan de la semana",
-    aceptar: "Aceptar",
-    proponer: "Proponer otro día",
-    // Pantalla extra "Proponer otro día"
-    proponerTitulo: "¿Qué día te queda mejor?",
-    cuandoTitulo: "¿Cuándo?",
-    enviarPropuesta: "Enviar propuesta",
-    // Quien invitó ve la nueva fecha y puede aceptarla
-    propuestaTitulo: "Tu pareja propone otro día",
-    aceptarPropuesta: "Aceptar el nuevo día",
-    // Avisos (notificación dentro de la app y local)
-    notifInvitacion: "¡Tu pareja te invitó a un plan!",
-    avisoAceptado: "¡Tu pareja aceptó el plan! 💗",
-    avisoReprogramado: "Tu pareja propuso otro día para el plan",
-  },
-
-  // Check-in al terminar el periodo del plan (reutiliza la pantalla de la Semilla no.1).
-  // "Sí" y "Todavía no" son los mismos botones del check-in de la no.1.
-  checkin: {
-    notifTitulo: "¿Cómo les fue con su plan? 💗",
-    notifCuerpo: "Entra a Mochi y cuéntanos si lo hicieron.",
-    titulo: "¿Hicieron su plan?",
-    si: "Sí",
-    todavia: "Todavía no",
-    noCulpa: "Está bien. Hay semanas complicadas. Pueden elegir otro día.",
-    cuandoTitulo: "¿Cuándo?",
-    guardarCambio: "Guardar",
-  },
-
-  // Registro privado de la semilla, solo con los campos del camino elegido
-  resultado: r => {
-    const out = { momentosFavoritos: r.momentosFavoritos || [], ultimaVez: r.ultimaVez, completadaEn: new Date().toISOString() };
-    if (out.momentosFavoritos.includes("otro") && textoListo(r.momentoOtro)) out.momentoOtro = r.momentoOtro.trim();
-    if (esReciente(r.ultimaVez)) {
-      out.especial = r.especial || [];
-      if (out.especial.includes("otra") && textoListo(r.especialOtra)) out.especialOtra = r.especialOtra.trim();
-    } else {
-      out.impide = r.impide || [];
-      if (out.impide.includes("otra") && textoListo(r.impideOtra)) out.impideOtra = r.impideOtra.trim();
-    }
-    return out;
-  },
+  textoHabito: "Nuestro ratito sin cel",
+  // Al terminar va a la rutina "Nosotros" de los dos por 14 días. Solo viaja el ratito (qué, cuándo y cuánto).
+  habito: res => ({
+    texto: SEMILLA_TIEMPO.textoHabito,
+    detalle: res.ratito,
+    icon: "celular-tachado",
+    color: "#f8cfe0",
+    para: "juntos",
+    dias: DIAS,
+    sinToast: true, // la pantalla final ya lo dice
+    sinAcuerdo: true, // al vencer se queda o se suelta; no se ofrece volverlo acuerdo
+    aviso: "{nombre} armó un ratito sin cel para los dos", // PROPUESTO: aviso a la pareja
+  }),
 };

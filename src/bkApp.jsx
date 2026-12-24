@@ -46,7 +46,7 @@ import Frasquito from "./lessons/Frasquito";
 import { LECCION_PALABRAS } from "./lessons/leccion1.config";
 import { PALABRAS_ANTERIOR } from "./lessons/leccion1Anterior.config";
 import { frasesNuevas, ideaDelDia, tocaAvisar } from "./logic/jacaranda";
-import { SEMILLA_TIEMPO } from "./lessons/semilla2.config";
+import { TIEMPO_ANTERIOR as SEMILLA_TIEMPO } from "./lessons/semilla2Anterior.config"; // planes que ya estaban en curso
 import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, SEMILLAS_RETIRADAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
 import RetoDiarioTCC, { ResumenRetoDiario } from "./lessons/RetoDiarioTCC";
 import Libreta from "./lessons/Libreta";
@@ -5624,6 +5624,8 @@ export default function App() {
     }
     // Lo bonito que escribió se guarda en su frasquito (Semilla no.1)
     if (sem.alFrasquito) actualizarLenguajes(l => ({ ...l, frasquito: fusionarFrasquito(l.frasquito, frasesNuevas(l.frasquito, sem.alFrasquito(resultado)), sem.id) }));
+    // La conclusión va directo a la rutina "Nosotros" de los dos (Semilla no.2)
+    if (sem.habito) agregarHabitoSemillaNos(sem.habito(resultado), sem);
     // Mitad del mochi: solo los campos de `compartir` (lo privado, como comoSeSiente, no sale de aquí).
     // Va después de completeLesson para no pisar su actualización local (modo invitado).
     compartirSemilla(sem, resultado);
@@ -5975,7 +5977,7 @@ export default function App() {
       fbAgregarRaizSemilla(user.code, raicesPartnerRole, h).catch(() => {});
       if (habito.aviso) fbSendNotif(user.code, { type: "raices", msg: habito.aviso.replace("{nombre}", getMyName(user, "Tu pareja")), forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
     }
-    toast(`🌱 Quedó en "Nuestra rutina" por ${habito.dias || 14} días`);
+    if (!habito.sinToast) toast(`🌱 Quedó en "Nuestra rutina" por ${habito.dias || 14} días`);
   };
   // Al vencer, cada quien decide en su propia rutina
   const decidirHabitoSemillaNos = (h, decision) => {

@@ -113,8 +113,8 @@ describe("frasquito y retos", () => {
   });
 });
 
-// ── Semilla no.2: Tiempo de Calidad ──
-import { SEMILLA_TIEMPO as S2 } from "../lessons/semilla2.config";
+// ── Semilla no.2, versión anterior: sus planes en curso siguen funcionando ──
+import { TIEMPO_ANTERIOR as S2 } from "../lessons/semilla2Anterior.config";
 import { opcionDesactivada, opcionesElegidas, finPeriodo, crearPlan, planesParaCheckin, planPorResponder } from "./leccionFlow";
 
 describe("caminos de la Semilla no.2", () => {

@@ -240,7 +240,7 @@ function CheckinHabitoSemilla({ h, onDecidir }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {opcion("seguir", "Se queda en nuestra rutina", true)}
         {opcion("soltar", "Ya cumplió su función")}
-        {h.semilla?.id && opcion("acuerdo", "Volverlo acuerdo en Burbuja")}
+        {h.semilla?.id && !h.sinAcuerdo && opcion("acuerdo", "Volverlo acuerdo en Burbuja")}
       </div>
     </div>
   );
@@ -304,6 +304,7 @@ function RutinaHoy({ modo, data, partnerData, partnerName, fecha, onToggle, onNo
                 <span style={{ flex: 1, minWidth: 0 }}>
                   {sem && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.8rem", fontWeight: 700, color: ROSA_SEMILLA.fuerte, lineHeight: 1.2 }}>🌱 {h.semilla.etiqueta} · {quedan === 1 ? "queda 1 día" : `quedan ${quedan} días`}</span>}
                   <span style={{ display: "block", fontFamily: FONT, fontSize: "1.08rem", fontWeight: 600, color: C.ink, lineHeight: 1.15 }}>{h.texto}</span>
+                  {h.detalle && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.9rem", fontWeight: 600, color: C.ink, opacity: 0.8, lineHeight: 1.2 }}>{h.detalle}</span>}
                 </span>
                 {notado && <span title="Tu pareja lo notó" style={{ fontSize: "1.1rem" }}>💗</span>}
                 <span key={on ? "on" : "off"} style={{ width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: on ? (sem ? ROSA_SEMILLA.fuerte : ac.fuerte) : "#fff", border: on ? "none" : `2px solid ${sem ? ROSA_SEMILLA.fuerte : C.oliveL}`, color: "#fff", fontSize: "1.15rem", fontWeight: 800, animation: on ? "raizPop 0.35s ease" : "none" }}>{on ? "✓" : ""}</span>

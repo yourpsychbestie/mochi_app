@@ -63,6 +63,8 @@ export const crearHabitoSemilla = ({ semillaId, etiqueta, habito }, fecha) => ({
   icon: habito.icon,
   color: habito.color,
   para: habito.para || "juntos",
+  ...(habito.detalle ? { detalle: habito.detalle } : {}), // segundo renglón en la rutina (Semilla no.2)
+  ...(habito.sinAcuerdo ? { sinAcuerdo: true } : {}), // al vencer no se ofrece volverlo acuerdo
   semilla: { id: semillaId, etiqueta },
   hasta: sumarDias(fecha, habito.dias || DIAS_HABITO_SEMILLA),
 });
