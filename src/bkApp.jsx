@@ -3647,7 +3647,7 @@ const CAMINO_STEPS = [1, 2, 3].flatMap(stage => {
     return sem ? { ...lesson, title: sem.portada.titulo, semillaId: sem.id } : lesson;
   };
   const pasosLeccion = lesson => lesson.id !== "love_languages"
-    ? [{ kind: "leccion", key: `l-${lesson.id}`, lesson: conSemilla(lesson), caption: lesson.title }]
+    ? [{ kind: "leccion", key: `l-${lesson.id}`, lesson: conSemilla(lesson), caption: SEMILLAS_SUELTAS.find(x => x.caminoId === lesson.id)?.caminoTitulo || lesson.title }]
     : SEMILLAS_CAMINO.flatMap((sem, i) => [
         { kind: "leccion", key: `l-${sem.id}`, lesson: sem, caption: sem.title },
         ...(i < SEMILLAS_CAMINO.length - 1

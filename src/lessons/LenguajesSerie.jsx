@@ -22,6 +22,7 @@ import { SEMILLA_OFERTAS } from "./semilla7.config";
 import { SEMILLA_BANCO } from "./semilla8.config";
 import { BANCO_ANTERIOR } from "./semilla8Anterior.config";
 import { SEMILLA_REGLA } from "./semilla9.config";
+import { REGLA_ANTERIOR } from "./semilla9Anterior.config";
 import { SEMILLA_TCC10 } from "./semilla10.config";
 import { SEMILLA_ACT } from "./semilla11.config";
 import { SEMILLA_12 } from "./semilla12.config";
@@ -44,7 +45,8 @@ export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 // Las Semillas no.5 y no.6 anteriores: las misiones que alguien ya tenía en su rutina.
 // La semilla DBT anterior: su Caja de emergencia en Perfil se queda para quien ya la tenía.
 // La Semilla no.8 anterior: las misiones que alguien ya tenía en su rutina.
-export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, REGALOS_ANTERIOR, SERVICIO_ANTERIOR, CONTACTO_ANTERIOR, APEGO_ANTERIOR, BANCO_ANTERIOR];
+// La Semilla no.9 anterior: las misiones que alguien ya tenía en su rutina.
+export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, REGALOS_ANTERIOR, SERVICIO_ANTERIOR, CONTACTO_ANTERIOR, APEGO_ANTERIOR, BANCO_ANTERIOR, REGLA_ANTERIOR];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
 

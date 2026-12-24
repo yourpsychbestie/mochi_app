@@ -1,267 +1,258 @@
-// Semilla no.9: La Regla de Oro, pequeños actos todos los días (John Gottman).
-// Objetivo: descubrir cuáles de las 6 horas mágicas ya hacen y elegir una para empezar.
+// Semilla no.9: "La regla de oro", su día de sol a luna.
+// Diseño aprobado por Johana el 24 dic 2026: prototipos/semillas/semilla9-todas.png
+// La gente llega en ceros: cada pantalla dice de qué va y qué hay que hacer.
+// Los textos que no estaban en el diseño también los aprobó, el 24 dic 2026.
+// La versión anterior está en semilla9Anterior.config.js (solo para misiones que ya estaban en curso).
 //
-// Textos: copiados del encargo (Semilla9_para_Claude_Code.md) o de la Semilla no.8 ("Continuar", candado, check-in),
-// con los cambios que la autora aprobó el 14 dic 2026: por ahora sin besos ni caricias, y sin el paso del beso de 6 segundos.
+// Base: rituales diarios de conexión y "las cosas pequeñas, seguido" (Gottman); responder a los intentos de acercarse
+// (Driver y Gottman); planes "cuando pase X, hago Y" (Gollwitzer). El 5 a 1 viene de cómo discuten las parejas estables:
+// aquí es una idea para acordarse, nunca una cuenta diaria. Sin besos, abrazos ni caricias.
 //
 // Privacidad:
-//   - PRIVADO (solo su cuenta): quiz, horaElegida y el reto.
-//   - COMPARTIBLE (mochi, cuando los dos terminan): horas, historialHoras y gesto.
-import { venceReto } from "../logic/fechas";
+//   - PRIVADO (solo su cuenta): la nube, el juego y el gesto que se lleva a su rutina.
+//   - COMPARTIBLE (cuando los dos terminan): estrellas y el gesto que más le llena.
+import { estrellasDe, faltanGestos, favoritoListo, gestoElegido, momentoSugerido, retomarAnterior } from "../logic/cielo";
 
-// Ilustraciones de la autora: van en public/lessons/semilla9/ con estos nombres.
-// Mientras falte el archivo, la pantalla deja el espacio con su nombre.
-const img = (nombre, w = 300, h = 200) => ({ src: `/lessons/semilla9/${nombre}.png`, w, h });
+const DIAS = 14;
+const RESPUESTAS = [{ id: "siempre", label: "Casi siempre" }, { id: "a_veces", label: "A veces" }, { id: "todavia_no", label: "Todavía no" }];
 
-const PRIVADO = "Esto solo lo verás tú";
-const COMPARTIDO = "Tu pareja lo verá cuando los dos contesten.";
-const TITULO = "La Regla de Oro: pequeños actos todos los días";
-const CHARLA = "Una charla semanal de pareja";
-
-const CUANDO_9 = [
-  { id: "hoy", label: "Hoy" },
-  { id: "este_fin", label: "Este finde" },
-  { id: "esta_semana", label: "Esta semana" },
-];
-
-// Las 6 horas mágicas. `detalle`: texto de la lección · `mision` y `ejemplo`: pantalla 06
-export const HORAS = [
-  { id: "despedidas", label: "Despedidas", detalle: "Antes de salir, saber una cosa que el otro va a hacer ese día. Dos minutos bastan.",
-    mision: "Antes de salir, preguntarle qué tiene hoy", ejemplo: '"¿Qué tienes hoy?"' },
-  { id: "reencuentros", label: "Reencuentros", detalle: "Al volver a verse, unos 20 minutos para platicar cómo les fue, escuchando y apoyando al otro.",
-    mision: "20 minutos de plática al vernos", ejemplo: '"¿Cómo te fue hoy?"' },
-  { id: "admiracion", label: "Admiración y aprecio", detalle: "Todos los días, decirle a tu pareja algo que valoras de ella o agradecerle algo concreto.",
-    mision: "Decirle algo que valoro de mi pareja", ejemplo: '"Gracias por…"' },
-  { id: "carino", label: "Cariño", detalle: "Abrazos a lo largo del día, también antes de dormir.",
-    mision: "Un abrazo antes de dormir", ejemplo: '"Aunque sea un ratito."' },
-  { id: "cita", label: "Una cita a la semana", detalle: "Un par de horas solo para ustedes, para platicar y divertirse.",
-    mision: "Planear un par de horas solo para nosotros", ejemplo: '"Platicar y divertirse."' },
-  { id: "charla", label: CHARLA, detalle: "Una hora para hablar de cómo va la relación, qué salió bien y qué necesita cada quien.",
-    mision: "Proponer una hora para hablar de cómo va la relación", ejemplo: '"Qué salió bien y qué necesita cada quien."' },
-].map(h => ({ ...h, imagen: img(`hora_${h.id}`, 100, 100) }));
-
-const HORAS_OPCIONES = HORAS.map(({ id, label, detalle, imagen }) => ({ id, label, imagen, retro: { titulo: label, texto: detalle } }));
-
-// Paso 4: las que todavía no hacen siempre. Si ya hacen las 6 (o saltó el paso 1), todas.
-const pendientes = r => HORAS.filter(h => ["a_veces", "todavia_no"].includes(r?.horas?.[h.id])).map(h => h.id);
-const yaHaceTodas = r => HORAS.every(h => r?.horas?.[h.id] === "ya");
-export const horasPorEmpezar = r => {
-  const ids = pendientes(r);
-  return ids.length ? HORAS_OPCIONES.filter(o => ids.includes(o.id)) : HORAS_OPCIONES;
+const NUBE = {
+  tipo: "nube",
+  pieza: "nube",
+  titulo: "Despeja la nube",
+  subtitulo: "Todas las parejas tienen malos ratos. Toca gestos buenos y mira qué pasa con la nube.",
+  campo: "nube",
+  malRato: "Se contestaron\nfeo",
+  gestos: [
+    { id: "escuchar", label: "Escuchar", color: "amarillo" },
+    { id: "perdon", label: "Pedir perdón", color: "azul" },
+    { id: "reir", label: "Reírse juntos", color: "durazno" },
+    { id: "gracias", label: "Dar las gracias", color: "verde" },
+    { id: "entiendo", label: "Decir “te entiendo”", color: "lila" },
+  ],
+  empieza: "Toca los 5 gestos buenos",
+  cuenta: "Llevas {n} de 5 gestos buenos",
+  listo: "¡Salió el sol!",
+  nota: "Hasta cuando discuten, las parejas que están bien tienen unos 5 gestos buenos por cada malo. Es una idea para acordarse, no para llevar la cuenta.",
+  boton: r => { const n = faltanGestos(NUBE, r); return n ? `Te falta${n > 1 ? "n" : ""} ${n}` : "Continuar"; },
+  lista: r => faltanGestos(NUBE, r) === 0,
+  siguiente: "dia",
 };
 
-// Paso 3: cada gesto y la misión en que se convierte para la pareja
-const GESTOS = [
-  { id: "mi_dia", label: "Que me preguntes cómo estuvo mi día y escuches de verdad", mision: "Preguntarle cómo estuvo su día y escuchar de verdad" },
-  { id: "te_pienso", label: 'Un mensaje de "te pienso"', mision: 'Mandarle un mensaje de "te pienso"' },
-  { id: "reirnos", label: "Reírnos juntos", mision: "Hacer algo para reírnos juntos" },
-  { id: "gracias", label: "Que me digas gracias mirándome a los ojos", mision: "Darle las gracias mirándole a los ojos" },
-];
-const GESTO_GENERAL = "te_pienso"; // si la pareja todavía no hace la semilla (o saltó ese paso)
+const DIA = {
+  tipo: "escenas",
+  pieza: "dia",
+  campo: "dia",
+  titulo: "Su día, de sol a luna",
+  subtitulo: "Los gestos chiquitos de diario también cuidan su relación. Cada uno que ya tienen prende una estrella.",
+  escenas: [
+    { id: "salir", label: "Al salir", momento: "Al despedirse", pregunta: "¿Saben qué le espera hoy a cada quien?", ejemplo: "Por ejemplo: antes de salir, preguntar “¿qué tienes hoy?”" },
+    { id: "dia", label: "De día", momento: "Durante el día", pregunta: "¿Se dicen algo bonito?", ejemplo: "Por ejemplo: un “gracias por…” o un mensaje de “pienso en ti”" },
+    { id: "volver", label: "Al volver", momento: "Al volver a verse", pregunta: "¿Platican de cómo les fue?", ejemplo: "Por ejemplo: dejar el celular y preguntar “¿cómo te fue hoy?”" },
+    { id: "dormir", label: "Al dormir", momento: "Antes de dormir", pregunta: "¿Cierran el día con cariño?", ejemplo: "Por ejemplo: contarse algo bueno del día, juntos o por mensaje" },
+  ],
+  opciones: RESPUESTAS,
+  cuenta: "Momento {n} de {total} · {momento}",
+  nota: "No hay respuestas malas. {pareja} verá las tuyas cuando terminen los dos.",
+  boton: "Siguiente",
+  siguiente: "semana",
+};
 
-// Tres misiones: la hora elegida, el gesto de la pareja y la alarma
-export function misionesRegla(respuestas, suyas) {
-  const hora = HORAS.find(h => h.id === respuestas?.horaElegida);
-  const suyo = GESTOS.find(g => g.id === suyas?.gesto);
-  const gesto = suyo || GESTOS.find(g => g.id === GESTO_GENERAL);
-  return [
-    ...(hora ? [{ id: `hora_${hora.id}`, origen: "hora", label: hora.mision, detalle: hora.ejemplo, leLlena: false }] : []),
-    { id: `gesto_${gesto.id}`, origen: "gesto", label: gesto.mision, leLlena: !!suyo, ...(suyo ? { etiqueta: "Le llena a {pareja}" } : {}) },
-    { id: "alarma", origen: "alarma", label: "Poner una alarma diaria llamada 5:1", detalle: "Cuando suene, busca un pequeño momento para acercarte.",
-      nota: "Ponla en la app de alarmas de tu celular.", leLlena: false },
-  ];
-}
+const SEMANA = {
+  tipo: "semana",
+  pieza: "semana",
+  campo: "semana",
+  titulo: "Dos ratos a la semana",
+  subtitulo: "Hay gestos que no son de diario. Cuéntanos si ya tienen estos dos.",
+  ratos: [
+    { id: "cita", label: "Su cita", pregunta: "¿Tienen una cita semanal?", texto: "Un par de horas solo para ustedes: por unos tacos, al cine o en su casa.", dibujo: "taco" },
+    { id: "platica", label: "Su plática", pregunta: "¿Platican de cómo van?", texto: "Un rato tranquilo para decir qué salió bien y qué necesita cada quien.", dibujo: "globos" },
+  ],
+  opciones: RESPUESTAS,
+  nota: "Si todavía no, está bien: es una idea para probar. {pareja} verá tus respuestas cuando terminen los dos.",
+  boton: "Continuar",
+  lista: r => SEMANA.ratos.every(x => !!r.semana?.[x.id]),
+  siguiente: "juego",
+};
+
+const JUEGO = {
+  tipo: "escenas",
+  pieza: "juego",
+  campo: "juego",
+  titulo: "¿Te acercas o lo dejas pasar?",
+  subtitulo: "{pareja} dice algo chiquito. Elige qué harías tú. Es un juego y nadie más ve lo que contestas.",
+  tu: "Tú",
+  // `retro`: lo que contesta el juego; nunca regaña
+  escenas: [
+    { id: "dia_pesado", dice: "Uf, qué día tuve…", donde: "Estás viendo tu serie. ¿Qué haces?", opciones: [
+      { id: "luego", label: "Digo “qué mal” y sigo viendo", retro: "Le pasa a cualquiera. Con un “¿qué pasó?” ya te acercas." },
+      { id: "acerca", label: "Pongo pausa y pregunto qué pasó", retro: "¡Te acercaste! Escuchar tantito aligera un día pesado." },
+      { id: "tantito", label: "“Acaba y me cuentas”, y sí pregunto", retro: "¡Te acercaste! Pedir tantito y volver también cuenta." },
+    ] },
+    { id: "cielo", dice: "¡Mira qué bonito está el cielo!", donde: "Estás en el celular. ¿Qué haces?", opciones: [
+      { id: "acerca", label: "Volteo y lo vemos juntos", retro: "¡Te acercaste! Voltear un momento ya dice “me importas”. Pedir tantito y volver también cuenta." },
+      { id: "luego", label: "Digo “ajá” sin voltear", retro: "Le pasa a cualquiera. Voltear un segundo ya dice “me importas”." },
+      { id: "tantito", label: "“Dame tantito y voy”, y sí voy", retro: "¡Te acercaste! Pedir tantito y volver también cuenta." },
+    ] },
+    { id: "meme", dice: "Te mandé un meme, ¿lo viste?", donde: "Estás trabajando. ¿Qué haces?", opciones: [
+      { id: "tantito", label: "“Al rato lo veo”, y sí lo veo", retro: "¡Te acercaste! Cumplir ese “al rato” es lo que cuenta." },
+      { id: "luego", label: "Digo “ahorita” y se me olvida", retro: "Le pasa a cualquiera. Puedes retomarlo: “oye, ya vi tu meme”." },
+      { id: "acerca", label: "Lo veo y nos reímos", retro: "¡Te acercaste! Reírse de lo mismo también une." },
+    ] },
+    { id: "tienda", dice: "¿Me acompañas a la tienda?", donde: "Ya estás a gusto en el sillón. ¿Qué haces?", opciones: [
+      { id: "acerca", label: "Me paro y vamos", retro: "¡Te acercaste! Un mandado también es un rato para los dos." },
+      { id: "tantito", label: "“Hoy no, pero te espero y cenamos”", retro: "¡Te acercaste! Se puede decir que no y seguir cerca." },
+      { id: "luego", label: "Hago como que no oí", retro: "Le pasa a cualquiera. Un “hoy no, gracias por invitarme” ya es acercarse." },
+    ] },
+  ],
+  cuenta: "Situación {n} de {total}",
+  pista: "Toca lo que harías de verdad. No hay calificación.", // Antes de elegir
+  boton: "Siguiente",
+  siguiente: "favorito",
+};
+
+export const FAVORITO = {
+  tipo: "favorito",
+  pieza: "favorito",
+  titulo: "¿Qué gesto te llena más?",
+  subtitulo: "Elige el que más te gusta recibir. {pareja} lo verá cuando terminen los dos, y tú verás el suyo.",
+  // Los mismos ids de la versión anterior: alguien de la pareja pudo haberla terminado antes
+  opciones: [
+    { id: "mi_dia", label: "Que me pregunten cómo me fue", color: "amarillo", dibujo: "globo" },
+    { id: "te_pienso", label: "Un mensaje de “pienso en ti”", color: "azul", dibujo: "celular" },
+    { id: "reirnos", label: "Que nos riamos a gusto", color: "durazno", dibujo: "pandas" },
+    { id: "gracias", label: "Que me den las gracias", color: "lila", dibujo: "corazon" },
+  ],
+  bandeja: "Así lo verá {pareja}",
+  frase: "Me llena {gesto}",
+  vacio: "Toca el que más te guste", // Antes de elegir
+  escribir: "+ Escribir otro",
+  cambiar: "Cambiar lo que escribí",
+  placeholder: "Ej. que me canten",
+  agregar: "Listo",
+  max: 50,
+  boton: "Continuar",
+  lista: favoritoListo,
+  siguiente: "gesto",
+};
+
+const GESTO = {
+  tipo: "gesto",
+  pieza: "gesto",
+  titulo: "Elige tu gesto",
+  subtitulos: {
+    salir: "Uno solo y que sí puedas hacer. Marcamos la salida porque ahí les falta una estrella.",
+    dia: "Uno solo y que sí puedas hacer. Marcamos el día porque ahí les falta una estrella.",
+    volver: "Uno solo y que sí puedas hacer. Marcamos el regreso porque ahí les falta una estrella.",
+    dormir: "Uno solo y que sí puedas hacer. Marcamos la noche porque ahí les falta una estrella.",
+    ninguno: "Uno solo y que sí puedas hacer. Ya tienen las 4 estrellas del día: elige el momento que quieras cuidar.",
+  },
+  // `segun`: cómo queda el gesto en los momentos donde el de siempre no tendría sentido
+  gestos: [
+    { id: "contar", label: "Contarnos algo bueno del día", icon: "luna", color: "#dccdf5", dibujo: "luna",
+      segun: { salir: "Preguntarle qué tiene hoy", dia: "Preguntarle cómo va su día", volver: "Preguntarle cómo le fue" } },
+    { id: "pienso", label: "Mandarle un “pienso en ti”", icon: "sobre-corazon", color: "#f8cfe0", dibujo: "corazon", segun: { volver: "Decirle “qué gusto verte”" } },
+    { id: "gracias", label: "Darle las gracias por algo", icon: "burbuja-corazon", color: "#fbdcc0", dibujo: "globo" },
+  ],
+  momentosTitulo: "¿En qué momento del día?",
+  momentos: DIA.escenas.map(({ id, label }) => ({ id, label })),
+  bandeja: "Así se verá en tu rutina",
+  vacio: "Tu gesto", // Antes de elegir
+  dias: `${DIAS} días`,
+  nota: "Raíces es donde viven tus hábitos. Este solo lo ves tú. Si un día se te pasa, sigues al otro.",
+  boton: "Ponerlo en mi rutina",
+  lista: r => { const x = gestoElegido(GESTO, r); return !!x.gesto && !!x.momento; },
+  completa: true, // aquí termina la semilla: guarda, comparte las estrellas, da bambú y pone el gesto en la rutina
+  siguiente: "final",
+};
+export const subtituloGesto = r => GESTO.subtitulos[momentoSugerido(r) || "ninguno"];
 
 export const SEMILLA_REGLA = {
   id: "semilla9",
   caminoId: "lesson8", // conserva la parada vieja del Camino ("La regla de los 5 gestos al día")
-  totalPasos: 4,
-  puntos: true,
+  mundo: "cielo",
   bambu: 20,
   premiarSiYaLeida: true,
+  caminoTitulo: "La regla de oro", // Antes decía "La regla de los 5 gestos al día"
+  sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
-  sinPortada: true,
-  inicio: "lectura",
+  inicio: "portada",
+  retomar: retomarAnterior,
 
-  compartir: ["horas", "historialHoras", "gesto"],
+  // Se ven cuando los dos terminan. La nube, el juego y el gesto de su rutina son PRIVADOS y nunca van aquí.
+  compartir: ["estrellas", "gesto", "gestoPropio"],
 
-  portada: { etiqueta: "Semilla no.9", titulo: TITULO },
+  // Al abrirla ya terminada: el cielo de los dos.
+  mochi: {
+    titulo: "El cielo de los dos",
+    tituloEspera: "Tu cielo está listo",
+    esperando: "Verán el de los dos cuando {pareja} termine",
+    falta: "Falta el cielo de {pareja}",
+    abierto: "Así ve cada quien sus gestos de diario",
+    llenaSuyo: "Lo que le llena a {pareja}",
+    llenaTuyo: "Lo que te llena a ti",
+    tu: "Tú",
+    momentos: "Sus estrellas",
+    distinto: "Donde no coincidan nadie está mal: platiquen cómo lo vive cada quien.",
+    sinContestar: "Sin contestar",
+    boton: "Volver al camino",
+  },
+
+  portada: { etiqueta: "Semilla no.9", titulo: "La regla de oro", boton: "Empezar" },
 
   pantallas: {
-    // 01 · Lectura
-    lectura: {
-      tipo: "lectura",
-      botonSiguiente: "Siguiente",
+    portada: {
+      tipo: "inicio",
+      pieza: "portada",
+      titulo: "La regla de oro",
+      subtitulo: "Cosas pequeñas, todos los días: así también se cuida una relación.",
+      bandeja: "¿De qué se trata?",
+      texto: "Un “que te vaya bien” o un “¿cómo te fue?” parecen poca cosa. Repetidos, hacen que se sientan cerca.",
+      pasosTitulo: "Hoy vas a…",
+      pasos: ["Ver su día", "Jugar", "Elegir un gesto"],
+      duracion: "Unos 6 minutos. No necesitas saber nada antes.",
       boton: "Empezar",
-      tarjetas: [
-        {
-          etiqueta: "Semilla no.9",
-          titulo: TITULO,
-          autor: "John Gottman",
-          subtitulo: "Gottman · Actos de bondad",
-          imagen: img("01_lectura_regla"),
-          texto: 'Gottman encontró que lo que mantiene unidas a las parejas felices son los pequeños gestos de cariño repetidos día tras día. Él lo resume en una frase muy sencilla: "las cosas pequeñas, seguido". Un "que te vaya bonito" al salir de casa o un "¿cómo te fue?" dicho con interés pueden parecer poca cosa, pero sumados le dan a la relación una base firme para los momentos difíciles.',
-        },
-        {
-          titulo: "La proporción 5 a 1",
-          imagen: img("01_lectura_5a1"),
-          texto: "Las parejas estables tenían unas 5 interacciones positivas por cada negativa, incluso discutiendo. En la vida diaria, esa proporción debería ser todavía más alta. Pelear es normal; lo que hace la diferencia es el cariño de los demás momentos, que funciona como un colchón para las caídas.",
-        },
-        {
-          titulo: "Las 6 horas mágicas",
-          texto: "Gottman preguntó a las parejas que mejoraron después de sus talleres qué hacían diferente. Descubrió que dedicaban unas 6 horas extra a la semana a su relación, repartidas en pequeños hábitos:",
-          lista: HORAS,
-        },
-        {
-          titulo: "¿Qué cuenta como interacción positiva?",
-          imagen: img("01_lectura_positiva"),
-          texto: 'No hacen falta grandes gestos: preguntar cómo estuvo el día y escuchar de verdad, un mensaje de "te pienso", reírse juntos, decir gracias mirando a los ojos. Lo más valioso es que se sienta genuino.',
-        },
-        {
-          titulo: "Cómo practicarlo hoy",
-          imagen: img("01_lectura_practicar"),
-          texto: 'Pongan una alarma diaria llamada "5:1". Cada vez que suene, busquen un pequeño momento para acercarse al otro. Al final de la semana, platiquen qué gesto del otro los hizo sentir más queridos.',
-        },
-      ],
-      siguiente: "horas",
+      siguiente: "nube",
     },
-
-    // 02 · Paso 1 · COMPARTIBLE (mochi)
-    horas: {
-      tipo: "autoevaluar",
-      paso: 1,
-      titulo: "¿Cuáles ya hacen?",
-      campo: "horas",
-      filas: HORAS,
-      opciones: [{ id: "ya", label: "Ya lo hacemos" }, { id: "a_veces", label: "A veces" }, { id: "todavia_no", label: "Todavía no" }],
-      logrado: "ya", // la opción que cuenta para "Ya tienen N de 6"
-      mochi: {
-        conteo: n => (n ? `¡Ya tienen ${n} de ${HORAS.length}!` : "Hoy empiezan a sumar."),
-        distinto: "Uno lo siente y el otro no. Platíquenlo.",
-      },
-      nota: COMPARTIDO,
-      boton: "Continuar",
-      saltar: "Saltar",
-      siguiente: "quiz",
-    },
-
-    // 03 · Paso 2 · PRIVADO
-    quiz: {
-      tipo: "escenas",
-      paso: 2,
-      titulo: "¿Qué hora mágica es?",
-      campo: "quiz",
-      privado: PRIVADO,
-      opciones: HORAS_OPCIONES,
-      escenas: [
-        { id: "salir", texto: 'Antes de salir: "¿Qué tienes hoy?"', correcta: "despedidas" },
-        { id: "volver", texto: 'Al volver a verse: "¿Cómo te fue hoy?"', correcta: "reencuentros" },
-        { id: "trastes", texto: '"Gracias por lavar los trastes aunque venías cansado"', correcta: "admiracion" },
-        { id: "domingo", texto: "Domingo en la noche, una hora para hablar de qué salió bien", correcta: "charla" },
-        { id: "dormir", texto: "Un abrazo antes de dormir", correcta: "carino" },
-      ],
-      acierto: "¡Esa es!",
-      boton: "Continuar",
-      siguiente: "gesto",
-    },
-
-    // 04 · Paso 3 · COMPARTIBLE (mochi)
-    gesto: {
-      tipo: "elegir_una",
-      paso: 3,
-      titulo: "¿Qué pequeño gesto te llena más el corazón?",
-      imagen: img("05_gesto"),
-      campo: "gesto",
-      opciones: GESTOS.map(({ id, label }) => ({ id, label })),
-      mochi: { titulo: "Lo que le llena a {pareja}" },
-      nota: COMPARTIDO,
-      boton: "Continuar",
-      saltar: "Saltar",
-      siguiente: "hora",
-    },
-
-    // 05 · Paso 4 · PRIVADO
-    hora: {
-      tipo: "elegir_una",
-      paso: 4,
-      titulo: r => (yaHaceTodas(r) ? "¿Cuál quieres cuidar más esta semana?" : "¿Qué hora mágica quieres empezar esta semana?"),
-      campo: "horaElegida",
-      opciones: horasPorEmpezar,
-      privado: PRIVADO,
-      boton: "Continuar",
-      siguiente: "mision",
-    },
-
-    // 06 · Misión
-    mision: {
-      tipo: "elegir_plan",
-      titulo: "Elige tu misión",
-      imagen: img("07_mision"),
-      campo: "accion",
-      opciones: misionesRegla,
-      grupos: [{ campo: "cuando", titulo: "¿Cuándo?", opciones: CUANDO_9 }],
-      boton: "Agregar a mi rutina",
-      siguiente: "sembrada",
-    },
-
-    // 07
-    sembrada: {
-      tipo: "sembrada",
-      mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 08_sembrada.png
-      sinAtras: true,
-      titulo: "¡Semilla sembrada!",
-      premio: "+20 bambú",
-      texto: "Tu misión ya está en tu rutina de Raíces 🌱",
-      planTitulo: "Misión de la semana",
-      boton: "Terminar",
+    nube: NUBE,
+    dia: DIA,
+    semana: SEMANA,
+    juego: JUEGO,
+    favorito: FAVORITO,
+    gesto: GESTO,
+    final: {
+      tipo: "listo_reto",
+      pieza: "final",
+      sinAtras: true, // la semilla ya quedó terminada
+      noGuardar: true, // al volver a abrirla se ve el cielo de los dos
+      titulo: "¡Mira su cielo!",
+      subtitulo: "Las estrellas prendidas son gestos que ya tienen. La rosa es el que tú vas a empezar.",
+      subtituloSinLuz: "Cada estrella es un gesto que pueden probar. La rosa es el que tú vas a empezar.", // Si todavía no hay ninguna prendida
+      nuevo: "Tu gesto nuevo",
+      yaEsta: "Ya está en tu rutina",
+      nota: "Hoy mismo puedes empezar. Cuando {pareja} termine su semilla, verán juntos el cielo de los dos.",
+      yaTermino: "Hoy mismo puedes empezar. {pareja} ya terminó: abran su cielo desde el camino.",
+      boton: "Ir a mi rutina",
+      irA: "rutina_yo",
       siguiente: null,
     },
   },
 
-  mochi: { esperando: "Esperando a {pareja}", boton: "Volver a mis semillas" },
-
-  // Al volver a abrirla
-  completada: {
-    horas: { pantalla: "horas", botonHoy: "¿Cómo vamos con las 6 horas?", historial: "historialHoras", anterior: n => `La vez pasada: ${n} de ${HORAS.length}` },
-    bloques: [{ pantalla: "gesto", titulo: "Lo que le llena a {pareja}" }],
-    platicar: {
-      titulo: "Para platicar",
-      practicar: {
-        titulo: "Cómo practicarlo hoy",
-        texto: 'Pongan una alarma diaria llamada "5:1". Cada vez que suene, busquen un pequeño momento para acercarse al otro. Al final de la semana, platiquen qué gesto del otro los hizo sentir más queridos.',
-      },
-      preguntas: [
-        "¿Cuál de las 6 horas mágicas ya hacen sin darse cuenta?",
-        "¿Cuál les gustaría empezar esta semana?",
-        "¿Qué pequeño gesto les llena más el corazón?",
-      ],
-    },
-    propias: ["gesto", "hora"],
-    notaPrivada: PRIVADO,
-  },
-
-  // Reto personal: rutina privada de quien hizo la semilla. No va a Burbuja.
-  reto: { rutina: true, tipo: "regla_oro", campoTexto: "accion", vence: venceReto, extra: op => ({ origen: op.origen, leLlena: !!op.leLlena }) },
-
-  // Check-in en la rutina cuando vence: mismos textos de las Semillas no.7 y no.8
-  checkinRutina: {
-    titulo: "¿Pudiste hacer tu misión de esta semana?",
-    si: "Lo hice",
-    no: "No pude",
-    noPude: "Está bien. Esta semana pasaron cosas. Puedes intentarlo cuando quieras.",
-    reprogramar: { titulo: "¿Cuándo?", opciones: CUANDO_9 },
-  },
-
   // Lo que se guarda al terminar (sin undefined: Firestore no los acepta)
   resultado: (r = {}) => {
-    const ahora = new Date().toISOString();
+    const { gesto, momento } = gestoElegido(GESTO, r);
     return {
-      horas: r.horas ?? null,
-      historialHoras: r.horas ? [{ horas: r.horas, fecha: ahora }] : [],
-      quiz: { terminado: r.quiz?.terminado === true },
-      gesto: r.gesto ?? null,
-      horaElegida: r.horaElegida ?? null,
-      completadaEn: ahora,
+      estrellas: estrellasDe(r),
+      gesto: r.favorito || null,
+      gestoPropio: r.favorito === "propio" ? String(r.favoritoPropio || "").trim() : null,
+      miGesto: gesto && momento ? { id: gesto.id, texto: gesto.label, detalle: momento.label, momento: momento.id } : null,
+      completadaEn: new Date().toISOString(),
     };
+  },
+
+  // Al terminar, el gesto va a la rutina privada "Yo" por 14 días. No se le avisa a la pareja y no va a acuerdos.
+  habitoYo: res => {
+    const g = GESTO.gestos.find(x => x.id === res.miGesto?.id);
+    return g ? { texto: res.miGesto.texto, detalle: res.miGesto.detalle, icon: g.icon, color: g.color, para: "yo", dias: DIAS, sinAcuerdo: true } : null;
   },
 };

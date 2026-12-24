@@ -768,7 +768,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     const V = Pieza || {};
     return (
       <Escenario paso={p.paso} total={config.totalPasos} {...V.avance?.({ p, respuestas })} lleno={V.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={config.portada?.etiqueta}
-        fondo={V.fondo} barra={V.Barra && <V.Barra key={pantalla} p={p} respuestas={respuestas} setResp={setResp} config={config} nombrePareja={nombrePareja} vinculada={!!ventanitas?.puedeEnviar} onContinuar={continuar} />} panda={!V.sinPanda} altoMin={V.altoMin}
+        fondo={V.fondo} barra={V.Barra && <V.Barra key={pantalla} p={p} respuestas={respuestas} setResp={setResp} config={config} nombrePareja={nombrePareja} suyas={suyas} vinculada={!!ventanitas?.puedeEnviar} onContinuar={continuar} />} panda={!V.sinPanda} altoMin={V.altoMin}
         hojita={p.hojita && Hojita && !V.sinHojita ? <Hojita partes={config.hojita(respuestas)} actual={p.hojita} /> : null}>
         <div key={juntas ? `${pantalla}_mochi` : pantalla} style={{ animation: `mlIn ${T.anim}`, ...(V.lleno ? { height: "100%" } : { minHeight: "100%", display: "flex", flexDirection: "column" }) }}>{contenido}</div>
       </Escenario>
