@@ -48,7 +48,10 @@ export const suave = () => (matchMedia("(prefers-reduced-motion:reduce)").matche
 // Zoom: dos dedos, pellizco del trackpad o los botones. El tamaño se escribe directo en el DOM (lienzo y mapa)
 // para no redibujar todo el mapa en cada movimiento; `z.current` es la escala de este momento.
 // Nunca se aleja tanto que se vea el color de atrás.
-export function useDeslizar(mapa) {
+// `quieto`: el mapa solo se mira (Jardín al entrar); el dedo mueve la página.
+export function useDeslizar(mapa, quieto = false) {
+  const fijo = useRef(quieto);
+  fijo.current = quieto;
   const vista = useRef(null);
   const lienzo = useRef(null);
   const z = useRef(1);
@@ -94,6 +97,7 @@ export function useDeslizar(mapa) {
     };
     cuadro.current = requestAnimationFrame(paso);
   };
+  const fijarZoom = valor => { parar(); escalar(valor); };
   const iniciarZoom = () => { parar(); escalar(limites().min); };
   // Desliza despacio a la escala de entrada, llevando el punto `p` del mapa al centro de la vista.
   // Cualquier toque, pellizco o arrastre la detiene.
@@ -118,7 +122,7 @@ export function useDeslizar(mapa) {
     const lugar = t => medir(t[0], t[1], v.getBoundingClientRect());
     const empezar = e => {
       parar();
-      if (e.touches.length !== 2) return;
+      if (fijo.current || e.touches.length !== 2) return;
       e.preventDefault();
       movido.current = true; // dos dedos nunca son un toque
       v.style.overflow = "hidden"; // frena el deslizamiento del navegador mientras se pellizca
@@ -137,7 +141,7 @@ export function useDeslizar(mapa) {
       v.style.overflow = "";
     };
     const rueda = e => {
-      if (!e.ctrlKey) return; // así avisa el navegador que es un pellizco en el trackpad
+      if (fijo.current || !e.ctrlKey) return; // así avisa el navegador que es un pellizco en el trackpad
       e.preventDefault();
       parar();
       const r = v.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -152,7 +156,7 @@ export function useDeslizar(mapa) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
-    vista, lienzo, z, tope, acercar, iniciarZoom, presentar,
+    vista, lienzo, z, tope, acercar, iniciarZoom, fijarZoom, presentar,
     siFueToque: fn => () => { if (!movido.current) fn?.(); },
     gestos: {
       onPointerDown: e => {
@@ -254,7 +258,7 @@ function Globo({ nombre, texto, color, izq, x, y }) {
 }
 
 // Los dos pandas con su ropa. (x, y) = centro de la pareja y donde tocan el piso; h = alto
-export function PandasPareja({ x, y, h, accessories, feliz, night, burbuja, onPet, sombra }) {
+export function PandasPareja({ x, y, h, accessories, feliz, night, burbuja, onPet, sombra, falta }) {
   const w = h * 0.647, sep = h * 0.246;
   return (
     <>
@@ -262,7 +266,7 @@ export function PandasPareja({ x, y, h, accessories, feliz, night, burbuja, onPe
         <React.Fragment key={lado}>
           <Sombra x={x + dx} y={y - 11} r={w * 0.3} z={y - 10} color={sombra} />
           <button type="button" onClick={onPet} aria-label="Acariciar a los pandas" className={`jm-panda${feliz ? " feliz" : ""}`}
-            style={{ left: x + dx - w / 2, top: y - h, width: w, height: h, zIndex: night ? 4400 : y - 10, filter: night ? "brightness(.87)" : undefined }}>
+            style={{ left: x + dx - w / 2, top: y - h, width: w, height: h, zIndex: night ? 4400 : y - 10, filter: night ? "brightness(.87)" : undefined, opacity: falta === lado ? 0.38 : undefined }}>
             <img src={`/jardin/panda-${lado}.webp`} alt="" draggable={false} />
             {capasRopa(accessories, lado).map(n => <img key={n} src={`/jardin/ropa/${n}.webp`} alt="" draggable={false} />)}
           </button>

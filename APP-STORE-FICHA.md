@@ -49,7 +49,7 @@ Lecciones cortas basadas en terapias de pareja con evidencia científica: la inv
 RAÍCES: HÁBITOS DIARIOS
 Pequeños hábitos para cada uno y para los dos. Lo que aprenden en las semillas se vuelve rutina, con un check-in para ver cómo les fue.
 
-JUNTOS
+JUEGOS
 Juegos y ejercicios para pasarla bien o para platicar en serio: Esto o aquello, Tres en raya, Memoria, Sopa de letras y Palabritas.
 
 NOSOTROS

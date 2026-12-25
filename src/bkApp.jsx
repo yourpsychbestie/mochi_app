@@ -77,6 +77,8 @@ import { TIENDA_PANDAS, ponerPrenda } from "./components/TiendaArt";
 import JardinMapa from "./components/JardinMapa";
 import CasaMapa from "./components/CasaMapa";
 import BotonMusica from "./components/BotonMusica";
+import Hoy from "./components/Hoy";
+import { HOY_VACIO, anotarHoy } from "./logic/hoy";
 import { CUARTOS } from "./content/casa";
 import { avanceCuarto, itemsDeCuarto, textoAbre } from "./logic/casa";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
@@ -472,7 +474,7 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
                 <div style={{ position: "absolute", left: "50%", top: -24, transform: "translateX(-50%)", display: "flex", gap: 8, animation: "raysBlink 1.6s ease-in-out infinite" }}>
                   {[-25, 0, 25].map(r => <div key={r} style={{ width: 5, height: 13, borderRadius: 3, background: "#f5c74a", transform: `rotate(${r}deg) translateY(${r ? 4 : 0}px)` }} />)}
                 </div>
-                <div style={{ position: "absolute", left: "50%", bottom: "100%", marginBottom: 20, transform: "translateX(-50%)", background: "#fff", borderRadius: 12, padding: "3px 10px", fontSize: "0.68rem", fontWeight: 800, color: "#c2588a", whiteSpace: "nowrap", boxShadow: "0 2px 0 rgba(0,0,0,0.08)" }}>
+                <div onClick={() => n.tappable && onTap(n)} style={{ cursor: "pointer", position: "absolute", left: "50%", bottom: "100%", marginBottom: 20, transform: "translateX(-50%)", background: "#fff", borderRadius: 12, padding: "3px 10px", fontSize: "0.68rem", fontWeight: 800, color: "#c2588a", whiteSpace: "nowrap", boxShadow: "0 2px 0 rgba(0,0,0,0.08)" }}>
                   {n.bubble}
                 </div>
               </>
@@ -866,21 +868,9 @@ function useGardenNight() {
 // ═══════════════════════════════════════════════
 // JARDIN SCREEN — updated with accessories + multiple items + decay
 // ═══════════════════════════════════════════════
-function InvitePartnerBox({ user, compact = false }) {
-  const code = user?.code || "";
-  const inviteText = `¡Únete a nuestro jardín en Mochi! 🐼🌿 Usa este código al entrar en "Tengo código": ${code}`;
-  const copy = () => {
-    if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => showToast("Código copiado: " + code)).catch(() => showToast("Tu código: " + code));
-    else showToast("Tu código: " + code);
-  };
-  return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: compact ? 0 : 8 }}>
-      <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.15rem", letterSpacing: 4, color: C.dark, background: C.cream2, borderRadius: 10, padding: "6px 10px", border: `1.5px solid ${C.border}` }}>{code || "----"}</div>
-      <Btn onClick={copy} variant="sand" style={{ flex: 1, padding: "8px 10px", fontSize: "0.8rem" }}>📋 Copiar</Btn>
-      <Btn onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(inviteText)}`, "_blank")} variant="sand" style={{ flex: 1, padding: "8px 10px", fontSize: "0.8rem" }}>💬 WhatsApp</Btn>
-    </div>
-  );
-}
+// Lo que se manda por WhatsApp para que la pareja se una
+const textoInvitacion = code => `Te invito a nuestro jardín en Mochi 🐼 Entra a https://mochi-app.netlify.app, toca "Tengo código" y escribe: ${code}`;
+const invitarPorWhatsApp = code => window.open(`https://wa.me/?text=${encodeURIComponent(textoInvitacion(code))}`, "_blank");
 
 // Avisa mientras una lección está en pantalla, se cierre como se cierre
 function MientrasAbierta({ onCambio }) {
@@ -888,61 +878,62 @@ function MientrasAbierta({ onCambio }) {
   return null;
 }
 
-function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices, lessonsDone, rachaMasLarga, gratitud, pausa, silencio, inicio }) {
-  // `inicio` = { cuarto }: entrar directo a ese cuarto de la casita (al recibir un mueble)
+const TAPA_HOY = 62; // lo que la tarjeta "Hoy" cubre del mapa
+// Sol, luna o automático
+const BotonCielo = ({ sky }) => (
+  <button type="button" onClick={sky.cycle} aria-label={`Cielo: ${sky.mode === "auto" ? "automático según la hora" : sky.night ? "noche" : "día"}`}
+    style={{ width: 44, height: 44, padding: 0, border: "none", borderRadius: "50%", background: sky.mode === "auto" ? "#fff" : "#c9b3ec", cursor: "pointer", display: "grid", placeItems: "center" }}>
+    <svg viewBox="0 0 24 24" width="25" height="25" fill={sky.night ? "#c9b3ec" : "#fbe08a"} stroke="#3e3c3e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {sky.night ? <path d="M19 14.5A8 8 0 1 1 9.5 5a6.5 6.5 0 0 0 9.5 9.5Z" fill={sky.mode === "auto" ? "#c9b3ec" : "#fff"} />
+        : <><circle cx="12" cy="12" r="4.4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></>}
+    </svg>
+  </button>
+);
+
+// Al entrar se ve "Hoy" (qué hacer); la tienda y la casita se abren con "Decorar".
+// `hoy` = props de la tarjeta; `falta` = lado del panda de la pareja que todavía no se une
+function Jardin({ bamboo, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, lessonsDone, rachaMasLarga, gratitud, pausa, silencio, inicio, hoy, falta }) {
+  // `inicio` = { cuarto, decorar }: al recibir un regalo se entra a verlo, en el jardín o en su cuarto de la casita
+  const [decorar, setDecorar] = useState(!!inicio?.decorar);
+  const [grande, setGrande] = useState(false);
   const [shopTab, setShopTab] = useState(inicio?.cuarto ? "casa" : "plantas");
   const [enCasa, setEnCasa] = useState(!!inicio?.cuarto);
   const [cuartoId, setCuartoId] = useState(inicio?.cuarto || "sala");
   const avanceCasa = useMemo(() => ({ lessonsDone, rachaMasLarga }), [lessonsDone, rachaMasLarga]);
   const cuarto = CUARTOS.find(c => c.id === cuartoId);
   const cuartoAbierto = avanceCuarto(cuarto, avanceCasa).abierto;
-  const cats = [{id:"plantas",label:"🌿 Plantas"},{id:"agua",label:"🐟 Agua"},{id:"cielo",label:"☁️ Cielo"},{id:"deco",label:"🏮 Deco"},{id:"especial",label:"✨ Especiales"},{id:"accesorios",label:"🐼 Pandas"}];
+  const cats = [{id:"plantas",label:"Plantas"},{id:"agua",label:"Agua"},{id:"cielo",label:"Cielo"},{id:"deco",label:"Deco"},{id:"especial",label:"Especiales"},{id:"accesorios",label:"Pandas"}];
   const enPandas = shopTab === "accesorios";
   const shopItems = (enCasa && !enPandas ? itemsDeCuarto(cuarto) : (enPandas
     ? TIENDA_PANDAS
     : GARDEN_ITEMS.filter(i => i.cat === shopTab)).filter(i => i && i.id && typeof i.cost === "number" && i.cost > 0))
     .filter(i => enPandas || seVende(i, garden)); // los regalos de las lecciones no se compran
 
-  const descansa = water < 40;
   const sky = useGardenNight();
   const cambiarLugar = casa => {
     setEnCasa(casa);
     setCuartoId("sala");
     setShopTab(t => (t === "accesorios" ? t : casa ? "casa" : "plantas"));
   };
+  const irADecorar = casa => { cambiarLugar(casa); setDecorar(true); window.scrollTo(0, 0); };
+  const volver = () => { cambiarLugar(false); setDecorar(false); window.scrollTo(0, 0); };
+  const verControles = decorar || grande;
 
   return (
-    <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      {/* Header */}
-      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 14px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.55rem", color: C.cream2 }}>{enCasa ? "La casita" : "El Jardín"}</div>
-            <div style={{ fontSize: "0.72rem", color: `${C.cream}88`, fontWeight: 700, letterSpacing: "0.5px" }}>
-              {water < 40 ? "🌙 DESCANSANDO" : water < 60 ? "🌿 SANO" : water < 80 ? "🌸 FLORECIENDO" : "🌺 RADIANTE"}
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <BotonMusica silencio={silencio} onError={() => showToast("No se pudo cargar la música. Intenta otra vez.")}/>
-            <div onClick={sky.cycle} title={sky.mode === "auto" ? "Automático según la hora" : "Toca para volver a automático"}
-              style={{ background: "rgba(255,255,255,0.14)", borderRadius: 10, padding: "6px 10px", cursor: "pointer", textAlign: "center", lineHeight: 1.1 }}>
-              <div style={{ fontSize: "1.05rem" }}>{sky.night ? "🌙" : "☀️"}</div>
-              <div style={{ fontSize: "0.55rem", color: `${C.cream}aa`, fontWeight: 800, letterSpacing: "0.5px" }}>{sky.mode === "auto" ? "AUTO" : sky.night ? "NOCHE" : "DÍA"}</div>
-            </div>
-            <div style={{ background: C.olive, borderRadius: 10, padding: "8px 16px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.cream2, boxShadow: "0 3px 0 rgba(0,0,0,0.2)" }}>🌿 {bamboo}</div>
-          </div>
+    <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 20 }}>
+      <div style={{ background: "#e4dbf8", borderBottom: "2.4px solid #3e3c3e", padding: "max(40px, calc(var(--margen-arriba, 0px) + 10px)) 16px 12px", display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
+        {decorar && <button type="button" onClick={volver} aria-label="Volver" style={{ width: 44, height: 44, flexShrink: 0, padding: 0, border: "none", borderRadius: "50%", background: "#fff", display: "grid", placeItems: "center", cursor: "pointer" }}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M12 2.5L5.5 9l6.5 6.5" stroke={C.dark} strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>}
+        <h1 style={{ flex: 1, minWidth: 0, margin: 0, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: decorar ? "1.45rem" : "1.85rem", lineHeight: 1.1, color: C.dark }}>{!decorar ? "Su jardín" : enCasa ? "La casita" : "Decorar"}</h1>
+        {/* La música sigue sonando aunque sus botones solo se vean en grande o al decorar */}
+        <div style={{ display: verControles ? "flex" : "none", gap: 8, ...(grande ? { position: "fixed", zIndex: 1003, left: 12, top: "calc(env(safe-area-inset-top, 0px) + 12px)" } : {}) }}>
+          <BotonMusica silencio={silencio} onError={() => showToast("No se pudo cargar la música. Intenta otra vez.")}/>
+          <BotonCielo sky={sky} />
         </div>
-        {/* Bars - solo AGUA */}
-        {[{l:"💧 AGUA",v:water,c:C.sky}].map(b => (
-          <div key={b.l} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
-            <span style={{ fontSize:"0.68rem", color:`${C.cream}88`, fontWeight:800, minWidth:54, letterSpacing:"0.5px" }}>{b.l}</span>
-            <div style={{ flex:1, height:9, background:"rgba(255,255,255,0.14)", borderRadius:50, overflow:"hidden" }}>
-              <div style={{ height:"100%", width:b.v+"%", background:b.c, borderRadius:50, transition:"width 0.8s" }}/>
-            </div>
-            <span style={{ fontSize:"0.68rem", color:`${C.cream}88`, fontWeight:800, minWidth:28, textAlign:"right" }}>{b.v}%</span>
-          </div>
-        ))}
-        {descansa && <div role="button" onClick={onOpenRaices} style={{ cursor:"pointer", background:"rgba(255,255,255,0.14)", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:C.cream2, fontWeight:800, textAlign:"center", marginTop:6 }}>🌙 Su jardín descansa. Cuando quieran, un hábito lo riega ›</div>}
+        <div aria-label={`${bamboo} de bambú`} style={{ flexShrink: 0, background: "#fff", borderRadius: 30, padding: "4px 10px 4px 16px", display: "flex", alignItems: "center", gap: 5, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.2rem", color: C.dark }}>
+          {bamboo}<img src="/jardin/mini/bamboo1.webp" alt="" style={{ height: 30 }} />
+        </div>
       </div>
 
       {/* Garden scene */}
@@ -951,10 +942,14 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
           {enCasa
             ? <CasaMapa garden={garden} accessories={accessories} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} onPet={onPet}
                 cuarto={cuartoId} onCuarto={setCuartoId} avance={avanceCasa} onSalir={() => cambiarLugar(false)}/>
-            : <JardinMapa garden={garden} accessories={accessories} water={water} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} gratitud={gratitud} pausa={pausa} onPet={onPet} onEntrar={() => cambiarLugar(true)}/>}
+            : <JardinMapa key={decorar ? "decorar" : "hoy"} compacto={!decorar} alto={decorar ? undefined : falta ? "clamp(220px, 32dvh, 340px)" : "clamp(250px, 40dvh, 420px)"} tapa={decorar ? 0 : TAPA_HOY} falta={falta} onGrande={setGrande}
+                garden={garden} accessories={accessories} water={water} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} gratitud={gratitud} pausa={pausa} onPet={onPet} onEntrar={() => irADecorar(true)}/>}
         </SectionErrorBoundary>
       </div>
 
+      {!decorar && <Hoy {...hoy} falta={!!falta} onDecorar={() => irADecorar(false)} onJuegos={onOpenJuntos} />}
+
+      {decorar && <>
       {/* Jardín o casita */}
       <div role="group" aria-label="Lugar" style={{ display: "flex", gap: 6, margin: "14px 14px 0", padding: 5, background: C.white, border: `1.5px solid ${C.border}`, borderRadius: 18 }}>
         {[[false, "Jardín"], [true, "Casita"]].map(([casa, nombre]) => (
@@ -971,7 +966,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
         </div>
         {/* Category tabs */}
         <div style={{ display:"flex", gap:6, overflowX:"auto", padding:"10px 14px 6px" }}>
-          {(enCasa ? [{ id:"casa", label:`🛋️ ${cuarto.nombre}` }, cats[cats.length - 1]] : cats).map(c => (
+          {(enCasa ? [{ id:"casa", label:cuarto.nombre }, cats[cats.length - 1]] : cats).map(c => (
             <div key={c.id} onClick={() => setShopTab(c.id)}
               style={{ background:shopTab===c.id?C.dark:C.sandL, color:shopTab===c.id?C.cream2:C.inkM,
                 borderRadius:10, padding:"6px 12px", fontSize:"0.72rem", fontWeight:800,
@@ -1028,18 +1023,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
         </div>
       </div>
 
-      {/* Juntos: juegos para hacer en persona */}
-      <div style={{ padding: "16px 14px 20px" }}>
-        <button onClick={onOpenJuntos} style={{ width: "100%", background: C.olive, color: C.white, border: "none", borderRadius: 18, padding: "12px 16px", minHeight: 60, cursor: "pointer",
-          boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
-          <span aria-hidden="true" style={{ fontSize: "1.6rem" }}>🎲</span>
-          <span style={{ flex: 1 }}>
-            <span style={{ display: "block", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", fontWeight: 700, lineHeight: 1.15 }}>Juntos</span>
-            <span style={{ display: "block", fontFamily: "'Nunito',sans-serif", fontSize: "0.78rem", fontWeight: 800, opacity: 0.9 }}>Juegos para los dos</span>
-          </span>
-          <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>›</span>
-        </button>
-      </div>
+      </>}
     </div>
   );
 }
@@ -1414,7 +1398,6 @@ function Login({ onLogin }) {
           )}
         </>}
         {tab === "register" && newUser && (() => {
-          const inviteText = `¡Únete a nuestro jardín en Mochi! 🐼🌿 Usa este código al entrar en "Tengo código": ${newUser.code}`;
           return <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "1.8rem", marginBottom: 4 }}>🎉</div>
             <div style={{ fontFamily: "'Baloo 2',sans-serif", color: C.dark, fontSize: "1.2rem", marginBottom: 4 }}>¡Tu jardín está listo!</div>
@@ -1425,7 +1408,7 @@ function Login({ onLogin }) {
                 if (navigator.clipboard) { navigator.clipboard.writeText(newUser.code).then(() => showToast("Código copiado: " + newUser.code)).catch(() => showToast("Tu código: " + newUser.code)); }
                 else showToast("Tu código: " + newUser.code);
               }} variant="sand" style={{ flex: 1, fontSize: "0.82rem" }}>📋 Copiar</Btn>
-              <Btn onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(inviteText)}`, "_blank")} variant="sand" style={{ flex: 1, fontSize: "0.82rem" }}>💬 WhatsApp</Btn>
+              <Btn onClick={() => invitarPorWhatsApp(newUser.code)} variant="sand" style={{ flex: 1, fontSize: "0.82rem" }}>💬 WhatsApp</Btn>
             </div>
             <Btn onClick={() => { _pendingLocalAuth = false; onLogin(newUser, true); }} style={{ width: "100%", marginBottom: 6 }}>Entrar a nuestro jardín 🌿</Btn>
             <div style={{ fontSize: "0.7rem", color: C.inkL, fontWeight: 700 }}>También lo encuentras después dentro de la app</div>
@@ -2098,6 +2081,7 @@ function getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole) {
       return { ...n, icon: won ? "trophy" : undefined, status: won ? "done" : currentSet ? "locked" : "open",
         caption: <>+{reward} <ConoceIcon name="leaf" size={11} color={C.olive} stroke={2.4} style={{ display: "inline-block", verticalAlign: "-1px" }} /> {won ? "ganados" : "juntos"}</> };
     }
+    extra.suParte = partnerDone;
     if (done) return { ...n, ...extra, status: "done", tappable: true };
     if (mine) return { ...n, ...extra, status: "waiting", tappable: true };
     if (currentSet) return { ...n, ...extra, status: "locked" };
@@ -2108,11 +2092,13 @@ function getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole) {
   });
 }
 
-function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep }) {
+// `abrir` = parada que se abre al entrar (viene de la tarjeta "Hoy"); al cerrarla se avisa con `onVolver`
+function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, abrir, onVolver }) {
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
   const [step, setStep] = useState(null);
-  const closeStep = useCallback(() => setStep(null), []);
+  const deHoy = useRef(false);
+  const closeStep = useCallback(() => { setStep(null); if (deHoy.current) { deHoy.current = false; onVolver?.(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Al terminar una lección, invitar a practicarla ahí mismo
   const [pendingLesson, setPendingLesson] = useState(null);
   const [practice, setPractice] = useState(null);
@@ -2134,6 +2120,11 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep }) {
   const nodes = useMemo(() => getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole)
     .map(n => (n.kind === "leccion" && justDone && n.lesson?.id === justDone ? { ...n, justDone: true } : n)),
     [conoce, burbuja, lessonsDone, myRole, partnerRole, justDone]);
+
+  useEffect(() => {
+    const nodo = abrir && nodes.find(n => n.key === abrir && n.tappable);
+    if (nodo) { deHoy.current = true; openStep(nodo); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const focusIdx = useMemo(() => {
     const i = nodes.findIndex(n => n.status === "current");
@@ -4051,8 +4042,8 @@ function Juntos({ user, onJuegoTerminado, onBack }) {
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 18px" }}>
         <button onClick={onBack} aria-label="Volver" style={{ background: "rgba(255,255,255,0.14)", border: "none", borderRadius: 50, padding: "7px 16px", minHeight: 44, color: C.cream2, fontFamily: "'Nunito',sans-serif", fontSize: "0.88rem", fontWeight: 800, cursor: "pointer", marginBottom: 8 }}>← Volver</button>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Juntos</div>
-        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Juegos para los dos, con un solo celular</div>
+        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Juegos</div>
+        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Para los dos, con un solo celular</div>
       </div>
 
       <div style={{ padding: "16px 14px 0" }}>
@@ -4667,7 +4658,6 @@ const NAV = [
 
 // Lo que Mochi explica la primera vez que se abre cada pestaña
 const TAB_TIPS = {
-  jardin: "Este es su jardín. Se riega con los hábitos que marcan en Raíces 💧 y lo decoran con bambú 🌿.",
   raices: "Aquí viven tus hábitos: en Yo, los que te cuidan a ti; en Nosotros, lo que haces tú para cuidar la relación. Cada uno riega el jardín 💧.",
   camino: "Su camino juntos: preguntas, lecciones y acuerdos, de lo más ligero a lo más serio. Lo gris es lo que aún no hacen.",
   juntos: "Juegos para cuando estén en el mismo lugar, con un solo celular.",
@@ -5499,7 +5489,7 @@ export default function App() {
     const t = setTimeout(() => entregarRegalos(regalosAtrasados.split(",")), 6000);
     return () => clearTimeout(t);
   }, [user, screen, regalosAtrasados, jm]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (tab !== "jardin") setInicioJardin(null); }, [tab]);
+  useEffect(() => { if (tab !== "jardin") setInicioJardin(null); if (tab !== "camino") setPasoDeHoy(null); }, [tab]);
 
   // ─── RAÍCES: hábitos diarios que riegan el jardín ───
   const raicesRole = user?.isOwner !== false ? "owner" : "partner";
@@ -5550,7 +5540,9 @@ export default function App() {
       return;
     }
     const yaAvisado = (raicesMine.premiados?.[fecha] || []).includes(h.id);
-    const res = toggleRaiz(raicesMine, h.id, fecha, premiadosHoy);
+    // Un hábito de la tarjeta "Hoy" que no estaba en su rutina se queda en ella: así se ve en Raíces y se puede desmarcar
+    const enRutina = (raicesMine.seleccion || []).includes(h.id);
+    const res = toggleRaiz(enRutina ? raicesMine : { ...raicesMine, seleccion: [...(raicesMine.seleccion || []), h.id] }, h.id, fecha, premiadosHoy);
     setRaicesNos(prev => ({ ...prev, [raicesRole]: { ...(prev[raicesRole] || {}), ...res.data } }));
     persistRaicesNos(res.data);
     if (res.premio) { regarPorRaiz(); ganarBambu(5, "🌱 +5 bambú 🌿"); }
@@ -5599,6 +5591,18 @@ export default function App() {
 
   // Juntos no está en el menú: se abre desde el Jardín
   const abrirJuntos = () => { setTab("juntos"); window.scrollTo(0, 0); };
+
+  // ─── TARJETA "HOY" DEL JARDÍN ─── lo que ya hizo hoy se guarda solo en este teléfono
+  const claveHoy = `mochi_hoy_${yoKey}`;
+  const [hoyEstado, setHoyEstado] = useState(HOY_VACIO);
+  useEffect(() => { setHoyEstado(ls.get(claveHoy) || HOY_VACIO); }, [claveHoy]);
+  const anotarEnHoy = (semilla = false) => {
+    const next = anotarHoy(ls.get(claveHoy), getDateKeyLocal(), semilla);
+    ls.set(claveHoy, next);
+    setHoyEstado(next);
+  };
+  const [pasoDeHoy, setPasoDeHoy] = useState(null); // parada del Camino que se abre desde la tarjeta
+  const nodosHoy = useMemo(() => getCaminoNodes(conoce, burbuja, lessonsDone, raicesRole, raicesPartnerRole), [conoce, burbuja, lessonsDone, raicesRole, raicesPartnerRole]);
 
   const raicesProgreso = (modo) => {
     const data = modo === "yo" ? raicesYo : raicesMine;
@@ -6096,6 +6100,7 @@ export default function App() {
     const myKey = user?.isOwner !== false ? "owner" : "partner";
     const myName = getMyName(user, "Yo");
     if (lessonsDone[lessonId]?.[myKey]) return; // already done by me
+    anotarEnHoy(true);
     if (user?.code && !user?.isGuest) {
       await fbSaveLessonRead(user.code, lessonId, myKey).catch(() => {});
       entregarRegalos([lessonId]);
@@ -6233,6 +6238,7 @@ export default function App() {
     const partnerRole = myRole === "owner" ? "partner" : "owner";
     const myName = getMyName(user, "Yo");
 
+    if (isNew) anotarEnHoy();
     // Check if completing this answer will complete the level
     const wasLevelComplete = level ? isJourneyLevelCompletedByBoth(level, conoce, myRole, partnerRole) : false;
 
@@ -6283,6 +6289,7 @@ export default function App() {
   const saveBurbujaMine = async (id, myText) => {
     const clean = (myText || "").trim();
     if (!clean) return;
+    anotarEnHoy();
     const myRole = user?.isOwner !== false ? "owner" : "partner";
     const prev = burbuja[id] || {};
     const meta = BURBUJA_ITEM_MAP[id] || (prev.custom ? { question: prev.q, section: prev.section } : {});
@@ -6405,6 +6412,7 @@ export default function App() {
 
   // ─── ACUERDOS: aceptar, firmar (los dos), en persona, revisar ───
   const guardarAcuerdo = async (id, next, notif) => {
+    anotarEnHoy();
     const map = { ...burbuja, [id]: next };
     setBurbuja(map);
     if (user?.code && !user?.isGuest) {
@@ -6743,7 +6751,10 @@ export default function App() {
       <style>{STYLES}</style>
       <div style={{ paddingBottom:72 }}>
         {tab==="jardin" && <Jardin key={inicioJardin?.n || 0} inicio={inicioJardin} gratitud={gratitud} pausa={showDailyGratitude} silencio={!!(ventanitaAbierta || planAbierto || retoDiarioAbierto || diarioTipoAbierto)} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
-          lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={abrirJuntos} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
+          lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={abrirJuntos}
+          falta={partnerConnected === false && user?.code && !user?.isGuest ? (raicesRole === "owner" ? "b" : "a") : null}
+          hoy={{ nodos: nodosHoy, raices: raicesMine, estado: hoyEstado, fecha: getDateKeyLocal(), pareja: nombreO(nombreDeMiPareja),
+            onPaso: n => { setPasoDeHoy(n.key); setTab("camino"); window.scrollTo(0, 0); }, onHabito: h => toggleRaicesHabito("nosotros", h), onInvitar: () => invitarPorWhatsApp(user.code) }}/>}
         {tab==="raices" && <Raices modo={raicesModo} onModo={setRaicesModo} progreso={{ yo: raicesProgreso("yo"), nosotros: raicesProgreso("nosotros") }}
           data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
           partnerName={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA} bamboo={bamboo} fecha={getDateKeyLocal()}
@@ -6752,7 +6763,7 @@ export default function App() {
           onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
           retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={tocarRetoRutina} renderCheckin={renderCheckinRutina}
           onDecidirSemilla={raicesModo === "yo" ? decidirHabitoSemillaYo : decidirHabitoSemillaNos} onToast={toast}/>}
-        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} bamboo={bamboo}
+        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} bamboo={bamboo} abrir={pasoDeHoy} onVolver={() => { setTab(t => (t === "camino" ? "jardin" : t)); window.scrollTo(0, 0); }}
           renderStep={(step, close) =>
             step.kind === "leccion" && step.lesson?.semillaId ? <><MientrasAbierta onCambio={setLeccionAbierta}/><LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
@@ -6794,6 +6805,7 @@ export default function App() {
             <div key={n.id} onClick={()=>{
               // Si la pareja marcó o notó algo, Raíces abre directo en Nosotros
               if (n.id === "raices" && badge) setRaicesModo("nosotros");
+              if (n.id === "jardin") setInicioJardin({ n: Date.now() }); // siempre abre en "Hoy"
               setTab(n.id);
               window.scrollTo(0, 0);
               // Mark related notifs as read
@@ -6881,7 +6893,7 @@ export default function App() {
       {regaloVisible && (
         <Regalo key={regalosNuevos.map(r => r.leccion).join()} regalos={regalosNuevos} avance={{ lessonsDone, rachaMasLarga: streakData?.longestStreak || 0 }}
           onCerrar={() => setRegalosNuevos([])}
-          onVer={cuarto => { setRegalosNuevos([]); setInicioJardin({ cuarto, n: Date.now() }); setTab("jardin"); window.scrollTo(0, 0); }}/>
+          onVer={cuarto => { setRegalosNuevos([]); setInicioJardin({ cuarto, decorar: true, n: Date.now() }); setTab("jardin"); window.scrollTo(0, 0); }}/>
       )}
       {showDailyGratitude && (
         <HojaGracias diaria

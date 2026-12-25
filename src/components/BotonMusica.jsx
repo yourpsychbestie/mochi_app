@@ -29,8 +29,8 @@ export default function BotonMusica({ silencio, onError }) {
 
   return (
     <button type="button" onClick={tocar} aria-pressed={prendida} aria-label="Música"
-      style={{ width: 44, height: 44, padding: 0, border: "none", borderRadius: 10, cursor: "pointer", display: "grid", placeItems: "center",
-        background: prendida ? "#e4daf5" : "rgba(255,255,255,0.14)", color: prendida ? "#3e3c3e" : "#fffdf8", transition: "background .2s" }}>
+      style={{ width: 44, height: 44, padding: 0, border: "none", borderRadius: "50%", cursor: "pointer", display: "grid", placeItems: "center",
+        background: prendida ? "#c9b3ec" : "#fff", color: "#3e3c3e", transition: "background .2s" }}>
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 17.5V6l10-2v11.5" />
         <circle cx="6.5" cy="17.5" r="2.5" fill="currentColor" />

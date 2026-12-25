@@ -9,7 +9,7 @@ const minuscula = t => t.charAt(0).toLowerCase() + t.slice(1);
 const igual = t => limpio(t).toLowerCase();
 
 // Sin nombre (o con el genérico de la app) se dice "tu pareja"
-export const nombreO = n => (!n?.trim() || /^Persona [AB]$/.test(n) ? "tu pareja" : n);
+export const nombreO = n => (!n?.trim() || /^(Persona [AB]|\?)$/.test(n) ? "tu pareja" : n);
 
 // "me preparas café" → "cuando me preparas café"; si ya empieza así, se queda
 export function conInicio(texto, inicio) {
