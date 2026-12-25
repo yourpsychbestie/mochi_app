@@ -62,6 +62,7 @@ export const fbCleanupBeforeAccountDelete = async ({ uid, code, isOwner }) => {
   if (!code) { await borrarPerfil(); return; }
 
   if (isOwner) {
+    await borrarSobres(uid).catch(() => {});
     await siHayPermisoDeFotos(() => deleteByCoupleCode("momentoFotos", code));
 
     const coupleCollections = [
@@ -170,11 +171,12 @@ export const fbCreateCodeOwner = async (code, data) => {
 export const fbClaimPartnerCode = async (code, partner) => {
   const ref = doc(db, "codes", code);
   
-  // First, read the document (public read is allowed)
+  // First, read the document (con sesión, y solo si el lugar sigue libre)
   const snap = await getDoc(ref);
   if (!snap.exists()) throw new Error("CODE_NOT_FOUND");
 
   const data = snap.data() || {};
+  if (data.ownerUid && data.ownerUid === partner.partnerUid) throw new Error("CODE_OWN");
   if (data.partnerUid && data.partnerUid !== partner.partnerUid) {
     throw new Error("CODE_ALREADY_LINKED");
   }
@@ -197,6 +199,25 @@ export const fbClaimPartnerCode = async (code, partner) => {
     ownerUid: data.ownerUid || null,
     since: data.since || "Juntos desde hoy",
   };
+};
+
+// ─── INVITACIÓN CON SOBRECITO ──────────────────────────
+// Quien tenga el enlace puede leerlo hasta que la pareja se une (firestore.rules). Solo lleva la frase, el nombre y el código.
+export const fbGuardarSobre = (llave, { code, uid, nombre, frase }) =>
+  setDoc(doc(db, "invitaciones", llave), { code, ownerUid: uid, nombre, frase, createdAt: serverTimestamp() });
+// null = no existe o ya se usó; si no hay internet, truena
+export const fbLeerSobre = async (llave) => {
+  try {
+    const snap = await getDoc(doc(db, "invitaciones", llave));
+    return snap.exists() ? snap.data() : null;
+  } catch (e) {
+    if (e?.code === "permission-denied") return null;
+    throw e;
+  }
+};
+const borrarSobres = async (uid) => {
+  const snap = await getDocs(query(collection(db, "invitaciones"), where("ownerUid", "==", uid), limit(200)));
+  await Promise.allSettled(snap.docs.map(d => deleteDoc(d.ref)));
 };
 
 // ─── PROGRESS ──────────────────────────────────────────

@@ -71,27 +71,58 @@ service cloud.firestore {
         && request.resource.data.coupleCode == resource.data.coupleCode;
     }
 
+    function lugarLibre(datos) {
+      return !(datos.get('partnerUid', null) is string) || datos.partnerUid == "";
+    }
+
     // ── codes ────────────────────────────────────────────────────────────
-    // Allow public READ so unauthenticated users can look up a partner's
-    // code before registering (join flow calls fbGetCode before fbRegister).
+    // Guardan nombre y correo: solo los lee la pareja. Quien se va a unir (con sesión)
+    // puede leer un código mientras el lugar siga libre; nadie puede ver la lista.
     match /codes/{code} {
-      allow read:  if true;
+      allow get: if isSignedIn() && (
+        resource == null
+        || lugarLibre(resource.data)
+        || isCodeParticipant(code)
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerUid == request.auth.uid
+        || resource.data.partnerUid == request.auth.uid
+      );
       allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
       allow update: if isSignedIn() && (
-        // Owner can always update
+        // Quien invitó
         resource.data.ownerUid == request.auth.uid
-        // Existing partner can update
-        || resource.data.partnerUid == request.auth.uid
-        // New partner can claim if slot is empty and they're setting themselves as partner
+        // La pareja que ya está unida
+        || resource.data.get('partnerUid', null) == request.auth.uid
+        // Quien se une: el lugar está libre y solo toca lo suyo, nunca a quien invitó.
+        // Un código recién creado no tiene partnerUid; leerlo sin get() hacía fallar la regla.
         || (
-          (
-            !(resource.data.partnerUid is string)
-            || resource.data.partnerUid == ""
-          )
+          lugarLibre(resource.data)
           && request.resource.data.partnerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["names", "partnerEmail", "partnerUid", "updatedAt"])
         )
       );
       allow delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // ── invitaciones (el sobrecito) ──────────────────────────────────────
+    // La llave del enlace es larga y al azar. Quien la tenga puede leer el sobre
+    // sin cuenta, pero solo hasta que la pareja se une. Nadie puede ver la lista.
+    function sobreValido() {
+      return isSignedIn()
+        && request.resource.data.keys().hasOnly(["code", "ownerUid", "nombre", "frase", "createdAt"])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.code is string
+        && codeData(request.resource.data.code).ownerUid == request.auth.uid
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40
+        && request.resource.data.frase is string
+        && request.resource.data.frase.size() > 0 && request.resource.data.frase.size() <= 140;
+    }
+    match /invitaciones/{llave} {
+      allow get: if codeExists(resource.data.code) && lugarLibre(codeData(resource.data.code));
+      allow list, delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if llave.size() >= 22 && sobreValido();
+      allow update: if resource.data.ownerUid == request.auth.uid && sobreValido();
     }
 
     // ── users ────────────────────────────────────────────────────────────

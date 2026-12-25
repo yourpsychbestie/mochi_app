@@ -4,7 +4,7 @@ import {
   fbDeleteCurrentUser,
   fbCleanupBeforeAccountDelete,
   fbSaveUser, fbGetUser,
-  fbGetCode, fbListenCode, fbCreateCodeOwner, fbClaimPartnerCode, fbFindCodeByUid,
+  fbGetCode, fbListenCode, fbCreateCodeOwner, fbClaimPartnerCode, fbFindCodeByUid, fbGuardarSobre, fbLeerSobre,
   fbSaveProgress, fbGetProgress, fbDonarInvestigacion,
   fbSendMessage, fbListenMessages,
   fbSaveTestAnswers, fbListenTest, fbResetTest,
@@ -27,8 +27,11 @@ import {
 } from "./firebase";
 import { SEMILLA_14 } from "./lessons/semilla14.config";
 import { AvisoVentanita, VentanitaRecibida } from "./lessons/mundos/calle/Jardin";
-import { abrirWhatsApp } from "./logic/whatsapp";
 import { guardarVentanita as guardarEnLista, ocultarVentanita, conRespuestas, visibles as ventanitasVisibles, porResponder, respuestasNuevas, marcarRespuestaVista, docCompartido } from "./logic/ventanitas";
+import { apartarWhatsApp } from "./logic/whatsapp";
+import { llaveDeEnlace, mensajeSobre, nombreSobre, nombresAlUnirse, nuevaLlave } from "./logic/sobre";
+import { SOBRE } from "./content/sobre";
+import { Invitar, SobreRecibido } from "./components/Sobre";
 import Raices from "./components/Raices";
 import MomentosSection from "./components/Momentos";
 import GratitudSection, { HojaGracias } from "./components/Gratitud";
@@ -876,7 +879,28 @@ function useGardenNight() {
 // ═══════════════════════════════════════════════
 // Lo que se manda por WhatsApp para que la pareja se una
 const textoInvitacion = code => `Te invito a nuestro jardín en Mochi 🐼 Entra a https://mochi-app.netlify.app, toca "Tengo código" y escribe: ${code}`;
-const invitarPorWhatsApp = code => abrirWhatsApp(textoInvitacion(code));
+// Guarda el sobre y abre WhatsApp con el enlace. Si no se pudo guardar, va la invitación de siempre, con el código.
+// La llave se queda en el teléfono: si manda otro sobre, el enlace anterior muestra el nuevo.
+async function mandarSobre(user, frase) {
+  const mandar = apartarWhatsApp();
+  const k = `mochi_sobre_${user.code}`;
+  const llave = ls.get(k) || nuevaLlave();
+  try {
+    await Promise.race([
+      fbGuardarSobre(llave, { code: user.code, uid: user.uid, nombre: nombreSobre(getCoupleNames(user).nameA), frase }),
+      new Promise((_, no) => setTimeout(() => no(new Error("SIN_RESPUESTA")), 4000)),
+    ]);
+    ls.set(k, llave);
+    mandar(mensajeSobre(llave));
+    return true;
+  } catch (e) {
+    mandar(textoInvitacion(user.code));
+    return false;
+  }
+}
+// El enlace con el que se abrió la app; se limpia al entrar o al decir "Ahora no"
+let llaveSobre = typeof window === "undefined" ? null : llaveDeEnlace(window.location.search);
+const soltarSobre = () => { llaveSobre = null; try { window.history.replaceState(null, "", window.location.pathname); } catch (e) {} };
 
 // Avisa mientras una lección está en pantalla, se cierre como se cierre
 function MientrasAbierta({ onCambio }) {
@@ -1097,13 +1121,15 @@ function LoginCielo() {
 }
 
 function Login({ onLogin }) {
+  const [conSobre, setConSobre] = useState(!!llaveSobre);
+  const [eligiendoSobre, setEligiendoSobre] = useState(false);
   const [tab, setTab] = useState("login");
   const [email, setEmail] = useState(""); const [pass, setPass] = useState("");
   const [nameA, setNameA] = useState(""); const [nameB, setNameB] = useState("");
   const [guestOpen, setGuestOpen] = useState(false);
   const [invitadoPrevio] = useState(leerInvitado); // ya probó sin cuenta en este teléfono
   const [guestA, setGuestA] = useState(() => (invitadoPrevio ? getCoupleNames(invitadoPrevio).nameA : "")); const [guestB, setGuestB] = useState(() => (invitadoPrevio ? getCoupleNames(invitadoPrevio).nameB : ""));
-  const [pCode, setPCode] = useState(""); const [pEmail, setPEmail] = useState(""); const [pPass, setPPass] = useState("");
+  const [pCode, setPCode] = useState(""); const [pEmail, setPEmail] = useState(""); const [pPassForm, setPPass] = useState("");
   const [err, setErr] = useState("");
   const makeCode = () => "MO" + Math.random().toString(36).slice(2, 6).toUpperCase();
   const [code, setCode] = useState(makeCode());
@@ -1226,7 +1252,8 @@ function Login({ onLogin }) {
           created = true;
           break;
         } catch (e) {
-          if (String(e?.message || "").includes("CODE_TAKEN")) {
+          // Un código ocupado no se puede leer: las reglas lo niegan igual que si estuviera tomado
+          if (String(e?.message || "").includes("CODE_TAKEN") || (isPermissionError(e) && i < 2)) {
             finalCode = makeCode();
             continue;
           }
@@ -1263,15 +1290,17 @@ function Login({ onLogin }) {
     setLoading(false);
   };
 
-  const doJoin = async () => {
-    const cleanCode = pCode.trim().toUpperCase();
-    const cleanPartnerEmail = normalizeEmail(pEmail);
-    const cleanPartnerName = nameB.trim() || "?";
+  // Desde el sobre llegan los datos juntos; desde "Tengo código", del formulario. `conCuenta`: entra con la cuenta que ya tiene
+  const doJoin = async ({ code: suCodigo = pCode, correo = pEmail, clave: pPass = pPassForm, nombre = nameB, conCuenta = false } = {}) => {
+    const cleanCode = suCodigo.trim().toUpperCase();
+    const cleanPartnerEmail = normalizeEmail(correo);
+    const cleanPartnerName = nombre.trim() || "?";
     if (!cleanPartnerName || !cleanCode || !cleanPartnerEmail || pPass.length < 6) { setErr("Completa tu nombre, código, correo y contraseña"); return; }
     setLoading(true); setErr("");
     _pendingLocalAuth = true;
     let justCreated = false;
     try {
+      if (conCuenta) throw { code: "auth/email-already-in-use" };
       const cred = await fbRegister(cleanPartnerEmail, pPass);
       justCreated = true;
       const uid = cred.user.uid;
@@ -1284,8 +1313,7 @@ function Login({ onLogin }) {
       const names = claim.names || "Nosotros";
       const since = claim.since || "Juntos desde hoy";
       await retryFirestore(() => fbSaveUser(uid, { email: cleanPartnerEmail, names, code: cleanCode, since, isOwner: false }));
-      // Also update owner's user record with new names
-      if (claim.ownerUid) await retryFirestore(() => fbSaveUser(claim.ownerUid, { names }));
+      // El nombre en el perfil de quien invitó lo pone su propio teléfono (nombresAlUnirse): nadie puede escribir en el perfil de otra persona
       onLogin({ uid, email: cleanPartnerEmail, names, code: cleanCode, since, isOwner: false, isGuest: false }, true);
     } catch(e) {
       if (e.code === "auth/email-already-in-use") {
@@ -1294,6 +1322,11 @@ function Login({ onLogin }) {
           const cred2 = await fbLogin(cleanPartnerEmail, pPass);
           const uid2 = cred2.user.uid;
           await ensureAuthReady(cred2.user);
+          // Una cuenta que ya tiene pareja no se cambia de jardín
+          const yo = await fbGetUser(uid2).catch(() => null);
+          const suyo = yo?.code && yo.code !== cleanCode ? await fbGetCode(yo.code).catch(() => null) : null;
+          if (suyo?.ownerUid && suyo?.partnerUid) throw new Error("YA_TIENE_PAREJA");
+          const cleanPartnerName = nombre.trim() || nombreSobre(yo?.isOwner === false ? getCoupleNames(yo).nameB : getCoupleNames(yo || {}).nameA) || "?";
           const claim2 = await retryFirestore(() => fbClaimPartnerCode(cleanCode, {
             partnerEmail: cleanPartnerEmail,
             partnerUid: uid2,
@@ -1301,21 +1334,25 @@ function Login({ onLogin }) {
           }));
           const names2 = claim2.names || "Nosotros";
           await retryFirestore(() => fbSaveUser(uid2, { email: cleanPartnerEmail, names: names2, code: cleanCode, isOwner: false }));
-          if (claim2.ownerUid) await retryFirestore(() => fbSaveUser(claim2.ownerUid, { names: names2 }));
           onLogin({ uid: uid2, email: cleanPartnerEmail, names: names2, code: cleanCode, since: claim2.since || "Juntos", isOwner: false, isGuest: false }, false);
           _pendingLocalAuth = false;
           setLoading(false); return;
         } catch(e2) {
+          await fbLogout().catch(() => {});
           const code2 = e2?.code || "";
           const msg2 = String(e2?.message || "");
           if (code2 === "auth/invalid-credential" || code2 === "auth/wrong-password") {
-            setErr("Ese correo ya existe. Verifica la contraseña para vincularlo.");
+            setErr(conCuenta ? "Correo o contraseña incorrectos" : "Ese correo ya existe. Verifica la contraseña para vincularlo.");
+          } else if (msg2.includes("YA_TIENE_PAREJA")) {
+            setErr("Esa cuenta ya tiene pareja en Mochi.");
+          } else if (msg2.includes("CODE_OWN")) {
+            setErr("Ese sobre es tuyo. Ábrelo desde la cuenta de tu pareja.");
           } else if (msg2.includes("CODE_ALREADY_LINKED")) {
             setErr("Ese código ya está vinculado con otra cuenta de pareja.");
           } else if (msg2.includes("CODE_NOT_FOUND")) {
             setErr("No encontramos ese código. Revisa que esté bien escrito.");
           } else if (isPermissionError(e2)) {
-            setErr("No se pudo vincular la cuenta con ese código por permisos de Firebase.");
+            setErr("Ese código ya no está disponible. Pídele otro a tu pareja.");
           } else {
             setErr(authErrMsg(e2, "No se pudo iniciar y vincular esta cuenta. Revisa correo, contraseña y código."));
           }
@@ -1328,7 +1365,7 @@ function Login({ onLogin }) {
         setErr("La contraseña debe tener al menos 6 caracteres");
       } else if (isPermissionError(e)) {
         if (justCreated) await fbDeleteCurrentUser().catch(() => {});
-        setErr("Firebase bloqueó el acceso al código de pareja. Revisa Firestore Rules para la colección codes.");
+        setErr("Ese código ya no está disponible. Pídele otro a tu pareja.");
       } else {
         const msg = String(e?.message || "");
         if (justCreated) await fbDeleteCurrentUser().catch(() => {});
@@ -1347,9 +1384,14 @@ function Login({ onLogin }) {
 
   const LBL = { fontSize: "0.72rem", fontWeight: 800, color: C.inkM, marginBottom: 5, display: "block", letterSpacing: "0.6px", textTransform: "uppercase" };
 
+  if (conSobre) return (
+    <SobreRecibido leer={() => fbLeerSobre(llaveSobre)} error={err} cargando={loading} onEntrar={doJoin}
+      onSalir={() => { soltarSobre(); setErr(""); setConSobre(false); }} />
+  );
   return (
     <div style={{ minHeight: "100vh", background: LOGIN_PASTO, display: "flex", flexDirection: "column", alignItems: "center", paddingBottom: "calc(28px + env(safe-area-inset-bottom))", fontFamily: "'Nunito',sans-serif", position: "relative", overflow: "hidden" }}>
       <LoginCielo />
+      {eligiendoSobre && <Invitar onCerrar={() => setEligiendoSobre(false)} onMandar={async frase => { if (!await mandarSobre(newUser, frase)) showToast(SOBRE.elegir.sinSobre); setEligiendoSobre(false); }} />}
       <div style={{ position: "relative", zIndex: 2, marginTop: -6, width: "calc(100% - 40px)", maxWidth: 380, background: "rgba(255,255,255,0.95)", borderRadius: 26, padding: "22px 20px", border: "2px solid #cdbdf0", boxShadow: "0 5px 0 rgba(160,135,215,0.45)" }}>
         {tab !== "login" && !newUser && (
           <div onClick={() => { setTab("login"); setErr(""); }} style={{ fontSize: "0.8rem", fontWeight: 800, color: C.inkL, cursor: "pointer", marginBottom: 12 }}>
@@ -1416,7 +1458,7 @@ function Login({ onLogin }) {
                 if (navigator.clipboard) { navigator.clipboard.writeText(newUser.code).then(() => showToast("Código copiado: " + newUser.code)).catch(() => showToast("Tu código: " + newUser.code)); }
                 else showToast("Tu código: " + newUser.code);
               }} variant="sand" style={{ flex: 1, fontSize: "0.82rem" }}>📋 Copiar</Btn>
-              <Btn onClick={() => invitarPorWhatsApp(newUser.code)} variant="sand" style={{ flex: 1, fontSize: "0.82rem" }}>💬 WhatsApp</Btn>
+              <Btn onClick={() => setEligiendoSobre(true)} variant="sand" style={{ flex: 1, fontSize: "0.82rem" }}>💬 WhatsApp</Btn>
             </div>
             <Btn onClick={() => { _pendingLocalAuth = false; onLogin(newUser, true); }} style={{ width: "100%", marginBottom: 6 }}>Entrar a nuestro jardín 🌿</Btn>
             <div style={{ fontSize: "0.7rem", color: C.inkL, fontWeight: 700 }}>También lo encuentras después dentro de la app</div>
@@ -1439,10 +1481,10 @@ function Login({ onLogin }) {
             <Inp value={nameB} onChange={setNameB} placeholder="Rodrigo" type="text"/>
           </div>
           <input value={pCode} onChange={e => setPCode(e.target.value.toUpperCase())} maxLength={6} placeholder="CÓDIGO" style={{ width: "100%", border: `2px solid ${C.border}`, borderRadius: 12, padding: "10px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.8rem", letterSpacing: 9, textAlign: "center", outline: "none", marginBottom: 12, color: C.dark, background: C.cream2, boxSizing: "border-box" }} />
-          {[["Tu correo", pEmail, setPEmail, "tu@correo.com", "email"], ["Contraseña", pPass, setPPass, "Mínimo 6 caracteres", "password"]].map(([l, v, fn, ph, t]) => (
+          {[["Tu correo", pEmail, setPEmail, "tu@correo.com", "email"], ["Contraseña", pPassForm, setPPass, "Mínimo 6 caracteres", "password"]].map(([l, v, fn, ph, t]) => (
             <div key={l}><label style={LBL}>{l}</label><Inp value={v} onChange={fn} placeholder={ph} type={t} style={{ marginBottom: 10 }} /></div>
           ))}
-          <Btn onClick={doJoin} style={{ width: "100%", marginTop: 4 }}>Unirme al jardín 🌿</Btn>
+          <Btn onClick={() => doJoin()} disabled={loading} style={{ width: "100%", marginTop: 4 }}>Unirme al jardín 🌿</Btn>
         </>}
       </div>
     </div>
@@ -4746,6 +4788,7 @@ export default function App() {
   const [showDailyGratitude, setShowDailyGratitude] = useState(false);
   const [testDue, setTestDue] = useState(false);
   const [testStatus, setTestStatus] = useState({ mine: false, other: false });
+  const [invitando, setInvitando] = useState(false); // elegir qué guardar en el sobre
   const [partnerConnected, setPartnerConnected] = useState(null); // null = aún no se sabe
   const [seenTabTips, setSeenTabTips] = useState(() => ls.get("mochi_tab_tips_seen") || {});
   const dismissTabTip = (id) => {
@@ -4825,7 +4868,7 @@ export default function App() {
             provisionedCode = candidate;
             break;
           } catch (e) {
-            if (!String(e?.message || "").includes("CODE_TAKEN")) break;
+            if (!String(e?.message || "").includes("CODE_TAKEN") && !(e?.code === "permission-denied" && i < 2)) break;
           }
         }
 
@@ -4847,6 +4890,7 @@ export default function App() {
       }
     }
 
+    soltarSobre();
     setUser(resolvedUser);
     ls.set("mochi_last", resolvedUser.email || "guest");
     let s = null;
@@ -5020,7 +5064,7 @@ export default function App() {
         }
       } else {
         // Quien estaba probando sin cuenta sigue donde se quedó
-        const previo = ls.get("mochi_last") === "guest" ? leerInvitado() : null;
+        const previo = !llaveSobre && ls.get("mochi_last") === "guest" ? leerInvitado() : null;
         if (previo) { afterLogin({ isGuest: true, names: previo.names || "Persona A & Persona B", since: "Siempre juntos" }, false); return; }
         // If Firebase session is gone, ensure app state returns to login.
         setUser(null);
@@ -5165,9 +5209,13 @@ export default function App() {
   // ─── PAREJA CONECTADA Y ESTADO DEL TEST (para la guía del jardín) ───
   useEffect(() => {
     if (!user?.code || user?.isGuest) { setPartnerConnected(false); return; }
-    const unsub = fbListenCode(user.code, ci => setPartnerConnected(!!(ci?.partnerUid && ci?.ownerUid)));
+    const unsub = fbListenCode(user.code, ci => {
+      setPartnerConnected(!!(ci?.partnerUid && ci?.ownerUid));
+      const nombres = ci?.partnerUid && user.isOwner !== false && nombresAlUnirse(user.names, ci.names);
+      if (nombres) { setUser(u => ({ ...u, names: nombres })); fbSaveUser(user.uid, { names: nombres }).catch(() => {}); }
+    });
     return () => unsub();
-  }, [user?.code, user?.isGuest]);
+  }, [user?.code, user?.isGuest, user?.names]);
 
   useEffect(() => {
     if (!user?.code || user?.isGuest) return;
@@ -6790,11 +6838,13 @@ export default function App() {
     <div style={{ fontFamily:"'Nunito',sans-serif", maxWidth:480, margin:"0 auto", minHeight:"100vh", background:C.sandL, position:"relative" }}>
       <style>{STYLES}</style>
       <div style={{ paddingBottom:72 }}>
+        {invitando && <Invitar fraseJacaranda={lenguajes.lecciones?.palabras_afirmacion?.frase} onCerrar={() => setInvitando(false)}
+          onMandar={async frase => { if (!await mandarSobre(user, frase)) toast(SOBRE.elegir.sinSobre); setInvitando(false); }} />}
         {tab==="jardin" && <Jardin key={inicioJardin?.n || 0} inicio={inicioJardin} gratitud={gratitud} pausa={showDailyGratitude} silencio={!!(ventanitaAbierta || planAbierto || retoDiarioAbierto || diarioTipoAbierto)} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
           lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={abrirJuntos}
           falta={partnerConnected === false && user?.code && !user?.isGuest ? (raicesRole === "owner" ? "b" : "a") : null}
           hoy={{ nodos: nodosHoy, raices: raicesMine, estado: hoyEstado, fecha: getDateKeyLocal(), pareja: nombreO(nombreDeMiPareja),
-            onPaso: n => { setPasoDeHoy(n.key); setTab("camino"); window.scrollTo(0, 0); }, onHabito: h => toggleRaicesHabito("nosotros", h), onInvitar: () => invitarPorWhatsApp(user.code) }}/>}
+            onPaso: n => { setPasoDeHoy(n.key); setTab("camino"); window.scrollTo(0, 0); }, onHabito: h => toggleRaicesHabito("nosotros", h), onInvitar: () => setInvitando(true) }}/>}
         {tab==="raices" && <Raices modo={raicesModo} onModo={setRaicesModo} progreso={{ yo: raicesProgreso("yo"), nosotros: raicesProgreso("nosotros") }}
           data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
           partnerName={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA} bamboo={bamboo} fecha={getDateKeyLocal()}
