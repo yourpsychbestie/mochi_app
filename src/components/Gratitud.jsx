@@ -95,7 +95,7 @@ export function HojaGracias({ pareja, onPlantar, onCerrar, diaria = false }) {
         </div>
 
         {plantada ? (
-          <div role="status" style={{ textAlign: "center", padding: "18px 0 10px", fontWeight: 800, fontSize: "1rem", color: C.inkM }}>Ya está en el campo de {pareja}. +5 bambú 🌿</div>
+          <div role="status" style={{ textAlign: "center", padding: "18px 0 10px", fontWeight: 800, fontSize: "1rem", color: C.inkM }}>Ya está en el campo de {pareja}.</div>
         ) : (
           <>
             <label htmlFor="grat-texto" style={pregunta}>Gracias por…</label>

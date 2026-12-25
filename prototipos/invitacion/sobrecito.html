@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Muestra: invitación con sobrecito</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;src:url(/prototipos/fuentes/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(/prototipos/fuentes/nunito-latin-800-normal.woff2)}
+/* MUESTRA (25 dic 2026), sin aprobar: lo que ve la pareja al abrir el enlace de invitación */
+*{box-sizing:border-box}body{margin:0;height:100dvh;background:#D9EEFB;color:#3F2F5A;font-family:'Baloo 2';font-weight:800;text-align:center;display:flex;flex-direction:column;overflow:hidden}
+.marca{font-size:25px;padding-top:18px;line-height:1.2}
+h1{font-size:36px;line-height:1.08;margin:18px 20px 0}
+.sub{font:800 16.5px/1.35 Nunito;color:#5D4C7A;margin:8px 28px 0}
+.escena{position:relative;flex:1;min-height:0}
+.fondo{position:absolute;left:0;bottom:0;width:100%;height:64%}
+.nube{position:absolute}
+.arbol{position:absolute}
+.grupo{position:absolute;left:50%;bottom:22px;width:300px;height:330px;margin-left:-150px;transform-origin:50% 100%}
+.grupo img{position:absolute;left:50%;top:0;width:176px;margin-left:-88px}
+.grupo svg{position:absolute;left:0;bottom:0;overflow:visible}
+.para{position:absolute;left:0;right:0;bottom:22px;font-size:23px}
+.pie{background:#B5D6A4;padding:0 20px 26px}
+button{width:100%;height:58px;border:0;border-radius:20px;background:#E8608C;box-shadow:0 5px 0 #B84570;color:#fff;font:inherit;font-size:22px}
+.nota{font:800 15px Nunito;margin:18px 0 0;color:#3F2F5A}
+@media(max-height:700px){.marca{padding-top:10px;font-size:22px}h1{font-size:31px;margin-top:8px}.grupo{transform:scale(.8)}}
+</style></head><body>
+<div class="marca">mochi</div>
+<h1>Ana te dejó algo</h1>
+<p class="sub">Te está esperando en su jardín</p>
+<div class="escena">
+ <svg class="nube" style="left:5%;top:9%" width="66" viewBox="0 0 72 36"><path d="M14 34C2 34 0 20 11 18C11 6 28 2 34 11C42 2 60 6 58 18C72 18 72 34 60 34Z" fill="#fff"/></svg>
+ <svg class="nube" style="right:6%;top:3%" width="54" viewBox="0 0 72 36"><path d="M14 34C2 34 0 20 11 18C11 6 28 2 34 11C42 2 60 6 58 18C72 18 72 34 60 34Z" fill="#fff"/></svg>
+ <svg class="fondo" viewBox="0 0 390 300" preserveAspectRatio="none"><path d="M-4 40C90 6 300 6 394 40V310H-4Z" fill="#B5D6A4" stroke="#3E3C3E" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
+ <img class="arbol" src="/public/jardin/mini/cherry.webp" style="left:-26px;bottom:50%;width:112px" alt="">
+ <img class="arbol" src="/public/jardin/mini/cherry.webp" style="right:-30px;bottom:46%;width:128px" alt="">
+ <div class="grupo">
+  <img src="/public/jardin/panda-a.webp" alt="">
+  <svg width="300" height="184" viewBox="0 0 300 184" stroke="#3E3C3E" stroke-width="2.6" stroke-linejoin="round">
+   <rect x="2" y="2" width="296" height="180" rx="16" fill="#F6A9BD"/>
+   <path d="M5 176L118 88M295 176L182 88" fill="none"/>
+   <path d="M4 10Q8 2 18 2H282Q292 2 296 10L163 105Q150 114 137 105Z" fill="#FBD0DB"/>
+   <circle cx="150" cy="101" r="25" fill="#fff"/>
+   <path d="M7 13C2 9 0 6.5 0 4C0 1.5 1.8 0 3.7 0C5.2 0 6.3 .8 7 2C7.7 .8 8.8 0 10.3 0C12.2 0 14 1.5 14 4C14 6.5 12 9 7 13Z" transform="translate(137 90) scale(1.86)" fill="#E8608C" stroke="none"/>
+  </svg>
+  <div class="para">Para ti</div>
+ </div>
+</div>
+<div class="pie"><button>Abrir mi sobre</button><p class="nota">Puedes leerlo sin crear una cuenta</p></div>
+</body></html>

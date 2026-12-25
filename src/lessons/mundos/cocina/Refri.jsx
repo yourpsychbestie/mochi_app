@@ -21,7 +21,7 @@ export default function Refri({ p, opciones, eleccion, setEleccion }) {
   const set = patch => setEleccion({ ...eleccion, ...patch });
   return (
     <>
-      <Encabezado>{p.titulo}</Encabezado>
+      <Encabezado ayuda={p.ayuda}>{p.titulo}</Encabezado>
       <Puerta>
         <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {opciones.map((o, i) => {

@@ -2,7 +2,7 @@
 // `p.retro` (opcional): tarjeta que aparece en cuanto elige al menos una (Semilla no.10); con `titulo` (Semilla no.14).
 import React from "react";
 import { T, Chip, PandaArt } from "../ui";
-import { Titulo } from "./base";
+import { Titulo, Ayuda } from "./base";
 import TarjetaRetro from "./TarjetaRetro";
 import { alternarOpcion, opcionDesactivada } from "../../logic/leccionFlow";
 
@@ -13,6 +13,7 @@ export default function ElegirVarias({ p, respuestas, setResp }) {
     <>
       <PandaArt img={p.imagen} maxH={150} />
       <Titulo style={{ marginTop: 14 }}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
       <div aria-live="polite" style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 8 }}>{p.contador.replace("{n}", v.length).replace("{max}", p.max)}</div>
       <div role="group" aria-label={p.titulo} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 18 }}>
         {p.opciones.map(o => {

@@ -12,10 +12,10 @@ const vacio = { pegadas: {}, premios: {} };
 const llena = p => p.estampas.reduce((a, e) => pegar(a, e.id, 1), vacio);
 
 describe("contenido del álbum", () => {
-  it("son 24 estampas únicas, 6 por página, con dibujos que existen", () => {
-    expect(TOTAL_ESTAMPAS).toBe(24);
-    expect(new Set(todas.map(e => e.id)).size).toBe(24);
-    for (const p of PAGINAS) expect(p.estampas).toHaveLength(6);
+  it("son 25 estampas únicas, 6 o 7 por página, con dibujos que existen", () => {
+    expect(TOTAL_ESTAMPAS).toBe(25);
+    expect(new Set(todas.map(e => e.id)).size).toBe(25);
+    for (const p of PAGINAS) expect([6, 7]).toContain(p.estampas.length);
     for (const x of [...todas, ...PAGINAS.map(p => p.premio)]) expect(existsSync(`public${x.img}`), x.img).toBe(true);
   });
   it("cada lección existe en el Camino y el número de semilla es el suyo", () => {

@@ -107,7 +107,7 @@ export const EXERCISES = [
       {role:0,q:"¿Cómo se sienten ahora?",ph:"Después de este ejercicio, me siento…"},
     ]},
   {id:"amor_idiomas",emoji:"💞",title:"Los lenguajes del amor",tags:"Chapman · ACT",bamboo:30,time:"12 min",skill:"pasion",zone:"bosque",difficulty:1,
-    desc:"Gary Chapman identificó 5 lenguajes del amor. Conocer el lenguaje de tu pareja evita que tu cariño se pierda en la traducción.",
+    desc:"Gary Chapman propuso 5 formas de mostrar amor. No es una prueba científica, pero sirve para platicar de lo que a cada quien le gusta recibir.",
     instructions:["Lean los 5 idiomas juntos","Cada quien elige su TOP 2","Compartan sin juzgar","Hablen de cómo pueden 'hablar' el idioma del otro","Hagan un pequeño compromiso"],
     phases:[
       {role:0,q:"De estos 5, ¿cuál es tu idioma principal? (Palabras de afirmación / Tiempo de calidad / Regalos / Actos de servicio / Contacto físico)",ph:"Mi idioma del amor principal es…",hint:"El que más te llena de amor cuando lo recibes."},

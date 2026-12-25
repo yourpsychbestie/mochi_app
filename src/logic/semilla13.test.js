@@ -42,7 +42,7 @@ describe("Semilla no.13 conectada al Camino", () => {
     const vistas = [];
     let id = S.inicio;
     while (id) { vistas.push(id); id = siguientePantalla(S, id, {}); }
-    expect(vistas).toEqual(["lectura", "observacion", "sentimiento", "necesidad_1", "necesidad_2", "necesidad_3", "peticion",
+    expect(vistas).toEqual(["portada", "lectura", "observacion", "sentimiento", "necesidad_1", "necesidad_2", "necesidad_3", "peticion",
       "c_paso", "c_siento", "c_necesito", "c_pido", "c_frase", "cuesta", "mision", "sembrada"]);
   });
   it("cada juego tiene su propio tablero, y ninguno se guarda en la cuenta", () => {

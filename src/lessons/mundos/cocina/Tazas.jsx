@@ -6,7 +6,7 @@ import { colorDe, Servida, Taza } from "./piezas";
 export default function Tazas({ p, respuestas, setResp }) {
   return (
     <>
-      <Encabezado privado={p.privado}>{p.titulo}</Encabezado>
+      <Encabezado privado={p.privado} ayuda={p.ayuda}>{p.titulo}</Encabezado>
       <Repisas p={p} respuestas={respuestas} setResp={setResp} porFila={3} alto={56} dibujo={o => <span style={{ transform: "translateX(5px)" }}><Taza color={colorDe(p, o.id)} /></span>} />
     </>
   );

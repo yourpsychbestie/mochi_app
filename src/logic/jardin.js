@@ -1,6 +1,6 @@
 // Reglas del jardín ilustrado: nivel de agua, qué se ve y qué traen puesto los pandas.
 
-// 0 seco · 1 sediento · 2 sano · 3 floreciendo · 4 radiante
+// 0 y 1 descansando · 2 sano · 3 floreciendo · 4 radiante
 export const nivelAgua = (agua = 0) => (agua < 20 ? 0 : agua < 40 ? 1 : agua < 60 ? 2 : agua < 80 ? 3 : 4);
 
 const EN_AGUA = ["koi1", "koi2", "lotus_pad"];

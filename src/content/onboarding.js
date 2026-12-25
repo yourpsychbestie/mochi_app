@@ -9,8 +9,8 @@ export const OB = [
     img: "/onboarding/bienvenida.webp",
   },
   {
-    title: "Basado en ciencia",
-    body: "Todo viene de terapias de pareja probadas.",
+    title: "Con base en terapia", // Aprobado por Johana, 25 dic 2026
+    body: "La mayoría de los ejercicios toma ideas de terapias con evidencia.", // Aprobado por Johana, 25 dic 2026
     img: "/onboarding/semillas.webp",
   },
   {
@@ -19,8 +19,8 @@ export const OB = [
     jardin: true,
   },
   {
-    title: "Solo entre ustedes",
-    body: "Nadie verá lo que escriben.",
+    title: "Su propio espacio", // Aprobado por Johana, 25 dic 2026
+    body: "Ninguna otra pareja ve lo que escriben.", // Aprobado por Johana, 25 dic 2026
     img: "/onboarding/privado.webp",
   },
 ];

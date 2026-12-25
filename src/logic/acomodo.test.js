@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { OBJETOS, PANDAS, CASITA, FLOR, LUGARES_FLOR, MAPA } from "../components/jardinMapa.config";
-import { CUARTOS } from "../content/casa";
+import { ALTO_PANDAS, CUARTOS } from "../content/casa";
 
 // Con todo comprado nada debe encimarse. Se comparan los recuadros; se permite un roce mínimo
 // porque los dibujos son redondeados y no llenan su recuadro.
@@ -22,6 +22,16 @@ describe("acomodo con todo puesto", () => {
       || [a, b].sort().join() === "heart_gate,pandas"; // los pandas van bajo el arco
     expect(encimados([...objetos, pandas(PANDAS, PANDAS.h), caja("casita", CASITA)], permitido)).toEqual([]);
   });
+  it("jardín sin estanque: la tinita de los lotos no choca con el puente ni con los árboles", () => {
+    const sinLago = objetos.filter(o => !["pond", "lotus_pad", "koi1", "koi2", "lotus1", "lotus2"].includes(o.id));
+    const t = caja("tina", OBJETOS.tina);
+    expect(sinLago.filter(o => choque(t, o) > 0).map(o => o.id)).toEqual([]);
+    // los lotos se mueven con ella
+    for (const id of ["lotus1", "lotus2"]) {
+      const l = OBJETOS[id].tina;
+      expect(l.x > t.x0 && l.x < t.x1 && l.y > t.y0 && l.y < t.y1, id).toBe(true);
+    }
+  });
   it("jardín: las flores de gracias no tapan nada ni se enciman", () => {
     const flores = LUGARES_FLOR.map(([x, y]) => caja(`flor ${x},${y}`, { x, y, ...FLOR }));
     expect(flores).toHaveLength(40);
@@ -35,7 +45,7 @@ describe("acomodo con todo puesto", () => {
     CUARTOS.forEach(c => {
       // los tapetes (capa 1) van debajo de todo
       const cajas = c.muebles.filter(m => m.capa !== 1).flatMap(m => m.en.map(([x, y]) => caja(m.id, { x, y, w: m.w, h: m.h })));
-      expect(encimados([...cajas, pandas(c.pandas, 182)]), c.nombre).toEqual([]);
+      expect(encimados([...cajas, pandas(c.pandas, ALTO_PANDAS)]), c.nombre).toEqual([]);
     });
   });
 });

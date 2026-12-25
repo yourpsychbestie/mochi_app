@@ -27,3 +27,7 @@ export const ULTIMA_VEZ = [
   { id: "no_recuerdo", label: "No me acuerdo" },
 ];
 export const esReciente = v => v === "esta_semana" || v === "este_mes";
+
+// APROBADO: instrucciones que se repiten en las semillas no.11 a no.14
+export const GUIA_REFLEXIONEN = "Por ahora solo léelas. Al terminar, vuelve a abrir esta semilla: aquí van a estar para platicarlas juntos.";
+export const AYUDA_MISION = "Una misión es algo pequeño para hacer en la vida real. Se guarda en tu rutina, en la pestaña Raíces.";

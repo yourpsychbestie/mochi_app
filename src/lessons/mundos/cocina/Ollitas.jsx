@@ -29,7 +29,7 @@ export default function Ollitas({ p, respuestas, setResp }) {
   const v = respuestas[p.campo];
   return (
     <>
-      <Encabezado size={27}>{p.titulo}</Encabezado>
+      <Encabezado size={27} ayuda={p.ayuda}>{p.titulo}</Encabezado>
       <div role="radiogroup" aria-label={p.titulo} style={{ marginTop: 14 }}>
         {enFilas(p.opciones, 2).map((fila, n) => (
           <div key={n} style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 1fr", marginBottom: 12 }}>

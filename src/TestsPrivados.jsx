@@ -1,4 +1,4 @@
-// "Solo para ti" 🔒 — tests privados: autocompasión y el check-in mensual "¿Cómo estamos?" (CSI-4).
+// "Mis tests" 🔒 — tests privados: autocompasión y el check-in mensual "¿Cómo estamos?" (CSI-4).
 // Nada de esto se comparte con la pareja: vive en progress/{uid} + localStorage (ver bkApp).
 import React, { useState } from "react";
 import { disponible, SCS_SF, ESCALA_FRECUENCIA, AUTOCOMPASION_NIVELES, CSI_4, CSI_MAX, CSI_CORTE } from "./content/tests";
@@ -151,7 +151,7 @@ export default function TestsPrivados({ datos, onCambiar, onDonar, onBack }) {
   return (
     <div style={{ background: "#faf7ff", minHeight: "100vh", padding: "calc(var(--margen-arriba, 0px) + 16px) 14px 100px" }}>
       <button onClick={onBack} style={{ ...btnSuave, padding: "7px 14px", minHeight: 36 }}>← Nosotros</button>
-      <div style={{ ...titulo, fontSize: "1.4rem", margin: "14px 0 2px" }}>Solo para ti</div>
+      <div style={{ ...titulo, fontSize: "1.4rem", margin: "14px 0 2px" }}>Mis tests</div>
       <div style={{ fontSize: "0.82rem", color: soft, marginBottom: 14, fontWeight: 700 }}>🔒 Tu pareja no ve nada de esto.</div>
       <Autocompasion respuestas={d.autocompasion} onGuardar={(r) => onCambiar({ ...d, autocompasion: r })} onDonar={onDonar} />
       {disponible("csi") && <ComoEstamos historial={d.csi} onGuardar={(h) => onCambiar({ ...d, csi: h })} onDonar={onDonar} />}

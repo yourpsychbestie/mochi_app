@@ -229,12 +229,12 @@ function Elegir({ emocion, palabra, onEmocion, onPalabra, onVolver, onEscribir, 
 }
 
 // ── Escribir, una pregunta a la vez ──
-function Escribir({ emocion, tipos, fijo, tipoId, borradores, aviso, onTipo, onTexto, onVolver, onGuardar, onSoloMochi }) {
+function Escribir({ sinPareja, emocion, tipos, fijo, tipoId, borradores, aviso, onTipo, onTexto, onVolver, onGuardar, onSoloMochi }) {
   const [paso, setPaso] = useState(0);
   const [menu, setMenu] = useState(false);
   const [soloConclusion, setSoloConclusion] = useState(false);
   const tipo = tipos.find(t => t.id === tipoId) || tipos[0];
-  const prompts = tipo.prompts;
+  const prompts = sinPareja ? tipo.prompts.filter(x => !x.dePareja) : tipo.prompts;
   const p = prompts[paso];
   const borrador = borradores[tipo.id] || {};
   const tieneTexto = b => Object.values(b || {}).some(v => v.trim());
@@ -309,8 +309,9 @@ function Escribir({ emocion, tipos, fijo, tipoId, borradores, aviso, onTipo, onT
 }
 
 // `semillasHechas`: ids de las semillas terminadas (la técnica del detective aparece con la Semilla no.10).
+// `sinPareja`: la otra persona salió del jardín; no se pregunta por ella.
 // `initialType`: abre directo ese ejercicio, después de elegir el mochi.
-export default function Diario({ entries, onSave, user, onBack, initialType = null, semillasHechas = [] }) {
+export default function Diario({ entries, onSave, user, onBack, initialType = null, semillasHechas = [], sinPareja = false }) {
   const [vista, setVista] = useState(initialType ? "elegir" : "cajita");
   const [emocionId, setEmocionId] = useState(null);
   const [palabra, setPalabra] = useState("");
@@ -347,7 +348,7 @@ export default function Diario({ entries, onSave, user, onBack, initialType = nu
       onVolver={() => (initialType && !nuevoId ? onBack?.() : setVista("cajita"))} onEscribir={() => setVista("escribir")} onSoloMochi={() => guardar()} />;
   }
   if (vista === "escribir") {
-    return <Escribir key="escribir" emocion={emocionDe({ emocion: emocionId, emocionTexto: palabra })} tipos={tipos} fijo={Boolean(tipoFijo)} tipoId={tipoId} borradores={borradores} aviso={aviso}
+    return <Escribir key="escribir" sinPareja={sinPareja} emocion={emocionDe({ emocion: emocionId, emocionTexto: palabra })} tipos={tipos} fijo={Boolean(tipoFijo)} tipoId={tipoId} borradores={borradores} aviso={aviso}
       onTipo={setTipoId} onTexto={(tipo, k, v) => setBorradores(b => ({ ...b, [tipo]: { ...b[tipo], [k]: v } }))}
       onVolver={() => { setAviso(""); setVista("elegir"); }} onGuardar={soloConclusion => guardar({ tipo: tipoId, soloConclusion })} onSoloMochi={() => guardar()} />;
   }

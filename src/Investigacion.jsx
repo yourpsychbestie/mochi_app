@@ -1,4 +1,4 @@
-// "Ayuda a la ciencia" 🔬 — cambiar la decisión que se tomó en el aviso al instalar (AvisoInicio).
+// "Ayuda a la ciencia" 🔬 — aquí se decide si se donan respuestas. Va aparte del aviso de privacidad (AvisoInicio).
 // Una sola decisión para todo (no por test). Se guarda en privado (testsPrivados.investigacion).
 import React, { useState } from "react";
 import { DEMO_OPCIONES, NO_DECIR, avisoAceptado, puedeDonar, nuevoConsentimiento } from "./logic/investigacion";
@@ -29,7 +29,7 @@ export default function Investigacion({ consentimiento, onGuardar, onBack }) {
 
   return (
     <div style={{ background: "#faf7ff", minHeight: "100vh", padding: "calc(var(--margen-arriba, 0px) + 16px) 14px 100px" }}>
-      <button onClick={onBack} style={{ ...btnSuave, padding: "7px 14px", minHeight: 36 }}>← Solo para ti</button>
+      <button onClick={onBack} style={{ ...btnSuave, padding: "7px 14px", minHeight: 36 }}>← Mis tests</button>
       <div style={{ ...titulo, fontSize: "1.4rem", margin: "14px 0 2px" }}>Ayuda a la ciencia 🔬</div>
       <div style={{ fontSize: "0.85rem", color: soft, marginBottom: 14, lineHeight: 1.5 }}>
         Puedes donar tus respuestas para que aprendamos cómo se cuidan las parejas. Es opcional: la app funciona igual si dices que no.

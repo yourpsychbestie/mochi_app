@@ -35,7 +35,7 @@ describe("Semilla no.12 conectada al Camino", () => {
     const vistas = [];
     let id = S.inicio;
     while (id) { vistas.push(id); id = siguientePantalla(S, id, r); }
-    expect(vistas).toEqual(["lectura", "cuandoExploto", "stop", "respira_antes", "respira", "respira_despues", "tipp", "validar", "plan", "mision", "sembrada"]);
+    expect(vistas).toEqual(["portada", "lectura", "cuandoExploto", "stop", "respira_antes", "respira", "respira_despues", "tipp", "validar", "plan", "mision", "sembrada"]);
   });
 });
 
@@ -43,7 +43,7 @@ describe("Semilla no.12 · lección (texto exacto)", () => {
   it("cinco tarjetas en orden, con autor", () => {
     expect(P.lectura.tarjetas.map(t => t.titulo)).toEqual(["🧘 Regulación Emocional", "🛑 STOP", "🧊 TIPP", "💚 Validar antes de solucionar", "🤔 REFLEXIONEN JUNTOS"]);
     expect(P.lectura.tarjetas[0].autor).toBe("DBT · Terapia Dialéctica Conductual");
-    expect(P.lectura.boton).toBe("Empezar");
+    expect(P.lectura.boton).toBe("A practicar");
   });
   it("STOP y TIPP llevan cada letra con su texto", () => {
     expect(STOP.letras.map(l => `${l.letra} · ${l.nombre}`)).toEqual(["S · Para", "T · Toma distancia", "O · Observa", "P · Procede con consciencia"]);

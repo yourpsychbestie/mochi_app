@@ -8,15 +8,17 @@ export const claveMueble = id => `casa_${id}`;
 export const semillasEntreLosDos = lessonsDone =>
   Object.values(lessonsDone || {}).reduce((n, l) => n + (l?.owner === true ? 1 : 0) + (l?.partner === true ? 1 : 0), 0);
 
-// Semillas y racha más larga nunca bajan, así que un cuarto abierto no se vuelve a cerrar
+// Las semillas nunca bajan, así que un cuarto abierto no se vuelve a cerrar.
+// `antesRacha`: la Recámara se abría con una racha; a quien ya la tenía abierta no se le cierra.
 export function avanceCuarto(cuarto, { lessonsDone, rachaMasLarga = 0 } = {}) {
   if (!cuarto.abre) return { abierto: true, lleva: 0, meta: 0 };
-  const total = cuarto.abre.tipo === "racha" ? rachaMasLarga : semillasEntreLosDos(lessonsDone);
-  return { abierto: total >= cuarto.abre.n, lleva: Math.min(total, cuarto.abre.n), meta: cuarto.abre.n };
+  const { n, antesRacha } = cuarto.abre, total = semillasEntreLosDos(lessonsDone);
+  const abierto = total >= n || (!!antesRacha && rachaMasLarga >= antesRacha);
+  return { abierto, lleva: Math.min(total, n), meta: n };
 }
 
-export const textoAbre = ({ tipo, n }) => (tipo === "racha" ? `Junten una racha de ${n} días` : `Terminen ${n} semillas entre los dos`);
-export const textoLleva = ({ tipo }, { lleva, meta }) => (tipo === "racha" ? `Su mejor racha: ${lleva} de ${meta} días` : `Llevan ${lleva} de ${meta}`);
+export const textoAbre = ({ n }) => `Terminen ${n} semillas entre los dos`;
+export const textoLleva = ({ lleva, meta }) => `Llevan ${lleva} de ${meta}`;
 
 // Lo que recibe la tienda para comprar, poner y quitar
 export const itemsDeCuarto = cuarto => cuarto.muebles.map(m => ({ id: claveMueble(m.id), name: m.name, cost: m.cost, mini: `/casa/mini/${m.id}.webp`, casa: true }));

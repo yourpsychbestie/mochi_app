@@ -52,7 +52,7 @@ export const DIARIO_TYPES = [
     prompts: [
       { key:"q1", label:"Mi día en una oración", hint:"¿Cómo estuvo?" },
       { key:"q2", label:"Lo más significativo", hint:"Un momento, una palabra..." },
-      { key:"q3", label:"En mi relación hoy", hint:"¿Cómo me sentí con mi pareja?" },
+      { key:"q3", label:"En mi relación hoy", hint:"¿Cómo me sentí con mi pareja?", dePareja: true },
     ]
   },
   {

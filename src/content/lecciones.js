@@ -27,7 +27,7 @@ export const DAILY_LESSONS = [
   { id:"four_horsemen", emoji:"🌩", title:"Los 4 Jinetes que dañan la relación",
     tag:"John Gottman",
     fullCardImages: true,
-    intro:"El Dr. Gottman puede predecir el divorcio con 90% de precisión. Estos 4 patrones son las señales de alarma más peligrosas en una relación.",
+    intro:"En los estudios de John Gottman, estos 4 patrones aparecían más en las parejas que terminaban separándose. Reconocerlos ayuda a cambiarlos.",
     sections:[
       { title:"1. Crítica", icon:"🗡", body:"Atacar a la persona, no al comportamiento. 'Siempre eres tan descuidado' vs 'Me molestó que no avisaras'. El antídoto: queja específica con 'yo'." },
       { title:"2. Desprecio", icon:"👀", body:"El más dañino. Burlarse, poner los ojos en blanco, sarcasmo hiriente. Comunica asco. El antídoto: construir cultura de aprecio." },
@@ -145,7 +145,7 @@ export const DAILY_LESSONS = [
     "/lessons/attachment_styles-5.png"
     ] },
 
-  { id:"positive_sentiment", emoji:"☀️", title:"El banco emocional de la pareja",
+  { id:"positive_sentiment", emoji:"☀️", title:"El cochinito del cariño",
     fullCardImages: true,
     tag:"Gottman",
     intro:"Gottman descubrió que para que una relación sea estable, necesita una proporción de 5 a 1: cinco interacciones positivas por cada negativa.",
@@ -284,5 +284,12 @@ export const DAILY_LESSONS = [
       "/lessons/intimacy_vulnerability_cards/4.jpg",
       "/lessons/intimacy_vulnerability_cards/5.jpg",
       "/lessons/intimacy_vulnerability_cards/6.jpg"
-    ] }
+    ] },
+
+  // Lección nueva: solo existe como semilla (semilla15.config.js).
+  // sinRonda: no reparte de nuevo las preguntas y acuerdos del Camino, para no moverle nada a quien ya va avanzado.
+  { id:"stress_together", emoji:"☂️", title:"Un mal día, en equipo", sinRonda: true,
+  tag:"Bodenmann · Afrontamiento en pareja",
+  intro:"La chamba, la escuela o el dinero cansan. Ese cansancio pesa menos cuando se comparte.",
+  sections: [], illustrations: [] }
 ];

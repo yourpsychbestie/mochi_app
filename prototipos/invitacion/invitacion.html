@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Muestras: invitación con sobrecito</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;src:url(/prototipos/fuentes/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(/prototipos/fuentes/nunito-latin-800-normal.woff2)}
+/* MUESTRAS (25 dic 2026), sin aprobar. ?p=1 elegir, ?p=3 sobre abierto, ?p=4 entrar. La 2 es sobrecito.html */
+*{box-sizing:border-box}body{margin:0;background:#D9EEFB;color:#3F2F5A;font-family:'Baloo 2';font-weight:800;text-align:center}
+section{display:none;height:100dvh;flex-direction:column;overflow:hidden}
+.marca{font-size:25px;padding-top:18px;line-height:1.2}
+h1{font-size:33px;line-height:1.08;margin:14px 20px 0}
+.sub{font:800 16px/1.35 Nunito;color:#5D4C7A;margin:7px 26px 0}
+.escena{position:relative;flex:1;min-height:0}
+.fondo{position:absolute;left:0;bottom:0;width:100%}
+.nube,.arbol{position:absolute}
+.pasto{background:#B5D6A4;padding:0 20px 20px}
+.papel{background:#FFFAF0;border-top:2.4px solid #3E3C3E;padding:16px 18px 20px}
+button,.b{display:block;width:100%;height:56px;border:0;border-radius:20px;background:#E8608C;box-shadow:0 5px 0 #B84570;color:#fff;font:inherit;font-size:21px}
+.liga{font-size:17px;margin:16px 0 0;color:#5D4C7A}
+.nota{font:800 14.5px/1.35 Nunito;margin:0 0 12px;color:#5D4C7A}
+.op{position:relative;border:2.4px solid #3E3C3E;border-radius:16px;padding:10px 44px 10px 14px;margin-bottom:9px;font-size:17px;line-height:1.22;text-align:left;background:#fff}
+.op small{display:block;font:800 13px Nunito;color:#5D4C7A;margin-bottom:2px}
+.op.si{background:#FBE08A;border:3.5px solid #E8608C}
+.op i{position:absolute;right:11px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;background:#E8608C;display:grid;place-items:center}
+label{display:block;text-align:left;font-size:16px;margin:0 0 9px}
+label span{display:block;height:46px;border:2.4px solid #3E3C3E;border-radius:14px;background:#fff;font:800 16px/41px Nunito;color:#7A6C93;padding:0 14px;margin-top:2px}
+@media(max-height:700px){.marca{padding-top:8px;font-size:21px}h1{font-size:28px;margin-top:6px}.sub{font-size:14.5px;margin-top:4px}.papel{padding:11px 16px 14px}.op{padding:7px 42px 7px 12px;margin-bottom:7px;font-size:16px}label{margin-bottom:5px;font-size:15px}label span{height:42px;line-height:37px}.liga{margin-top:12px}.nota{margin-bottom:9px}#s3 .grupo{transform:scale(.8)}}
+.grupo{transform-origin:50% 100%}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <path id="nube" d="M14 34C2 34 0 20 11 18C11 6 28 2 34 11C42 2 60 6 58 18C72 18 72 34 60 34Z" fill="#fff"/>
+ <path id="cora" d="M7 13C2 9 0 6.5 0 4C0 1.5 1.8 0 3.7 0C5.2 0 6.3 .8 7 2C7.7 .8 8.8 0 10.3 0C12.2 0 14 1.5 14 4C14 6.5 12 9 7 13Z" fill="#E8608C" stroke="none"/>
+ <symbol id="cerrado" viewBox="-2 -2 304 188"><g stroke="#3E3C3E" stroke-width="3.4" stroke-linejoin="round"><rect x="2" y="2" width="296" height="180" rx="16" fill="#F6A9BD"/><path d="M5 176L118 88M295 176L182 88" fill="none"/><path d="M4 10Q8 2 18 2H282Q292 2 296 10L163 105Q150 114 137 105Z" fill="#FBD0DB"/><circle cx="150" cy="101" r="27" fill="#fff"/><use href="#cora" transform="translate(136 89) scale(2)"/></g></symbol>
+</defs></svg>
+
+<section id="s1"><h1 style="margin:22px 8px 0;font-size:min(8vw,31px)">¿Qué guardas en el sobre?</h1><p class="sub">Tu pareja lo abre al tocar tu invitación</p>
+ <div class="escena">
+  <svg class="nube" style="left:5%;top:14%" width="60" viewBox="0 0 72 36"><use href="#nube"/></svg><svg class="nube" style="right:6%;top:6%" width="50" viewBox="0 0 72 36"><use href="#nube"/></svg>
+  <svg class="fondo" height="46%" viewBox="0 0 390 100" preserveAspectRatio="none"><path d="M-4 34C90 6 300 6 394 34V110H-4Z" fill="#B5D6A4" stroke="#3E3C3E" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
+  <div style="position:absolute;left:50%;bottom:12px;height:min(190px,92%);aspect-ratio:1;transform:translateX(-50%)">
+   <img src="/public/jardin/panda-a.webp" alt="" style="position:absolute;left:50%;top:0;height:98%;transform:translateX(-50%)">
+   <svg style="position:absolute;left:10%;bottom:0;width:80%;height:49%"><use href="#cerrado"/></svg></div>
+ </div>
+ <div class="papel">
+  <div class="op si"><small>Tu frase de la jacaranda</small>Me encanta cuando te ríes conmigo porque me da calma<i><svg viewBox="0 0 18 14" width="14"><path d="M0 7L3 4L7 8L15 0L18 3L7 14Z" fill="#fff"/></svg></i></div>
+  <div class="op">Te guardé un lugar en nuestro jardín</div>
+  <div class="op">Quiero hacer esto contigo</div>
+  <div class="op">+ Escribir la mía</div>
+  <p class="nota">Quien tenga el enlace podrá leerla</p>
+  <button>Mandar por WhatsApp</button></div></section>
+
+<section id="s3"><div class="marca">mochi</div><h1>Ana te escribió esto</h1>
+ <div class="escena">
+  <svg class="nube" style="left:4%;top:6%" width="62" viewBox="0 0 72 36"><use href="#nube"/></svg><svg class="nube" style="right:5%;top:1%" width="50" viewBox="0 0 72 36"><use href="#nube"/></svg>
+  <svg class="fondo" height="60%" viewBox="0 0 390 300" preserveAspectRatio="none"><path d="M-4 40C90 6 300 6 394 40V310H-4Z" fill="#B5D6A4" stroke="#3E3C3E" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
+  <img class="arbol" src="/public/jardin/mini/cherry.webp" style="left:-34px;bottom:50%;width:108px" alt=""><img class="arbol" src="/public/jardin/mini/cherry.webp" style="right:-36px;bottom:47%;width:122px" alt="">
+  <div class="grupo" style="position:absolute;left:50%;bottom:22px;width:310px;height:424px;margin-left:-155px">
+   <img src="/public/jardin/panda-a.webp" alt="" style="position:absolute;left:50%;top:0;width:150px;margin-left:-75px">
+   <svg width="310" height="200" viewBox="0 0 310 200" style="position:absolute;left:0;bottom:0;overflow:visible" stroke="#3E3C3E" stroke-width="2.6" stroke-linejoin="round"><path d="M3 82L141 -14Q155 -23 169 -14L307 82Z" fill="#E98BA6"/><rect x="3" y="80" width="304" height="60" fill="#E98BA6" stroke="none"/></svg>
+   <div style="position:absolute;left:20px;right:20px;bottom:46px;height:246px;border:2.6px solid #3E3C3E;border-radius:18px;background:#FBE08A;padding:20px 14px 0"><div style="font-size:25px;line-height:1.2;text-wrap:balance">Me encanta cuando te ríes conmigo porque me da calma</div><div style="font-size:17px;color:#5D4C7A;margin-top:9px">Ana</div></div>
+   <svg width="310" height="200" viewBox="0 0 310 200" style="position:absolute;left:0;bottom:0;overflow:visible" stroke="#3E3C3E" stroke-width="2.6" stroke-linejoin="round"><path d="M3 82L141 148Q155 155 169 148L307 82V184Q307 198 293 198H17Q3 198 3 184Z" fill="#F6A9BD"/><circle cx="155" cy="153" r="23" fill="#fff"/><use href="#cora" transform="translate(143 143) scale(1.7)"/></svg>
+  </div></div>
+ <div class="papel"><p class="nota" style="font-size:16px;color:#3F2F5A;margin-bottom:14px">Mochi es un jardín para los dos, con ejercicios cortitos para quererse mejor.</p><button>Entrar a nuestro jardín</button><p class="liga">Ahora no</p></div></section>
+
+<section id="s4"><h1 style="margin-top:22px">Tu lugar está listo</h1><p class="sub">Vas a entrar al jardín de Ana</p>
+ <div class="escena">
+  <svg class="nube" style="left:5%;top:12%" width="60" viewBox="0 0 72 36"><use href="#nube"/></svg><svg class="nube" style="right:6%;top:4%" width="50" viewBox="0 0 72 36"><use href="#nube"/></svg>
+  <svg class="fondo" height="52%" viewBox="0 0 390 100" preserveAspectRatio="none"><path d="M-4 34C90 6 300 6 394 34V110H-4Z" fill="#B5D6A4" stroke="#3E3C3E" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
+  <img class="arbol" src="/public/jardin/mini/cherry.webp" style="left:-46px;bottom:40%;width:96px" alt=""><img class="arbol" src="/public/jardin/mini/cherry.webp" style="right:-52px;bottom:38%;width:104px" alt="">
+  <div style="position:absolute;left:0;right:0;bottom:16px;height:min(200px,86%);display:flex;justify-content:center;gap:4px"><img src="/public/jardin/panda-a.webp" alt="" style="height:100%"><img src="/public/jardin/panda-b.webp" alt="" style="height:100%;filter:brightness(0) invert(1);opacity:.62"></div>
+ </div>
+ <div class="papel"><label>¿Cómo te llamas?<span>Tu nombre</span></label><label>Correo<span>tu@correo.com</span></label><label style="margin-bottom:16px">Contraseña<span>Mínimo 6 caracteres</span></label><button>Entrar</button><p class="liga">Ya tengo cuenta</p></div></section>
+<script>document.getElementById('s'+(new URLSearchParams(location.search).get('p')||1)).style.display='flex'</script>
+</body></html>

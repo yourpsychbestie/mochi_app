@@ -6,7 +6,7 @@
 // `p.aviso` (función de las respuestas: un aviso suave debajo del campo que no impide seguir).
 import React, { useRef } from "react";
 import { T, Chip, PandaArt, ToggleCard } from "../ui";
-import { Titulo, NotaPrivada, TarjetaCita } from "./base";
+import { Titulo, Ayuda, NotaPrivada, TarjetaCita } from "./base";
 import Escala from "./Escala";
 import { insertarPista, textoListo, valor } from "../../logic/leccionFlow";
 
@@ -34,6 +34,7 @@ export default function Escribir({ p, respuestas, setResp }) {
       {p.arriba && <p style={{ textAlign: "center", color: T.text, fontSize: 16, fontWeight: 700, lineHeight: 1.4, margin: "4px 0 0" }}>{p.arriba}</p>}
       {textoListo(p.pistaOtra) && <p style={{ textAlign: "center", color: T.text2, fontSize: 13, fontWeight: 700, lineHeight: 1.4, margin: "6px 0 0", overflowWrap: "anywhere" }}>{p.pistaOtra}</p>}
       <Titulo size={24} style={{ marginTop: 12 }}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 16 }}>
         {(p.pistas || []).map(x => <Chip key={x.label} label={x.label} selected={false} onClick={() => pista(x)} ariaLabel={`Pista: ${x.label}`} />)}
       </div>

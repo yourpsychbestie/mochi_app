@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { SEMILLAS_SUELTAS, TODAS_SEMILLAS, semillaDeLeccion } from "../lessons/LenguajesSerie";
-import { SEMILLA_BANCO as S, retroSaldo, misionesBanco } from "../lessons/semilla8.config";
+// La versión anterior: solo sigue viva por las misiones que ya estaban en curso. La nueva: cochinito.test.js
+import { BANCO_ANTERIOR as S, retroSaldo, misionesBanco } from "../lessons/semilla8Anterior.config";
 import { respuestasCompartibles, puedeContinuar, alternarOpcion, crearRetoRutina, suyaVisible, conSaldoHoy } from "./leccionFlow";
 import { TODO_TEXTO } from "../lessons/textos";
 
@@ -10,12 +10,7 @@ const completas = {
   mapas: { preocupa: { mia: " la renta ", adivinanza: "el trabajo", atine: false }, risa: { mia: "un meme" } },
 };
 
-describe("Semilla no.8 conectada al Camino", () => {
-  it("ocupa la parada vieja del banco emocional", () => {
-    expect(SEMILLAS_SUELTAS).toContain(S);
-    expect(semillaDeLeccion("positive_sentiment")).toBe(S);
-    expect(TODAS_SEMILLAS.filter(s => s.reto?.rutina && s.reto.tipo === "banco")).toEqual([S]);
-  });
+describe("Semilla no.8 anterior", () => {
   it("todas las pantallas existen; 5 pasos (los mapas son uno solo)", () => {
     for (const p of Object.values(P)) if (p.siguiente) expect(P[p.siguiente]).toBeTruthy();
     expect(Object.values(P).map(p => p.paso).filter(Boolean)).toEqual([1, 2, 3, 3, 3, 4, 5]);

@@ -1,7 +1,7 @@
 // Donación anónima de respuestas para investigación.
 //
-// Consentimiento: UNO solo, al instalar la app (AvisoInicio), junto con el aviso de privacidad.
-// No se pide por test ni por ejercicio. Se puede retirar en "Solo para ti → Ayuda a la ciencia".
+// Consentimiento: UNO solo, en "Mis tests → Ayuda a la ciencia", aparte del aviso de privacidad (AvisoInicio).
+// No se pide por test ni por ejercicio. Ahí mismo se retira.
 //
 // Reglas de anonimato:
 // - Nada que identifique: sin uid, email, nombres, código de pareja ni texto libre.

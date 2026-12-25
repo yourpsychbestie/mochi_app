@@ -192,8 +192,8 @@ describe("planes", () => {
 });
 
 // ── Semillas no.3 y no.4 ──
-import { SEMILLA_REGALOS as S3 } from "../lessons/semilla3.config";
-import { SEMILLA_SERVICIO as S4 } from "../lessons/semilla4.config";
+import { REGALOS_ANTERIOR as S3 } from "../lessons/semilla3Anterior.config";
+import { SERVICIO_ANTERIOR as S4 } from "../lessons/semilla4Anterior.config"; // lo que ya estaba en curso
 import { crearRetoRutina, retosEnRutina, textoReto } from "./leccionFlow";
 
 describe("caminos de la Semilla no.3", () => {
@@ -263,7 +263,7 @@ describe("retos en la rutina", () => {
   });
 });
 
-import { SEMILLA_CONTACTO as S5 } from "../lessons/semilla5.config";
+import { CONTACTO_ANTERIOR as S5 } from "../lessons/semilla5Anterior.config"; // sus misiones en curso siguen funcionando
 import { opcionDesactivada } from "./leccionFlow";
 
 describe("Semilla no.5: opciones de contacto", () => {

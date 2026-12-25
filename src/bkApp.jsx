@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import {
   fbRegister, fbLogin, fbLogout, fbOnAuthChange,
   fbDeleteCurrentUser,
-  fbCleanupBeforeAccountDelete,
+  fbConfirmarClave, fbEliminarCuenta, fbRecuperarClave,
   fbSaveUser, fbGetUser,
-  fbGetCode, fbListenCode, fbCreateCodeOwner, fbClaimPartnerCode, fbFindCodeByUid,
+  fbGetCode, fbListenCode, fbCreateCodeOwner, fbClaimPartnerCode, fbFindCodeByUid, fbGuardarSobre, fbLeerSobre,
   fbSaveProgress, fbGetProgress, fbDonarInvestigacion,
   fbSendMessage, fbListenMessages,
   fbSaveTestAnswers, fbListenTest, fbResetTest,
@@ -20,14 +20,27 @@ import {
   fbSendNotif, fbListenNotifs, fbMarkNotifRead,
   fbSaveStreakInteraction, fbListenStreakInteractions,
   fbSaveStreakProfile, fbListenStreakProfile,
-  fbPegarEstampa, fbRecogerPremioAlbum,
+  fbPegarEstampa, fbRecogerPremioAlbum, fbEntregarRegalos,
   fbSaveDailyAnswer,
   fbSaveRaicesNos, fbNotarRaiz, fbListenRaicesNos, fbAgregarRaizSemilla,
   fbCrearVentanita, fbResponderVentanita, fbListenVentanitas,
 } from "./firebase";
 import { SEMILLA_14 } from "./lessons/semilla14.config";
-import { AvisoVentanita, VentanitaRecibida } from "./lessons/componentes/VentanitasJardin";
+import { AvisoVentanita, VentanitaRecibida } from "./lessons/mundos/calle/Jardin";
 import { guardarVentanita as guardarEnLista, ocultarVentanita, conRespuestas, visibles as ventanitasVisibles, porResponder, respuestasNuevas, marcarRespuestaVista, docCompartido } from "./logic/ventanitas";
+import { apartarWhatsApp } from "./logic/whatsapp";
+import { llaveDeEnlace, mensajeSobre, nombreSobre, nombresAlUnirse, nuevaLlave } from "./logic/sobre";
+import { SOBRE } from "./content/sobre";
+import { CLAVE } from "./content/clave";
+import AvisoInicio from "./AvisoInicio";
+import { faltaAcepto, recordarAcepto } from "./logic/aviso";
+import Ayuda from "./components/Ayuda";
+import { AYUDA } from "./content/ayuda";
+import { pedirEnlaceClave } from "./logic/clave";
+import { RAICES_MAX } from "./content/raices";
+import { ELIMINAR, JARDIN_CERRADO } from "./content/eliminarCuenta";
+import { quedaAlguien, rolEnJardin } from "./salirDelJardin";
+import { Invitar, SobreRecibido } from "./components/Sobre";
 import Raices from "./components/Raices";
 import MomentosSection from "./components/Momentos";
 import GratitudSection, { HojaGracias } from "./components/Gratitud";
@@ -36,6 +49,11 @@ import Cuestionarios, { QUIZZES } from "./Cuestionarios";
 import TestsPrivados, { TESTS_PRIVADOS_VACIO } from "./TestsPrivados";
 import { armarDonacion, INVESTIGACION_ACTIVA } from "./logic/investigacion";
 import { disponible } from "./content/tests";
+import Pandas16 from "./Pandas16";
+import { PANDAS16_QUIZ } from "./content/pandas16";
+import Mitos from "./Mitos";
+import Feria from "./Feria";
+import { MITOS_QUIZ } from "./content/mitos";
 import { getDateKeyLocal } from "./dailySeed";
 import LessonCardWizard from "./components/LessonCardWizard";
 import LenguajesSerie from "./lessons/LenguajesSerie";
@@ -44,9 +62,14 @@ import CheckinReto, { CheckinPlan } from "./lessons/CheckinReto";
 import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
 import { LECCION_PALABRAS } from "./lessons/leccion1.config";
+import { avanceEtapa } from "./logic/camino";
 import { PALABRAS_ANTERIOR } from "./lessons/leccion1Anterior.config";
-import { frasesNuevas, ideaDelDia, tocaAvisar } from "./logic/jacaranda";
+import { frasesNuevas, ideaDelDia, nombreO, tocaAvisar } from "./logic/jacaranda";
 import { TIEMPO_ANTERIOR as SEMILLA_TIEMPO } from "./lessons/semilla2Anterior.config"; // planes que ya estaban en curso
+import { REGALOS_ANTERIOR } from "./lessons/semilla3Anterior.config"; // "Mi libreta de regalos"
+import PistaDelDia from "./lessons/mundos/comoda/PistaDelDia";
+import { conNombre } from "./lessons/componentes/base";
+import { SERVICIO_ANTERIOR } from "./lessons/semilla4Anterior.config"; // "Mi libreta de ayuda" de quien ya la tenía
 import { SEMILLAS, SEMILLAS_SUELTAS, TODAS_SEMILLAS, SEMILLAS_RETIRADAS, leccionCaminoId, semillaDeLeccion } from "./lessons/LenguajesSerie";
 import RetoDiarioTCC, { ResumenRetoDiario } from "./lessons/RetoDiarioTCC";
 import Libreta from "./lessons/Libreta";
@@ -62,20 +85,28 @@ import { BuzonSVG } from "./components/BuzonSVG";
 import Mensajes from "./components/Mensajes";
 import Album from "./components/Album";
 import Loteria from "./components/Loteria";
+import Pica from "./components/Pica";
 import { contarAlbum, sobresPendientes, pegar as pegarEstampa, entregarPremio } from "./logic/album";
 import { PAGINAS as PAGINAS_ALBUM } from "./content/album";
 import { claveBuzon, mensajesNuevos, textoNuevos } from "./logic/buzon";
 import Acuerdos from "./acuerdos/Acuerdos";
 import { firmar as firmarAcuerdoDoc, aceptar as aceptarAcuerdoDoc, cerrar as cerrarAcuerdoDoc } from "./acuerdos/estado";
 import { SemillaSVG } from "./components/SemillaSVG";
-import { TIENDA_PANDAS, ponerPrenda } from "./components/TiendaArt";
+import { TIENDA_PANDAS } from "./components/TiendaArt";
+import { LADO_DE, ropaDe, cambiarPrenda, guardarEnCloset } from "./logic/vestuario";
 import JardinMapa from "./components/JardinMapa";
 import CasaMapa from "./components/CasaMapa";
 import BotonMusica from "./components/BotonMusica";
+import Hoy from "./components/Hoy";
+import { HOY_VACIO, anotarHoy } from "./logic/hoy";
+import { HOY } from "./content/hoy";
+import { leerInvitado, guardarInvitado, guardarFotoInvitado, leerFotoInvitado, quitarFotoInvitado, borrarInvitado } from "./logic/invitado";
 import { CUARTOS } from "./content/casa";
 import { avanceCuarto, itemsDeCuarto, textoAbre } from "./logic/casa";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
-import { calcularAjusteJm, devolverFlores } from "./logic/bambu";
+import { calcularAjusteJm, devolverFlores, primeraDelDia, BAMBU_LECCION, BAMBU_CONSEJO } from "./logic/bambu";
+import { calcularEntrega, regalosPendientes, aplicarEntrega, seVende } from "./logic/regalos";
+import Regalo from "./components/Regalo";
 import { GARDEN_ITEMS, FLORES_RETIRADAS, PANDA_ACCESSORIES } from "./content/tienda";
 import { EXERCISE_SKILLS, DIFFICULTY_EMOJI, DIFFICULTY_LABEL, SKILL_XP_PER_EX, SKILL_LEVELS, EXERCISES } from "./content/ejercicios";
 import { CONOCE_LEVELS, CONOCE_CATS, CONOCE_QUICK, CONOCE_CAT_ICON, CONOCE_LEVEL_ICON } from "./content/conocete";
@@ -274,7 +305,7 @@ function isJourneyLevelCompletedByBoth(level, conoce, myRole, partnerRole) {
 const CONOCE_MAP_TOP_H = 1778;  // /conoce/paisaje.webp (1080×1920, con pandas)
 const CONOCE_MAP_TILE_H = 750;  // /conoce/paisaje-tile.webp (1080×810, se repite hacia abajo)
 // Los tests que esperan permiso de sus autores no aparecen en el camino
-const CONOCE_LEVEL_QUIZZES = Object.fromEntries(Object.entries({ 1: ["adventure", "bigfive"], 2: ["strengths", "lovestyles"], 3: ["attachment"] })
+const CONOCE_LEVEL_QUIZZES = Object.fromEntries(Object.entries({ 1: ["bigfive", "pandas16", "mitos", "adventure"], 2: ["strengths", "lovestyles"], 3: ["attachment"] })
   .map(([nivel, ids]) => [nivel, ids.filter(disponible)]));
 
 // Alterna categorías para que el camino no tenga dos preguntas seguidas del mismo tema
@@ -393,8 +424,9 @@ const PATH_TINTS = ["rgba(255,255,255,0)", "rgba(176,140,240,0.55)", "rgba(245,1
 
 // nodes: los de buildPathMap + { key, kind, status, icon?, size?, badge?, bubble?, caption?, bounce?, tappable }
 // stageInfo(stage) → { label, sub, ring, icon }
-function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusIdx, focusRef, onTap }) {
+function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusIdx, focusRef, onTap, onCerrada }) {
   const H = map.height;
+  const tocar = n => (n.tappable ? onTap(n) : n.status === "locked" ? onCerrada?.() : undefined);
   const pctY = (y) => `${(y / H) * 100}%`;
   const tintStops = [`${tints[0]} 0%`];
   map.labels.forEach((l, k) => {
@@ -465,14 +497,14 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
                 <div style={{ position: "absolute", left: "50%", top: -24, transform: "translateX(-50%)", display: "flex", gap: 8, animation: "raysBlink 1.6s ease-in-out infinite" }}>
                   {[-25, 0, 25].map(r => <div key={r} style={{ width: 5, height: 13, borderRadius: 3, background: "#f5c74a", transform: `rotate(${r}deg) translateY(${r ? 4 : 0}px)` }} />)}
                 </div>
-                <div style={{ position: "absolute", left: "50%", bottom: "100%", marginBottom: 20, transform: "translateX(-50%)", background: "#fff", borderRadius: 12, padding: "3px 10px", fontSize: "0.68rem", fontWeight: 800, color: "#c2588a", whiteSpace: "nowrap", boxShadow: "0 2px 0 rgba(0,0,0,0.08)" }}>
+                <div onClick={() => tocar(n)} style={{ cursor: "pointer", position: "absolute", left: "50%", bottom: "100%", marginBottom: 20, transform: "translateX(-50%)", background: "#fff", borderRadius: 12, padding: "3px 10px", fontSize: "0.68rem", fontWeight: 800, color: "#c2588a", whiteSpace: "nowrap", boxShadow: "0 2px 0 rgba(0,0,0,0.08)" }}>
                   {n.bubble}
                 </div>
               </>
             )}
             {n.kind === "leccion" ? (
               // Las semillas (lecciones) son mochis amarillos con brote: punteadas si faltan, con carita si ya se hicieron
-              <div onClick={() => n.tappable && onTap(n)}
+              <div onClick={() => tocar(n)}
                 style={{
                   cursor: n.tappable ? "pointer" : "default", opacity: n.status === "locked" ? 0.6 : 1, position: "relative",
                   filter: n.status === "done" || n.status === "waiting" ? "drop-shadow(0 4px 0 rgba(61,42,85,0.18))" : "none",
@@ -491,7 +523,7 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
                 )}
               </div>
             ) : n.halves ? (
-              <div onClick={() => n.tappable && onTap(n)}
+              <div onClick={() => tocar(n)}
                 style={{
                   cursor: n.tappable ? "pointer" : "default", opacity: n.status === "locked" ? 0.6 : 1, position: "relative",
                   filter: "drop-shadow(0 4px 0 rgba(61,42,85,0.18))",
@@ -510,7 +542,7 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
                 )}
               </div>
             ) : (
-            <div onClick={() => n.tappable && onTap(n)}
+            <div onClick={() => tocar(n)}
               style={{
                 "--edge": look.edge, width: size, height: size, borderRadius: "50%", background: look.bg,
                 border: "3px solid rgba(255,255,255,0.95)",
@@ -531,11 +563,13 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
             )}
             {n.caption && (
               <div style={{
-                position: "absolute", width: "max-content", maxWidth: 100, background: "rgba(255,255,255,0.9)", borderRadius: 10, padding: "2px 8px",
+                position: "absolute", width: "max-content", background: "rgba(255,255,255,0.9)", borderRadius: 10, padding: "2px 8px",
                 fontSize: "0.64rem", fontWeight: 800, color: look === PATH_GRAY ? C.inkL : C.inkM, lineHeight: 1.25, textAlign: "center",
+                // Hasta donde alcanza la orilla del mapa en un teléfono de 360 px
+                maxWidth: side ? Math.min(100, Math.floor((side === "left" ? n.x : 1000 - n.x) * 0.36) - 58) : 100,
                 ...(side === "left" ? { right: "100%", marginRight: 10, top: "50%", transform: "translateY(-50%)" }
                   : side === "right" ? { left: "100%", marginLeft: 10, top: "50%", transform: "translateY(-50%)" }
-                  : { top: "100%", left: "50%", transform: "translateX(-50%)", marginTop: 9 }),
+                  : { top: "100%", left: "50%", transform: `translateX(${{ "1": -85, "-1": -15 }[Math.sign((nodes[i + 1]?.x ?? 500) - 500)] ?? -50}%)`, marginTop: 9 }), // se recorre para no tapar la parada que sigue
               }}>
                 {n.caption}
               </div>
@@ -857,89 +891,115 @@ function useGardenNight() {
 // ═══════════════════════════════════════════════
 // JARDIN SCREEN — updated with accessories + multiple items + decay
 // ═══════════════════════════════════════════════
-function InvitePartnerBox({ user, compact = false }) {
-  const code = user?.code || "";
-  const inviteText = `¡Únete a nuestro jardín en Mochi! 🐼🌿 Usa este código al entrar en "Tengo código": ${code}`;
-  const copy = () => {
-    if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => showToast("Código copiado: " + code)).catch(() => showToast("Tu código: " + code));
-    else showToast("Tu código: " + code);
-  };
-  return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: compact ? 0 : 8 }}>
-      <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.15rem", letterSpacing: 4, color: C.dark, background: C.cream2, borderRadius: 10, padding: "6px 10px", border: `1.5px solid ${C.border}` }}>{code || "----"}</div>
-      <Btn onClick={copy} variant="sand" style={{ flex: 1, padding: "8px 10px", fontSize: "0.8rem" }}>📋 Copiar</Btn>
-      <Btn onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(inviteText)}`, "_blank")} variant="sand" style={{ flex: 1, padding: "8px 10px", fontSize: "0.8rem" }}>💬 WhatsApp</Btn>
-    </div>
-  );
+// Lo que se manda por WhatsApp para que la pareja se una
+// 8 caracteres al azar (sin 0/O ni 1/I, que se confunden al dictarlo). Los códigos viejos de 6 siguen sirviendo.
+const LETRAS_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const makeCode = () => "MO" + Array.from(crypto.getRandomValues(new Uint8Array(8)), n => LETRAS_CODIGO[n % 32]).join("");
+const textoInvitacion = code => `Te invito a nuestro jardín en Mochi 🐼 Entra a https://mochi-app.netlify.app, toca "Tengo código" y escribe: ${code}`;
+// Guarda el sobre y abre WhatsApp con el enlace. Si no se pudo guardar, va la invitación de siempre, con el código.
+// La llave se queda en el teléfono: si manda otro sobre, el enlace anterior muestra el nuevo.
+async function mandarSobre(user, frase) {
+  const mandar = apartarWhatsApp();
+  const k = `mochi_sobre_${user.code}`;
+  const llave = ls.get(k) || nuevaLlave();
+  try {
+    await Promise.race([
+      fbGuardarSobre(llave, { code: user.code, uid: user.uid, nombre: nombreSobre(getCoupleNames(user).nameA), frase }),
+      new Promise((_, no) => setTimeout(() => no(new Error("SIN_RESPUESTA")), 4000)),
+    ]);
+    ls.set(k, llave);
+    mandar(mensajeSobre(llave));
+    return true;
+  } catch (e) {
+    mandar(textoInvitacion(user.code));
+    return false;
+  }
+}
+// El enlace con el que se abrió la app; se limpia al entrar o al decir "Ahora no"
+let llaveSobre = typeof window === "undefined" ? null : llaveDeEnlace(window.location.search);
+const soltarSobre = () => { llaveSobre = null; try { window.history.replaceState(null, "", window.location.pathname); } catch (e) {} };
+
+// Avisa mientras una lección está en pantalla, se cierre como se cierre
+function MientrasAbierta({ onCambio }) {
+  useEffect(() => { onCambio(true); return () => onCambio(false); }, [onCambio]);
+  return null;
 }
 
-function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenRaices, lessonsDone, rachaMasLarga, gratitud, pausa, silencio }) {
-  const [shopTab, setShopTab] = useState("plantas");
-  const [enCasa, setEnCasa] = useState(false);
-  const [cuartoId, setCuartoId] = useState("sala");
+const TAPA_HOY = 62; // lo que la tarjeta "Hoy" cubre del mapa
+// Sol, luna o automático
+const BotonCielo = ({ sky }) => (
+  <button type="button" onClick={sky.cycle} aria-label={`Cielo: ${sky.mode === "auto" ? "automático según la hora" : sky.night ? "noche" : "día"}`}
+    style={{ width: 44, height: 44, padding: 0, border: "none", borderRadius: "50%", background: sky.mode === "auto" ? "#fff" : "#c9b3ec", cursor: "pointer", display: "grid", placeItems: "center" }}>
+    <svg viewBox="0 0 24 24" width="25" height="25" fill={sky.night ? "#c9b3ec" : "#fbe08a"} stroke="#3e3c3e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {sky.night ? <path d="M19 14.5A8 8 0 1 1 9.5 5a6.5 6.5 0 0 0 9.5 9.5Z" fill={sky.mode === "auto" ? "#c9b3ec" : "#fff"} />
+        : <><circle cx="12" cy="12" r="4.4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></>}
+    </svg>
+  </button>
+);
+
+// Al entrar se ve "Hoy" (qué hacer); la tienda y la casita se abren con "Decorar".
+// `hoy` = props de la tarjeta; `falta` = lado del panda de la pareja que todavía no se une
+function Jardin({ bamboo, water, garden, accessories, vestuario, miRol, nombres, mochiHappy, pandaBubble, onPet, onBuy, onBuyAccessory, onOpenJuntos, onOpenFeria, lessonsDone, rachaMasLarga, gratitud, pausa, silencio, inicio, hoy, falta }) {
+  // `inicio` = { cuarto, decorar }: al recibir un regalo se entra a verlo, en el jardín o en su cuarto de la casita
+  const [decorar, setDecorar] = useState(!!inicio?.decorar);
+  const [grande, setGrande] = useState(false);
+  const [shopTab, setShopTab] = useState(inicio?.cuarto ? "casa" : "plantas");
+  const [enCasa, setEnCasa] = useState(!!inicio?.cuarto);
+  const [cuartoId, setCuartoId] = useState(inicio?.cuarto || "sala");
   const avanceCasa = useMemo(() => ({ lessonsDone, rachaMasLarga }), [lessonsDone, rachaMasLarga]);
   const cuarto = CUARTOS.find(c => c.id === cuartoId);
   const cuartoAbierto = avanceCuarto(cuarto, avanceCasa).abierto;
-  const cats = [{id:"plantas",label:"🌿 Plantas"},{id:"agua",label:"🐟 Agua"},{id:"cielo",label:"☁️ Cielo"},{id:"deco",label:"🏮 Deco"},{id:"especial",label:"✨ Especiales"},{id:"accesorios",label:"🐼 Pandas"}];
+  const cats = [{id:"plantas",label:"Plantas"},{id:"agua",label:"Agua"},{id:"cielo",label:"Cielo"},{id:"deco",label:"Deco"},{id:"especial",label:"Especiales"},{id:"accesorios",label:"Pandas"}];
   const enPandas = shopTab === "accesorios";
-  const shopItems = enCasa && !enPandas ? itemsDeCuarto(cuarto) : (enPandas
+  const [vistoA, setVistoA] = useState(miRol); // a quién se viste: solo se elige sin cuenta (`nombres`)
+  const rolRopa = nombres ? vistoA : miRol;
+  const ropa = { a: ropaDe(accessories, vestuario, "owner"), b: ropaDe(accessories, vestuario, "partner") };
+  const shopItems = (enCasa && !enPandas ? itemsDeCuarto(cuarto) : (enPandas
     ? TIENDA_PANDAS
-    : GARDEN_ITEMS.filter(i => i.cat === shopTab)).filter(i => i && i.id && typeof i.cost === "number" && i.cost > 0);
+    : GARDEN_ITEMS.filter(i => i.cat === shopTab)).filter(i => i && i.id && typeof i.cost === "number" && i.cost > 0))
+    .filter(i => enPandas || seVende(i, garden)); // los regalos de las lecciones no se compran
 
-  const dry = water < 20;
-  const withering = water < 40;
   const sky = useGardenNight();
   const cambiarLugar = casa => {
     setEnCasa(casa);
     setCuartoId("sala");
     setShopTab(t => (t === "accesorios" ? t : casa ? "casa" : "plantas"));
   };
+  const irADecorar = casa => { cambiarLugar(casa); setDecorar(true); window.scrollTo(0, 0); };
+  const volver = () => { cambiarLugar(false); setDecorar(false); window.scrollTo(0, 0); };
+  const verControles = decorar || grande;
 
   return (
-    <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      {/* Header */}
-      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 14px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.55rem", color: C.cream2 }}>{enCasa ? "La casita" : "El Jardín"}</div>
-            <div style={{ fontSize: "0.72rem", color: `${C.cream}88`, fontWeight: 700, letterSpacing: "0.5px" }}>
-              {water < 20 ? "🏜️ JARDÍN SECO" : water < 40 ? "🌱 SEDIENTO" : water < 60 ? "🌿 SANO" : water < 80 ? "🌸 FLORECIENDO" : "🌺 RADIANTE"}
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <BotonMusica silencio={silencio} onError={() => showToast("No se pudo cargar la música. Intenta otra vez.")}/>
-            <div onClick={sky.cycle} title={sky.mode === "auto" ? "Automático según la hora" : "Toca para volver a automático"}
-              style={{ background: "rgba(255,255,255,0.14)", borderRadius: 10, padding: "6px 10px", cursor: "pointer", textAlign: "center", lineHeight: 1.1 }}>
-              <div style={{ fontSize: "1.05rem" }}>{sky.night ? "🌙" : "☀️"}</div>
-              <div style={{ fontSize: "0.55rem", color: `${C.cream}aa`, fontWeight: 800, letterSpacing: "0.5px" }}>{sky.mode === "auto" ? "AUTO" : sky.night ? "NOCHE" : "DÍA"}</div>
-            </div>
-            <div style={{ background: C.olive, borderRadius: 10, padding: "8px 16px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.cream2, boxShadow: "0 3px 0 rgba(0,0,0,0.2)" }}>🌿 {bamboo}</div>
-          </div>
+    <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 20 }}>
+      <div style={{ background: "#e4dbf8", borderBottom: "2.4px solid #3e3c3e", padding: "max(40px, calc(var(--margen-arriba, 0px) + 10px)) 16px 12px", display: "flex", alignItems: "center", gap: 8, minHeight: 44 }}>
+        {decorar && <button type="button" onClick={volver} aria-label="Volver" style={{ width: 44, height: 44, flexShrink: 0, padding: 0, border: "none", borderRadius: "50%", background: "#fff", display: "grid", placeItems: "center", cursor: "pointer" }}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M12 2.5L5.5 9l6.5 6.5" stroke={C.dark} strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>}
+        <h1 style={{ flex: 1, minWidth: 0, margin: 0, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: decorar ? "1.45rem" : "1.85rem", lineHeight: 1.1, color: C.dark }}>{!decorar ? "Su jardín" : enCasa ? "La casita" : "Decorar"}</h1>
+        {/* La música sigue sonando aunque sus botones solo se vean en grande o al decorar */}
+        <div style={{ display: verControles ? "flex" : "none", gap: 8, ...(grande ? { position: "fixed", zIndex: 1003, left: 12, top: "calc(env(safe-area-inset-top, 0px) + 12px)" } : {}) }}>
+          <BotonMusica silencio={silencio} onError={() => showToast("No se pudo cargar la música. Intenta otra vez.")}/>
+          <BotonCielo sky={sky} />
         </div>
-        {/* Bars - solo AGUA */}
-        {[{l:"💧 AGUA",v:water,c:dry?"#e86030":withering?"#e8a030":C.sky}].map(b => (
-          <div key={b.l} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
-            <span style={{ fontSize:"0.68rem", color:`${C.cream}88`, fontWeight:800, minWidth:54, letterSpacing:"0.5px" }}>{b.l}</span>
-            <div style={{ flex:1, height:9, background:"rgba(255,255,255,0.14)", borderRadius:50, overflow:"hidden" }}>
-              <div style={{ height:"100%", width:b.v+"%", background:b.c, borderRadius:50, transition:"width 0.8s" }}/>
-            </div>
-            <span style={{ fontSize:"0.68rem", color:`${C.cream}88`, fontWeight:800, minWidth:28, textAlign:"right" }}>{b.v}%</span>
-          </div>
-        ))}
-        {dry && <div role="button" onClick={onOpenRaices} style={{ cursor:"pointer", background:"#e86030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>⚠️ ¡El jardín se está secando! Cuida tus raíces para regarlo ›</div>}
-        {!dry && withering && <div role="button" onClick={onOpenRaices} style={{ cursor:"pointer", background:"#e8a030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>🌱 El jardín necesita agua: marca un hábito de hoy ›</div>}
+        <div aria-label={`${bamboo} de bambú`} style={{ flexShrink: 0, background: "#fff", borderRadius: 30, padding: "4px 10px 4px 16px", display: "flex", alignItems: "center", gap: 5, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.2rem", color: C.dark }}>
+          {bamboo}<img src="/jardin/mini/bamboo1.webp" alt="" style={{ height: 30 }} />
+        </div>
       </div>
 
       {/* Garden scene */}
       <div style={{ position:"relative" }}>
         <SectionErrorBoundary fallback={<div style={{ background:C.white, border:`1.5px solid ${C.border}`, borderRadius:16, margin:12, padding:12, textAlign:"center", color:C.inkM, fontWeight:700 }}>No se pudo cargar esta vista del jardín. Cambia de pestaña y vuelve a intentar.</div>}>
           {enCasa
-            ? <CasaMapa garden={garden} accessories={accessories} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} onPet={onPet}
+            ? <CasaMapa garden={garden} ropa={ropa} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} onPet={onPet}
                 cuarto={cuartoId} onCuarto={setCuartoId} avance={avanceCasa} onSalir={() => cambiarLugar(false)}/>
-            : <JardinMapa garden={garden} accessories={accessories} water={water} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} gratitud={gratitud} pausa={pausa} onPet={onPet} onEntrar={() => cambiarLugar(true)}/>}
+            : <JardinMapa key={decorar ? "decorar" : "hoy"} compacto={!decorar} alto={decorar ? undefined : falta ? "clamp(220px, 32dvh, 340px)" : "clamp(250px, 40dvh, 420px)"} tapa={decorar ? 0 : TAPA_HOY} falta={falta} onGrande={setGrande}
+                garden={garden} ropa={ropa} water={water} night={sky.night} feliz={mochiHappy} burbuja={pandaBubble} gratitud={gratitud} pausa={pausa} onPet={onPet} onEntrar={() => irADecorar(true)}/>}
         </SectionErrorBoundary>
       </div>
 
+      {!decorar && <Hoy {...hoy} falta={!!falta} onDecorar={() => irADecorar(false)} onJuegos={onOpenJuntos} onFeria={onOpenFeria} />}
+
+      {decorar && <>
       {/* Jardín o casita */}
       <div role="group" aria-label="Lugar" style={{ display: "flex", gap: 6, margin: "14px 14px 0", padding: 5, background: C.white, border: `1.5px solid ${C.border}`, borderRadius: 18 }}>
         {[[false, "Jardín"], [true, "Casita"]].map(([casa, nombre]) => (
@@ -956,7 +1016,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
         </div>
         {/* Category tabs */}
         <div style={{ display:"flex", gap:6, overflowX:"auto", padding:"10px 14px 6px" }}>
-          {(enCasa ? [{ id:"casa", label:`🛋️ ${cuarto.nombre}` }, cats[cats.length - 1]] : cats).map(c => (
+          {(enCasa ? [{ id:"casa", label:cuarto.nombre }, cats[cats.length - 1]] : cats).map(c => (
             <div key={c.id} onClick={() => setShopTab(c.id)}
               style={{ background:shopTab===c.id?C.dark:C.sandL, color:shopTab===c.id?C.cream2:C.inkM,
                 borderRadius:10, padding:"6px 12px", fontSize:"0.72rem", fontWeight:800,
@@ -967,10 +1027,23 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
           ))}
         </div>
         {enCasa && !enPandas && !cuartoAbierto && <div style={{ padding:"4px 16px 2px", fontSize:"0.8rem", fontWeight:800, color:C.inkM }}>🔒 {textoAbre(cuarto.abre)} para abrir este cuarto</div>}
+        {enPandas && (nombres ? (
+          <div role="group" aria-label="¿A quién vistes?" style={{ display:"flex", gap:8, padding:"4px 14px" }}>
+            {[["owner", nombres.nameA], ["partner", nombres.nameB]].map(([rol, nombre]) => (
+              <button key={rol} type="button" aria-pressed={rolRopa === rol} onClick={() => setVistoA(rol)}
+                style={{ flex:1, minWidth:0, minHeight:44, padding:"4px 10px", borderRadius:13, cursor:"pointer", border:`1.5px solid ${rolRopa === rol ? C.dark : C.border}`,
+                  fontFamily:"'Baloo 2',sans-serif", fontWeight:800, fontSize:"0.95rem", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap",
+                  background:rolRopa === rol ? C.dark : C.sandL, color:rolRopa === rol ? C.cream2 : C.inkM }}>{nombre}</button>
+            ))}
+          </div>
+        ) : (
+          <div style={{ padding:"4px 16px 2px", fontSize:"0.85rem", fontWeight:800, color:C.inkM }}>Tu panda es el de la {miRol === "owner" ? "izquierda" : "derecha"}</div>
+        ))}
         {/* Items grid */}
         <div style={{ display:"flex", gap:10, overflowX:"auto", padding:"8px 14px 20px" }}>
           {shopItems.map(item => {
-            const owned = shopTab === "accesorios" ? accessories?.[item.id] : garden?.[item.id];
+            const owned = !enPandas ? garden?.[item.id]
+              : ropa[LADO_DE[rolRopa]][item.id] === true ? true : accessories?.[item.id] ? "owned" : undefined;
             const POND_DEPS = ["koi1", "koi2", "lotus_pad"];
             const pondReady = garden?.pond === true || garden?.pond === "owned";
             const sinEstanque = shopTab !== "accesorios" && POND_DEPS.includes(item.id) && !pondReady && !owned;
@@ -978,7 +1051,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
             return (
               <div key={item.id} onClick={() => {
                 if (locked) return;
-                shopTab === "accesorios" ? onBuyAccessory(item) : onBuy(item);
+                enPandas ? onBuyAccessory(item, rolRopa) : onBuy(item);
               }}
                 style={{ background:owned===true?"#d4e8c4":owned==="owned"?C.cream:locked?"#f0ede8":C.sandL,
                   border:`2px solid ${owned===true?C.olive:owned==="owned"?"#c8b060":locked?C.sand:C.border}`,
@@ -992,39 +1065,20 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
                 <div style={{ fontSize:"0.67rem", fontWeight:800, color:C.ink, marginBottom:2, lineHeight:1.2 }}>{item.name}</div>
                 {sinEstanque && <div style={{ fontSize:"0.62rem", color:C.inkL, marginBottom:5, lineHeight:1.2 }}>🔒 Necesita el estanque</div>}
                 {!locked && <div style={{ marginBottom:3 }}/>}
-                {shopTab !== "accesorios" ? (
-                  owned === true
-                    ? <div style={{ background:C.olive, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>Quitar</div>
-                    : owned === "owned"
-                    ? <div style={{ background:C.dark, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>Poner</div>
-                    : locked
-                    ? <div style={{ background:C.sand, color:C.inkL, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>🔒</div>
-                    : <div style={{ background:C.dark, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>{item.cost} 🌿</div>
-                ) : (
-                  owned
-                    ? <div style={{ background:C.olive, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>✓</div>
-                    : locked
-                    ? <div style={{ background:C.sand, color:C.inkL, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>🔒</div>
-                    : <div style={{ background:C.dark, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>{item.cost} 🌿</div>
-                )}
+                {owned === true
+                  ? <div style={{ background:C.olive, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>Quitar</div>
+                  : owned === "owned"
+                  ? <div style={{ background:C.dark, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>Poner</div>
+                  : locked
+                  ? <div style={{ background:C.sand, color:C.inkL, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>🔒</div>
+                  : <div style={{ background:C.dark, color:C.cream2, borderRadius:6, padding:"2px 7px", fontSize:"0.65rem", fontWeight:800 }}>{item.cost} 🌿</div>}
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* Juntos: juegos para hacer en persona */}
-      <div style={{ padding: "16px 14px 20px" }}>
-        <button onClick={onOpenJuntos} style={{ width: "100%", background: C.olive, color: C.white, border: "none", borderRadius: 18, padding: "12px 16px", minHeight: 60, cursor: "pointer",
-          boxShadow: "0 4px 0 rgba(0,0,0,0.18)", display: "flex", alignItems: "center", gap: 12, textAlign: "left" }}>
-          <span aria-hidden="true" style={{ fontSize: "1.6rem" }}>🎲</span>
-          <span style={{ flex: 1 }}>
-            <span style={{ display: "block", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", fontWeight: 700, lineHeight: 1.15 }}>Juntos</span>
-            <span style={{ display: "block", fontFamily: "'Nunito',sans-serif", fontSize: "0.78rem", fontWeight: 800, opacity: 0.9 }}>Juegos para los dos</span>
-          </span>
-          <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>›</span>
-        </button>
-      </div>
+      </>}
     </div>
   );
 }
@@ -1068,7 +1122,7 @@ function LoginCielo() {
       <div style={{ position: "absolute", left: 0, right: 0, top: "calc(42px + env(safe-area-inset-top))", textAlign: "center", zIndex: 2 }}>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "3.3rem", color: C.dark, lineHeight: 1 }}>mochi</div>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, background: "rgba(255,255,255,0.9)", border: "2px solid #cdbdf0", borderRadius: 16, padding: "4px 12px", boxShadow: "0 3px 0 rgba(160,135,215,0.35)", fontSize: "0.74rem", fontWeight: 800, color: C.inkM, letterSpacing: "0.6px" }}>
-          <ConoceIcon name="sprout" size={15} color="#5aa15f" stroke={2.3} />TU JARDÍN DE PAREJA
+          TU JARDÍN DE PAREJA
         </div>
       </div>
 
@@ -1091,18 +1145,59 @@ function LoginCielo() {
   );
 }
 
+// Pide el enlace para poner una contraseña nueva
+function OlvideClave({ correo, onCorreo, onVolver }) {
+  const [mandando, setMandando] = useState(false);
+  const [r, setR] = useState(null); // { ok, texto }
+  const pedir = async e => {
+    e?.preventDefault();
+    if (mandando) return;
+    setMandando(true);
+    setR(await pedirEnlaceClave(correo, fbRecuperarClave));
+    setMandando(false);
+  };
+  const titulo = { margin: 0, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.4rem", lineHeight: 1.15, color: C.dark, textAlign: "center" };
+  const texto = { margin: "8px 0 16px", fontSize: "0.95rem", fontWeight: 700, lineHeight: 1.45, color: C.inkM, textAlign: "center", overflowWrap: "anywhere" };
+  return r?.ok ? (
+    <div role="status">
+      <h2 style={titulo}>{CLAVE.listo}</h2>
+      <p style={texto}>{r.texto}</p>
+      <Btn onClick={onVolver} style={{ width: "100%", marginBottom: 10 }}>{CLAVE.volver}</Btn>
+      <Btn variant="ghost" onClick={pedir} disabled={mandando} style={{ width: "100%" }}>{mandando ? CLAVE.mandando : CLAVE.otra}</Btn>
+    </div>
+  ) : (
+    <form onSubmit={pedir} noValidate>
+      <h2 style={titulo}>{CLAVE.titulo}</h2>
+      <p style={texto}>{CLAVE.sub}</p>
+      {r && <div role="alert" style={{ background: "#ffeef8", color: "#9b356f", fontSize: "0.92rem", fontWeight: 700, padding: "9px 13px", borderRadius: 10, marginBottom: 12, textAlign: "center" }}>{r.texto}</div>}
+      <Inp value={correo} onChange={onCorreo} placeholder="tu@correo.com" type="email" style={{ marginBottom: 14, fontSize: "1rem" }} />
+      <Btn disabled={mandando} style={{ width: "100%", marginBottom: 10 }}>{mandando ? CLAVE.mandando : CLAVE.boton}</Btn>
+      <Btn variant="ghost" onClick={e => { e.preventDefault(); onVolver(); }} style={{ width: "100%" }}>{CLAVE.volver}</Btn>
+    </form>
+  );
+}
+
 function Login({ onLogin }) {
+  const [conSobre, setConSobre] = useState(!!llaveSobre);
+  const [eligiendoSobre, setEligiendoSobre] = useState(false);
   const [tab, setTab] = useState("login");
   const [email, setEmail] = useState(""); const [pass, setPass] = useState("");
   const [nameA, setNameA] = useState(""); const [nameB, setNameB] = useState("");
-  const [guestOpen, setGuestOpen] = useState(false); const [guestA, setGuestA] = useState(""); const [guestB, setGuestB] = useState("");
-  const [pCode, setPCode] = useState(""); const [pEmail, setPEmail] = useState(""); const [pPass, setPPass] = useState("");
+  const [guestOpen, setGuestOpen] = useState(false);
+  const [invitadoPrevio] = useState(leerInvitado); // ya probó sin cuenta en este teléfono
+  const [guestA, setGuestA] = useState(() => (invitadoPrevio ? getCoupleNames(invitadoPrevio).nameA : "")); const [guestB, setGuestB] = useState(() => (invitadoPrevio ? getCoupleNames(invitadoPrevio).nameB : ""));
+  const [pCode, setPCode] = useState(""); const [pEmail, setPEmail] = useState(""); const [pPassForm, setPPass] = useState("");
   const [err, setErr] = useState("");
-  const makeCode = () => "MO" + Math.random().toString(36).slice(2, 6).toUpperCase();
   const [code, setCode] = useState(makeCode());
   const [newUser, setNewUser] = useState(null); // set after doReg succeeds, to show the share-code step
 
   const [loading, setLoading] = useState(false);
+  // Edad y aviso de privacidad: se aceptan antes de crear la cuenta, y luego sigue el registro donde iba
+  const [avisoPara, setAvisoPara] = useState(null);
+  const aceptoRef = useRef(null);
+  const conAviso = seguir => { if (aceptoRef.current) return true; setErr(""); setAvisoPara(() => seguir); return false; };
+  const guardarAcepto = uid => { if (!aceptoRef.current) return {}; recordarAcepto(uid, aceptoRef.current); return { acepto: aceptoRef.current }; };
+  const avisoInicio = avisoPara && <AvisoInicio onVolver={() => setAvisoPara(null)} onAceptar={a => { aceptoRef.current = a; setAvisoPara(null); avisoPara(); }} />;
 
   const authErrMsg = (e, fallback) => {
     const code = e?.code || "";
@@ -1202,6 +1297,7 @@ function Login({ onLogin }) {
     const names = nameA.trim() + " & ?";
     const cleanEmail = normalizeEmail(email);
     if (!nameA || !cleanEmail || pass.length < 6) { setErr("Completa tu nombre, correo y contraseña (mín. 6 caracteres)"); return; }
+    if (!conAviso(() => doReg())) return;
     setLoading(true); setErr("");
     _pendingLocalAuth = true;
     let createdAuthUser = false;
@@ -1219,7 +1315,8 @@ function Login({ onLogin }) {
           created = true;
           break;
         } catch (e) {
-          if (String(e?.message || "").includes("CODE_TAKEN")) {
+          // Un código ocupado no se puede leer: las reglas lo niegan igual que si estuviera tomado
+          if (String(e?.message || "").includes("CODE_TAKEN") || (isPermissionError(e) && i < 2)) {
             finalCode = makeCode();
             continue;
           }
@@ -1234,9 +1331,10 @@ function Login({ onLogin }) {
         return;
       }
       if (finalCode !== code) setCode(finalCode);
-      await retryFirestore(() => fbSaveUser(uid, { email: cleanEmail, names, code: finalCode, since, isOwner: true }));
+      const conAcepto = guardarAcepto(uid);
+      await retryFirestore(() => fbSaveUser(uid, { email: cleanEmail, names, code: finalCode, since, isOwner: true, ...conAcepto }));
       // Keep _pendingLocalAuth on until the user leaves the share-code step.
-      setNewUser({ uid, email: cleanEmail, names, code: finalCode, since, isOwner: true, isGuest: false });
+      setNewUser({ uid, email: cleanEmail, names, code: finalCode, since, isOwner: true, isGuest: false, ...conAcepto });
       setLoading(false);
       return;
     } catch(e) {
@@ -1256,15 +1354,19 @@ function Login({ onLogin }) {
     setLoading(false);
   };
 
-  const doJoin = async () => {
-    const cleanCode = pCode.trim().toUpperCase();
-    const cleanPartnerEmail = normalizeEmail(pEmail);
-    const cleanPartnerName = nameB.trim() || "?";
+  // Desde el sobre llegan los datos juntos; desde "Tengo código", del formulario. `conCuenta`: entra con la cuenta que ya tiene
+  const doJoin = async ({ code: suCodigo = pCode, correo = pEmail, clave: pPass = pPassForm, nombre = nameB, conCuenta = false } = {}) => {
+    const cleanCode = suCodigo.trim().toUpperCase();
+    const cleanPartnerEmail = normalizeEmail(correo);
+    const cleanPartnerName = nombre.trim() || "?";
     if (!cleanPartnerName || !cleanCode || !cleanPartnerEmail || pPass.length < 6) { setErr("Completa tu nombre, código, correo y contraseña"); return; }
+    // Quien entra con su cuenta lo acepta al entrar, si le falta
+    if (!conCuenta && !conAviso(() => doJoin({ code: suCodigo, correo, clave: pPass, nombre }))) return;
     setLoading(true); setErr("");
     _pendingLocalAuth = true;
     let justCreated = false;
     try {
+      if (conCuenta) throw { code: "auth/email-already-in-use" };
       const cred = await fbRegister(cleanPartnerEmail, pPass);
       justCreated = true;
       const uid = cred.user.uid;
@@ -1276,10 +1378,10 @@ function Login({ onLogin }) {
       }));
       const names = claim.names || "Nosotros";
       const since = claim.since || "Juntos desde hoy";
-      await retryFirestore(() => fbSaveUser(uid, { email: cleanPartnerEmail, names, code: cleanCode, since, isOwner: false }));
-      // Also update owner's user record with new names
-      if (claim.ownerUid) await retryFirestore(() => fbSaveUser(claim.ownerUid, { names }));
-      onLogin({ uid, email: cleanPartnerEmail, names, code: cleanCode, since, isOwner: false, isGuest: false }, true);
+      const conAcepto = guardarAcepto(uid);
+      await retryFirestore(() => fbSaveUser(uid, { email: cleanPartnerEmail, names, code: cleanCode, since, isOwner: false, ...conAcepto }));
+      // El nombre en el perfil de quien invitó lo pone su propio teléfono (nombresAlUnirse): nadie puede escribir en el perfil de otra persona
+      onLogin({ uid, email: cleanPartnerEmail, names, code: cleanCode, since, isOwner: false, isGuest: false, ...conAcepto }, true);
     } catch(e) {
       if (e.code === "auth/email-already-in-use") {
         // Account exists — try logging them in instead
@@ -1287,28 +1389,38 @@ function Login({ onLogin }) {
           const cred2 = await fbLogin(cleanPartnerEmail, pPass);
           const uid2 = cred2.user.uid;
           await ensureAuthReady(cred2.user);
+          // Una cuenta que ya tiene pareja no se cambia de jardín
+          const yo = await fbGetUser(uid2).catch(() => null);
+          const suyo = yo?.code && yo.code !== cleanCode ? await fbGetCode(yo.code).catch(() => null) : null;
+          if (suyo?.ownerUid && suyo?.partnerUid) throw new Error("YA_TIENE_PAREJA");
+          const cleanPartnerName = nombre.trim() || nombreSobre(yo?.isOwner === false ? getCoupleNames(yo).nameB : getCoupleNames(yo || {}).nameA) || "?";
           const claim2 = await retryFirestore(() => fbClaimPartnerCode(cleanCode, {
             partnerEmail: cleanPartnerEmail,
             partnerUid: uid2,
             partnerName: cleanPartnerName,
           }));
           const names2 = claim2.names || "Nosotros";
-          await retryFirestore(() => fbSaveUser(uid2, { email: cleanPartnerEmail, names: names2, code: cleanCode, isOwner: false }));
-          if (claim2.ownerUid) await retryFirestore(() => fbSaveUser(claim2.ownerUid, { names: names2 }));
-          onLogin({ uid: uid2, email: cleanPartnerEmail, names: names2, code: cleanCode, since: claim2.since || "Juntos", isOwner: false, isGuest: false }, false);
+          const conAcepto2 = { ...(yo?.acepto ? { acepto: yo.acepto } : {}), ...guardarAcepto(uid2) };
+          await retryFirestore(() => fbSaveUser(uid2, { email: cleanPartnerEmail, names: names2, code: cleanCode, isOwner: false, ...conAcepto2 }));
+          onLogin({ uid: uid2, email: cleanPartnerEmail, names: names2, code: cleanCode, since: claim2.since || "Juntos", isOwner: false, isGuest: false, ...conAcepto2 }, false);
           _pendingLocalAuth = false;
           setLoading(false); return;
         } catch(e2) {
+          await fbLogout().catch(() => {});
           const code2 = e2?.code || "";
           const msg2 = String(e2?.message || "");
           if (code2 === "auth/invalid-credential" || code2 === "auth/wrong-password") {
-            setErr("Ese correo ya existe. Verifica la contraseña para vincularlo.");
+            setErr(conCuenta ? "Correo o contraseña incorrectos" : "Ese correo ya existe. Verifica la contraseña para vincularlo.");
+          } else if (msg2.includes("YA_TIENE_PAREJA")) {
+            setErr("Esa cuenta ya tiene pareja en Mochi.");
+          } else if (msg2.includes("CODE_OWN")) {
+            setErr("Ese sobre es tuyo. Ábrelo desde la cuenta de tu pareja.");
           } else if (msg2.includes("CODE_ALREADY_LINKED")) {
             setErr("Ese código ya está vinculado con otra cuenta de pareja.");
           } else if (msg2.includes("CODE_NOT_FOUND")) {
             setErr("No encontramos ese código. Revisa que esté bien escrito.");
           } else if (isPermissionError(e2)) {
-            setErr("No se pudo vincular la cuenta con ese código por permisos de Firebase.");
+            setErr("Ese código ya no está disponible. Pídele otro a tu pareja.");
           } else {
             setErr(authErrMsg(e2, "No se pudo iniciar y vincular esta cuenta. Revisa correo, contraseña y código."));
           }
@@ -1321,7 +1433,7 @@ function Login({ onLogin }) {
         setErr("La contraseña debe tener al menos 6 caracteres");
       } else if (isPermissionError(e)) {
         if (justCreated) await fbDeleteCurrentUser().catch(() => {});
-        setErr("Firebase bloqueó el acceso al código de pareja. Revisa Firestore Rules para la colección codes.");
+        setErr("Ese código ya no está disponible. Pídele otro a tu pareja.");
       } else {
         const msg = String(e?.message || "");
         if (justCreated) await fbDeleteCurrentUser().catch(() => {});
@@ -1340,11 +1452,18 @@ function Login({ onLogin }) {
 
   const LBL = { fontSize: "0.72rem", fontWeight: 800, color: C.inkM, marginBottom: 5, display: "block", letterSpacing: "0.6px", textTransform: "uppercase" };
 
+  if (conSobre) return (<>
+    {avisoInicio}
+    <SobreRecibido leer={() => fbLeerSobre(llaveSobre)} onOlvide={correo => pedirEnlaceClave(correo, fbRecuperarClave)} error={err} cargando={loading} onEntrar={doJoin}
+      onSalir={() => { soltarSobre(); setErr(""); setConSobre(false); }} />
+  </>);
   return (
     <div style={{ minHeight: "100vh", background: LOGIN_PASTO, display: "flex", flexDirection: "column", alignItems: "center", paddingBottom: "calc(28px + env(safe-area-inset-bottom))", fontFamily: "'Nunito',sans-serif", position: "relative", overflow: "hidden" }}>
       <LoginCielo />
+      {avisoInicio}
+      {eligiendoSobre && <Invitar onCerrar={() => setEligiendoSobre(false)} onMandar={async frase => { if (!await mandarSobre(newUser, frase)) showToast(SOBRE.elegir.sinSobre); setEligiendoSobre(false); }} />}
       <div style={{ position: "relative", zIndex: 2, marginTop: -6, width: "calc(100% - 40px)", maxWidth: 380, background: "rgba(255,255,255,0.95)", borderRadius: 26, padding: "22px 20px", border: "2px solid #cdbdf0", boxShadow: "0 5px 0 rgba(160,135,215,0.45)" }}>
-        {tab !== "login" && !newUser && (
+        {tab !== "login" && tab !== "olvide" && !newUser && (
           <div onClick={() => { setTab("login"); setErr(""); }} style={{ fontSize: "0.8rem", fontWeight: 800, color: C.inkL, cursor: "pointer", marginBottom: 12 }}>
             ← Volver a iniciar sesión
           </div>
@@ -1364,9 +1483,11 @@ function Login({ onLogin }) {
           </div>
         )}
         {err && <div style={{ background: "#ffeef8", color: "#9b356f", fontSize: "0.82rem", fontWeight: 700, padding: "9px 13px", borderRadius: 10, marginBottom: 12, textAlign: "center", border: "1px solid rgba(155,53,111,0.2)" }}>{err}</div>}
+        {tab === "olvide" && <OlvideClave correo={email} onCorreo={setEmail} onVolver={() => { setPass(""); setTab("login"); }} />}
         {tab === "login" && <>
           <label style={LBL}>Correo</label><Inp value={email} onChange={setEmail} placeholder="tu@correo.com" type="email" style={{ marginBottom: 10 }} />
-          <label style={LBL}>Contraseña</label><Inp value={pass} onChange={setPass} placeholder="••••••••" type="password" style={{ marginBottom: 16 }} />
+          <label style={LBL}>Contraseña</label><Inp value={pass} onChange={setPass} placeholder="••••••••" type="password" style={{ marginBottom: 2 }} />
+          <button type="button" onClick={() => { setTab("olvide"); setErr(""); }} style={{ display: "block", marginLeft: "auto", marginBottom: 6, minHeight: 44, padding: "0 2px", border: 0, background: "none", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.95rem", fontWeight: 800, color: "#6b4fb0", cursor: "pointer" }}>{CLAVE.liga}</button>
           <Btn onClick={doLogin} style={{ width: "100%", marginBottom: 18 }} disabled={loading}>{loading ? "Entrando..." : "Entrar 🐼"}</Btn>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
             <div style={{ flex: 1, height: 1, background: C.border }} />
@@ -1394,23 +1515,22 @@ function Login({ onLogin }) {
                 <Inp value={guestB} onChange={setGuestB} placeholder="Tu pareja" />
               </div>
               <Btn onClick={() => onLogin({ isGuest: true, names: `${guestA.trim() || "Persona A"} & ${guestB.trim() || "Persona B"}`, since: "Siempre juntos" }, true)} variant="sand" style={{ width: "100%", fontSize: "0.85rem" }}>Entrar</Btn>
-              <div style={{ fontSize: "0.68rem", color: C.inkL, fontWeight: 700, textAlign: "center", marginTop: 6 }}>Sin cuenta, el progreso solo se guarda en este dispositivo.</div>
+              <div style={{ fontSize: "0.68rem", color: C.inkL, fontWeight: 700, textAlign: "center", marginTop: 6 }}>{invitadoPrevio ? "Su progreso sigue guardado en este teléfono." /* PROPUESTO */ : "Sin cuenta, el progreso solo se guarda en este dispositivo."}</div>
             </div>
           )}
         </>}
         {tab === "register" && newUser && (() => {
-          const inviteText = `¡Únete a nuestro jardín en Mochi! 🐼🌿 Usa este código al entrar en "Tengo código": ${newUser.code}`;
           return <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "1.8rem", marginBottom: 4 }}>🎉</div>
             <div style={{ fontFamily: "'Baloo 2',sans-serif", color: C.dark, fontSize: "1.2rem", marginBottom: 4 }}>¡Tu jardín está listo!</div>
             <div style={{ fontSize: "0.8rem", color: C.inkM, lineHeight: 1.5, marginBottom: 14 }}>Mándale este código a tu pareja para que se una contigo.</div>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "2.2rem", letterSpacing: 9, color: C.dark, background: C.cream2, borderRadius: 12, padding: "10px", marginBottom: 12, border: `1.5px solid ${C.border}` }}>{newUser.code}</div>
+            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: newUser.code.length > 6 ? "1.6rem" : "2.2rem", letterSpacing: newUser.code.length > 6 ? 3 : 9, color: C.dark, background: C.cream2, borderRadius: 12, padding: "10px", marginBottom: 12, border: `1.5px solid ${C.border}` }}>{newUser.code}</div>
             <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
               <Btn onClick={() => {
                 if (navigator.clipboard) { navigator.clipboard.writeText(newUser.code).then(() => showToast("Código copiado: " + newUser.code)).catch(() => showToast("Tu código: " + newUser.code)); }
                 else showToast("Tu código: " + newUser.code);
               }} variant="sand" style={{ flex: 1, fontSize: "0.82rem" }}>📋 Copiar</Btn>
-              <Btn onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(inviteText)}`, "_blank")} variant="sand" style={{ flex: 1, fontSize: "0.82rem" }}>💬 WhatsApp</Btn>
+              <Btn onClick={() => setEligiendoSobre(true)} variant="sand" style={{ flex: 1, fontSize: "0.82rem" }}>💬 WhatsApp</Btn>
             </div>
             <Btn onClick={() => { _pendingLocalAuth = false; onLogin(newUser, true); }} style={{ width: "100%", marginBottom: 6 }}>Entrar a nuestro jardín 🌿</Btn>
             <div style={{ fontSize: "0.7rem", color: C.inkL, fontWeight: 700 }}>También lo encuentras después dentro de la app</div>
@@ -1432,11 +1552,11 @@ function Login({ onLogin }) {
             <label style={LBL}>🐾 Tu nombre</label>
             <Inp value={nameB} onChange={setNameB} placeholder="Rodrigo" type="text"/>
           </div>
-          <input value={pCode} onChange={e => setPCode(e.target.value.toUpperCase())} maxLength={6} placeholder="CÓDIGO" style={{ width: "100%", border: `2px solid ${C.border}`, borderRadius: 12, padding: "10px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.8rem", letterSpacing: 9, textAlign: "center", outline: "none", marginBottom: 12, color: C.dark, background: C.cream2, boxSizing: "border-box" }} />
-          {[["Tu correo", pEmail, setPEmail, "tu@correo.com", "email"], ["Contraseña", pPass, setPPass, "Mínimo 6 caracteres", "password"]].map(([l, v, fn, ph, t]) => (
+          <input value={pCode} onChange={e => setPCode(e.target.value.toUpperCase())} maxLength={10} placeholder="CÓDIGO" style={{ width: "100%", border: `2px solid ${C.border}`, borderRadius: 12, padding: "10px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.8rem", letterSpacing: 9, textAlign: "center", outline: "none", marginBottom: 12, color: C.dark, background: C.cream2, boxSizing: "border-box" }} />
+          {[["Tu correo", pEmail, setPEmail, "tu@correo.com", "email"], ["Contraseña", pPassForm, setPPass, "Mínimo 6 caracteres", "password"]].map(([l, v, fn, ph, t]) => (
             <div key={l}><label style={LBL}>{l}</label><Inp value={v} onChange={fn} placeholder={ph} type={t} style={{ marginBottom: 10 }} /></div>
           ))}
-          <Btn onClick={doJoin} style={{ width: "100%", marginTop: 4 }}>Unirme al jardín 🌿</Btn>
+          <Btn onClick={() => doJoin()} disabled={loading} style={{ width: "100%", marginTop: 4 }}>Unirme al jardín 🌿</Btn>
         </>}
       </div>
     </div>
@@ -1666,7 +1786,6 @@ function ExModal({ ex, onClose, onComplete, nameA, nameB, user, onGoToGarden }) 
 
   if (done) {
     const skillUps = reward?.skillUps || [];
-    const streakBonus = reward?.streakBonus || 0;
     const masteryBonus = reward?.masteryBonus || 0;
     return (
       <div style={{ textAlign: "center", padding: "8px 0" }}>
@@ -1675,13 +1794,12 @@ function ExModal({ ex, onClose, onComplete, nameA, nameB, user, onGoToGarden }) 
         <div style={{ fontSize: "0.85rem", color: C.inkM, marginBottom: 12 }}>Sus pandas están muy felices de verlos crecer</div>
 
         <div style={{ background: C.gold, color: C.ink, borderRadius: 12, padding: "10px 22px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", display: "inline-block", marginBottom: 12, boxShadow: "0 3px 0 rgba(0,0,0,0.14)" }}>
-          +{pts + (streakBonus || 0) + (masteryBonus || 0)} bambú 🌿
+          +{pts + masteryBonus} bambú 🌿
         </div>
 
-        {(streakBonus > 0 || masteryBonus > 0) && (
+        {masteryBonus > 0 && (
           <div style={{ fontSize: "0.75rem", color: C.inkL, marginBottom: 12 }}>
-            {streakBonus > 0 && <span>🔥 Racha: +{streakBonus} · </span>}
-            {masteryBonus > 0 && <span>🌟 Maestría: +{masteryBonus}</span>}
+            🌟 Maestría: +{masteryBonus}
           </div>
         )}
 
@@ -2033,6 +2151,16 @@ function Conocete({ step, onStepClose, conoce, onSave, user, onTestCompleto }) {
     );
   }
 
+  // ─── Los 16 pandas: pantalla propia
+  if (openQuizId === PANDAS16_QUIZ.id) {
+    return <Pandas16 conoce={conoce} onSave={onSave} user={user} miNombre={myLabel} nombrePareja={partnerLabel} onCerrar={() => setOpenQuizId(null)} />;
+  }
+
+  // ─── ¿Mito o realidad?: pantalla propia
+  if (openQuizId === MITOS_QUIZ.id) {
+    return <Mitos conoce={conoce} onSave={onSave} user={user} nombrePareja={partnerLabel} onCerrar={() => setOpenQuizId(null)} />;
+  }
+
   // ─── Test de personalidad abierto desde el camino
   if (openQuizId) {
     return (
@@ -2085,21 +2213,24 @@ function getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole) {
       return { ...n, icon: won ? "trophy" : undefined, status: won ? "done" : currentSet ? "locked" : "open",
         caption: <>+{reward} <ConoceIcon name="leaf" size={11} color={C.olive} stroke={2.4} style={{ display: "inline-block", verticalAlign: "-1px" }} /> {won ? "ganados" : "juntos"}</> };
     }
+    extra.suParte = partnerDone;
     if (done) return { ...n, ...extra, status: "done", tappable: true };
     if (mine) return { ...n, ...extra, status: "waiting", tappable: true };
     if (currentSet) return { ...n, ...extra, status: "locked" };
     if (!blocking) return { ...n, ...extra, status: "open", tappable: true };
     currentSet = true;
-    const read = n.kind === "leccion" ? "¡Ya la leyó! Te toca" : "¡Ya respondió! Te toca";
+    const read = n.kind === "leccion" ? "¡Ya la hizo! Te toca" : "¡Ya respondió! Te toca";
     return { ...n, ...extra, status: "current", tappable: true, bubble: partnerDone ? read : "¡Te toca!" };
   });
 }
 
-function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep }) {
+// `abrir` = parada que se abre al entrar (viene de la tarjeta "Hoy"); al cerrarla se avisa con `onVolver`
+function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, toast, abrir, onVolver }) {
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
   const [step, setStep] = useState(null);
-  const closeStep = useCallback(() => setStep(null), []);
+  const deHoy = useRef(false);
+  const closeStep = useCallback(() => { setStep(null); if (deHoy.current) { deHoy.current = false; onVolver?.(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Al terminar una lección, invitar a practicarla ahí mismo
   const [pendingLesson, setPendingLesson] = useState(null);
   const [practice, setPractice] = useState(null);
@@ -2122,6 +2253,11 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep }) {
     .map(n => (n.kind === "leccion" && justDone && n.lesson?.id === justDone ? { ...n, justDone: true } : n)),
     [conoce, burbuja, lessonsDone, myRole, partnerRole, justDone]);
 
+  useEffect(() => {
+    const nodo = abrir && nodes.find(n => n.key === abrir && n.tappable);
+    if (nodo) { deHoy.current = true; openStep(nodo); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const focusIdx = useMemo(() => {
     const i = nodes.findIndex(n => n.status === "current");
     if (i >= 0) return i;
@@ -2130,7 +2266,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep }) {
     for (let k = nodes.length - 1; k >= 0; k--) if (nodes[k].status !== "locked") return k;
     return 0;
   }, [nodes]);
-  const doneCount = nodes.filter(n => n.status === "done").length;
+  const avance = avanceEtapa(nodes);
 
   // Al volver de un paso, centrar la parada que toca
   const focusRef = useRef(null);
@@ -2158,12 +2294,13 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep }) {
           const firstIdx = nodes.findIndex(n => n.stage === stage);
           const locked = focusIdx < firstIdx && nodes[focusIdx]?.status === "current";
           return { ...CONOCE_LEVELS[stage], icon: CONOCE_LEVEL_ICON[stage], locked,
-            sub: locked ? `Termina ${CONOCE_LEVELS[stage - 1].label} para abrir` : CONOCE_LEVELS[stage].sub };
+            sub: locked ? `Termina la etapa ${CONOCE_LEVELS[stage - 1].label} para abrir` : CONOCE_LEVELS[stage].sub };
         }}
-        counter={`${doneCount}/${nodes.length} hechos`}
+        counter={`Etapa ${CONOCE_LEVELS[avance.etapa].label}: ${avance.hechas} de ${avance.total}`} // APROBADO 25 dic 2026
         focusIdx={focusIdx}
         focusRef={focusRef}
         onTap={openStep}
+        onCerrada={() => toast?.("Primero haz la que dice “Te toca” 🌱")}
       />
 
       {overlayStep && renderStep(step, closeStep)}
@@ -2175,7 +2312,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep }) {
             <div style={{ fontSize: "2.4rem", marginBottom: 4 }}>{practice.emoji}</div>
             <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.2rem", color: C.dark, lineHeight: 1.2 }}>{practice.title}</div>
             <div style={{ fontSize: "0.82rem", color: C.inkM, lineHeight: 1.55, margin: "8px 0 16px" }}>
-              Cuando estén en el mismo lugar, prueben esto para llevar la lección a la vida real. ⏱ {practice.time}
+              Cuando estén en el mismo lugar, prueben esto para llevar la semilla a la vida real. ⏱ {practice.time}
             </div>
             <Btn onClick={() => { const ex = practice; setPractice(null); openStep({ kind: "ejercicio", ex }); }} style={{ width: "100%", marginBottom: 8 }}>Hacerlo ahora →</Btn>
             <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Ahora no</button>
@@ -2487,7 +2624,7 @@ function ConsejoDelDiaSection({ user, onClaimReward, openRef }) {
           gap: 8,
         }}
       >
-        <span>{claimedDay === dayKey ? "💡 Consejo del Día · leído ✓" : "💡 Consejo del Día · +15 bambú"}</span>
+        <span>{claimedDay === dayKey ? "💡 Consejo del Día · leído ✓" : `💡 Consejo del Día · +${BAMBU_CONSEJO} bambú`}</span>
         <span style={{ fontSize: "0.9rem" }}>🐼</span>
       </button>
 
@@ -2569,7 +2706,7 @@ function ConsejoDelDiaSection({ user, onClaimReward, openRef }) {
                 <span style={{ fontSize: "1.8rem" }}>💡</span>
                 <div>
                   <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.2rem", color: C.dark }}>Consejo del día</div>
-                  <div style={{ fontSize: "0.75rem", color: C.inkL, fontWeight: 700 }}>#{consejo.id} · +15 bambú 🌿</div>
+                  <div style={{ fontSize: "0.75rem", color: C.inkL, fontWeight: 700 }}>#{consejo.id} · +{BAMBU_CONSEJO} bambú 🌿</div>
                 </div>
               </div>
               <button 
@@ -3122,14 +3259,88 @@ const NOS_MOCHI = {
   diario:    { color: "#A9C4F0", cara: "contento" },
   frasquito: { color: "#E9A9DC", cara: "enamorado" },
   privados:  { color: "#DEDCE6", cara: "contento" },
+  libretaPistas:   { color: "#F7DE8B", cara: "feliz" },
+  libretaServicio: { color: "#F2A79B", cara: "contento" },
+  cajaEmergencia:  { color: "#A8DCE8", cara: "calma" },
 };
 function NosMochi({ id, size, weight = 7 }) {
-  const m = NOS_MOCHI[id];
+  const m = NOS_MOCHI[id] || NOS_MOCHI.privados;
   return <span aria-hidden="true" style={{ flexShrink: 0 }}><MochiSVG color={m.color} expression={m.cara} size={size} weight={weight} /></span>;
 }
 
+const NOS_CSS = `
+.nos-dos,.nos-tres{display:grid;grid-template-columns:1fr 1fr;gap:11px 10px;padding:0 14px}
+.nos-tres{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+.nos-dos button,.nos-tres button{display:flex;align-items:center;min-width:0;cursor:pointer;font-family:'Baloo 2',sans-serif;font-weight:800;color:${C.dark}}
+.nos .nos-grande{flex-direction:column;gap:5px;padding:12px 6px 11px;text-align:center}
+.nos .nos-baja{gap:8px;padding:8px;min-height:64px;text-align:left}
+.nos-nombre{display:block;font-size:1.1rem;line-height:1.1}
+.nos-grande .nos-nombre{font-size:1.3rem}
+.nos-sub{display:block;font:800 .85rem/1.25 'Nunito',sans-serif;color:#5d4c7a;margin-top:2px}
+.nos-grande .nos-sub{font-size:.92rem;margin-top:3px}
+.nos-aviso{display:inline-block;background:#c05068;color:#fff;border-radius:20px;padding:1px 9px}
+.nos .nos-chica{flex-direction:column;justify-content:center;padding:7px 4px 6px;min-height:66px;font-size:.95rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.nos button:focus-visible{outline:3px solid ${C.olive};outline-offset:2px}
+@media(max-width:345px){.nos .nos-baja{flex-direction:column;text-align:center}}
+`;
+
 // PROFILE — Enhanced with more info fields
-function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onQuitarFotoMomento, onAgregarFotoMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAlbum, sobres = 0, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [] }) {
+// Lo que hay dentro de la ventana "Eliminar cuenta"
+function EliminarCuenta({ user, ocupado, onOcupado, onCancelar, onEliminar }) {
+  const conCuenta = !!user?.uid && !user?.isGuest;
+  const [jardin, setJardin] = useState(conCuenta ? "cargando" : "invitado"); // invitado | cargando | solo | conPareja | sinInternet
+  const [quitar, setQuitar] = useState(false);
+  const [clave, setClave] = useState("");
+  const [texto, setTexto] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!conCuenta) return;
+    if (!user.code) { setJardin("solo"); return; }
+    let vivo = true;
+    fbGetCode(user.code)
+      .then(ci => { const rol = ci && rolEnJardin(ci, user); if (vivo) setJardin(rol && quedaAlguien(ci, rol) ? "conPareja" : "solo"); })
+      .catch(e => { if (vivo) setJardin(e?.code === "permission-denied" ? "solo" : "sinInternet"); });
+    return () => { vivo = false; };
+  }, []);
+  const [enlace, setEnlace] = useState("");
+  const listo = ["invitado", "solo", "conPareja"].includes(jardin) && texto.trim().toUpperCase() === "ELIMINAR" && (!conCuenta || clave);
+  const eliminar = async () => {
+    onOcupado(true); setError(""); setEnlace("");
+    const falla = await onEliminar({ clave, quitarLoEscrito: jardin === "conPareja" && quitar }).catch(() => ELIMINAR.aMedias);
+    if (falla) { setError(falla); onOcupado(false); }
+  };
+  const campo = { marginBottom: 10, fontSize: "1rem", background: "#fff8f8" };
+  return (
+    <div role="dialog" aria-modal="true" aria-label={ELIMINAR.titulo} style={{ maxHeight: "82vh", overflowY: "auto" }}>
+      <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.35rem", color: "#8b2020", marginBottom: 6 }}>{ELIMINAR.titulo}</div>
+      <div style={{ fontSize: "0.95rem", color: C.inkM, lineHeight: 1.5, fontWeight: 700, marginBottom: 12 }}>{ELIMINAR[jardin]}</div>
+      {jardin === "conPareja" && (
+        <div role="radiogroup" aria-label={ELIMINAR.pregunta} style={{ marginBottom: 12 }}>
+          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.05rem", color: C.dark, lineHeight: 1.25, marginBottom: 8 }}>{ELIMINAR.pregunta}</div>
+          {[[false, ELIMINAR.dejar], [true, ELIMINAR.quitar]].map(([valor, o]) => (
+            <button key={o.titulo} type="button" role="radio" aria-checked={quitar === valor} disabled={ocupado} onClick={() => setQuitar(valor)}
+              style={{ display: "block", width: "100%", textAlign: "left", marginBottom: 8, padding: "10px 12px", borderRadius: 14, cursor: "pointer", fontFamily: "'Nunito',sans-serif", color: C.ink,
+                background: quitar === valor ? C.sandL : C.white, border: `2.5px solid ${quitar === valor ? C.dark : C.border}` }}>
+              <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.05rem", color: C.dark }}>{o.titulo}</div>
+              <div style={{ fontSize: "0.88rem", fontWeight: 700, color: C.inkM, lineHeight: 1.4 }}>{o.texto}</div>
+            </button>
+          ))}
+        </div>
+      )}
+      {conCuenta && <Inp type="password" value={clave} onChange={setClave} placeholder={ELIMINAR.clave} style={campo} />}
+      <Inp value={texto} onChange={setTexto} placeholder={ELIMINAR.escribe} style={campo} />
+      {error === ELIMINAR.claveMal && !enlace && <button type="button" onClick={async () => { const t = (await pedirEnlaceClave(user.email, fbRecuperarClave)).texto; setError(""); setEnlace(t); }} style={{ minHeight: 44, padding: 0, border: 0, background: "none", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.98rem", fontWeight: 800, color: "#6b4fb0", cursor: "pointer" }}>{CLAVE.liga}</button>}
+      {enlace && <div role="status" style={{ fontSize: "0.92rem", fontWeight: 700, color: C.inkM, lineHeight: 1.4, marginBottom: 10, overflowWrap: "anywhere" }}>{enlace}</div>}
+      {error && <div role="alert" style={{ fontSize: "0.92rem", fontWeight: 800, color: "#a02020", lineHeight: 1.4, marginBottom: 10 }}>{error}</div>}
+      <div style={{ display: "flex", gap: 8 }}>
+        <Btn variant="ghost" disabled={ocupado} onClick={onCancelar} style={{ flex: 1, padding: "10px 12px", fontSize: "0.92rem", borderColor: C.border, color: C.inkM }}>{ELIMINAR.cancelar}</Btn>
+        <Btn variant="salmon" disabled={ocupado || !listo} onClick={eliminar} style={{ flex: 1, padding: "10px 12px", fontSize: "0.92rem", background: "#b93434", color: "#fff" }}>{ocupado ? ELIMINAR.borrando : ELIMINAR.boton}</Btn>
+      </div>
+    </div>
+  );
+}
+
+function Perfil({ user, onCerrarAyuda, cerrado, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onQuitarFotoMomento, onAgregarFotoMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAlbum, sobres = 0, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [], falta = "", onInvitar }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
   const [frasquitoView, setFrasquitoView] = useState(false);
@@ -3138,7 +3349,6 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
   const [editingName, setEditingName] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteModalClosing, setDeleteModalClosing] = useState(false);
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [diarioView, setDiarioView] = useState(false);
   const [seccion, setSeccion] = useState(null);
@@ -3214,7 +3424,6 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     clearTimeout(deleteCloseTimer.current);
     deleteCloseTimer.current = setTimeout(() => {
       setShowDeleteModal(false);
-      setDeleteConfirmText("");
       setDeleteModalClosing(false);
     }, 180);
   }, [deletingAccount, deleteModalClosing]);
@@ -3238,7 +3447,6 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
 
   // ── Categorías de Nosotros: tarjetas ilustradas que abren su propia vista ──
   const numMomentos = Array.isArray(momentos) ? momentos.length : 0;
-  const numGratitud = Array.isArray(gratitud) ? gratitud.length : 0;
   const numAcuerdos = Object.values(burbuja || {}).filter(v => v?.status === "approved").length;
   const diagnostico = testScores && Object.keys(testScores).length > 0 ? buildTestDiagnosis(testScores) : null;
   const abrir = (id) => {
@@ -3250,9 +3458,9 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
     window.scrollTo(0, 0);
   };
   const NOS_CATS = [
+    { id: "gratitud", label: "Gratitud", sub: "Dale las gracias", bg: NOS_MOCHI.gratitud.color, ink: "#9a5418" },
     { id: "momentos", label: "Momentos", sub: numMomentos ? `${numMomentos} guardado${numMomentos === 1 ? "" : "s"}` : "Guarden el primero", bg: NOS_MOCHI.momentos.color, ink: "#5b3a9e" },
-    { id: "gratitud", label: "Gratitud", sub: numGratitud ? `${numGratitud} gracias` : "Den las gracias", bg: NOS_MOCHI.gratitud.color, ink: "#9a5418" },
-    { id: "acuerdos", label: "Acuerdos", sub: `${numAcuerdos} firmado${numAcuerdos === 1 ? "" : "s"}`, bg: NOS_MOCHI.acuerdos.color, ink: "#b0406a" },
+    { id: "acuerdos", label: "Acuerdos", sub: numAcuerdos ? `${numAcuerdos} firmado${numAcuerdos === 1 ? "" : "s"}` : "Firmen uno", bg: NOS_MOCHI.acuerdos.color, ink: "#b0406a" },
     ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", sub: "🔒 Solo tú", bg: NOS_MOCHI.frasquito.color, ink: "#8a3a80" }] : []),
     { id: "logros", label: "Logros", sub: "Su álbum", bg: NOS_MOCHI.logros.color, ink: "#3a6b3f" },
     { id: "diario", label: "Mi diario", sub: "🔒 Solo tú", bg: NOS_MOCHI.diario.color, ink: "#3f5296" },
@@ -3296,106 +3504,55 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
         onSave={onSaveDiarioEntry}
         user={user}
         semillasHechas={semillasHechas}
+        sinPareja={cerrado}
         onBack={() => setDiarioView(false)}
       />
     );
   }
 
-  const LO_NUESTRO = NOS_CATS.filter(c => ["momentos", "gratitud", "acuerdos", "logros", "test"].includes(c.id));
+  const LO_NUESTRO = NOS_CATS.filter(c => ["gratitud", "momentos", "acuerdos", "logros", "test"].includes(c.id));
   const SOLO_TU = [
-    { id: "diario", label: "Mi diario", mochi: true },
-    ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito", mochi: true }] : []),
-    ...libretas.map(l => ({ id: l.id, label: l.label, emoji: l.icono || "📓" })),
-    ...(renderTestsPrivados ? [{ id: "privados", label: "Solo para ti", mochi: true }] : []),
+    { id: "diario", label: "Mi diario" },
+    ...(tieneFrasquito ? [{ id: "frasquito", label: "Mi frasquito" }] : []),
+    ...libretas.map(l => ({ id: l.id, label: l.label })),
+    ...(renderTestsPrivados ? [{ id: "privados", label: "Mis tests" }] : []),
   ];
   const abrirSoloTu = (id) => {
     if (id === "privados") { setPrivadosView(true); window.scrollTo(0, 0); }
     else abrir(id);
   };
   // Mismo sistema que Juntos y Camino: etiquetas en mayúsculas, tarjetas blancas con borde y sombra
-  const etiqueta = { fontSize: "0.74rem", fontWeight: 800, color: C.inkL, letterSpacing: "0.3px", margin: "18px 18px 8px" };
+  const etiqueta = { fontSize: "0.74rem", fontWeight: 800, color: "#756391", letterSpacing: "0.3px", margin: "14px 18px 7px" };
   const tarjeta = { background: C.white, border: `1.5px solid ${C.border}`, boxShadow: `0 3px 0 ${C.border}`, borderRadius: 18 };
   const racha = streakInfo?.currentStreak || 0;
 
-  return (
+  if (seccion === "ayuda") return <Ayuda onCerrar={onCerrarAyuda} />;
+
+  // ── AJUSTES: se abren con el engrane de arriba ──
+  if (seccion === "ajustes") return (
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
-      {/* ── ENCABEZADO (igual que Camino y Juntos) ── */}
-      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 70px 16px", position: "relative", textAlign: "center" }}>
-        <div>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.cream2, lineHeight: 1.15 }}>{user?.names || "Nosotros"}</div>
-          {racha > 0 && <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>🔥 {racha} {racha === 1 ? "día" : "días"} de racha</div>}
-        </div>
-        <div style={{ position: "absolute", right: 18, top: "max(44px, calc(var(--margen-arriba, 0px) + 12px))", background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
+      <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 16px 16px" }}>
+        <button type="button" onClick={() => { setSeccion(null); window.scrollTo(0, 0); }} style={{ background: "rgba(255,255,255,0.16)", border: "none", borderRadius: 50, padding: "7px 16px", color: C.cream2, fontFamily: "'Baloo 2',sans-serif", fontSize: "0.95rem", fontWeight: 800, cursor: "pointer", minHeight: 44 }}>← Nosotros</button>
+        <h1 style={{ margin: "10px 0 0", fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.cream2, lineHeight: 1.15 }}>Ajustes</h1>
       </div>
-
-      {/* ── ESCENA: los pandas oficiales, a todo lo ancho como en el Jardín ── */}
-      <div style={{ background: `linear-gradient(180deg, ${C.sandL} 0%, ${PATH_TYPES.conoce.light} 100%)`, padding: "18px 20px 6px", borderRadius: "0 0 28px 28px" }}>
-        <img src="/lessons/lenguajes/pandas_corazon.png" alt="Dos pandas abrazados con un corazón" style={{ width: "min(96%, 360px)", height: "auto", display: "block", margin: "0 auto" }} />
-      </div>
-
-      {/* ── BUZONCITO: mensajes de amor ── */}
-      <div style={{ padding: "16px 14px 0" }}>
-        <button onClick={() => abrir("mensajes")} aria-label={numNuevos ? `Mensajes de amor, ${textoNuevos(numNuevos)}` : "Mensajes de amor"}
-          style={{ width: "100%", background: PATH_TYPES.conoce.light, border: "1.5px solid rgba(232,96,140,0.3)", boxShadow: "0 3px 0 rgba(232,96,140,0.18)", borderRadius: 18, padding: "12px 14px", display: "flex", alignItems: "center", gap: 14, textAlign: "left", cursor: "pointer" }}>
-          <BuzonSVG nuevo={numNuevos > 0} size={104} />
-          <div style={{ flex: 1, minWidth: 0, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800 }}>
-            <div style={{ fontSize: "1.3rem", color: C.dark, lineHeight: 1.1 }}>Mensajes de amor</div>
-            {numNuevos > 0
-              ? <div style={{ display: "inline-block", marginTop: 8, background: "#c05068", color: C.white, borderRadius: 20, padding: "2px 12px", fontSize: "0.9rem" }}>{textoNuevos(numNuevos)}</div>
-              : <div style={{ marginTop: 4, color: PATH_TYPES.conoce.edge, fontSize: "0.95rem" }}>Mándale algo bonito</div>}
-          </div>
-        </button>
-      </div>
-
-      {/* ── LO NUESTRO: tarjetas blancas; el color lo pone el mochi de cada sección ── */}
-      <div style={etiqueta}>LO NUESTRO</div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, padding: "0 14px" }}>
-        {LO_NUESTRO.map((c, i) => {
-          const ancho = LO_NUESTRO.length % 2 === 1 && i === LO_NUESTRO.length - 1;
-          return (
-            <button key={c.id} onClick={() => abrir(c.id)} aria-label={c.id === "logros" && sobres ? `Logros, ${sobres} por abrir` : c.label} style={{ ...tarjeta, position: "relative", padding: ancho ? "12px 16px" : "18px 10px 14px", cursor: "pointer", display: "flex", flexDirection: ancho ? "row" : "column", alignItems: "center", gap: ancho ? 14 : 8, gridColumn: ancho ? "1 / -1" : "auto", minHeight: 44 }}>
-              {c.id === "logros" && sobres > 0 && <span style={{ position: "absolute", right: 10, top: 10, background: "#c05068", color: C.white, borderRadius: 20, padding: "2px 10px", fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "0.85rem" }}>{sobres === 1 ? "1 sobre" : `${sobres} sobres`}</span>}
-              <NosMochi id={c.id} size={ancho ? 62 : 92} />
-              <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "1.1rem", color: C.dark, lineHeight: 1.1 }}>{c.label}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── SOLO TÚ: mismos chips que Juntos ── */}
-      <div style={etiqueta}>SOLO TÚ 🔒</div>
-      <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "0 14px 6px", scrollbarWidth: "none" }}>
-        {SOLO_TU.map(s => (
-          <button key={s.id} onClick={() => abrirSoloTu(s.id)} aria-label={s.label} style={{ ...tarjeta, borderRadius: 14, flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "8px 16px 8px 10px", cursor: "pointer", minHeight: 52 }}>
-            {s.mochi
-              ? <NosMochi id={s.id} size={36} weight={9} />
-              : <span style={{ fontSize: "1.3rem", width: 32, textAlign: "center" }}>{s.emoji}</span>}
-            <span style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 700, fontSize: "0.95rem", color: C.dark, whiteSpace: "nowrap" }}>{s.label}</span>
-          </button>
-        ))}
-      </div>
-
-      <div style={{ ...etiqueta, marginTop: 22 }}>AJUSTES</div>
-
-      <div style={{ padding: "0 14px 20px" }}>
-
+      <div style={{ padding: "18px 14px 20px" }}>
         {/* Couple code — discrete, at bottom */}
         {!user?.isGuest && <div style={{ background: C.white, borderRadius: 16, padding: "14px 16px", marginBottom: 12, border: `1.5px solid ${C.border}` }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
             <div style={{ fontSize: "0.72rem", fontWeight: 800, color: C.inkL, letterSpacing: "0.6px" }}>CÓDIGO DE PAREJA</div>
             <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: connected ? C.olive : C.sand }} />
-              <div style={{ fontSize: "0.7rem", fontWeight: 700, color: connected ? C.olive : C.inkL }}>{connected ? "Conectados ✓" : "Esperando pareja"}</div>
+              <div style={{ fontSize: "0.7rem", fontWeight: 700, color: connected ? C.olive : C.inkL }}>{cerrado ? JARDIN_CERRADO.estado : connected ? "Conectados ✓" : "Esperando pareja"}</div>
             </div>
           </div>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.4rem", letterSpacing: 6, color: C.dark, background: C.cream, borderRadius: 10, padding: "8px 14px", flex: 1, textAlign: "center", border: `1.5px solid ${C.border}` }}>{user?.code || "----"}</div>
+          {cerrado ? <div style={{ fontSize: "0.95rem", fontWeight: 700, color: C.inkM, lineHeight: 1.45 }}>{JARDIN_CERRADO.codigo}</div> : <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: (user?.code || "").length > 6 ? "1.15rem" : "1.4rem", letterSpacing: (user?.code || "").length > 6 ? 2 : 6, color: C.dark, background: C.cream, borderRadius: 10, padding: "8px 14px", flex: 1, textAlign: "center", border: `1.5px solid ${C.border}` }}>{user?.code || "----"}</div>
             <Btn onClick={() => { 
               const c = (user?.code || "").toUpperCase();
               if(navigator.clipboard) { navigator.clipboard.writeText(c).then(()=>showToast("Código copiado: "+c)).catch(()=>showToast("Tu código: "+c)); }
               else { showToast("Tu código: "+c); }
             }} variant="sand" style={{ padding: "10px 14px", fontSize: "0.8rem" }}>Copiar</Btn>
-          </div>
+          </div>}
         </div>}
 
         {/* ── CAMBIAR NOMBRE ── */}
@@ -3429,8 +3586,9 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
           )}
         </div>
 
+        <Btn onClick={() => setSeccion("ayuda")} variant="ghost" style={{ width: "100%", marginBottom: 8 }}>{AYUDA.boton}</Btn>
         <Btn onClick={onLogout} variant="ghost" style={{ width: "100%", color: "#c04040", borderColor: "#f0d0d0", marginBottom: 8 }}>Cerrar sesión</Btn>
-        {onDeleteAccount && <Btn onClick={() => { setDeleteModalClosing(false); setDeleteConfirmText(""); setShowDeleteModal(true); }} variant="ghost" style={{ width: "100%", color: "#a02020", borderColor: "#f0c0c0", fontSize: "0.82rem", marginBottom: 16 }}>Eliminar cuenta 🗑️</Btn>}
+        {onDeleteAccount && <Btn onClick={() => { setDeleteModalClosing(false); setShowDeleteModal(true); }} variant="ghost" style={{ width: "100%", color: "#a02020", borderColor: "#f0c0c0", fontSize: "0.82rem", marginBottom: 16 }}>Eliminar cuenta 🗑️</Btn>}
 
         {/* Legal & Privacy */}
         <div style={{ background: C.cream, borderRadius: 16, padding: "14px 16px", border: `1.5px solid ${C.border}`, marginBottom: 8 }}>
@@ -3439,7 +3597,7 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
             <b>Mochi</b> es una aplicación de bienestar para parejas desarrollada por Johana Heidi Fragoso Blendl. Todos los derechos reservados © {new Date().getFullYear()}. El nombre, diseño, concepto, personajes y contenido de Mochi están protegidos por las leyes de propiedad intelectual. Queda prohibida su reproducción, distribución o uso comercial sin autorización expresa por escrito.
           </div>
           <div style={{ fontSize: "0.72rem", color: C.inkM, lineHeight: 1.65, marginTop: 8 }}>
-            <b>Privacidad de datos:</b> Tu información personal (correo, nombre, progreso y las fotos que agregues a sus momentos) se almacena de forma segura y cifrada. No se vende ni comparte con terceros. Puedes eliminar tu cuenta y todos tus datos en cualquier momento usando el botón de arriba. Al usar Mochi, aceptas estos términos.
+            <b>Privacidad de datos:</b> Guardamos tu correo, tu nombre, lo que escribes o respondes y las fotos que agregues. Está en servidores de Google (Firebase), y tu pareja ve lo que es para los dos. No vendemos tu información. Puedes eliminar tu cuenta en cualquier momento con el botón de arriba y elegir si se quita lo que escribiste para los dos.
           </div>
         </div>
         <div style={{ fontSize: "0.65rem", color: C.inkL, textAlign: "center", paddingBottom: 4 }}>Mochi v1.0 · Hecho con 🐼 amor</div>
@@ -3456,48 +3614,92 @@ function Perfil({ user, bamboo, garden, accessories, exDone, messages, burbuja, 
           }}
         >
           <div style={{ width:"100%", maxWidth:430, background:C.white, border:`1.5px solid ${C.border}`, borderRadius:18, boxShadow:"0 10px 34px rgba(0,0,0,0.22)", padding:"16px 16px 14px", animation: deleteModalClosing ? "popOutCard 0.18s ease forwards" : "popInCard 0.24s cubic-bezier(.2,.9,.2,1) forwards" }}>
-            <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.05rem", color:"#8b2020", marginBottom:6 }}>Eliminar cuenta</div>
-            <div style={{ fontSize:"0.8rem", color:C.inkM, lineHeight:1.6, fontWeight:700, marginBottom:10 }}>
-              Esta acción borra tu acceso y tus datos. Escribe <b>ELIMINAR</b> para confirmar.
-            </div>
-            <Inp
-              value={deleteConfirmText}
-              onChange={setDeleteConfirmText}
-              placeholder="Escribe ELIMINAR"
-              autoFocus={showDeleteModal && !deleteModalClosing}
-              style={{ marginBottom:12, borderColor: deleteConfirmText ? "#e8b0b0" : C.border, background:"#fff8f8" }}
-            />
-            <div style={{ display:"flex", gap:8 }}>
-              <Btn
-                variant="ghost"
-                disabled={deletingAccount}
-                onClick={closeDeleteModal}
-                style={{ flex:1, padding:"10px 12px", fontSize:"0.82rem", borderColor:C.border, color:C.inkM }}
-              >
-                Cancelar
-              </Btn>
-              <Btn
-                variant="salmon"
-                disabled={deletingAccount || deleteConfirmText.trim().toUpperCase() !== "ELIMINAR"}
-                onClick={async () => {
-                  setDeletingAccount(true);
-                  try {
-                    await onDeleteAccount(deleteConfirmText.trim());
-                    setShowDeleteModal(false);
-                    setDeleteConfirmText("");
-                    setDeleteModalClosing(false);
-                  } finally {
-                    setDeletingAccount(false);
-                  }
-                }}
-                style={{ flex:1, padding:"10px 12px", fontSize:"0.82rem", background:"#b93434", color:"#fff" }}
-              >
-                {deletingAccount ? "Eliminando..." : "Eliminar ahora"}
-              </Btn>
-            </div>
+            <EliminarCuenta user={user} ocupado={deletingAccount} onOcupado={setDeletingAccount} onCancelar={closeDeleteModal} onEliminar={onDeleteAccount} />
           </div>
         </div>
       )}
+    </div>
+  );
+
+  return (
+    <div className="nos" style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
+      <style>{NOS_CSS}</style>
+      {/* ── ENCABEZADO: nombres, racha, bambú y el engrane de Ajustes ── */}
+      <div style={{ background: C.dark, padding: "max(42px, calc(var(--margen-arriba, 0px) + 12px)) 16px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.cream2, lineHeight: 1.08, overflowWrap: "anywhere" }}>{user?.names || "Nosotros"}</div>
+          {racha > 0 && <div style={{ fontSize: "0.88rem", color: "#cfc3e2", fontWeight: 800, marginTop: 3 }}>🔥 {racha} {racha === 1 ? "día" : "días"} de racha</div>}
+        </div>
+        <div style={{ flexShrink: 0, background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.92rem", color: C.cream2 }}>{bamboo} 🌿</div>
+        <button type="button" aria-label="Ajustes" onClick={() => abrir("ajustes")} style={{ flexShrink: 0, width: 44, height: 44, padding: 0, border: 0, borderRadius: "50%", background: "rgba(255,255,255,0.14)", display: "grid", placeItems: "center", cursor: "pointer" }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={C.cream2} strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="6.2" /><circle cx="12" cy="12" r="2" />
+            {[0, 45, 90, 135, 180, 225, 270, 315].map(a => <path key={a} d="M12 5.6V2.6" transform={`rotate(${a} 12 12)`} />)}
+          </svg>
+        </button>
+      </div>
+
+      {/* ── ESCENA: los pandas oficiales ── */}
+      <div style={{ background: `linear-gradient(180deg, ${C.sandL} 0%, ${PATH_TYPES.conoce.light} 100%)`, padding: "6px 20px 4px", borderRadius: "0 0 28px 28px" }}>
+        <img src="/lessons/lenguajes/pandas_corazon.png" alt="Dos pandas abrazados con un corazón" style={{ height: 132, width: "auto", maxWidth: "100%", objectFit: "contain", display: "block", margin: "0 auto" }} />
+      </div>
+
+      {/* ── Falta la pareja: sin ella, mensajes y gracias no le llegan a nadie ── */}
+      {falta && (
+        <div style={{ ...tarjeta, margin: "12px 14px 0", padding: "10px 12px", display: "flex", alignItems: "center", gap: 10, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.1rem", lineHeight: 1.15, color: C.dark }}>
+          <NosMochi id="gratitud" size={46} weight={9} />
+          <span style={{ flex: 1, minWidth: 0 }}>{HOY.invitar.falta.replace("{pareja}", falta)}</span>
+          <button type="button" onClick={onInvitar} style={{ minHeight: 46, border: 0, borderRadius: 15, padding: "0 18px", background: C.dark, color: C.white, fontFamily: "inherit", fontWeight: 800, fontSize: "1.05rem", cursor: "pointer" }}>{HOY.invitar.boton}</button>
+        </div>
+      )}
+
+      {cerrado && (
+        <div style={{ ...tarjeta, margin: "12px 14px 0", padding: "12px 14px", fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.05rem", lineHeight: 1.3, color: C.dark }}>{JARDIN_CERRADO.aviso}</div>
+      )}
+
+      {/* ── BUZONCITO: mensajes de amor ── */}
+      <div style={{ padding: "12px 14px 0" }}>
+        <button onClick={() => abrir("mensajes")} aria-label={numNuevos ? `Mensajes de amor, ${textoNuevos(numNuevos)}` : "Mensajes de amor"}
+          style={{ width: "100%", background: PATH_TYPES.conoce.light, border: "1.5px solid rgba(232,96,140,0.3)", boxShadow: "0 3px 0 rgba(232,96,140,0.18)", borderRadius: 18, padding: "8px 14px", display: "flex", alignItems: "center", gap: 14, textAlign: "left", cursor: "pointer" }}>
+          <BuzonSVG nuevo={numNuevos > 0} size={88} />
+          <div style={{ flex: 1, minWidth: 0, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800 }}>
+            <div style={{ fontSize: "1.3rem", color: C.dark, lineHeight: 1.1 }}>Mensajes de amor</div>
+            {numNuevos > 0
+              ? <div style={{ display: "inline-block", marginTop: 8, background: "#c05068", color: C.white, borderRadius: 20, padding: "2px 12px", fontSize: "0.9rem" }}>{textoNuevos(numNuevos)}</div>
+              : <div style={{ marginTop: 4, color: PATH_TYPES.conoce.edge, fontSize: "0.95rem" }}>Mándale algo bonito</div>}
+          </div>
+        </button>
+      </div>
+
+      {/* ── LO NUESTRO: lo de hoy en grande, lo que se consulta más bajito ── */}
+      <div style={etiqueta}>LO NUESTRO</div>
+      <div className="nos-dos">
+        {LO_NUESTRO.map((c, i) => {
+          const grande = i < 2;
+          const aviso = c.id === "logros" && sobres > 0;
+          const sub = aviso ? (sobres === 1 ? "1 sobre" : `${sobres} sobres`) : c.sub;
+          return (
+            <button type="button" key={c.id} className={grande ? "nos-grande" : "nos-baja"} onClick={() => abrir(c.id)} aria-label={aviso ? `Logros, ${sub} por abrir` : `${c.label}, ${sub}`} style={{ ...tarjeta, gridColumn: c.id === "test" ? "1 / -1" : "auto" }}>
+              <NosMochi id={c.id} size={grande ? 92 : 50} />
+              <span style={{ minWidth: 0 }}>
+                <span className="nos-nombre">{c.label}</span>
+                <span className={aviso ? "nos-sub nos-aviso" : "nos-sub"}>{sub}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── SOLO TÚ: todo a la vista, sin deslizar de lado ── */}
+      <div style={etiqueta}>SOLO TÚ 🔒</div>
+      <div className={SOLO_TU.length === 2 ? "nos-dos" : "nos-tres"}>
+        {SOLO_TU.map(s => (
+          <button type="button" key={s.id} className="nos-chica" aria-label={s.label} onClick={() => abrirSoloTu(s.id)} style={tarjeta}>
+            <NosMochi id={s.id} size={42} weight={9} />
+            <span>{s.label}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -3594,13 +3796,18 @@ function TestDiagnosisCards({ diagnosis, compact }) {
 const CAMINO_LESSONS = {
   1: ["love_languages", "bids_connection", "positive_sentiment", "lesson8"],
   2: ["attachment_styles", "de_escalation", "four_horsemen", "repair_attempts", "couples_communication"],
-  3: ["emotional_flooding", "emotional_regulation", "cognitive_restructuring", "acceptance_commitment", "intimacy_vulnerability"],
+  3: ["emotional_flooding", "emotional_regulation", "cognitive_restructuring", "acceptance_commitment", "intimacy_vulnerability", "stress_together"],
 };
 // Ejercicio que lleva cada lección a la práctica (siempre de su misma etapa o antes)
 const CAMINO_LESSON_PRACTICE = {
   love_languages: "apreciacion", bids_connection: "presencia", positive_sentiment: "ojos", lesson8: "apreciacion",
   attachment_styles: "amor_idiomas", de_escalation: "respiracion", four_horsemen: "espejo", repair_attempts: "validacion", couples_communication: "espejo",
-  emotional_flooding: "respiracion", emotional_regulation: "conflicto", cognitive_restructuring: "conflicto", acceptance_commitment: "perdida", intimacy_vulnerability: "carta",
+  emotional_flooding: "respiracion", emotional_regulation: "conflicto", cognitive_restructuring: "conflicto", acceptance_commitment: "perdida", intimacy_vulnerability: "carta", stress_together: "espejo",
+};
+// Letreros de las lecciones que todavía no son semilla: de qué tratan, sin nombres técnicos // APROBADO 25 dic 2026
+const LETRERO_LECCION = {
+  de_escalation: "Parar a tiempo", four_horsemen: "Lo que lastima al pelear",
+  repair_attempts: "Reconciliarse", emotional_flooding: "Cuando todo te rebasa",
 };
 // Reparte una lista en n rondas lo más parejo posible
 const spreadRounds = (list, n) => Array.from({ length: n }, (_, r) =>
@@ -3624,7 +3831,7 @@ const CAMINO_STEPS = [1, 2, 3].flatMap(stage => {
   const questions = allQuestions.slice(nEntre);
   const agreements = BURBUJA_SECTIONS.filter(sec => sec.level === stage)
     .flatMap(sec => sec.items.filter(item => !item.legacy).map(item => ({ item, sec })));
-  const rounds = lessons.length;
+  const rounds = lessons.filter(l => !l.sinRonda).length; // las lecciones con sinRonda van al final y no traen preguntas
   const [Q, A, T] = [questions, agreements, CONOCE_LEVEL_QUIZZES[stage]].map(l => spreadRounds(l, rounds));
   const pregunta = q => ({ kind: "conoce", key: `q-${q.cat}-${q.idx}`, q });
   // Una lección vieja que ya tiene su semilla (p. ej. Reestructuración Cognitiva) abre la semilla
@@ -3633,7 +3840,7 @@ const CAMINO_STEPS = [1, 2, 3].flatMap(stage => {
     return sem ? { ...lesson, title: sem.portada.titulo, semillaId: sem.id } : lesson;
   };
   const pasosLeccion = lesson => lesson.id !== "love_languages"
-    ? [{ kind: "leccion", key: `l-${lesson.id}`, lesson: conSemilla(lesson), caption: lesson.title }]
+    ? [{ kind: "leccion", key: `l-${lesson.id}`, lesson: conSemilla(lesson), caption: SEMILLAS_SUELTAS.find(x => x.caminoId === lesson.id)?.caminoTitulo || LETRERO_LECCION[lesson.id] || lesson.title }]
     : SEMILLAS_CAMINO.flatMap((sem, i) => [
         { kind: "leccion", key: `l-${sem.id}`, lesson: sem, caption: sem.title },
         ...(i < SEMILLAS_CAMINO.length - 1
@@ -3642,9 +3849,9 @@ const CAMINO_STEPS = [1, 2, 3].flatMap(stage => {
   return [
     ...lessons.flatMap((lesson, r) => [
       ...pasosLeccion(lesson),
-      ...Q[r].map(pregunta),
-      ...A[r].map(({ item, sec }) => ({ kind: "acuerdo", key: `a-${item.id}`, item, sec, caption: sec.title })),
-      ...T[r].map(quizId => ({ kind: "conoce", key: `t-${quizId}`, quizId, quiz: QUIZZES.find(z => z.id === quizId), size: 62 })),
+      ...(Q[r] || []).map(pregunta),
+      ...(A[r] || []).map(({ item, sec }) => ({ kind: "acuerdo", key: `a-${item.id}`, item, sec, caption: sec.title })),
+      ...(T[r] || []).map(quizId => ({ kind: "conoce", key: `t-${quizId}`, quizId, quiz: [...QUIZZES, PANDAS16_QUIZ, MITOS_QUIZ].find(z => z.id === quizId), size: 62 })),
     ]),
     { kind: "premio", key: `p-${stage}`, size: 62 },
   ].map(st => ({ ...st, stage }));
@@ -3890,7 +4097,7 @@ function LeccionDia({ lessonsDone, onComplete }) {
             <button onClick={() => { onComplete(open.id); setReading(false); }}
               style={{ width:"100%", background:C.olive, color:C.cream2, border:"none", borderRadius:14, padding:16,
                 fontFamily:"'Baloo 2',sans-serif", fontSize:"1.05rem", cursor:"pointer", boxShadow:"0 4px 0 rgba(0,0,0,0.2)" }}>
-              ✓ Leímos esto juntos · +10 bambú 🌿
+              ✓ Leímos esto juntos · +{BAMBU_LECCION} bambú 🌿
             </button>
           ) : (
             <div style={{ textAlign:"center", background:C.cream, borderRadius:14, padding:14, border:`1.5px solid ${C.border}` }}>
@@ -3910,7 +4117,7 @@ function LeccionDia({ lessonsDone, onComplete }) {
     <div style={{ background:C.sandL, minHeight:"100vh", paddingBottom:80 }}>
       <div style={{ background:C.dark, padding:"max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 24px" }}>
         <div style={{ fontFamily:"'Baloo 2',sans-serif", fontSize:"1.9rem", color:C.cream2 }}>Lecciones</div>
-        <div style={{ color:`${C.cream}88`, fontSize:"0.86rem", fontWeight:600, marginTop:4 }}>Psicología de pareja · +10 bambú por lección 🌿</div>
+        <div style={{ color:`${C.cream}88`, fontSize:"0.86rem", fontWeight:600, marginTop:4 }}>Psicología de pareja · +{BAMBU_LECCION} bambú por lección 🌿</div>
       </div>
 
       {/* Today's lesson highlight */}
@@ -4016,6 +4223,7 @@ function Onboarding({ onDone }) {
 // JUEGOS — menú
 // ═══════════════════════════════════════════════════════════════════════════════
 const LISTA_JUEGOS = [
+  { id: "pica", img: "/juegos/chile.svg", nombre: "¿Qué tanto pica?", mins: 10, desc: "Den una pista y adivinen cómo ve las cosas su pareja.", Componente: JuegoPica },
   { id: "esto", emoji: "⚖️", nombre: "Esto o aquello", mins: 5, desc: "Elijan en secreto entre dos opciones y descubran cuánto coinciden.", Componente: JuegoEstoOAquello },
   { id: "tres", emoji: "❤️", nombre: "Gato", mins: 5, desc: "Corazones contra pandas. ¡Quien haga tres en línea gana!", Componente: JuegoTresEnRaya },
   { id: "memoria", img: "/jardin/obj/love_stone.webp", nombre: "Lotería de nosotros", mins: 10, desc: "Encuentren los pares y contesten una preguntita en cada uno.", Componente: JuegoLoteria },
@@ -4037,8 +4245,8 @@ function Juntos({ user, onJuegoTerminado, onBack }) {
     <div style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 18px" }}>
         <button onClick={onBack} aria-label="Volver" style={{ background: "rgba(255,255,255,0.14)", border: "none", borderRadius: 50, padding: "7px 16px", minHeight: 44, color: C.cream2, fontFamily: "'Nunito',sans-serif", fontSize: "0.88rem", fontWeight: 800, cursor: "pointer", marginBottom: 8 }}>← Volver</button>
-        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Juntos</div>
-        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Juegos para los dos, con un solo celular</div>
+        <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.6rem", color: C.cream2 }}>Juegos</div>
+        <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, fontWeight: 700 }}>Para los dos, con un solo celular</div>
       </div>
 
       <div style={{ padding: "16px 14px 0" }}>
@@ -4066,6 +4274,14 @@ function Juntos({ user, onJuegoTerminado, onBack }) {
 function JuegoLoteria({ onBack, user, onTerminar }) {
   const { nameA, nameB } = getCoupleNames(user);
   return <Loteria onBack={onBack} nombres={[nameA, nameB]} onTerminar={onTerminar} />;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ¿QUÉ TANTO PICA?
+// ═══════════════════════════════════════════════════════════════════════════════
+function JuegoPica({ onBack, user, onTerminar }) {
+  const { nameA, nameB } = getCoupleNames(user);
+  return <Pica onBack={onBack} nombres={[nameA, nameB]} onTerminar={onTerminar} />;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -4645,9 +4861,8 @@ const NAV = [
 
 // Lo que Mochi explica la primera vez que se abre cada pestaña
 const TAB_TIPS = {
-  jardin: "Este es su jardín. Se riega con los hábitos que marcan en Raíces 💧 y lo decoran con bambú 🌿.",
   raices: "Aquí viven tus hábitos: en Yo, los que te cuidan a ti; en Nosotros, lo que haces tú para cuidar la relación. Cada uno riega el jardín 💧.",
-  camino: "Su camino juntos: preguntas, lecciones y acuerdos, de lo más ligero a lo más serio. Lo gris es lo que aún no hacen.",
+  camino: "Este es su camino. Las paradas con hojitas son Semillas: lecciones cortas con juegos para cuidar su relación. Las demás son preguntas y acuerdos. Empieza donde dice “¡Te toca!” y las otras se irán abriendo.",
   juntos: "Juegos para cuando estén en el mismo lugar, con un solo celular.",
   perfil: "Sus acuerdos, momentos, gratitud, mensajes de amor y tu diario privado.",
 };
@@ -4664,11 +4879,11 @@ export default function App() {
   const [happiness, setHappiness] = useState(20);
   const [water, setWater] = useState(40);
   const [garden, setGarden] = useState({});
-  const [accessories, setAccessories] = useState({});
+  const [accessories, setAccessories] = useState({}); // el clóset, de los dos
+  const [vestuario, setVestuario] = useState({}); // { owner, partner }: lo que trae cada panda
   const [album, setAlbum] = useState(null); // Logros: { pegadas, premios }; null = aún no llega
   const [jm, setJm] = useState(null); // Jardín Mochi: { v, owned, slots, ropa, ropaOwned }
   const [exDone, setExDone] = useState({});
-  const [exStreak, setExStreak] = useState({ count: 0, lastDate: null });
   const [messages, setMessages] = useState([]);
   const [conoce, setConoce] = useState({});
   const [burbuja, setBurbuja] = useState({});
@@ -4695,7 +4910,7 @@ export default function App() {
   const [raicesModo, setRaicesModo] = useState("yo"); // "yo" | "nosotros"
   // Lenguajes del amor: frasquito, respuestas, avance y retos. Privado (progress/{uid}).
   const [lenguajes, setLenguajes] = useState(LENGUAJES_VACIO);
-  // Tests "Solo para ti" (autocompasión + check-in mensual CSI-4). Privado (progress/{uid}).
+  // "Mis tests" (autocompasión + check-in mensual CSI-4). Privado (progress/{uid}).
   const [testsPrivados, setTestsPrivados] = useState(TESTS_PRIVADOS_VACIO);
   const [checkinRetoId, setCheckinRetoId] = useState(null);
   const [retoDiarioId, setRetoDiarioId] = useState(null); // reto diario de una semilla abierto desde la rutina
@@ -4717,7 +4932,9 @@ export default function App() {
   const [showDailyGratitude, setShowDailyGratitude] = useState(false);
   const [testDue, setTestDue] = useState(false);
   const [testStatus, setTestStatus] = useState({ mine: false, other: false });
+  const [invitando, setInvitando] = useState(false); // elegir qué guardar en el sobre
   const [partnerConnected, setPartnerConnected] = useState(null); // null = aún no se sabe
+  const [jardinCerrado, setJardinCerrado] = useState(false); // la otra persona salió
   const [seenTabTips, setSeenTabTips] = useState(() => ls.get("mochi_tab_tips_seen") || {});
   const dismissTabTip = (id) => {
     const next = { ...seenTabTips, [id]: true };
@@ -4728,7 +4945,6 @@ export default function App() {
   const screenRef = useRef("login");
   const streakAnalytics = useMemo(() => computeStreakAnalytics(streakInteractions), [streakInteractions]);
 
-  const makeCode = () => "MO" + Math.random().toString(36).slice(2, 6).toUpperCase();
 
   const saveKey = u => u?.email ? "mochi_prog_" + u.email : null;
   const toast = msg => { setToastMsg(msg); setTimeout(() => setToastMsg(null), 3000); };
@@ -4745,36 +4961,26 @@ export default function App() {
       streakInteractions: s?.streakInteractions ?? streakInteractions,
       streakData: s?.streakData ?? streakData,
       jm: s?.jm ?? jm,
+      vestuario: s?.vestuario ?? vestuario,
       ...(s?.album ?? album ? { album: s?.album ?? album } : {}),
     };
     const k = saveKey(u || user);
     if (k) ls.set(k, payload); // keep local backup
     const uid = (u || user)?.uid;
     if (uid) fbSaveProgress(uid, payload).catch(() => {});
-  }, [streakData, streakInteractions, user, jm, album]);
+  }, [streakData, streakInteractions, user, jm, album, vestuario]);
 
   useEffect(() => {
     screenRef.current = screen;
   }, [screen]);
 
-  // Garden decay on login: -5 water per day away, -2 happiness per day
-  const applyDecay = (savedState) => {
-    const last = savedState.lastVisit ? new Date(savedState.lastVisit) : new Date();
-    const now = new Date();
-    const daysDiff = Math.floor((now - last) / (1000 * 60 * 60 * 24));
-    if (daysDiff < 3) return savedState; // Only decay after 3+ days away
-    const periods = Math.floor(daysDiff / 3); // Each 3-day block = one decay tick
-    const waterLoss = Math.min(periods * 20, 80);
-    const happyLoss = Math.min(periods * 8, 30);
-    return {
-      ...savedState,
-      water: Math.max(0, (savedState.water || 40) - waterLoss),
-      happiness: Math.max(5, (savedState.happiness || 20) - happyLoss),
-    };
-  };
+  // El jardín no pierde agua por no entrar: solo descansa y da la bienvenida al volver
+  const diasSinEntrar = ultima => (ultima ? Math.floor((Date.now() - new Date(ultima)) / 86400000) : 0);
 
-  const afterLogin = async (u, isNew) => {
+  const afterLogin = async (u, nuevo) => {
     let resolvedUser = { ...u };
+    const previo = resolvedUser.isGuest ? leerInvitado() : null; // sin cuenta: lo que dejó en este teléfono
+    const isNew = nuevo && !previo;
     if (!resolvedUser?.isGuest && resolvedUser?.uid && !resolvedUser?.code) {
       const found = await fbFindCodeByUid(resolvedUser.uid).catch(() => null);
       if (found?.code) {
@@ -4807,7 +5013,7 @@ export default function App() {
             provisionedCode = candidate;
             break;
           } catch (e) {
-            if (!String(e?.message || "").includes("CODE_TAKEN")) break;
+            if (!String(e?.message || "").includes("CODE_TAKEN") && !(e?.code === "permission-denied" && i < 2)) break;
           }
         }
 
@@ -4829,23 +5035,29 @@ export default function App() {
       }
     }
 
+    soltarSobre();
     setUser(resolvedUser);
     ls.set("mochi_last", resolvedUser.email || "guest");
     let s = null;
-    if (!isNew && resolvedUser.uid) {
+    if (!isNew && (resolvedUser.uid || previo)) {
       // Try Firebase first, fallback to localStorage
-      try { s = await fbGetProgress(resolvedUser.uid); } catch(e) {}
-      if (!s) s = ls.get(saveKey(resolvedUser));
+      if (previo) {
+        s = previo;
+        (s.momentos || []).forEach(m => { const foto = m.tieneFoto && leerFotoInvitado(m.id); if (foto) recordarFotoMomento(m.id, foto); });
+      } else {
+        try { s = await fbGetProgress(resolvedUser.uid); } catch(e) {}
+        if (!s) s = ls.get(saveKey(resolvedUser));
+      }
       if (s) {
-        s = applyDecay(s);
+        if (diasSinEntrar(s.lastVisit) >= 3) toast("Qué gusto verte. Su jardín los esperó y todo sigue aquí 🌿");
         if (s.bamboo != null) setBamboo(s.bamboo);
         if (s.happiness != null) setHappiness(s.happiness);
         if (s.water != null) setWater(s.water);
         if (s.garden) setGarden(s.garden);
         if (s.accessories) setAccessories(s.accessories);
+        if (s.vestuario) setVestuario(s.vestuario);
         if (s.jm) setJm(s.jm);
         if (s.exDone) setExDone(s.exDone);
-        if (s.exStreak) setExStreak(s.exStreak);
         if (s.conoce) setConoce(s.conoce);
         if (s.burbuja) setBurbuja(s.burbuja);
         if (s.coupleInfo) setCoupleInfo(s.coupleInfo);
@@ -4864,12 +5076,9 @@ export default function App() {
       }
     }
     if (resolvedUser.isGuest || !resolvedUser.code) setAlbum(s?.album || {}); // con pareja, llega con el jardín
-    // Listen to real-time messages if couple code exists
-    if (resolvedUser.code && !resolvedUser.isGuest) {
-      const unsub = fbListenMessages(resolvedUser.code, msgs => setMessages(msgs));
-      window._mochiMsgUnsub = unsub;
-    } else {
-      const sharedMsgs = resolvedUser.code ? (ls.get("mochi_msgs_" + resolvedUser.code) || []) : [];
+    // Con pareja, los mensajes los escucha el efecto de abajo (uno solo: dos dejaban uno vivo al cerrar sesión)
+    if (!resolvedUser.code || resolvedUser.isGuest) {
+      const sharedMsgs = resolvedUser.code ? (ls.get("mochi_msgs_" + resolvedUser.code) || []) : (previo?.messages || []);
       setMessages(sharedMsgs);
     }
     setLastVisit(new Date().toISOString());
@@ -4929,6 +5138,7 @@ export default function App() {
       if (!data) return;
       if (data.garden && typeof data.garden === "object") setGarden(data.garden);
       if (data.accessories && typeof data.accessories === "object") setAccessories(data.accessories);
+      if (data.vestuario && typeof data.vestuario === "object") setVestuario(data.vestuario);
       if (data.jm && typeof data.jm === "object") setJm(data.jm);
       if (typeof data.water === "number") setWater(data.water);
       if (typeof data.happiness === "number") setHappiness(data.happiness);
@@ -4997,6 +5207,9 @@ export default function App() {
           }
         }
       } else {
+        // Quien estaba probando sin cuenta sigue donde se quedó
+        const previo = !llaveSobre && ls.get("mochi_last") === "guest" ? leerInvitado() : null;
+        if (previo) { afterLogin({ isGuest: true, names: previo.names || "Persona A & Persona B", since: "Siempre juntos" }, false); return; }
         // If Firebase session is gone, ensure app state returns to login.
         setUser(null);
         setScreen("login");
@@ -5118,6 +5331,7 @@ export default function App() {
   // ─── MICRO-GRATITUD DIARIA AL ABRIR ───
   useEffect(() => {
     if (!user || screen !== "main") return;
+    if (partnerConnected === null || jardinCerrado) { setShowDailyGratitude(false); return; } // a quien ya se fue no se le pide una flor
     const today = getDateKeyLocal();
     const dismissedKey = `mochi_gratitude_dismissed_${user?.email || user?.uid || "guest"}`;
     const dismissed = ls.get(dismissedKey);
@@ -5135,14 +5349,22 @@ export default function App() {
       const t = setTimeout(() => setShowDailyGratitude(true), 900);
       return () => clearTimeout(t);
     }
-  }, [user, screen, gratitud, streakInteractions]);
+  }, [user, screen, gratitud, streakInteractions, partnerConnected, jardinCerrado]);
 
   // ─── PAREJA CONECTADA Y ESTADO DEL TEST (para la guía del jardín) ───
   useEffect(() => {
-    if (!user?.code || user?.isGuest) { setPartnerConnected(false); return; }
-    const unsub = fbListenCode(user.code, ci => setPartnerConnected(!!(ci?.partnerUid && ci?.ownerUid)));
+    if (!user?.code || user?.isGuest) { setPartnerConnected(false); setJardinCerrado(false); return; }
+    // Lo último que se supo, para no nombrar a quien se fue mientras responde la nube
+    const claveCerrado = `mochi_cerrado_${user.code}`;
+    setJardinCerrado(ls.get(claveCerrado) === true);
+    const unsub = fbListenCode(user.code, ci => {
+      setPartnerConnected(!!(ci?.partnerUid && ci?.ownerUid));
+      if (ci) { setJardinCerrado(ci.cerrado === true); ls.set(claveCerrado, ci.cerrado === true); } // sin internet se queda lo último que se supo
+      const nombres = ci?.partnerUid && user.isOwner !== false && nombresAlUnirse(user.names, ci.names);
+      if (nombres) { setUser(u => ({ ...u, names: nombres })); fbSaveUser(user.uid, { names: nombres }).catch(() => {}); }
+    });
     return () => unsub();
-  }, [user?.code, user?.isGuest]);
+  }, [user?.code, user?.isGuest, user?.names]);
 
   useEffect(() => {
     if (!user?.code || user?.isGuest) return;
@@ -5151,6 +5373,14 @@ export default function App() {
     const unsub = fbListenTest(user.code, data => setTestStatus({ mine: data?.[`${myKey}Done`] === true, other: data?.[`${otherKey}Done`] === true }));
     return () => unsub();
   }, [user?.code, user?.isGuest, user?.isOwner]);
+
+  // Sin cuenta no hay nube: todo lo que cambia se guarda en este teléfono
+  useEffect(() => {
+    if (!user?.isGuest) return;
+    guardarInvitado({ names: user.names, bamboo, happiness, water, garden, accessories, vestuario, album, jm, exDone, messages, conoce, burbuja, coupleInfo,
+      lastVisit, testScores, lastTestDate, lessonsDone, gratitud, momentos, streakInteractions, streakData });
+  }, [user?.isGuest, user?.names, bamboo, happiness, water, garden, accessories, vestuario, album, jm, exDone, messages, conoce, burbuja, coupleInfo,
+    lastVisit, testScores, lastTestDate, lessonsDone, gratitud, momentos, streakInteractions, streakData]);
 
   // ─── CARRIL "YO": persistencia privada + racha personal ───
   const yoKey = user?.email || user?.uid || "guest";
@@ -5325,72 +5555,41 @@ export default function App() {
     }
   };
 
-  const buyAccessory = item => {
-    try {
-      if (!item?.id || typeof item?.cost !== "number") {
-        toast("Este accesorio no está disponible ahora");
-        return;
-      }
-      const safeAccessories = accessories && typeof accessories === "object" ? accessories : {};
+  // Cada quien viste a su panda; el clóset es de los dos. `rol` solo cambia sin cuenta, donde un teléfono viste a ambos.
+  const buyAccessory = (item, rol = raicesRole) => {
+    if (!item?.id || typeof item?.cost !== "number") { toast("Este accesorio no está disponible ahora"); return; }
+    const conCuenta = user?.code && !user?.isGuest;
+    const miRopa = cambiarPrenda(ropaDe(accessories, vestuario, rol), item.id);
+    const nv = { ...vestuario, [rol]: miRopa };
+    const guardar = cambios => save(null, { bamboo, happiness, water, garden, accessories, vestuario: nv, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos, ...cambios });
 
-      // If already owned, toggle it on/off (equip/unequip)
-      if (safeAccessories[item.id] === "owned") {
-        const na = ponerPrenda(safeAccessories, item.id);
-        setAccessories(na);
-        if (user?.code && !user?.isGuest) {
-          fbSaveGardenState(user.code, { garden, accessories: na, water, happiness }).catch(() => {});
-        }
-        save(null, { bamboo, happiness, water, garden, accessories: na, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone });
-        toast(`${item.name} puesto 🐼`);
-        return;
-      }
-      if (safeAccessories[item.id] === true) {
-        const na = { ...safeAccessories, [item.id]: "owned" };
-        setAccessories(na);
-        if (user?.code && !user?.isGuest) {
-          fbSaveGardenState(user.code, { garden, accessories: na, water, happiness }).catch(() => {});
-        }
-        save(null, { bamboo, happiness, water, garden, accessories: na, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone });
-        toast(`${item.name} quitado`);
-        return;
-      }
-      if (bamboo < item.cost) { toast("Necesitas más bambú"); return; }
-      const nb = bamboo - item.cost, na = ponerPrenda(safeAccessories, item.id), nh = Math.min(100, happiness + 5);
-      const nv = new Date().toISOString();
-      if (user?.code && !user?.isGuest) {
-        fbPurchaseGardenUpdate(user.code, item.cost, { garden, accessories: na, water, happiness: nh })
-          .then((newTotal) => {
-            setBamboo(newTotal);
-            setAccessories(na);
-            setHappiness(nh);
-            setLastVisit(nv);
-            trigHappy();
-            toast(`${item.name} puesto ${item.emoji || "🐼"} +5 amor`);
-            save(null, { bamboo:newTotal, happiness:nh, water, garden, accessories:na, exDone, messages, conoce, burbuja, coupleInfo, lastVisit:nv, testScores, lessonsDone, gratitud, momentos });
-          })
-          .catch((e) => {
-            if (String(e?.message || "").includes("INSUFFICIENT_BAMBOO")) {
-              toast("Necesitas más bambú");
-              return;
-            }
-            if (process.env.NODE_ENV !== "production") {
-              // eslint-disable-next-line no-console
-              console.error("buyAccessory error:", e);
-            }
-            toast("No se pudo comprar ese accesorio");
-          });
-        return;
-      }
-      setBamboo(nb); setAccessories(na); setHappiness(nh); setLastVisit(nv); trigHappy();
-      toast(`${item.name} puesto ${item.emoji || "🐼"} +5 amor`);
-      save(null, { bamboo:nb, happiness:nh, water, garden, accessories:na, exDone, messages, conoce, burbuja, coupleInfo, lastVisit:nv, testScores, lessonsDone, gratitud, momentos });
-    } catch (e) {
-      if (process.env.NODE_ENV !== "production") {
-        // eslint-disable-next-line no-console
-        console.error("buyAccessory error:", e);
-      }
-      toast("No se pudo comprar ese accesorio");
+    if (accessories?.[item.id]) {
+      setVestuario(nv);
+      if (conCuenta) fbSaveGardenState(user.code, { vestuario: { [rol]: miRopa } }).catch(() => {});
+      guardar();
+      toast(miRopa[item.id] === true ? `${item.name} puesto 🐼` : `${item.name} quitado`);
+      return;
     }
+
+    if (bamboo < item.cost) { toast("Necesitas más bambú"); return; }
+    const na = guardarEnCloset(accessories, item.id), nh = Math.min(100, happiness + 5);
+    const listo = total => {
+      const ahora = new Date().toISOString();
+      setBamboo(total); setAccessories(na); setVestuario(v => ({ ...v, [rol]: miRopa })); setHappiness(nh); setLastVisit(ahora); trigHappy();
+      toast(`${item.name} puesto ${item.emoji || "🐼"} +5 amor`);
+      guardar({ bamboo: total, accessories: na, happiness: nh, lastVisit: ahora });
+    };
+    if (!conCuenta) { listo(bamboo - item.cost); return; }
+    fbPurchaseGardenUpdate(user.code, item.cost, { garden, accessories: na, vestuario: { [rol]: miRopa }, water, happiness: nh })
+      .then(listo)
+      .catch((e) => {
+        if (String(e?.message || "").includes("INSUFFICIENT_BAMBOO")) { toast("Necesitas más bambú"); return; }
+        if (process.env.NODE_ENV !== "production") {
+          // eslint-disable-next-line no-console
+          console.error("buyAccessory error:", e);
+        }
+        toast("No se pudo comprar ese accesorio");
+      });
   };
 
   // Deshace el Jardín Mochi (estuvo publicado del 14 al 16 nov 2026) para quien llegó a abrirlo
@@ -5466,6 +5665,34 @@ export default function App() {
     }
   };
 
+  // ─── REGALOS DE LAS LECCIONES: llegan de sorpresa cuando la primera persona termina ───
+  const [regalosNuevos, setRegalosNuevos] = useState([]);
+  const [leccionAbierta, setLeccionAbierta] = useState(false);
+  const [inicioJardin, setInicioJardin] = useState(null);
+  // `local` = lo recién ganado en modo sin cuenta, que el estado todavía no trae
+  const entregarRegalos = async (lecciones, local = {}) => {
+    const conPareja = user?.code && !user?.isGuest;
+    const r = conPareja
+      ? await fbEntregarRegalos(user.code, g => calcularEntrega(g, lecciones)).catch(() => null) // sin red: llega después
+      : calcularEntrega({ garden, album, jm }, lecciones);
+    if (!r) return;
+    if (!conPareja) {
+      const n = aplicarEntrega({ garden, album }, r), nb = (local.bamboo ?? bamboo) + r.bambu;
+      setGarden(n.garden); setAlbum(n.album); setBamboo(nb);
+      guardarAlbumLocal({ ...local, ...n, bamboo: nb });
+    }
+    setRegalosNuevos(prev => [...prev, ...r.regalos]);
+  };
+  // Los que faltan: lecciones de antes de que hubiera regalos, o terminadas sin internet.
+  // La espera deja que lo entregue primero el teléfono de quien acaba de terminar.
+  const regalosAtrasados = regalosPendientes(album, lessonsDone).join();
+  useEffect(() => {
+    if (!user || screen !== "main" || !regalosAtrasados || (jm?.v && !jm.revertido)) return;
+    const t = setTimeout(() => entregarRegalos(regalosAtrasados.split(",")), 6000);
+    return () => clearTimeout(t);
+  }, [user, screen, regalosAtrasados, jm]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (tab !== "jardin") setInicioJardin(null); if (tab !== "camino") setPasoDeHoy(null); }, [tab]);
+
   // ─── RAÍCES: hábitos diarios que riegan el jardín ───
   const raicesRole = user?.isOwner !== false ? "owner" : "partner";
   const raicesPartnerRole = raicesRole === "owner" ? "partner" : "owner";
@@ -5492,11 +5719,7 @@ export default function App() {
 
   // Juegos de Juntos: +5 la primera partida terminada de cada juego al día
   const premiarJuego = (id) => {
-    const k = `mochi_juego_premio_${yoKey}_${id}`;
-    const hoy = getDateKeyLocal();
-    if (ls.get(k) === hoy) return;
-    ls.set(k, hoy);
-    ganarBambu(5, "🎲 ¡Buena partida! +5 bambú 🌿");
+    if (primeraDelDia(ls, `mochi_juego_premio_${yoKey}_${id}`, getDateKeyLocal())) ganarBambu(5, "🎲 ¡Buena partida! +5 bambú 🌿");
   };
 
   // Cada hábito cumplido (primera vez del día) riega un poco
@@ -5512,14 +5735,18 @@ export default function App() {
     const fecha = getDateKeyLocal();
     const premiadosHoy = (raicesYo.premiados?.[fecha] || []).length + (raicesMine.premiados?.[fecha] || []).length;
     if (modo === "yo") {
-      const res = toggleRaiz(raicesYo, h.id, fecha, premiadosHoy);
+      // Desde "Hoy" puede llegar uno que no estaba en su rutina: se queda en ella si hay lugar
+      const suya = raicesYo.seleccion || [];
+      const res = toggleRaiz(suya.includes(h.id) || suya.length >= RAICES_MAX ? raicesYo : { ...raicesYo, seleccion: [...suya, h.id] }, h.id, fecha, premiadosHoy);
       setRaicesYo(res.data);
       persistYoPrivate({ raicesYo: res.data });
       if (res.premio) { regarPorRaiz(); ganarBambu(5, "🌱 Te cuidaste hoy +5 bambú 🌿"); }
       return;
     }
     const yaAvisado = (raicesMine.premiados?.[fecha] || []).includes(h.id);
-    const res = toggleRaiz(raicesMine, h.id, fecha, premiadosHoy);
+    // Un hábito de la tarjeta "Hoy" que no estaba en su rutina se queda en ella: así se ve en Raíces y se puede desmarcar
+    const enRutina = (raicesMine.seleccion || []).includes(h.id);
+    const res = toggleRaiz(enRutina ? raicesMine : { ...raicesMine, seleccion: [...(raicesMine.seleccion || []), h.id] }, h.id, fecha, premiadosHoy);
     setRaicesNos(prev => ({ ...prev, [raicesRole]: { ...(prev[raicesRole] || {}), ...res.data } }));
     persistRaicesNos(res.data);
     if (res.premio) { regarPorRaiz(); ganarBambu(5, "🌱 +5 bambú 🌿"); }
@@ -5562,11 +5789,24 @@ export default function App() {
     });
     fbNotarRaiz(user.code, raicesPartnerRole, fecha, h.id).catch(() => {});
     fbSendNotif(user.code, { type: "raices", msg: `${getMyName(user, "Tu pareja")} notó tu detalle: ${h.texto} 💗`, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
-    ganarBambu(5, "💗 Se lo hiciste saber +5 bambú 🌿");
+    trigHappy();
+    toast("💗 Se lo hiciste saber");
   };
 
   // Juntos no está en el menú: se abre desde el Jardín
   const abrirJuntos = () => { setTab("juntos"); window.scrollTo(0, 0); };
+
+  // ─── TARJETA "HOY" DEL JARDÍN ─── lo que ya hizo hoy se guarda solo en este teléfono
+  const claveHoy = `mochi_hoy_${yoKey}`;
+  const [hoyEstado, setHoyEstado] = useState(HOY_VACIO);
+  useEffect(() => { setHoyEstado(ls.get(claveHoy) || HOY_VACIO); }, [claveHoy, !!user]); // eslint-disable-line react-hooks/exhaustive-deps
+  const anotarEnHoy = (semilla = false) => {
+    const next = anotarHoy(ls.get(claveHoy), getDateKeyLocal(), semilla);
+    ls.set(claveHoy, next);
+    setHoyEstado(next);
+  };
+  const [pasoDeHoy, setPasoDeHoy] = useState(null); // parada del Camino que se abre desde la tarjeta
+  const nodosHoy = useMemo(() => getCaminoNodes(conoce, burbuja, lessonsDone, raicesRole, raicesPartnerRole), [conoce, burbuja, lessonsDone, raicesRole, raicesPartnerRole]);
 
   const raicesProgreso = (modo) => {
     const data = modo === "yo" ? raicesYo : raicesMine;
@@ -5601,15 +5841,16 @@ export default function App() {
     notifReto(reto);
   };
   const terminarLeccionLenguajes = (id, resultado) => {
-    actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: resultado }, progreso: { ...l.progreso, [id]: null } }));
-    // Cada semilla marca su propia parada del Camino (completeLesson no hace nada si ya estaba marcada)
     const sem = TODAS_SEMILLAS.find(s => s.id === id);
+    // `unir`: al repetirla no se pierde lo que ya tenía guardado (Semilla no.10: sus casos)
+    actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: sem?.unir ? sem.unir(l.lecciones?.[id], resultado) : resultado }, progreso: { ...l.progreso, [id]: null } }));
+    // Cada semilla marca su propia parada del Camino (completeLesson no hace nada si ya estaba marcada)
     if (!sem) return;
     const lessonId = leccionCaminoId(sem);
     const miRol = user?.isOwner !== false ? "owner" : "partner";
     // Quien ya había leído la lección vieja de esta parada también recibe el bambú al terminar la semilla
     // (completeLesson no hace nada si la parada ya estaba marcada). Solo la primera vez.
-    if (sem.premiarSiYaLeida && lessonsDone[lessonId]?.[miRol] && !lenguajes.lecciones?.[id]) ganarBambu(sem.bambu, `Lección completada ✓ +${sem.bambu} bambú 🌿`);
+    if (sem.premiarSiYaLeida && lessonsDone[lessonId]?.[miRol] && !lenguajes.lecciones?.[id]) ganarBambu(sem.bambu, `Semilla completada ✓ +${sem.bambu} bambú 🌿`);
     completeLesson(lessonId, sem.bambu);
     // Reto diario (semilla TCC): va a la rutina personal; no se duplica si ya hay uno en curso
     // Con `reto.datos` (Semilla no.1) la misión en curso se actualiza con lo que eligió esta vez
@@ -5622,10 +5863,20 @@ export default function App() {
         return datos ? { ...l, retosRutina: l.retosRutina.map(r => (r === enCurso ? actualizarRetoDiario(r, { ...sem.reto, datos }) : r)) } : l;
       });
     }
+    // La cómoda (Semilla no.3): sus pistas van a su libreta y su detalle a la rutina, para el día que eligió. Todo es privado.
+    // Si repite la semilla, el detalle que seguía pendiente se cambia por el nuevo
+    if (sem.libretaDePistas) guardarPistas(sem.libretaDePistas, resultado.pistas.map(x => x.texto));
+    if (sem.mision && resultado.mision) actualizarLenguajes(l => ({ ...l, retosRutina: [
+      ...(l.retosRutina || []).filter(r => !(r.tipo === sem.mision.tipo && r.estado === "pendiente")), sem.mision.crear(resultado)] }));
     // Lo bonito que escribió se guarda en su frasquito (Semilla no.1)
     if (sem.alFrasquito) actualizarLenguajes(l => ({ ...l, frasquito: fusionarFrasquito(l.frasquito, frasesNuevas(l.frasquito, sem.alFrasquito(resultado)), sem.id) }));
     // La conclusión va directo a la rutina "Nosotros" de los dos (Semilla no.2)
-    if (sem.habito) agregarHabitoSemillaNos(sem.habito(resultado), sem);
+    // Puede ser opcional (Semilla no.4: solo si lo sumó)
+    const habitoNos = sem.habito?.(resultado);
+    if (habitoNos) agregarHabitoSemillaNos(habitoNos, sem);
+    // …o a la rutina privada "Yo", sin avisarle a la pareja (Semillas no.4 y no.5)
+    const habitoYo = sem.habitoYo?.(resultado);
+    if (habitoYo) agregarHabitoSemillaYo(habitoYo, sem);
     // Mitad del mochi: solo los campos de `compartir` (lo privado, como comoSeSiente, no sale de aquí).
     // Va después de completeLesson para no pisar su actualización local (modo invitado).
     compartirSemilla(sem, resultado);
@@ -5706,7 +5957,8 @@ export default function App() {
     const notadoEn = new Date().toISOString();
     setBurbuja(prev => ({ ...prev, [b.key]: { ...b, notado: true, notadoEn } }));
     fbSaveBurbuja(user.code, b.key, { notado: true, notadoEn }).catch(() => {});
-    ganarBambu(5, "💗 +5 bambú 🌿");
+    trigHappy();
+    toast("💗 Se lo hiciste saber");
     fbSendNotif(user.code, { type: "reto", msg: CHK.notadoAviso.replace("{nombre}", getMyName(user, "Tu pareja")), forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
   };
 
@@ -5876,6 +6128,7 @@ export default function App() {
   };
 
   // ─── SEMILLAS no.3 y no.4: libretas privadas, retos en la rutina y acuerdo para Burbuja ───
+  const guardarPistas = (nombre, textos) => actualizarLenguajes(l => ({ ...l, [nombre]: [...(l[nombre] || []), ...frasesNuevas(l[nombre], textos)] }));
   const guardarLibreta = (nombre, frases) => actualizarLenguajes(l => ({ ...l,
     [nombre]: frases.map(f => ({ id: f.id, texto: f.texto.trim(), creadoEn: f.creadoEn || new Date().toISOString() })) }));
 
@@ -5887,7 +6140,8 @@ export default function App() {
     return reto;
   };
   // Con las semillas reemplazadas, para los retos que alguien ya tenía en curso (reto diario de la TCC anterior)
-  const configDeReto = r => [...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => s.reto?.rutina && s.reto.tipo === r.tipo);
+  const configDeReto = r => [...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => (s.reto?.rutina && s.reto.tipo === r.tipo) || s.mision?.tipo === r.tipo);
+  const misionDe = r => { const m = configDeReto(r)?.mision; return m?.tipo === r.tipo ? m : null; }; // el detalle de la Semilla no.3
   const marcarRetoRutina = (id, estado) => {
     const ahora = new Date();
     actualizarLenguajes(l => {
@@ -5905,18 +6159,21 @@ export default function App() {
   };
   // "No pude" → elegir otra fecha (semillas con checkinRutina.reprogramar)
   const reprogramarRetoRutina = (id, cuando) => actualizarLenguajes(l => ({ ...l, retosRutina: (l.retosRutina || []).map(r => (r.id === id
-    ? reprogramarReto(r, cuando, { vence: configDeReto(r)?.reto.vence }) : r)) }));
+    ? misionDe(r)?.mover(r, cuando) || reprogramarReto(r, cuando, { vence: configDeReto(r)?.reto.vence }) : r)) }));
+  const nombreDeMiPareja = getCoupleNames(user)[raicesRole === "owner" ? "nameB" : "nameA"];
   const retosRutinaHoy = retosEnRutina(lenguajes.retosRutina || [], getDateKeyLocal()).map(r => {
     const cfg = configDeReto(r);
     // Reto diario: se ve marcado si ya hizo el de hoy
     if (r.diario) {
       if (cfg?.reto.detalles) {
         const hoy = getDateKeyLocal(), idea = ideaDelDia(r, hoy);
-        return { ...r, estado: r.estado === "pendiente" && r.registros?.[hoy] ? "hecho" : r.estado, detalles: cfg.reto.detalles(r), titulo: cfg.portada.etiqueta, corazon: true, idea: idea && `${cfg.reto.idea}: ${idea}` };
+        return { ...r, texto: conNombre(r.texto, nombreO(nombreDeMiPareja)), estado: r.estado === "pendiente" && r.registros?.[hoy] ? "hecho" : r.estado, detalles: cfg.reto.detalles(r), titulo: cfg.portada.etiqueta, corazon: true, idea: idea && `${cfg.reto.idea}: ${idea}` };
       }
       const listo = cfg?.pantallas?.listo;
       return { ...r, estado: r.estado === "pendiente" && r.registros?.[getDateKeyLocal()] ? "hecho" : r.estado, detalles: listo?.planDetalles || [], titulo: listo?.planTitulo };
     }
+    const mision = misionDe(r);
+    if (mision) return { ...r, detalles: mision.detalles(r, getDateKeyLocal()), titulo: cfg.portada.etiqueta, corazon: true, idea: r.tarjeta && `${mision.tarjeta}: ${r.tarjeta}` };
     return { ...r, texto: textoReto(r), detalles: cfg ? detallesPlan(cfg, r) : [], titulo: cfg?.pantallas?.sembrada?.planTitulo };
   });
   // Tocar un reto diario abre su ejercicio corto; los demás se marcan como hechos
@@ -5955,7 +6212,7 @@ export default function App() {
         onNo={() => marcarRetoRutina(r.id, "hecho")} />;
       return cfg ? <ResumenRetoDiario config={cfg} reto={r} onTerminar={() => marcarRetoRutina(r.id, "hecho")} /> : null;
     }
-    const c = configDeReto(r)?.checkinRutina || {};
+    const c = misionDe(r)?.checkin || configDeReto(r)?.checkinRutina || {};
     return <CheckinCard titulo={c.titulo} texto={r.texto} detalles={r.detalles} si={c.si} no={c.no} noPude={c.noPude} reprogramar={c.reprogramar}
       onReprogramar={cuando => reprogramarRetoRutina(r.id, cuando)}
       onSi={() => marcarRetoRutina(r.id, "hecho")} onNo={() => marcarRetoRutina(r.id, "no_pude")} />;
@@ -5979,13 +6236,26 @@ export default function App() {
     }
     if (!habito.sinToast) toast(`🌱 Quedó en "Nuestra rutina" por ${habito.dias || 14} días`);
   };
+  // Hábito privado: se queda en los datos de quien hizo la semilla. La pantalla final ya dice que quedó en su rutina
+  const agregarHabitoSemillaYo = (habito, config) => {
+    const next = agregarHabitoSemilla(raicesYo, crearHabitoSemilla({ semillaId: config.id, etiqueta: config.portada?.etiqueta || "Semilla", habito }, getDateKeyLocal()));
+    setRaicesYo(next);
+    persistYoPrivate({ raicesYo: next });
+  };
+  const decidirHabitoSemillaYo = (h, decision) => {
+    const next = decidirHabitoSemilla(raicesYo, h.id, decision);
+    setRaicesYo(next);
+    persistYoPrivate({ raicesYo: next });
+    toast(decision === "seguir" ? "🌱 Se queda en tu rutina" : "🌸 Gracias por cuidarlo estos días");
+  };
   // Al vencer, cada quien decide en su propia rutina
   const decidirHabitoSemillaNos = (h, decision) => {
     const next = decidirHabitoSemilla(raicesMine, h.id, decision);
     setRaicesNos(prev => ({ ...prev, [raicesRole]: next }));
     persistRaicesNos(next);
     if (decision === "acuerdo") {
-      const sem = TODAS_SEMILLAS.find(s => s.id === h.semilla?.id);
+      // Una semilla que se rediseñó guarda su acuerdo en la versión anterior
+      const sem = [...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => s.id === h.semilla?.id && s.acuerdo);
       if (sem?.acuerdo) crearAcuerdoBurbuja(sem.acuerdo);
       toast("💬 Lo pasamos a Burbuja");
     } else toast(decision === "seguir" ? "🌱 Se queda en nuestra rutina" : "🌸 Gracias por cuidarlo estos días");
@@ -5999,7 +6269,7 @@ export default function App() {
       if (partnerConnected) fbSendNotif(user.code, { type: "acuerdo", msg: acuerdo.aviso, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
     }
   };
-  const libretasPerfil = SEMILLAS.filter(s => s.libreta && (lenguajes[s.libreta] || []).length > 0).map(s => ({
+  const libretasPerfil = [...SEMILLAS, REGALOS_ANTERIOR, SERVICIO_ANTERIOR].filter(s => s.libreta && (lenguajes[s.libreta] || []).length > 0).map(s => ({
     id: s.libreta,
     label: s.libretaTitulo,
     render: back => <Libreta p={s.pantallas.libreta} frases={lenguajes[s.libreta]} onGuardar={f => guardarLibreta(s.libreta, f)} onBack={back}/>,
@@ -6009,7 +6279,6 @@ export default function App() {
     libretasPerfil.push({
       id: SEMILLA_DBT.libreta,
       label: SEMILLA_DBT.caja.titulo,
-      icono: "🧰",
       render: back => <CajaEmergencia config={SEMILLA_DBT} frases={lenguajes[SEMILLA_DBT.libreta] || []} onGuardar={f => guardarLibreta(SEMILLA_DBT.libreta, f)} onBack={back}/>,
     });
   }
@@ -6032,22 +6301,25 @@ export default function App() {
     setHappiness(nh);
   };
 
-  const completeLesson = async (lessonId, bambu = 10) => {
+  const completeLesson = async (lessonId, bambu = BAMBU_LECCION) => {
     const myKey = user?.isOwner !== false ? "owner" : "partner";
     const myName = getMyName(user, "Yo");
     if (lessonsDone[lessonId]?.[myKey]) return; // already done by me
+    anotarEnHoy(true);
     if (user?.code && !user?.isGuest) {
       await fbSaveLessonRead(user.code, lessonId, myKey).catch(() => {});
+      entregarRegalos([lessonId]);
       const nb = await fbIncrementBamboo(user.code, bambu).catch(() => bamboo + bambu);
       setBamboo(nb); trigHappy();
-      toast(`Lección completada ✓ +${bambu} bambú 🌿`);
+      toast(`Semilla completada ✓ +${bambu} bambú 🌿`);
       trackDailyInteraction("exercise");
-      fbSendNotif(user.code, { type:"leccion", msg:`${myName} leyó una lección. ¡Te toca! 📖`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
+      fbSendNotif(user.code, { type:"leccion", msg:`${myName} hizo una semilla. ¡Te toca! 🌱`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
       const nl = { ...lessonsDone, [lessonId]: { ...(lessonsDone[lessonId] || {}), [myKey]: true } };
       setLessonsDone(nl);
       const nb = bamboo + bambu; setBamboo(nb); trigHappy();
-      toast(`Lección completada ✓ +${bambu} bambú 🌿`);
+      entregarRegalos([lessonId], { bamboo: nb, lessonsDone: nl });
+      toast(`Semilla completada ✓ +${bambu} bambú 🌿`);
       trackDailyInteraction("exercise");
     }
   };
@@ -6082,29 +6354,14 @@ export default function App() {
       }
     });
 
-    // Exercise streak
-    const today = new Date().toISOString().slice(0, 10);
-    let newStreak = { ...exStreak };
-    if (exStreak.lastDate !== today) {
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const wasYesterday = exStreak.lastDate === yesterday.toISOString().slice(0, 10);
-      newStreak = {
-        count: wasYesterday ? (exStreak.count || 0) + 1 : 1,
-        lastDate: today,
-      };
-    }
-    const streakBonus = newStreak.count >= 7 ? 30 : newStreak.count >= 3 ? 15 : 0;
-
     // Totals
     const masteryBonus = nd[ex.id] === 3 ? 30 : 0;
-    const total = pts + masteryBonus + streakBonus;
+    const total = pts + masteryBonus;
     const nh = Math.min(100, happiness + 8);
 
     // Update states
     setHappiness(nh);
     setExDone(nd);
-    setExStreak(newStreak);
     trigHappy();
 
     const myName = getMyName(user, "Yo");
@@ -6128,11 +6385,11 @@ export default function App() {
     save(null, {
       bamboo: finalBamboo, happiness: nh, water,
       garden, accessories,
-      exDone: nd, exStreak: newStreak,
+      exDone: nd,
       messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos
     });
 
-    return { skillUps, streakBonus, masteryBonus, total, newStreak, newSkillLevels: nextSkillLevels };
+    return { skillUps, masteryBonus, total, newSkillLevels: nextSkillLevels };
   };
 
   const sendMsg = (text, intencion = null) => {
@@ -6173,10 +6430,11 @@ export default function App() {
       const prev = ls.get(key) || [];
       ls.set(key, [msg, ...prev]);
     }
-    const nb = bamboo + 5; setBamboo(nb); trigHappy();
-    toast("💌 Mensaje enviado. Solo tu pareja lo verá +5 bambú");
+    // El cariño no se paga: mensajes, gracias y "Lo noté" no dan bambú
+    trigHappy();
+    toast("💌 Mensaje enviado. Solo tu pareja lo verá");
     trackDailyInteraction("message");
-    save(null, { bamboo:nb, happiness, water, garden, accessories, exDone, messages:nextMessages, conoce, burbuja, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages:nextMessages, conoce, burbuja, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
   };
 
   const saveConoce = async (cat, qIdx, myAnswer, level, isNew) => {
@@ -6185,6 +6443,7 @@ export default function App() {
     const partnerRole = myRole === "owner" ? "partner" : "owner";
     const myName = getMyName(user, "Yo");
 
+    if (isNew) anotarEnHoy();
     // Check if completing this answer will complete the level
     const wasLevelComplete = level ? isJourneyLevelCompletedByBoth(level, conoce, myRole, partnerRole) : false;
 
@@ -6235,6 +6494,7 @@ export default function App() {
   const saveBurbujaMine = async (id, myText) => {
     const clean = (myText || "").trim();
     if (!clean) return;
+    anotarEnHoy();
     const myRole = user?.isOwner !== false ? "owner" : "partner";
     const prev = burbuja[id] || {};
     const meta = BURBUJA_ITEM_MAP[id] || (prev.custom ? { question: prev.q, section: prev.section } : {});
@@ -6335,18 +6595,8 @@ export default function App() {
     const map = { ...burbuja, [id]: next };
     setBurbuja(map);
 
-    let nextBamboo = bamboo;
-    if (!alreadyAwarded) {
-      if (user?.code && !user?.isGuest) {
-        nextBamboo = await fbIncrementBamboo(user.code, 10).catch(() => bamboo + 10);
-      } else {
-        nextBamboo = bamboo + 10;
-      }
-      setBamboo(nextBamboo);
-    }
-
     trigHappy();
-    toast(alreadyAwarded ? "Acuerdo actualizado ✓" : "Acuerdo aprobado ✓ +10 bambú 🌿");
+    toast(alreadyAwarded ? "Acuerdo actualizado ✓" : "Acuerdo aprobado ✓");
     trackDailyInteraction("agreement");
 
     if (user?.code && !user?.isGuest) {
@@ -6362,11 +6612,12 @@ export default function App() {
       }
     }
 
-    save(null, { bamboo:nextBamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
   };
 
   // ─── ACUERDOS: aceptar, firmar (los dos), en persona, revisar ───
   const guardarAcuerdo = async (id, next, notif) => {
+    anotarEnHoy();
     const map = { ...burbuja, [id]: next };
     setBurbuja(map);
     if (user?.code && !user?.isGuest) {
@@ -6396,15 +6647,8 @@ export default function App() {
     const prev = burbuja[id] || {};
     const me = getMyName(user, "Tu pareja");
     const { doc, cerrado } = firmarAcuerdoDoc(prev, myRole, texto);
-    let nextBamboo = bamboo;
     if (cerrado) {
-      if (!prev.bambooAwarded) {
-        nextBamboo = user?.code && !user?.isGuest
-          ? await fbIncrementBamboo(user.code, 10).catch(() => bamboo + 10)
-          : bamboo + 10;
-        setBamboo(nextBamboo);
-      }
-      doc.bambooAwarded = true;
+      doc.bambooAwarded = true; // firmar ya no da bambú; la marca evita que una versión anterior de la app lo sume
       trackDailyInteraction("agreement");
     }
     const map = await guardarAcuerdo(id, doc, cerrado ? `${me} firmó y su acuerdo quedó listo ✅` : `${me} firmó un acuerdo. Falta tu firma ✍️`);
@@ -6413,7 +6657,7 @@ export default function App() {
       const { nameA, nameB } = getCoupleNames(user);
       toast(`Firmaste ✓ Falta la firma de ${myRole === "owner" ? nameB : nameA}`);
     }
-    save(null, { bamboo:nextBamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
     return { cerrado };
   };
 
@@ -6423,14 +6667,9 @@ export default function App() {
     if (prev.status !== "firmar" || !prev.firmas?.owner || !prev.firmas?.partner) return;
     const myRole = user?.isOwner !== false ? "owner" : "partner";
     const doc = cerrarAcuerdoDoc(prev, myRole);
-    let nextBamboo = bamboo;
-    if (!prev.bambooAwarded) {
-      nextBamboo = user?.code && !user?.isGuest ? await fbIncrementBamboo(user.code, 10).catch(() => bamboo + 10) : bamboo + 10;
-      setBamboo(nextBamboo);
-    }
     doc.bambooAwarded = true;
     const map = await guardarAcuerdo(id, doc, null);
-    save(null, { bamboo:nextBamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
   };
 
   const enPersonaAcuerdo = async (id) => {
@@ -6487,18 +6726,15 @@ export default function App() {
         toast("No se pudo plantar la flor. Inténtalo otra vez.");
         return;
       }
-      const nb = await fbIncrementBamboo(user.code, 5).catch(() => bamboo + 5);
-      setBamboo(nb);
       trackDailyInteraction("gratitude");
       // Notify partner
       if (user?.uid) fbSendNotif(user.code, { type:"gratitud", msg:`${myName} plantó una flor de gracias para ti 🌼`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
       const ng = [{ ...enriched, id: Date.now() }, ...gratitud];
       setGratitud(ng);
-      setBamboo(b => b + 5);
       trackDailyInteraction("gratitude");
     }
-    if (!quiet) toast("Flor plantada. +5 bambú 🌿");
+    if (!quiet) toast("Flor plantada 🌼");
   };
 
   const submitDailyGratitude = (entry) => {
@@ -6524,19 +6760,16 @@ export default function App() {
       } else {
         await fbAddMomento(user.code, enriched).catch(() => {});
       }
-      const nb = await fbIncrementBamboo(user.code, 5).catch(() => bamboo + 5);
-      setBamboo(nb);
       trackDailyInteraction("moment");
       if (user?.uid) fbSendNotif(user.code, { type:"momento", msg:`${myName} guardó un momento especial ✨`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
       const id = Date.now();
-      if (foto) recordarFotoMomento(id, foto);
+      if (foto) { recordarFotoMomento(id, foto); guardarFotoInvitado(id, foto); }
       const nm = [{ ...enriched, id, ...(foto ? { tieneFoto: true } : {}) }, ...momentos];
       setMomentos(nm);
-      setBamboo(b => b + 5);
       trackDailyInteraction("moment");
     }
-    if (!quiet) toast("✨ Guardado en el baúl de momentos +5 bambú 🌿");
+    if (!quiet) toast("✨ Guardado en el baúl de momentos");
   };
 
   const agregarFotoMomento = async (m, foto) => {
@@ -6549,6 +6782,7 @@ export default function App() {
       }
     } else {
       recordarFotoMomento(m.id, foto);
+      guardarFotoInvitado(m.id, foto);
     }
     setMomentos(ms => ms.map(x => x.id === m.id ? { ...x, tieneFoto: true } : x));
     toast("Foto agregada 📷");
@@ -6562,7 +6796,7 @@ export default function App() {
         toast("No se pudo quitar la foto. Intenta de nuevo.");
         return;
       }
-    }
+    } else quitarFotoInvitado(m.id);
     setMomentos(ms => ms.map(x => x.id === m.id ? { ...x, tieneFoto: false } : x));
     toast("Foto eliminada");
   };
@@ -6603,23 +6837,17 @@ export default function App() {
       visibleToPartner: false, // La pareja NUNCA puede ver esto
     };
 
-    // +5 bambú con la primera entrada nueva del día (editar no cuenta)
-    const premio = !diarioEntries?.[privateEntry.id]
-      && !Object.values(diarioEntries || {}).some(e => e?.dateKey === dateKey);
-
     const next = { ...(diarioEntries || {}), [privateEntry.id]: privateEntry };
     setDiarioEntries(next);
 
     // localStorage + progress/{uid} (documento privado del dueño, nunca el compartido)
     persistYoPrivate({ diarioEntries: next });
 
-    const msg = isPositiveOnly ? "Guardé solo tu conclusión 🔒" : "Tu mochi ya está en la cajita 🔒";
-    if (premio) ganarBambu(5, `${msg} +5 bambú 🌿`);
-    else toast(msg);
+    toast(isPositiveOnly ? "Guardé solo tu conclusión 🔒" : "Tu mochi ya está en la cajita 🔒");
   };
 
   const claimDailyTip = async () => {
-    const reward = 15;
+    const reward = BAMBU_CONSEJO;
     const message = `Consejo del día leído +${reward} bambú 🌿`;
     trigHappy();
     trackDailyInteraction("consejo");
@@ -6639,10 +6867,11 @@ export default function App() {
   };
 
   const logout = async () => {
-    await fbLogout().catch(() => {});
-    ls.set("mochi_last", null); setUser(null); setScreen("login");
+    ls.set("mochi_last", null);
+    await fbLogout().catch(() => {}); setUser(null); setScreen("login"); setTab("jardin");
     setBamboo(0); setHappiness(20); setWater(40); setGarden({});
-    setAccessories({}); setAlbum(null); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
+    setAccessories({}); setVestuario({}); setAlbum(null); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
+    setLessonsDone({}); setTestScores(null); setLastTestDate(null);
     setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {}, longestStreak: 0 });
     setRaicesYo(RAICES_VACIO); setRaicesNos({}); setRaicesModo("yo");
     setLenguajes(LENGUAJES_VACIO); setTestsPrivados(TESTS_PRIVADOS_VACIO); setCheckinRetoId(null); setPlanAbiertoId(null); setCheckinPlanId(null);
@@ -6660,33 +6889,20 @@ export default function App() {
     });
   };
 
-  const deleteAccount = async (confirmText = "") => {
-    if (String(confirmText).trim().toUpperCase() !== "ELIMINAR") {
-      toast("Eliminación cancelada");
-      return;
-    }
-
-    try {
-      if (user?.uid && !user?.isGuest) {
-        await fbCleanupBeforeAccountDelete({
-          uid: user.uid,
-          code: user.code || "",
-          isOwner: user?.isOwner !== false,
-        });
-        await fbDeleteCurrentUser();
+  // Devuelve el texto del error, o nada si se borró
+  const deleteAccount = async ({ clave = "", quitarLoEscrito = false } = {}) => {
+    if (user?.uid && !user?.isGuest) {
+      try { await fbConfirmarClave(clave); } catch (e) {
+        if (e?.code === "auth/too-many-requests") return ELIMINAR.muchos;
+        if (e?.code === "auth/network-request-failed") return ELIMINAR.sinRed;
+        return ["auth/wrong-password", "auth/invalid-credential"].includes(e?.code) ? ELIMINAR.claveMal : ELIMINAR.sinConfirmar;
       }
-    } catch (e) {
-      const errCode = e?.code || "";
-      if (errCode === "auth/requires-recent-login") {
-        toast("Por seguridad, vuelve a iniciar sesión y repite la eliminación de cuenta.");
-        return;
-      }
-      if (process.env.NODE_ENV !== "production") {
-        // eslint-disable-next-line no-console
+      // Dejar de escuchar y de guardar antes de borrar, para que nada se vuelva a escribir
+      if (window._mochiMsgUnsub) { window._mochiMsgUnsub(); window._mochiMsgUnsub = null; }
+      try { await fbEliminarCuenta({ code: user.code || "", quitarLoEscrito }); } catch (e) {
         console.error("deleteAccount error:", e);
+        return ELIMINAR.aMedias;
       }
-      toast("No se pudo eliminar la cuenta completa. Intenta de nuevo.");
-      return;
     }
 
     const u = ls.get("mochi_users") || {};
@@ -6705,12 +6921,24 @@ export default function App() {
       localStorage.removeItem(`mochi_lenguajes_${yoKey}`);
     } catch (e) {}
     borrarDefusion(yoKey); // Semilla no.11: el pensamiento que solo vivía en este teléfono
-    toast("Cuenta eliminada correctamente");
+    toast(ELIMINAR.listo);
+    const eraInvitado = user?.isGuest;
     await logout();
+    if (eraInvitado) borrarInvitado();
   };
 
   if (screen === "login") return <><style>{STYLES}</style><Login onLogin={afterLogin}/></>;
+  // Cuentas creadas antes del aviso: se pide una vez. "Ahora no" solo cierra la sesión, no borra nada
+  if (faltaAcepto(user)) return <><style>{STYLES}</style><AvisoInicio existente onVolver={logout} onAceptar={acepto => {
+    recordarAcepto(user.uid, acepto);
+    fbSaveUser(user.uid, { acepto }).catch(() => {});
+    setUser(u => ({ ...u, acepto }));
+    window.scrollTo(0, 0);
+  }} /></>;
   if (screen === "onboarding") return <><style>{STYLES}</style><Onboarding onDone={()=>setScreen("main")}/></>;
+  // El regalo espera a que cierren la lección y no interrumpe lo que se escribe en Perfil ni un juego
+  const regaloVisible = regalosNuevos.length > 0 && !leccionAbierta && ["jardin", "camino", "raices"].includes(tab)
+    && !(showDailyGratitude || ventanitaAbierta || planAbierto || retoDiarioAbierto || diarioTipoAbierto || retoEnCheckin || planEnCheckin);
   const relTestFallback = (
     <div style={{ minHeight:"100vh", background:C.sandL, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px 20px", fontFamily:"'Nunito',sans-serif" }}>
       <div style={{ fontFamily:"'Baloo 2',sans-serif", color:C.dark, fontSize:"1.2rem", marginBottom:8 }}>Hubo un error en el test</div>
@@ -6725,8 +6953,14 @@ export default function App() {
     <div style={{ fontFamily:"'Nunito',sans-serif", maxWidth:480, margin:"0 auto", minHeight:"100vh", background:C.sandL, position:"relative" }}>
       <style>{STYLES}</style>
       <div style={{ paddingBottom:72 }}>
-        {tab==="jardin" && <Jardin gratitud={gratitud} pausa={showDailyGratitude} silencio={!!(ventanitaAbierta || planAbierto || retoDiarioAbierto || diarioTipoAbierto)} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
-          lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={abrirJuntos} onOpenRaices={() => { setTab("raices"); window.scrollTo(0, 0); }}/>}
+        {invitando && <Invitar fraseJacaranda={lenguajes.lecciones?.palabras_afirmacion?.frase} onCerrar={() => setInvitando(false)}
+          onMandar={async frase => { if (!await mandarSobre(user, frase)) toast(SOBRE.elegir.sinSobre); setInvitando(false); }} />}
+        {tab==="jardin" && <Jardin key={inicioJardin?.n || 0} inicio={inicioJardin} gratitud={gratitud} pausa={showDailyGratitude} silencio={!!(ventanitaAbierta || planAbierto || retoDiarioAbierto || diarioTipoAbierto)} bamboo={bamboo} happiness={happiness} water={water} garden={garden} accessories={accessories} vestuario={vestuario} miRol={raicesRole} nombres={user?.isGuest ? getCoupleNames(user) : null} mochiHappy={mochiHappy} pandaBubble={pandaBubble} onPet={petMochi} onBuy={buyItem} onBuyAccessory={buyAccessory}
+          lessonsDone={lessonsDone} rachaMasLarga={streakData?.longestStreak || 0} onOpenJuntos={abrirJuntos} onOpenFeria={() => { setTab("feria"); window.scrollTo(0, 0); }}
+          falta={partnerConnected === false && !jardinCerrado && user?.code && !user?.isGuest ? (raicesRole === "owner" ? "b" : "a") : null}
+          hoy={{ nodos: nodosHoy, raices: raicesMine, estado: hoyEstado, fecha: getDateKeyLocal(), pareja: nombreO(nombreDeMiPareja),
+            solo: jardinCerrado ? { raicesYo, diarioHecho: Object.values(diarioEntries || {}).some(e => e?.dateKey === getDateKeyLocal()) } : null, onDiario: () => setDiarioTipoAbierto("hoy"),
+            onPaso: n => { setPasoDeHoy(n.key); setTab("camino"); window.scrollTo(0, 0); }, onHabito: h => toggleRaicesHabito(jardinCerrado ? "yo" : "nosotros", h), onInvitar: () => setInvitando(true) }}/>}
         {tab==="raices" && <Raices modo={raicesModo} onModo={setRaicesModo} progreso={{ yo: raicesProgreso("yo"), nosotros: raicesProgreso("nosotros") }}
           data={raicesModo === "yo" ? raicesYo : raicesMine} partnerData={raicesPartner}
           partnerName={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA} bamboo={bamboo} fecha={getDateKeyLocal()}
@@ -6734,24 +6968,27 @@ export default function App() {
           onGuardarRutina={(sel, custom) => guardarRutinaRaices(raicesModo, sel, custom)}
           onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
           retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={tocarRetoRutina} renderCheckin={renderCheckinRutina}
-          onDecidirSemilla={decidirHabitoSemillaNos} onToast={toast}/>}
-        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} bamboo={bamboo}
+          onDecidirSemilla={raicesModo === "yo" ? decidirHabitoSemillaYo : decidirHabitoSemillaNos} onToast={toast}/>}
+        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} bamboo={bamboo} toast={toast} abrir={pasoDeHoy} onVolver={() => { setTab(t => (t === "camino" ? "jardin" : t)); window.scrollTo(0, 0); }}
           renderStep={(step, close) =>
-            step.kind === "leccion" && step.lesson?.semillaId ? <LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
+            step.kind === "leccion" && step.lesson?.semillaId ? <><MientrasAbierta onCambio={setLeccionAbierta}/><LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
                 onCrearPlan={crearPlanSemilla} obtenerPlan={obtenerPlan}
                 onGuardarLibreta={guardarLibreta} onCrearRetoRutina={crearRetoRutinaSemilla} onCrearAcuerdo={crearAcuerdoSemilla}
                 onTerminarLeccion={terminarLeccionLenguajes} onActualizarLeccion={actualizarLeccionTerminada} onCerrar={close}
-                onIrARutina={() => { if (!raicesYo.introVisto) marcarRaicesIntro(); setRaicesModo("nosotros"); setTab("raices"); window.scrollTo(0, 0); }}
+                onIrARutina={modo => { if (!raicesYo.introVisto) marcarRaicesIntro(); setRaicesModo(modo === "yo" ? "yo" : "nosotros"); setTab("raices"); window.scrollTo(0, 0); }}
                 ventanitas={ventanitasProps}
                 lessonsDone={lessonsDone} miRol={raicesRole} rolPareja={raicesPartnerRole}
                 nombreYo={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
-                nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/>
+                nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/></>
             : step.kind === "conoce" ? <Conocete step={step} onStepClose={close} conoce={conoce} onSave={saveConoce} user={user} onTestCompleto={donarInvestigacion}/>
             : step.kind === "acuerdo" ? <Burbuja step={step} onStepClose={close} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>
-            : <Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/>}/>}
+            : <><MientrasAbierta onCambio={setLeccionAbierta}/><Ejercicios step={step} onStepClose={close} onComplete={completeEx} user={user} lessonsDone={lessonsDone} onCompleteLesson={completeLesson} onGoToGarden={() => setTab("jardin")}/></>}/>}
+        {tab==="feria" && <Feria conoce={conoce} onSave={saveConoce} user={user} onCerrar={() => { setTab("jardin"); window.scrollTo(0, 0); }}
+          miNombre={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
+          nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/>}
         {tab==="juntos" && <Juntos onBack={() => { setTab("jardin"); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user}/>}
-        {tab==="perfil" && <Perfil user={user} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onQuitarFotoMomento={quitarFotoMomento} onAgregarFotoMomento={agregarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
+        {tab==="perfil" && <Perfil user={user} onCerrarAyuda={() => { setTab("jardin"); window.scrollTo(0, 0); }} cerrado={jardinCerrado} falta={partnerConnected === false && !jardinCerrado && user?.code && !user?.isGuest ? nombreO(nombreDeMiPareja) : ""} onInvitar={() => setInvitando(true)} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onQuitarFotoMomento={quitarFotoMomento} onAgregarFotoMomento={agregarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
           sobres={sobresAlbum}
           renderAlbum={back => <Album album={album} datos={datosAlbum} garden={garden} vistasIniciales={ls.get(claveVistas)} onVistas={v => ls.set(claveVistas, v)} onPegar={pegarEnAlbum} onPremio={recogerPremioAlbum} onVolver={back}/>}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
@@ -6763,7 +7000,7 @@ export default function App() {
       </div>
       <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, background:C.white, borderTop:`1.5px solid ${C.border}`, display:"flex", zIndex:1000, boxShadow:`0 -3px 0 ${C.line}` }}>
         {NAV.map(n => {
-          const active = tab === n.id || (tab === "juntos" && n.id === "jardin");
+          const active = tab === n.id || ((tab === "juntos" || tab === "feria") && n.id === "jardin");
           const myNotifRole = user?.isOwner !== false ? "owner" : "partner";
           const isNotifForMe = (x) => {
             if (!x || x.read) return false;
@@ -6777,6 +7014,7 @@ export default function App() {
             <div key={n.id} onClick={()=>{
               // Si la pareja marcó o notó algo, Raíces abre directo en Nosotros
               if (n.id === "raices" && badge) setRaicesModo("nosotros");
+              if (n.id === "jardin") setInicioJardin({ n: Date.now() }); // siempre abre en "Hoy"
               setTab(n.id);
               window.scrollTo(0, 0);
               // Mark related notifs as read
@@ -6808,11 +7046,15 @@ export default function App() {
       )}
       {diarioTipoAbierto && (
         <div style={{ position:"fixed", inset:0, zIndex:2000, overflowY:"auto", background:C.sandL }}>
-          <DiarioPersonal entries={diarioEntries} onSave={saveDiarioEntry} user={user} initialType={diarioTipoAbierto}
+          <DiarioPersonal entries={diarioEntries} onSave={saveDiarioEntry} user={user} sinPareja={jardinCerrado} initialType={diarioTipoAbierto}
             semillasHechas={Object.keys(lenguajes.lecciones || {})} onBack={() => setDiarioTipoAbierto(null)} />
         </div>
       )}
-      {retoDiarioAbierto && configDeReto(retoDiarioAbierto) && (
+      {retoDiarioAbierto && configDeReto(retoDiarioAbierto)?.reto.pista && (
+        <PistaDelDia key={retoDiarioAbierto.id} config={configDeReto(retoDiarioAbierto)} reto={retoDiarioAbierto} libreta={lenguajes.libretaPistas}
+          onGuardar={pistas => { guardarPistas("libretaPistas", pistas); guardarRetoDiario({ hecho: true, creadoEn: new Date().toISOString() }); }} onCerrar={() => setRetoDiarioId(null)}/>
+      )}
+      {retoDiarioAbierto && configDeReto(retoDiarioAbierto) && !configDeReto(retoDiarioAbierto).reto.pista && (
         <RetoDiarioTCC key={retoDiarioAbierto.id} config={configDeReto(retoDiarioAbierto)} onGuardar={guardarRetoDiario} onCerrar={() => setRetoDiarioId(null)}/>
       )}
       {tab === "jardin" && retoDeParejaSinNotar && !retoEnCheckin && (
@@ -6857,6 +7099,11 @@ export default function App() {
           onHecho={retoHecho} onPosponer={retoPosponer} onCambiar={retoCambiar} onCerrar={cerrarCheckin}/>
       )}
       <Toast msg={toastMsg}/>
+      {regaloVisible && (
+        <Regalo key={regalosNuevos.map(r => r.leccion).join()} regalos={regalosNuevos} avance={{ lessonsDone, rachaMasLarga: streakData?.longestStreak || 0 }}
+          onCerrar={() => setRegalosNuevos([])}
+          onVer={cuarto => { setRegalosNuevos([]); setInicioJardin({ cuarto, decorar: true, n: Date.now() }); setTab("jardin"); window.scrollTo(0, 0); }}/>
+      )}
       {showDailyGratitude && (
         <HojaGracias diaria
           pareja={(user?.isOwner !== false ? getCoupleNames(user).nameB : getCoupleNames(user).nameA)}

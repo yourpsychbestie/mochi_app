@@ -7,14 +7,15 @@
 // en la pareja (McDaniel y Coyne; Roberts y David) y planes "si pasa X, entonces Y" (Gollwitzer).
 import { SERIE_LENGUAJES } from "./leccion1.config";
 import { cojinesElegidos, celsDormidos, lugarElegido, planRescate, ratito, ratitoListo, detalleRatito, cuandoEstrenan, retomarAnterior } from "../logic/fuerte";
+import { primeraFalta } from "../logic/leccionFlow";
 
 const DIAS = 14;
 
 const COJINES = {
   tipo: "cojines",
   pieza: "cojines",
-  titulo: "¿Qué ratitos te llenan?",
-  subtitulo: "Con ellos armas su fuerte",
+  titulo: "¿Qué te gusta hacer en pareja?", // Aprobado por Johana, 24 dic 2026
+  subtitulo: "Cada cosa que elijas es un cojín para su fuerte",
   bandeja: "Toca un cojín para meterlo",
   lleno: "Su fuerte ya está lleno", // PROPUESTO
   opciones: [
@@ -39,9 +40,9 @@ const CELULARES = {
   tipo: "celulares",
   pieza: "celulares",
   titulo: "A dormir, celulares",
-  subtitulo: "Toca cada cel para arroparlo",
+  subtitulo: "Su ratito es sin celular. Toca cada uno para guardarlo.", // Aprobado por Johana, 24 dic 2026
   cels: [{ id: "rosa", label: "Arropar el cel rosa" }, { id: "azul", label: "Arropar el cel azul" }],
-  bandeja: "¿Dónde van a dormir?",
+  bandeja: "¿Dónde los van a guardar?",
   lugares: [{ id: "canasta", label: "En la canasta" }, { id: "cuarto", label: "Otro cuarto" }],
   otro: "+ Otro lugar",
   placeholder: "En el cajón", // PROPUESTO
@@ -49,16 +50,17 @@ const CELULARES = {
   nota: "¿Viven lejos? Dejen solo la videollamada",
   boton: "Buenas noches, cel",
   lista: r => celsDormidos(CELULARES, r),
+  pendiente: () => "Guarda los dos celulares", // APROBADO 25 dic 2026
   siguiente: "frenos",
 };
 
 const FRENOS = {
   tipo: "frenos",
   pieza: "frenos",
-  titulo: "¿Qué se los impide?",
-  subtitulo: "Toca uno y rescata el ratito",
-  bandeja: "Su plan de rescate",
-  vacio: "Elige arriba qué los frena y aquí sale su plan", // PROPUESTO
+  titulo: "¿Qué les quita tiempo juntos?", // Aprobado por Johana, 24 dic 2026
+  subtitulo: "Toca lo que más les pasa y te damos un plan",
+  bandeja: "Su plan para ese día",
+  vacio: "Elige arriba qué les pasa y aquí sale su plan", // PROPUESTO
   // PROPUESTO: los planes, menos el de Cansancio
   opciones: [
     { id: "cansancio", label: "Cansancio", si: "Si llegan sin energía…", entonces: "entonces se acuestan a oír 3 canciones" },
@@ -70,8 +72,8 @@ const FRENOS = {
   ],
   planOtro: { si: "Si se atraviesa “{freno}”…", entonces: "entonces lo hacen de 5 minutos" },
   nota: "Un plan chiquito es más fácil de cumplir",
-  otro: "+ Otra cosa nos frena",
-  placeholder: "Nos frena…", // PROPUESTO
+  otro: "+ Otra cosa",
+  placeholder: "Nos quita tiempo…", // PROPUESTO
   agregar: "Listo",
   boton: "Continuar",
   saltar: "Nada, nos sale fácil", // PROPUESTO
@@ -85,7 +87,7 @@ const RATITO = {
   tipo: "ratito",
   pieza: "ratito",
   titulo: "Arma su ratito",
-  subtitulo: "Elige una opción de cada fila",
+  subtitulo: "Elige una opción de cada fila. Lo van a probar 14 días.", // Aprobado por Johana, 24 dic 2026
   queTitulo: "¿Qué?",
   cuandoTitulo: "¿Cuándo?",
   cuantoTitulo: "¿Cuánto?",
@@ -102,6 +104,7 @@ const RATITO = {
   notaSinPareja: "Por ahora solo queda en tu rutina", // PROPUESTO: cuando todavía no se vinculan
   boton: "Ponerlo en la rutina",
   lista: r => ratitoListo(COJINES, RATITO, r),
+  pendiente: r => { const x = ratito(COJINES, RATITO, r); return primeraFalta([x.que, "Falta elegir qué"], [x.cuando, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, da bambú y pone el hábito en la rutina
   siguiente: "final",
 };
@@ -112,7 +115,7 @@ export const SEMILLA_TIEMPO = {
   id: "semilla2",
   serie: SERIE_LENGUAJES.id,
   mundo: "fuerte",
-  caminoTitulo: "El fuerte",
+  caminoTitulo: "Tiempo sin celular", // APROBADO 25 dic 2026: en el Camino se lee de qué trata, no el nombre del mundo
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
@@ -125,10 +128,11 @@ export const SEMILLA_TIEMPO = {
       tipo: "inicio",
       pieza: "portada",
       titulo: "El fuerte de cobijas",
-      subtitulo: "Un ratito juntos, sin pantallas",
+      subtitulo: "Planea mínimo 10 minutos al día con {pareja}, sin celular", // Aprobado por Johana, 24 dic 2026
+      ayuda: "Ponerse atención, aunque sea poquito, ayuda a sentirse cerca.",
       bandeja: "Hoy vas a…",
-      pasos: ["Armarlo", "Apagar cels", "Disfrutar"],
-      duracion: "Unos 5 minutos",
+      pasos: ["Elige qué te gusta hacer en pareja", "Decide dónde guardar los celulares", "Arma su ratito: qué, cuándo y cuánto"],
+      duracion: "Unos 5 minutos. {pareja} solo verá el plan.",
       boton: "Empezar",
       siguiente: "cojines",
     },
@@ -138,7 +142,7 @@ export const SEMILLA_TIEMPO = {
       pieza: "juego",
       campo: "juego",
       titulo: "¿Juntos o solo cerca?",
-      subtitulo: "Toca la escena donde hay conexión",
+      subtitulo: "Toca la escena donde sí se ponen atención",
       escenas: [
         { id: "cel", correcta: "b", opciones: [{ id: "a", dibujo: "cel", label: "Cada quien en su cel" }, { id: "b", dibujo: "platica", label: "Se cuentan su día" }],
           clave: "Estar presente es mirarse", porque: "No hacen falta horas. Diez minutos con toda tu atención cuentan mucho." },
@@ -162,7 +166,7 @@ export const SEMILLA_TIEMPO = {
       titulo: "¡Su fuerte está listo!",
       subtitulo: r => cuandoEstrenan(elRatito(r).cuando || RATITO.cuandos[1]),
       cojines: r => { const x = elRatito(r); return [x.que?.label, x.cuanto?.label, x.cuando?.label].filter(Boolean); },
-      yaEsta: "Ya está en su rutina de Nosotros",
+      yaEsta: "Ya está en Raíces, en la parte “Nosotros”", // APROBADO 25 dic 2026: antes "en su rutina de Nosotros", igual que la pestaña del menú
       nota: `${DIAS} días para probarlo, a su ritmo`,
       boton: "Ir a la rutina",
       irA: "rutina",

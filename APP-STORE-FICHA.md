@@ -44,25 +44,25 @@ Ejercicios cortos para practicar en pareja lo que se trabaja en terapia: escucha
 Mochi es un espacio privado para ustedes dos. Cada uno se descarga la app, se vinculan con un código y desde ahí practican juntos.
 
 SEMILLAS: EJERCICIOS DE PAREJA
-Lecciones cortas basadas en terapias de pareja con evidencia científica: la investigación sobre parejas estables, la terapia cognitivo-conductual, la terapia dialéctico-conductual, la terapia de aceptación y compromiso y la teoría del apego. Cada semilla tiene lecturas breves, ejemplos, preguntas y un reto para practicar en la semana.
+Lecciones cortas. La mayoría toma ideas de terapias y estudios con evidencia: la investigación sobre parejas estables, la terapia cognitivo-conductual, la terapia dialéctico-conductual, la terapia de aceptación y compromiso y la teoría del apego. Cada semilla tiene lecturas breves, ejemplos, preguntas y un reto para practicar en la semana.
 
 RAÍCES: HÁBITOS DIARIOS
 Pequeños hábitos para cada uno y para los dos. Lo que aprenden en las semillas se vuelve rutina, con un check-in para ver cómo les fue.
 
-JUNTOS
-Juegos y ejercicios para pasarla bien o para platicar en serio: Esto o aquello, Tres en raya, Memoria, Sopa de letras y Palabritas.
+JUEGOS
+Juegos para pasarla bien y conocerse más: Lotería de nosotros, Esto o aquello, Gato y Sopa de letras.
 
 NOSOTROS
-Guarden sus momentos, dense las gracias, escriban acuerdos y mándense mensajes de amor. También tienen un diario privado que solo ve quien lo escribe.
+Guarden sus momentos, dense las gracias, escriban acuerdos y mándense mensajes de amor. También tienen un diario personal que su pareja no ve.
 
 CONÓCETE
-Tests de autoconocimiento sobre personalidad, apego en pareja y fortalezas. Los resultados son solo para conocerse mejor, no son un diagnóstico.
+Tests de autoconocimiento sobre personalidad y fortalezas. Los resultados son solo para conocerse mejor, no son un diagnóstico.
 
 SU JARDÍN
 Cada ejercicio les da bambú para decorar su jardín y la casita de los pandas. Mantengan su racha y vean crecer lo que cultivan.
 
 PRIVACIDAD
-Sin anuncios. No vendemos sus datos. Pueden borrar su cuenta y todos sus datos desde la app.
+Sin anuncios. No vendemos sus datos. Tu pareja no ve lo que marcas solo para ti. Pueden borrar su cuenta desde la app. Para mayores de 18 años.
 
 Mochi acompaña a la pareja en el día a día, pero no sustituye la terapia ni a un profesional de la salud mental.
 
@@ -114,7 +114,7 @@ Pegar en inglés en "Notes":
 >
 > There are no in-app purchases and no ads. "Bamboo" is an in-app reward earned by doing exercises; it cannot be bought.
 >
-> Account deletion: Nosotros tab → "Eliminar cuenta" → type ELIMINAR → confirm. This deletes the account and its data.
+> Account deletion: Nosotros tab → gear icon (top right) → "Eliminar cuenta" → enter the password and type ELIMINAR → confirm. This deletes the account and its private data. If the partner still uses the shared garden, the person chooses whether the content they wrote for both is also removed; the partner keeps their own.
 >
 > Camera and photo access are optional and only used when the user adds a photo to a shared moment. Notifications are only used for reminders the user chooses to schedule.
 

@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser, setPersistence, browserLocalPersistence } from "firebase/auth";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getFirestore, doc, setDoc, updateDoc, getDoc, collection, addDoc, onSnapshot, query, where, serverTimestamp, orderBy, runTransaction, getDocs, writeBatch, deleteDoc, limit, arrayUnion, Bytes } from "firebase/firestore";
+import { borrarPerfil, salirDelJardin } from "./salirDelJardin";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBkKnVX0kStBOrujGMFA_mUCmQmt2P245g",
@@ -21,6 +22,11 @@ setPersistence(auth, browserLocalPersistence).catch(() => {});
 // ─── AUTH ───────────────────────────────────────────────
 export const fbRegister = (email, password) =>
   createUserWithEmailAndPassword(auth, email, password);
+// Firebase manda el correo y la página para poner la contraseña nueva, en español
+export const fbRecuperarClave = (email) => {
+  auth.languageCode = "es";
+  return sendPasswordResetEmail(auth, email);
+};
 export const fbLogin = (email, password) =>
   signInWithEmailAndPassword(auth, email, password);
 export const fbLogout = () => { fotosVistas.clear(); return signOut(auth); };
@@ -28,87 +34,16 @@ export const fbOnAuthChange = (cb) => onAuthStateChanged(auth, cb);
 export const fbDeleteCurrentUser = () =>
   auth.currentUser ? deleteUser(auth.currentUser) : Promise.resolve();
 
-const deleteByCoupleCode = async (collectionName, coupleCode) => {
-  while (true) {
-    const q = query(
-      collection(db, collectionName),
-      where("coupleCode", "==", coupleCode),
-      limit(200)
-    );
-    const snap = await getDocs(q);
-    if (snap.empty) break;
+// Pide la contraseña antes de borrar: si está mal o la sesión es vieja, falla aquí y no se pierde nada.
+export const fbConfirmarClave = (clave) =>
+  reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, clave));
 
-    const batch = writeBatch(db);
-    snap.docs.forEach((d) => batch.delete(d.ref));
-    await batch.commit();
-
-    if (snap.size < 200) break;
-  }
-};
-
-// Cleanup Firestore data before deleting the authenticated account.
-// - Owner: removes couple-scoped documents and the code document.
-// - Partner: only unlinks partner slot from code to avoid deleting the owner's data.
-export const fbCleanupBeforeAccountDelete = async ({ uid, code, isOwner }) => {
-  if (!uid) return;
-
-  // El perfil y el código van al final: las reglas los usan para comprobar que
-  // esta persona es parte de la pareja y puede borrar lo demás.
-  const borrarPerfil = () => Promise.allSettled([
-    deleteDoc(doc(db, "users", uid)),
-    deleteDoc(doc(db, "progress", uid)),
-  ]);
-
-  if (!code) { await borrarPerfil(); return; }
-
-  if (isOwner) {
-    await siHayPermisoDeFotos(() => deleteByCoupleCode("momentoFotos", code));
-
-    const coupleCollections = [
-      "messages",
-      "gratitud",
-      "momentos",
-      "conoce",
-      "lessons",
-      "burbuja",
-      "notifs",
-      "streakInteractions",
-      "ventanitas",
-    ];
-
-    for (const name of coupleCollections) {
-      await deleteByCoupleCode(name, code);
-    }
-    await Promise.allSettled([
-      deleteDoc(doc(db, "bamboo", code)),
-      deleteDoc(doc(db, "garden", code)),
-      deleteDoc(doc(db, "tests", code)),
-      deleteDoc(doc(db, "streaks", code)),
-    ]);
-    await Promise.allSettled([deleteDoc(doc(db, "codes", code))]);
-    await borrarPerfil();
-    return;
-  }
-
-  await siHayPermisoDeFotos(() => borrarFotosDe(uid, code));
-
-  const codeRef = doc(db, "codes", code);
-  await runTransaction(db, async (tx) => {
-    const snap = await tx.get(codeRef);
-    if (!snap.exists()) return;
-
-    const data = snap.data() || {};
-    if (data.partnerUid && data.partnerUid !== uid) return;
-
-    const ownerName = String(data.names || "Nosotros").split(" & ")[0].trim() || "Nosotros";
-    tx.set(codeRef, {
-      partnerUid: null,
-      partnerEmail: null,
-      names: `${ownerName} & ?`,
-      updatedAt: serverTimestamp(),
-    }, { merge: true });
-  });
-  await borrarPerfil();
+// Se llama después de fbConfirmarClave. La cuenta es lo último en irse, para poder repetir si algo se cortó.
+export const fbEliminarCuenta = async ({ code, quitarLoEscrito }) => {
+  const { uid, email } = auth.currentUser;
+  await salirDelJardin(db, { uid, email, code, quitarLoEscrito });
+  await borrarPerfil(db, uid);
+  await deleteUser(auth.currentUser);
 };
 
 // ─── USER PROFILE ──────────────────────────────────────
@@ -170,11 +105,13 @@ export const fbCreateCodeOwner = async (code, data) => {
 export const fbClaimPartnerCode = async (code, partner) => {
   const ref = doc(db, "codes", code);
   
-  // First, read the document (public read is allowed)
+  // First, read the document (con sesión, y solo si el lugar sigue libre)
   const snap = await getDoc(ref);
   if (!snap.exists()) throw new Error("CODE_NOT_FOUND");
 
   const data = snap.data() || {};
+  if (data.cerrado) throw new Error("CODE_ALREADY_LINKED"); // alguien salió de ese jardín
+  if (data.ownerUid && data.ownerUid === partner.partnerUid) throw new Error("CODE_OWN");
   if (data.partnerUid && data.partnerUid !== partner.partnerUid) {
     throw new Error("CODE_ALREADY_LINKED");
   }
@@ -197,6 +134,21 @@ export const fbClaimPartnerCode = async (code, partner) => {
     ownerUid: data.ownerUid || null,
     since: data.since || "Juntos desde hoy",
   };
+};
+
+// ─── INVITACIÓN CON SOBRECITO ──────────────────────────
+// Quien tenga el enlace puede leerlo hasta que la pareja se une (firestore.rules). Solo lleva la frase, el nombre y el código.
+export const fbGuardarSobre = (llave, { code, uid, nombre, frase }) =>
+  setDoc(doc(db, "invitaciones", llave), { code, ownerUid: uid, nombre, frase, createdAt: serverTimestamp() });
+// null = no existe o ya se usó; si no hay internet, truena
+export const fbLeerSobre = async (llave) => {
+  try {
+    const snap = await getDoc(doc(db, "invitaciones", llave));
+    return snap.exists() ? snap.data() : null;
+  } catch (e) {
+    if (e?.code === "permission-denied") return null;
+    throw e;
+  }
 };
 
 // ─── PROGRESS ──────────────────────────────────────────
@@ -222,7 +174,7 @@ export const fbListenMessages = (coupleCode, cb) => {
     });
     cb(msgs);
   }, () => {
-    cb(null);
+    cb([]);
   });
 };
 
@@ -393,6 +345,22 @@ export const fbRecogerPremioAlbum = async (coupleCode, paginaId, calcular) => {
   });
 };
 
+// Entrega los regalos de las lecciones una sola vez por pareja: `calcular(g)` recibe el documento del jardín.
+// null = ya llegaron (desde el otro teléfono).
+export const fbEntregarRegalos = async (coupleCode, calcular) => {
+  const bambooRef = doc(db, "bamboo", coupleCode);
+  const gardenRef = doc(db, "garden", coupleCode);
+  return runTransaction(db, async (tx) => {
+    const gardenSnap = await tx.get(gardenRef);
+    const bambooSnap = await tx.get(bambooRef);
+    const r = calcular(gardenSnap.exists() ? gardenSnap.data() : {});
+    if (!r) return null;
+    if (r.bambu) tx.set(bambooRef, { total: (bambooSnap.exists() ? (bambooSnap.data().total || 0) : 0) + r.bambu, updatedAt: serverTimestamp() }, { merge: true });
+    tx.set(gardenRef, { coupleCode, album: { regalos: r.entregados }, ...(Object.keys(r.garden).length ? { garden: r.garden } : {}), updatedAt: serverTimestamp() }, { merge: true });
+    return r;
+  });
+};
+
 // ─── GRATITUD (synced entries) ─────────────────────────
 export const fbAddGratitud = (coupleCode, entry) =>
   addDoc(collection(db, "gratitud"), { ...entry, coupleCode, createdAt: serverTimestamp() });
@@ -472,17 +440,6 @@ export const fbQuitarFotoMomento = async (momentoId, coupleCode) => {
 };
 
 // Cuando se va quien se unió al jardín, se lleva sus fotos; los momentos se quedan con su pareja.
-const borrarFotosDe = async (uid, coupleCode) => {
-  const snap = await getDocs(query(collection(db, "momentoFotos"), where("coupleCode", "==", coupleCode), where("autorUid", "==", uid)));
-  for (const d of snap.docs) await fbQuitarFotoMomento(d.id, coupleCode);
-};
-
-// Si las reglas de fotos aún no están publicadas no puede existir ninguna foto,
-// así que ese "sin permiso" no debe impedir que alguien elimine su cuenta.
-const siHayPermisoDeFotos = async (accion) => {
-  try { await accion(); } catch (e) { if (e?.code !== "permission-denied") throw e; }
-};
-
 // ─── DIARIO PERSONAL (private — solo para el usuario) ─────────────────────────
 export const fbAddDiarioEntry = (uid, entry) =>
   addDoc(collection(db, "diario"), { ...entry, uid, createdAt: serverTimestamp() });

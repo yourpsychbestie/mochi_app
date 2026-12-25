@@ -1,11 +1,13 @@
 import React from "react";
-import { Encabezado, Ficha, Fila, Nota, TituloBandeja } from "../jacaranda/base";
+import { conNombre } from "../../componentes/base";
+import { nombreO } from "../../../logic/jacaranda";
+import { Encabezado, Resumen } from "../jacaranda/base";
 import { C, Fuerte, Imagen, Lienzo, Materiales, PANDA, PISO } from "./dibujos";
 
-export default function Portada({ p }) {
+export default function Portada({ p, nombrePareja }) {
   return (
     <>
-      <Encabezado titulo={p.titulo}><span style={{ color: C.tinta }}>{p.subtitulo}</span></Encabezado>
+      <Encabezado titulo={p.titulo}><span style={{ color: C.tinta }}>{conNombre(p.subtitulo, nombreO(nombrePareja))}</span></Encabezado>
       <Lienzo piso={PISO}>
         <Fuerte armado={false} />
         <Materiales />
@@ -15,10 +17,4 @@ export default function Portada({ p }) {
   );
 }
 Portada.fondo = "#B9A6E6";
-Portada.Barra = ({ p }) => (
-  <>
-    <TituloBandeja>{p.bandeja}</TituloBandeja>
-    <Fila>{p.pasos.map((x, i) => <Ficha key={x} color={[C.rosa, C.amarillo, C.verde][i]}>{x}</Ficha>)}</Fila>
-    <Nota>{p.duracion}</Nota>
-  </>
-);
+Portada.Barra = ({ p, nombrePareja }) => <Resumen p={p} pareja={nombreO(nombrePareja)} colores={[C.rosa, C.amarillo, C.verde]} />;

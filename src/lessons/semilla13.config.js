@@ -16,9 +16,10 @@
 //   - COMPARTIBLE (mochi, cuando los dos terminan): solo meCuesta (paso 6).
 //   - PRIVADO (solo su cuenta): juegos, necesidades, mensajes y el reto.
 //   - Los tableros de los juegos no se guardan en la cuenta (soloLocal).
+import { GUIA_REFLEXIONEN, AYUDA_MISION } from "./textos";
 import { venceReto } from "../logic/fechas";
 import { tieneAbsolutos, esPregunta, armarFrase, textoOpcion, pensamientoParaHablar, cambiarMensaje, nuevoMensaje, guardarMensaje } from "../logic/semilla13";
-import { nuevoId } from "../logic/leccionFlow";
+import { nuevoId, primeraFalta } from "../logic/leccionFlow";
 
 // Ilustraciones de la autora: van en public/lessons/semilla13/ con estos nombres.
 // Mientras falte el archivo, la pantalla deja el espacio con su nombre.
@@ -66,6 +67,7 @@ const constructor = {
     hojita: "paso",
     paso: 5,
     arriba: "Piensa en algo que te molesta de tu pareja.",
+    ayuda: "Vas a armar tu mensaje en cuatro partes. Empieza por contar solo los hechos.", // APROBADO 25 dic 2026
     // Semilla no.10: la pista del detective, en chiquito arriba (solo si marcó "necesitamos hablar")
     deOtras: otras => (otras?.pensamientoHablar ? `En el detective escribiste: ${otras.pensamientoHablar}` : null),
     titulo: "Lo que pasó",
@@ -85,6 +87,7 @@ const constructor = {
     hojita: "sentimiento",
     paso: 5,
     titulo: "Cómo me siento",
+    ayuda: "Cuando pasa eso que escribiste, ¿qué sientes? Elige una taza.", // APROBADO 25 dic 2026
     campo: "cSiento",
     campoOtro: "cSientoOtro",
     maxOtro: 30,
@@ -101,6 +104,7 @@ const constructor = {
     hojita: "necesidad",
     paso: 5,
     titulo: "Lo que necesito",
+    ayuda: "¿Qué te hace falta cuando te sientes así? Elige un frasco.", // APROBADO 25 dic 2026
     campo: "cNecesito",
     campoOtro: "cNecesitoOtro",
     maxOtro: 40,
@@ -117,6 +121,7 @@ const constructor = {
     hojita: "pido",
     paso: 5,
     titulo: "Lo que pido",
+    ayuda: "Pide algo que tu pareja pueda hacer esta semana. También puede proponerte otra cosa.", // APROBADO 25 dic 2026
     campo: "cPido",
     pistas: [{ label: "¿Podríamos…?", inserta: "¿Podríamos " }],
     placeholder: "¿Podríamos…?",
@@ -133,6 +138,7 @@ const constructor = {
     pieza: "mensaje",
     paso: 5,
     titulo: "Arma tu mensaje",
+    ayuda: "Así quedó. Cámbiale lo que quieras para que suene a ti. No se envía: se guarda para que se lo digas en persona.", // APROBADO 25 dic 2026
     imagen: img("06_mensaje"),
     campo: "cFrase",
     armar: r => fraseDe(r),
@@ -178,34 +184,49 @@ const juego = (paso, id, extra) => ({ tipo: "clasificar", pieza: "juego", paso, 
 export const SEMILLA_13 = {
   id: "semilla13",
   caminoId: "couples_communication", // ocupa la parada vieja "La comunicación no violenta" (etapa 2)
+  caminoTitulo: "Hablar sin pelear", // APROBADO 25 dic 2026: en el Camino se lee de qué trata, no el nombre del mundo
   totalPasos: 6,
   mundo: "cocina", // "El cafecito para platicar" (src/lessons/mundos/cocina)
   hojita: r => partesMensaje(r),
   puntos: true,
-  bambu: 5,
+  bambu: 20,
   premiarSiYaLeida: true,
   atras: true,
   sinPortada: true,
-  inicio: "lectura",
+  inicio: "portada",
 
   compartir: ["meCuesta"],
   soloLocal: ["tablero_observacion", "tablero_sentimiento", "tablero_peticion"],
   // Datos de otras semillas que lee (Semilla no.10). Solo de la misma persona y nunca se comparten.
   deOtras: lecciones => ({ pensamientoHablar: pensamientoParaHablar(lecciones) }),
 
-  portada: { etiqueta: "Semilla no.13", titulo: TITULO },
+  portada: { etiqueta: "Semilla no.10", titulo: TITULO },
 
   pantallas: {
+    // APROBADO 25 dic 2026 · Portada: de qué trata, qué se hace hoy, cuánto dura y qué verá la pareja
+    portada: {
+      tipo: "inicio",
+      pieza: "portada",
+      etiqueta: "Semilla no.10",
+      titulo: "Di lo que te molesta sin pelear",
+      subtitulo: "Aprende cuatro pasos para decirle a tu pareja lo que te molesta sin atacar ni culpar.",
+      bandeja: "Hoy vas a…",
+      pasos: ["Conocer los cuatro pasos", "Practicarlos con juegos cortos", "Armar un mensaje para algo que te pasa de verdad"],
+      duracion: "Unos 12 minutos. Tu mensaje es privado: tu pareja solo verá qué paso te cuesta más, cuando los dos terminen.",
+      boton: "Empezar",
+      siguiente: "lectura",
+    },
     // 01 · Lectura
     lectura: {
       tipo: "lectura",
       pieza: "lectura",
       // `partes`: lo mismo que `texto`, en pedacitos y con los ejemplos para voltear. Si cambia uno, cambia el otro.
       botonSiguiente: "Siguiente",
-      boton: "Empezar",
+      boton: "A practicar", // APROBADO 25 dic 2026: "Empezar" ya está en la portada
+      saltar: "Saltar la lectura", // APROBADO 25 dic 2026: va directo al primer ejercicio
       tarjetas: [
         {
-          etiqueta: "Semilla no.13",
+          etiqueta: "Semilla no.10",
           titulo: `💬 ${TITULO}`,
           autor: AUTOR,
           imagen: img("01_lectura_intro"),
@@ -260,7 +281,7 @@ export const SEMILLA_13 = {
             { paso: "Lo que necesito", t: "porque necesito sentir que somos equipo en la casa." },
             { paso: "Lo que pido", t: "¿Podríamos hacer un plan para repartirnos las tareas?" },
           ] },
-        { titulo: REFLEXIONEN.titulo, texto: REFLEXIONEN.preguntas.join("\n"), dibujo: "tazas", partes: REFLEXIONEN.preguntas },
+        { titulo: REFLEXIONEN.titulo, texto: REFLEXIONEN.preguntas.join("\n"), dibujo: "tazas", partes: REFLEXIONEN.preguntas, guia: GUIA_REFLEXIONEN },
       ],
       siguiente: "observacion",
     },
@@ -268,6 +289,7 @@ export const SEMILLA_13 = {
     // 02 · Paso 1 · PRIVADO
     observacion: juego(1, "observacion", {
       titulo: "¿Observación o juicio?",
+      ayuda: "Observación: lo que se vería en un video. Juicio: una crítica. Toca una frase y luego el dibujo donde va.", // APROBADO 25 dic 2026
       cajas: [
         { id: "observacion", label: "Observación", dibujo: "camara" },
         { id: "juicio", label: "Juicio", dibujo: "etiqueta" },
@@ -285,6 +307,7 @@ export const SEMILLA_13 = {
     // 03 · Paso 2 · PRIVADO
     sentimiento: juego(2, "sentimiento", {
       titulo: "¿Sentimiento o falso sentimiento?",
+      ayuda: "El falso sentimiento suena a emoción, pero habla de lo que te hizo la otra persona. Toca una palabra y luego su taza.", // APROBADO 25 dic 2026
       cajas: [
         { id: "sentimiento", label: "Sentimiento", dibujo: "tazaMia" },
         { id: "falso", label: "Falso sentimiento", dibujo: "tazaOtro" },
@@ -310,6 +333,7 @@ export const SEMILLA_13 = {
       paso: 3,
       imagen: img("04_necesidad"),
       titulo: "¿Qué necesidad hay detrás?",
+      ayuda: `Frase ${ronda[1]} de 3. Imagina que alguien te dice esto. ¿Qué crees que le hace falta?`, // APROBADO 25 dic 2026
       frase,
       campo: `necesidad_${ronda}`,
       opciones: opciones.map(([oid, label]) => ({ id: oid, label })),
@@ -322,6 +346,7 @@ export const SEMILLA_13 = {
     // 05 · Paso 4 · PRIVADO
     peticion: juego(4, "peticion", {
       titulo: "¿Petición concreta o vaga?",
+      ayuda: "Concreta: queda claro qué hacer. Vaga: no se sabe qué hacer. Toca una frase y luego el dibujo donde va.", // APROBADO 25 dic 2026
       cajas: [
         { id: "concreta", label: "Concreta", dibujo: "receta" },
         { id: "vaga", label: "Vaga", dibujo: "recetaHuecos" },
@@ -344,6 +369,7 @@ export const SEMILLA_13 = {
       pieza: "ollitas",
       paso: 6,
       titulo: "¿Qué paso te cuesta más?",
+      ayuda: "Piensa en sus pláticas de verdad y elige uno de los cuatro pasos.", // APROBADO 25 dic 2026
       imagen: img("07_cuesta"),
       campo: "meCuesta",
       opciones: [
@@ -362,8 +388,10 @@ export const SEMILLA_13 = {
     // 08 · Misión
     mision: {
       tipo: "elegir_plan",
+      pendiente: (_, e) => primeraFalta([e.accion, "Falta elegir la misión"], [e.cuando, "Falta elegir cuándo"]), // APROBADO 25 dic 2026
       pieza: "refri",
       titulo: "Elige tu misión",
+      ayuda: AYUDA_MISION,
       imagen: img("08_mision"),
       campo: "accion",
       opciones: misionesCnv,
@@ -379,7 +407,7 @@ export const SEMILLA_13 = {
       mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 09_sembrada.png
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
-      premio: "+5 bambú",
+      premio: "+20 bambú",
       texto: "Tu misión ya está en tu rutina de Raíces 🌱",
       planTitulo: "Misión de la semana",
       boton: "Terminar",
@@ -387,7 +415,7 @@ export const SEMILLA_13 = {
     },
   },
 
-  mochi: { esperando: "Esperando a {pareja}", boton: "Volver a mis semillas" },
+  mochi: { esperando: "Esperando a {pareja}", boton: "Volver al camino" },
 
   // Al volver a abrirla
   completada: {

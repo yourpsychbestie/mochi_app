@@ -9,7 +9,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { T, titleStyle, PandaArt, PrimaryButton } from "../ui";
 import { momentoRespiracion } from "../../logic/leccionFlow";
-import { Titulo } from "./base";
+import { Titulo, Ayuda } from "./base";
 import TarjetaRetro from "./TarjetaRetro";
 
 const CSS = `
@@ -17,7 +17,7 @@ const CSS = `
 @keyframes mlVibra { 0%, 100% { transform: translate(-50%, 0); } 25% { transform: translate(calc(-50% - 2px), 1px); } 75% { transform: translate(calc(-50% + 2px), -1px); } }
 `;
 
-const quieto = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const quieto = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 // Vibración háptica suave (solo donde el navegador la permite: Android; en iPhone no hace nada)
 const vibrar = patron => { try { navigator.vibrate?.(patron); } catch { /* sin vibración */ } };
 
@@ -47,7 +47,8 @@ const EscenaPelota = ({ hundida }) => (
   </div>
 );
 
-function Pelota({ p, respuestas, setResp }) {
+// La mecánica de la pelota, sin dibujo. La usan también los mundos (src/lessons/mundos).
+export function usePelota(p, respuestas, setResp) {
   const hecho = respuestas[p.campo] === "hecho";
   const [fase, setFase] = useState(hecho ? "flota" : "inicio"); // inicio · hundiendo · escapo · flota
   const timer = useRef(null);
@@ -71,16 +72,25 @@ function Pelota({ p, respuestas, setResp }) {
     if (fase === "escapo") { setFase("flota"); setResp({ [p.campo]: "hecho" }); }
   };
 
-  const tenso = fase === "hundiendo";
+  const teclaAbajo = e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); presionar(); } };
+  const teclaArriba = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); soltar(); } };
   const texto = fase === "escapo" ? p.textos.suelta : fase === "flota" && hecho ? null : p.textos.presiona;
+  const boton = {
+    onPointerDown: e => { e.currentTarget.setPointerCapture?.(e.pointerId); presionar(); },
+    onPointerUp: soltar, onPointerCancel: soltar, onLostPointerCapture: soltar, onKeyDown: teclaAbajo, onKeyUp: teclaArriba,
+    onContextMenu: e => e.preventDefault(),
+  };
+  return { fase, hecho, texto, segundos, sinMovimiento, boton };
+}
+
+function Pelota({ p, respuestas, setResp }) {
+  const { fase, hecho, texto, segundos, sinMovimiento, boton } = usePelota(p, respuestas, setResp);
+  const tenso = fase === "hundiendo";
   const tam = 96;
   // Posición de la pelota (porcentaje desde arriba): en la línea del agua, hundida o fuera del agua
   const top = { inicio: `calc(50% - ${tam * 0.62}px)`, flota: `calc(50% - ${tam * 0.62}px)`, hundiendo: "68%", escapo: "6%" }[fase];
   const transicion = fase === "hundiendo" ? `top ${segundos}s cubic-bezier(.2,.6,.3,1)` : fase === "escapo" ? "top 380ms cubic-bezier(.2,1.6,.4,1)" : "top 700ms ease-out";
   const animacion = sinMovimiento ? undefined : tenso ? "mlVibra 110ms linear infinite" : fase === "escapo" ? undefined : "mlFlota 2.6s ease-in-out infinite";
-
-  const teclaAbajo = e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); presionar(); } };
-  const teclaArriba = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); soltar(); } };
 
   return (
     <>
@@ -89,11 +99,9 @@ function Pelota({ p, respuestas, setResp }) {
       <div aria-hidden="true" style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 1, opacity: tenso ? 1 : 0,
         boxShadow: "inset 0 0 70px 18px rgba(68,54,95,0.32)", transition: `opacity ${tenso ? "1.2s" : "300ms"} ease-out` }} />
       <Titulo size={24}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
       <p aria-live="polite" style={{ minHeight: 48, textAlign: "center", color: T.text, fontSize: 17, fontWeight: 800, lineHeight: 1.4, margin: "10px 0 0" }}>{texto}</p>
-      <button type="button" aria-label={texto || p.textos.presiona}
-        onPointerDown={e => { e.currentTarget.setPointerCapture?.(e.pointerId); presionar(); }}
-        onPointerUp={soltar} onPointerCancel={soltar} onLostPointerCapture={soltar} onKeyDown={teclaAbajo} onKeyUp={teclaArriba}
-        onContextMenu={e => e.preventDefault()}
+      <button type="button" aria-label={texto || p.textos.presiona} {...boton}
         style={{ position: "relative", display: "block", width: "100%", height: "min(50vh, 400px)", minHeight: 280, marginTop: 14, padding: 0,
           overflow: "hidden", border: `1.5px solid ${T.border}`, borderRadius: 24, background: T.white, cursor: "pointer",
           touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}>
@@ -124,7 +132,8 @@ function Pelota({ p, respuestas, setResp }) {
 // "Empezar" → la ilustración fija del panda dentro de un círculo que crece p.inhala s ("Inhala") y se encoge
 // p.exhala s ("Exhala"), p.rondas veces, con la cuenta y "Respiración n de total" abajo. Al terminar guarda "hecho".
 // Con "Reducir movimiento": el círculo no se mueve; solo cambian el texto y los números.
-function Respiracion({ p, respuestas, setResp }) {
+// La mecánica, sin dibujo: la usan también los mundos (src/lessons/mundos).
+export function useRespiracion(p, respuestas, setResp) {
   const t = p.textos;
   const hecho = respuestas[p.campo] === "hecho";
   const [inicio, setInicio] = useState(null);
@@ -148,10 +157,17 @@ function Respiracion({ p, respuestas, setResp }) {
   const escala = sinMovimiento ? 0.86 : grande ? 1 : 0.72;
   const dur = corriendo ? (fase === "inhala" ? p.inhala : p.exhala) : 0.6;
   const textoFase = fase === "inhala" ? t.inhala : t.exhala;
+  return { hecho, corriendo, m, empezar, escala, dur, textoFase, sinMovimiento };
+}
+
+function Respiracion({ p, respuestas, setResp }) {
+  const t = p.textos;
+  const { hecho, corriendo, m, empezar, escala, dur, textoFase, sinMovimiento } = useRespiracion(p, respuestas, setResp);
 
   return (
     <>
       <Titulo size={26}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
       <div aria-hidden="true" style={{ position: "relative", width: 260, height: 260, maxWidth: "100%", margin: "22px auto 0", borderRadius: "50%", background: T.track,
         display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ width: 216, height: 216, borderRadius: "50%", border: `2px solid ${T.purple}`, background: T.bg, transform: `scale(${escala})`,

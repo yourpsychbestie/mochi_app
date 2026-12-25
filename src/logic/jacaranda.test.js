@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { LECCION_PALABRAS as L } from "../lessons/leccion1.config";
 import { conInicio, listonesColgados, alternarListon, colgarPropio, opcionesDePieza, fraseCompleta, armarFrase, frasesNuevas, retomarAnterior, ideaDelDia, tocaAvisar, MAX_LISTONES } from "./jacaranda";
+import { enlaceWhatsApp } from "./whatsapp";
 import { crearRetoDiario, actualizarRetoDiario, seguirRetoDiario, registrarDiario, retosEnRutina, puedeContinuar, siguientePantalla } from "./leccionFlow";
 
 const P = L.pantallas;
@@ -113,5 +114,18 @@ describe("resultado y misión", () => {
     expect(tocaAvisar({}, "2026-12-24")).toBe(true);
     expect(tocaAvisar({ avisadoEn: "2026-12-24" }, "2026-12-30")).toBe(false);
     expect(tocaAvisar({ avisadoEn: "2026-12-24" }, "2026-12-31")).toBe(true);
+  });
+});
+
+describe("mandarla por WhatsApp al terminar", () => {
+  it("lleva solo la frase, con acentos y signos intactos", () => {
+    expect(P.final.mandar.texto(completas)).toBe(FRASE);
+    const url = new URL(enlaceWhatsApp("¿Café & pan? Sí, 100%"));
+    expect(url.origin).toBe("https://wa.me");
+    expect(url.searchParams.get("text")).toBe("¿Café & pan? Sí, 100%");
+  });
+  it("antes invita a mandarla; después ya habla de la rutina", () => {
+    expect(P.final.subtitulo(completas)).toContain("¿Se la mandas a {pareja}?");
+    expect(P.final.subtitulo({ ...completas, mandada: true })).toContain("mañana al despertar");
   });
 });

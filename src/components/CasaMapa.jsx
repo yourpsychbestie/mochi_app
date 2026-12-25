@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { CASA_MAPA, CUARTOS } from "../content/casa";
+import { ALTO_PANDAS, CASA_MAPA, CUARTOS } from "../content/casa";
 import { avanceCuarto, claveMueble, mueblesPuestos, textoAbre, textoLleva } from "../logic/casa";
 import { CSS_MAPA, suave, useDeslizar, ALTO_RECUADRO, BotonesZoom, PistaGestos, Sombra, Luz, PandasPareja } from "./mapaBase";
 
@@ -7,7 +7,6 @@ import { CSS_MAPA, suave, useDeslizar, ALTO_RECUADRO, BotonesZoom, PistaGestos, 
 // cambia al deslizar (onCuarto) o desde los botones, y los pandas se van a ese cuarto si está abierto.
 const MADERA = "rgba(112,74,56,.2)";
 const PUERTA = { x: CUARTOS.find(c => c.id === "sala").x + 665, y: 400, w: 236, h: 320 }; // la de la sala, sale al jardín
-const ALTO_PANDAS = 182;
 
 const CSS = `${CSS_MAPA}
 .cm-cuartos{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;gap:6px;padding:10px}
@@ -34,7 +33,7 @@ const Candado = ({ alto = 15, relleno = "#3e3c3e" }) => (
 
 const cuartoDe = id => CUARTOS.find(c => c.id === id) || CUARTOS[0];
 
-export default function CasaMapa({ garden, accessories, night, feliz, burbuja, onPet, onSalir, cuarto, onCuarto, avance }) {
+export default function CasaMapa({ garden, ropa, night, feliz, burbuja, onPet, onSalir, cuarto, onCuarto, avance }) {
   const [grande, setGrande] = useState(false);
   const { vista, lienzo, z, tope, acercar, iniciarZoom, gestos, siFueToque } = useDeslizar(CASA_MAPA);
   const destino = useRef(null); // a dónde va el deslizamiento pedido con un botón
@@ -51,7 +50,7 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
     const v = vista.current;
     v?.scrollTo({ left: x * z.current - v.clientWidth / 2, top: y * z.current - v.clientHeight / 2, behavior: animado ? suave() : "auto" });
   };
-  const irACuarto = (c, animado) => ir(c.pandas.x, c.pandas.y - 150, animado);
+  const irACuarto = (c, animado) => ir(c.pandas.x + 45, c.pandas.y - 150, animado); // un poco a la izquierda, para que "Ver en grande" no los tape
 
   useEffect(() => { iniciarZoom(); irACuarto(cuartoDe(visto.current), false); }, [grande]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -127,7 +126,7 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
               <span className="jm-letrero" style={{ left: "50%", top: 258 }}>Al jardín</span>
             </button>
 
-            <PandasPareja key={casaDe} x={pandas.x} y={pandas.y} h={ALTO_PANDAS} sombra={MADERA} accessories={accessories} feliz={feliz} night={night} burbuja={burbuja} onPet={siFueToque(onPet)} />
+            <PandasPareja key={casaDe} x={pandas.x} y={pandas.y} h={ALTO_PANDAS} sombra={MADERA} ropa={ropa} feliz={feliz} night={night} burbuja={burbuja} onPet={siFueToque(onPet)} />
             <div className="jm-noche" style={{ opacity: night ? 0.36 : 0 }} />
           </div>
         </div>
@@ -146,7 +145,7 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.35rem", lineHeight: 1.15, margin: "4px 0" }}>{actual.nombre}</div>
           {textoAbre(actual.abre)} para abrir este cuarto.
           <div className="cm-barra"><div style={{ width: `${(estados[actual.id].lleva / estados[actual.id].meta) * 100}%` }} /></div>
-          <div style={{ marginTop: 6, fontSize: "0.82rem", color: "#5a4a7d" }}>{textoLleva(actual.abre, estados[actual.id])}</div>
+          <div style={{ marginTop: 6, fontSize: "0.82rem", color: "#5a4a7d" }}>{textoLleva(estados[actual.id])}</div>
         </div>
       )}
       {abierto && <PistaGestos vista={vista} clave="mochi-pista-casa" arriba={grande ? "calc(env(safe-area-inset-top, 0px) + 64px)" : 60} />}

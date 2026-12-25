@@ -6,9 +6,10 @@ import { C } from "./piezas";
 
 export const enFilas = (lista, n) => Array.from({ length: Math.ceil(lista.length / n) }, (_, i) => lista.slice(i * n, i * n + n));
 
-export const Encabezado = ({ children, privado, size = 28 }) => (
+export const Encabezado = ({ children, privado, ayuda, size = 28 }) => (
   <>
     <h1 style={{ ...titleStyle, color: C.tinta, fontSize: size }}>{children}</h1>
+    {ayuda && <p style={{ margin: "4px 0 6px", textAlign: "center", color: C.tinta, fontSize: 15, fontWeight: 700, lineHeight: 1.4 }}>{ayuda}</p>}
     {privado && <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, color: C.tinta2, fontSize: 13.5, fontWeight: 800 }}><LockIcon color={C.tinta2} /> {privado}</div>}
   </>
 );

@@ -5,7 +5,7 @@
 //       equivocada, retro: { texto } }. Guarda { terminado: true } en p.campo al acomodar todas.
 import React, { useState } from "react";
 import { T, titleStyle, PandaArt } from "../ui";
-import { Titulo } from "./base";
+import { Titulo, Ayuda } from "./base";
 import TarjetaRetro from "./TarjetaRetro";
 import { tocarEnOrden, ordenTerminado } from "../../logic/leccionFlow";
 
@@ -37,6 +37,7 @@ export default function JuegoOrdenar({ p, respuestas, setResp }) {
     <>
       <PandaArt img={p.imagen} maxH={110} />
       <Titulo style={{ marginTop: 10 }}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
 
       {/* Los lugares, en orden: vacíos (punteados) o con su tarjeta volteada */}
       <ol aria-label={p.titulo} style={{ listStyle: "none", margin: "20px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>

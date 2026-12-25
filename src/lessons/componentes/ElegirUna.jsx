@@ -5,7 +5,7 @@
 // `p.arriba` (Semilla no.14): una línea arriba de la frase ("Tu pareja te dice:").
 import React from "react";
 import { T, OptionRow, PandaArt } from "../ui";
-import { Titulo, NotaPrivada } from "./base";
+import { Titulo, Ayuda, NotaPrivada } from "./base";
 import TarjetaRetro from "./TarjetaRetro";
 
 export default function ElegirUna({ p, respuestas, setResp }) {
@@ -16,6 +16,7 @@ export default function ElegirUna({ p, respuestas, setResp }) {
     <>
       <PandaArt img={p.imagen} maxH={130} />
       <Titulo size={24} style={{ marginTop: 12 }}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
       {/* Semilla no.13: una frase en tarjeta debajo del título */}
       {p.arriba && <p style={{ textAlign: "center", color: T.text2, fontSize: 15, fontWeight: 800, lineHeight: 1.4, margin: "14px 0 0" }}>{p.arriba}</p>}
       {p.frase && <div id={`frase_${p.campo}`} style={{ background: T.white, border: `1.5px solid ${T.border}`, borderRadius: 20, padding: "16px 18px", marginTop: p.arriba ? 8 : 14,

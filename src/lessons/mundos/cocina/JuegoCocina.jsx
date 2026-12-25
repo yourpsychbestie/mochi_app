@@ -7,6 +7,7 @@ import { C, DIBUJOS } from "./piezas";
 const ALTO = 72;
 const vista = {
   titulo: { color: C.tinta, marginTop: 0 },
+  ayuda: { color: C.tinta, fontSize: 15, fontWeight: 700, lineHeight: 1.4, marginTop: 4 },
   // Palabras sueltas: de dos en dos. Frases: una por renglón.
   tarjetas: p => ({ marginTop: 12, ...(p.tarjetas.every(t => t.texto.length < 14) ? { display: "grid", gridTemplateColumns: "1fr 1fr" } : {}) }),
   tarjeta: activa => ({ border: `2.5px solid ${C.linea}`, borderRadius: 14, background: activa ? "#FBE9A6" : C.papel, color: C.tinta, fontSize: 15.5 }),

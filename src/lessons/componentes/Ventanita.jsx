@@ -4,7 +4,7 @@
 // Ya enviada, se ve el texto sin poder cambiarlo (no se puede editar ni borrar).
 import React from "react";
 import { T, Chip, PandaArt } from "../ui";
-import { Titulo, NotaPrivada } from "./base";
+import { Titulo, Ayuda, NotaPrivada } from "./base";
 import { textoAlCambiar } from "../../logic/ventanitas";
 
 export default function Ventanita({ p, respuestas, setResp }) {
@@ -22,7 +22,10 @@ export default function Ventanita({ p, respuestas, setResp }) {
   return (
     <>
       <PandaArt img={p.imagen} maxH={130} />
-      <Titulo size={24} style={{ marginTop: 12 }}>{prof.titulo}</Titulo>
+      {/* Primero qué es una ventanita y qué pasa con ella; después la pregunta */}
+      <Titulo size={26} style={{ marginTop: 12 }}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
+      <Titulo size={20} style={{ marginTop: 20 }}>{prof.titulo}</Titulo>
       <div role="radiogroup" aria-label={prof.titulo} style={{ display: "flex", gap: 8, marginTop: 16 }}>
         {prof.opciones.map(o => (
           <Chip key={o.id} label={o.label} role="radio" estirar selected={elegida?.id === o.id} disabled={enviada && elegida?.id !== o.id} onClick={() => elegir(o)} />

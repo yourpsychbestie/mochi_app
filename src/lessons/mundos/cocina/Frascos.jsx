@@ -8,7 +8,7 @@ export default function Frascos({ p, respuestas, setResp }) {
   const elegida = p.opciones.some(o => o.id === respuestas[p.campo]);
   return (
     <>
-      <Encabezado privado={p.privado} size={p.frase ? 25 : 28}>{p.titulo}</Encabezado>
+      <Encabezado privado={p.privado} ayuda={p.ayuda} size={p.frase ? 25 : 28}>{p.titulo}</Encabezado>
       {p.frase && (
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 14, marginTop: 14 }}>
           <Taza color="coral" llena ancho={56} />

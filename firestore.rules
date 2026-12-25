@@ -14,43 +14,27 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/codes/$(code)).data;
     }
 
-    function userExists() {
-      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    // Códigos muy viejos se guardaron con correo y sin uid: el correo solo cuenta si falta ese uid.
+    function esPorCorreo(datos, campoUid, campoCorreo) {
+      return !(datos.get(campoUid, null) is string)
+        && request.auth.token.get("email", null) is string
+        && datos.get(campoCorreo, null) == request.auth.token.email;
     }
 
-    function userData() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-    }
-
-    function userCodeMatches(code) {
-      return isSignedIn()
-        && userExists()
-        && userData().code is string
-        && userData().code == code;
+    // Quién es parte de la pareja lo dice SOLO el documento del código, nunca el perfil:
+    // el perfil lo escribe cada quien, y bastaba poner ahí un código ajeno para leer y borrar lo de esa pareja.
+    function esDeLaPareja(datos) {
+      return datos.get("ownerUid", null) == request.auth.uid
+        || datos.get("partnerUid", null) == request.auth.uid
+        || esPorCorreo(datos, "ownerUid", "ownerEmail")
+        || esPorCorreo(datos, "partnerUid", "partnerEmail");
     }
 
     function isCodeParticipant(code) {
       return isSignedIn()
         && code is string
-        && (
-          (
-            codeExists(code)
-            && (
-              codeData(code).ownerUid == request.auth.uid
-              || codeData(code).partnerUid == request.auth.uid
-              // Legacy fallback: older code docs may not have ownerUid/partnerUid yet.
-              || (
-                request.auth.token.email != null
-                && codeData(code).ownerEmail == request.auth.token.email
-              )
-              || (
-                request.auth.token.email != null
-                && codeData(code).partnerEmail == request.auth.token.email
-              )
-            )
-          )
-          || userCodeMatches(code)
-        );
+        && codeExists(code)
+        && esDeLaPareja(codeData(code));
     }
 
     function canCreateCoupleScoped() {
@@ -71,27 +55,71 @@ service cloud.firestore {
         && request.resource.data.coupleCode == resource.data.coupleCode;
     }
 
+    // Cuando alguien sale, el jardín se cierra: con el código anterior ya no entra nadie.
+    function lugarLibre(datos) {
+      return datos.get('cerrado', false) != true && lugarVacio(datos);
+    }
+
+    function lugarVacio(datos) {
+      return !(datos.get('partnerUid', null) is string) || datos.partnerUid == "";
+    }
+
+    function sinNadie(uid, correo) {
+      return (!(uid is string) || uid == "") && (!(correo is string) || correo == "");
+    }
+
+    function quedaUno(datos) {
+      return sinNadie(datos.get('ownerUid', null), datos.get('ownerEmail', null))
+        || sinNadie(datos.get('partnerUid', null), datos.get('partnerEmail', null));
+    }
+
     // ── codes ────────────────────────────────────────────────────────────
-    // Allow public READ so unauthenticated users can look up a partner's
-    // code before registering (join flow calls fbGetCode before fbRegister).
+    // Guardan nombre y correo: solo los lee la pareja. Quien se va a unir (con sesión)
+    // puede leer un código mientras el lugar siga libre; nadie puede ver la lista.
     match /codes/{code} {
-      allow read:  if true;
+      allow get: if isSignedIn() && (
+        resource == null
+        || lugarLibre(resource.data)
+        || isCodeParticipant(code)
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerUid == request.auth.uid
+        || resource.data.partnerUid == request.auth.uid
+      );
       allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
       allow update: if isSignedIn() && (
-        // Owner can always update
-        resource.data.ownerUid == request.auth.uid
-        // Existing partner can update
-        || resource.data.partnerUid == request.auth.uid
-        // New partner can claim if slot is empty and they're setting themselves as partner
+        // Cualquiera de los dos que ya son parte
+        esDeLaPareja(resource.data)
+        // Quien se une: el lugar está libre y solo toca lo suyo, nunca a quien invitó.
+        // Un código recién creado no tiene partnerUid; leerlo sin get() hacía fallar la regla.
         || (
-          (
-            !(resource.data.partnerUid is string)
-            || resource.data.partnerUid == ""
-          )
+          lugarLibre(resource.data)
           && request.resource.data.partnerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["names", "partnerEmail", "partnerUid", "updatedAt"])
         )
       );
-      allow delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      // Solo quien se quedó sin nadie más puede borrar el jardín completo.
+      allow delete: if isSignedIn() && esDeLaPareja(resource.data) && quedaUno(resource.data);
+    }
+
+    // ── invitaciones (el sobrecito) ──────────────────────────────────────
+    // La llave del enlace es larga y al azar. Quien la tenga puede leer el sobre
+    // sin cuenta, pero solo hasta que la pareja se une. Nadie puede ver la lista.
+    function sobreValido() {
+      return isSignedIn()
+        && request.resource.data.keys().hasOnly(["code", "ownerUid", "nombre", "frase", "createdAt"])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.code is string
+        && codeData(request.resource.data.code).ownerUid == request.auth.uid
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40
+        && request.resource.data.frase is string
+        && request.resource.data.frase.size() > 0 && request.resource.data.frase.size() <= 140;
+    }
+    match /invitaciones/{llave} {
+      allow get: if codeExists(resource.data.code) && lugarLibre(codeData(resource.data.code));
+      allow list, delete: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if llave.size() >= 22 && sobreValido();
+      allow update: if resource.data.ownerUid == request.auth.uid && sobreValido();
     }
 
     // ── users ────────────────────────────────────────────────────────────

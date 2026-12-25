@@ -1,17 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { SEMILLAS_SUELTAS, TODAS_SEMILLAS, semillaDeLeccion } from "../lessons/LenguajesSerie";
-import { SEMILLA_REGLA as S, HORAS, misionesRegla, horasPorEmpezar } from "../lessons/semilla9.config";
+// La versión anterior de la Semilla no.9: ya no se abre, pero sus misiones en curso siguen. La nueva: cielo.test.js
+import { SEMILLAS_RETIRADAS, TODAS_SEMILLAS } from "../lessons/LenguajesSerie";
+import { REGLA_ANTERIOR as S, HORAS, misionesRegla, horasPorEmpezar } from "../lessons/semilla9Anterior.config";
 import { respuestasCompartibles, puedeContinuar, crearRetoRutina, suyaVisible, conSaldoHoy, pantallaResuelta, compararFilas, conteoAnterior, estadoEscenas, responderEscena, respuestasAlTerminar } from "./leccionFlow";
 import { TODO_TEXTO } from "../lessons/textos";
 
 const P = S.pantallas;
 const todas = v => Object.fromEntries(HORAS.map(h => [h.id, v]));
 
-describe("Semilla no.9 conectada al Camino", () => {
-  it("ocupa la parada vieja de los 5 gestos", () => {
-    expect(SEMILLAS_SUELTAS).toContain(S);
-    expect(semillaDeLeccion("lesson8")).toBe(S);
-    expect(TODAS_SEMILLAS.filter(s => s.reto?.tipo === "regla_oro")).toEqual([S]);
+describe("Semilla no.9 anterior", () => {
+  it("ya no se abre; las misiones que alguien tenía encuentran su check-in", () => {
+    expect(TODAS_SEMILLAS).not.toContain(S);
+    expect([...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].filter(s => s.reto?.tipo === "regla_oro")).toEqual([S]);
   });
   it("todas las pantallas existen y son 4 pasos", () => {
     for (const p of Object.values(P)) if (p.siguiente) expect(P[p.siguiente]).toBeTruthy();

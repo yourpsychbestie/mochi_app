@@ -177,21 +177,46 @@ export const PALABRAS_ANTERIOR = {
     todasTitulo: "Mis estrellitas",
     reto: "Mi reto",
     cerrar: "Cerrar",
+    // Contexto e instrucciones: aprobados por Johana, 25 dic 2026
+    contexto: "Cada estrellita guarda algo que te encanta de tu pareja",
+    salioContexto: "Lo bonito que ves en tu pareja",
+    salioIdea: "Recuerda un momento así. Si quieres, díselo hoy.",
+    retoContexto: "Lo que elegiste decirle a tu pareja, y cómo",
+    guia: {
+      abrir: "Cómo funciona",
+      titulo: "¿Para qué es mi frasquito?",
+      texto: "Para tener a la mano lo bonito que ves en tu pareja, sobre todo cuando no sabes qué decirle.",
+      pasos: ["Saca una estrellita", "Recuerda un momento así", "Si quieres, díselo con tus palabras"],
+      mas: "Las estrellitas salen de lo que escribes en la Semilla no.1. Si la repites, puedes juntar más.",
+      boton: "Entendido",
+    },
   },
 
   // Check-in a los 3 días. Textos propuestos en la conversación y aprobados,
   // pendientes de revisión final de la autora.
   checkin: {
-    notifTitulo: "¿Se lo dijiste? 💗",
-    notifCuerpo: "Cuéntale a Mochi cómo te fue con tu reto.", // sin la frase, por privacidad en la pantalla bloqueada
+    notifTitulo: "¿Ya le dijiste algo bonito a tu pareja? 💗",
+    notifCuerpo: "Cuéntale a Mochi cómo te fue.", // sin la frase, por privacidad en la pantalla bloqueada
     frasquitoTitulo: "Mi frasquito",
-    titulo: "¿Se lo dijiste?",
-    si: "Sí",
+    // APROBADO 25 dic 2026: la pregunta explica de dónde salió la frase
+    titulo: "¿Ya se lo dijiste a tu pareja?",
+    contexto: "Hace unos días elegiste algo bonito de tu frasquito para decírselo.",
+    fraseTitulo: "Esto elegiste decirle",
+    canalTitulo: "Pensabas decírselo", // sigue la forma: "en persona", "por mensaje", "en una nota"
+    cerrar: "Cerrar",
+    si: "Sí, ya se lo dije",
     todavia: "Todavía no",
-    graciasSi: "¿Cómo reaccionó?",
+    graciasSi: "¿Cómo reaccionó tu pareja?",
+    reacciones: [ // mismos ids que la pantalla "reaccion"
+      { id: "feliz", label: "Se puso feliz" },
+      { id: "apena", label: "Le dio pena" },
+      { id: "responde", label: "Me respondió con algo bonito" },
+      { id: "poco", label: "No dijo mucho" },
+      { id: "otra", label: "Otra", abreCampo: true },
+    ],
     noCulpa: "Está bien. A veces da pena o no se da el momento. Puedes intentarlo otro día.",
-    moverSemana: "Moverlo una semana",
-    cambiar: "Cambiar frase o canal",
+    moverSemana: "Recordármelo en una semana",
+    cambiar: "Elegir otra frase o forma",
     guardarCambio: "Guardar",
     continuar: "Continuar",
     avisoPareja: "Tu pareja te dijo algo bonito esta semana 💗",
