@@ -236,9 +236,6 @@ function Celebracion({ momento, total, pareja, onCerrar }) {
       <div style={{ fontWeight: 800, color: ROSA_INK, fontSize: "0.92rem", textAlign: "center", padding: "0 34px", lineHeight: 1.4, animation: "momPop .45s ease .85s both" }}>
         {total === 1 ? "¡Su primer recuerdo juntos!" : `Ya van ${total} recuerdos juntos.`}<br />Este se queda para siempre 💗
       </div>
-      <div style={{ display: "flex", gap: 8, marginTop: 14, animation: "momPop .45s ease 1s both" }}>
-        <div style={{ background: "#fff", borderRadius: 50, padding: "7px 13px", fontWeight: 900, fontSize: "0.84rem", boxShadow: "0 3px 0 #d996ae", color: C.dark }}>+5 🌿 bambú</div>
-      </div>
       {pareja && (
         <div style={{ margin: "14px 22px 0", background: "rgba(255,255,255,0.85)", borderRadius: 16, padding: "10px 14px", fontSize: "0.78rem", fontWeight: 800, color: C.inkM, animation: "momPop .45s ease 1.15s both" }}>
           🔔 Le avisamos a {pareja} para que lo vea
@@ -320,7 +317,7 @@ export default function MomentosSection({ user, momentos = [], onAddMomento, onQ
         <span style={{ width: 40, height: 40, borderRadius: "50%", background: "#fff", color: ROSA, fontFamily: FONT, fontWeight: 800, fontSize: "1.7rem", display: "grid", placeItems: "center", marginRight: 12, flex: "none", lineHeight: 1 }}>+</span>
         <span style={{ position: "relative", zIndex: 1 }}>
           <span style={{ display: "block", fontFamily: FONT, fontWeight: 800, fontSize: "1.25rem", lineHeight: 1.05 }}>Agregar un<br />momento</span>
-          <span style={{ display: "block", fontSize: "0.74rem", fontWeight: 800, marginTop: 4 }}>Que no se les olvide <span style={{ background: "rgba(255,255,255,0.25)", borderRadius: 50, padding: "1px 7px", marginLeft: 3 }}>+5 🌿</span></span>
+          <span style={{ display: "block", fontSize: "0.74rem", fontWeight: 800, marginTop: 4 }}>Que no se les olvide</span>
         </span>
         <img src="/lessons/lenguajes/pandas_corazon.png" alt="" style={{ position: "absolute", right: -2, bottom: -2, width: 128, pointerEvents: "none" }} />
       </button>

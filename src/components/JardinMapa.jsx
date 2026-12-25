@@ -6,8 +6,8 @@ import { CSS_MAPA, suave, useDeslizar, ALTO_RECUADRO, BotonesZoom, PistaGestos, 
 
 // Jardín grande que se recorre con el dedo. El scroll es el nativo del teléfono; con mouse se arrastra.
 const RUTA = "/jardin/";
-const FONDOS = ["fondo-seco", "fondo-sediento", "fondo", "fondo", "fondo"];
-const TONO = ["sepia(.5) saturate(.7)", "sepia(.22) saturate(.85)", "none", "none", "saturate(1.08)"];
+// Con poca agua el jardín descansa: colores más suaves, nunca seco
+const TONO = ["saturate(.85)", "saturate(.85)", "none", "none", "saturate(1.08)"];
 const ARCHIVO = { swallow2: "swallow1" };
 
 const CSS = `${CSS_MAPA}
@@ -143,7 +143,7 @@ export default function JardinMapa({ garden, accessories, water, night, feliz, b
       <style>{CSS}</style>
       <div ref={vista} className="jm-vista" tabIndex={0} aria-label="Jardín: desliza para recorrerlo" onScroll={alDeslizar} {...gestos}>
         <div ref={lienzo} className="jm-lienzo"><div className="jm-mapa" style={{ width: MAPA.w, height: MAPA.h }}>
-          <img src={`${RUTA}${FONDOS[nivel]}.webp`} alt="" draggable={false} style={{ left: 0, top: 0, width: MAPA.w, height: MAPA.h }} />
+          <img src={`${RUTA}fondo.webp`} alt="" draggable={false} style={{ left: 0, top: 0, width: MAPA.w, height: MAPA.h }} />
           {flores.map(f => {
             if (nuevas.includes(f)) return null;
             const [x, y] = LUGARES_FLOR[f.lugar];

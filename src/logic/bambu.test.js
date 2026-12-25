@@ -65,11 +65,11 @@ describe("premios de bambú", () => {
     expect(BAMBU_CONSEJO).toBe(5);
     TODAS_SEMILLAS.forEach(s => expect(s.bambu ?? BAMBU_LECCION, s.id).toBe(BAMBU_LECCION));
   });
-  it("mensajes y gracias dan bambú solo la primera vez del día", () => {
+  it("cada juego da bambú solo la primera vez del día", () => {
     const m = {}, ls = { get: k => m[k], set: (k, v) => { m[k] = v; } };
-    expect(primeraDelDia(ls, "gracias_a", "2026-12-24")).toBe(true);
-    expect(primeraDelDia(ls, "gracias_a", "2026-12-24")).toBe(false);
-    expect(primeraDelDia(ls, "mensaje_a", "2026-12-24")).toBe(true);
-    expect(primeraDelDia(ls, "gracias_a", "2026-12-25")).toBe(true);
+    expect(primeraDelDia(ls, "loteria", "2026-12-24")).toBe(true);
+    expect(primeraDelDia(ls, "loteria", "2026-12-24")).toBe(false);
+    expect(primeraDelDia(ls, "pica", "2026-12-24")).toBe(true);
+    expect(primeraDelDia(ls, "loteria", "2026-12-25")).toBe(true);
   });
 });

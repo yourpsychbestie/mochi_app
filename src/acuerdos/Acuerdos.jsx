@@ -315,7 +315,7 @@ function Detalle({ ref_, entry, nombres, volver, onVolver, acciones, onRenegocia
         <MochiSVG color="rosa" size={170} weight={7} />
       </div>
       <div style={{ marginTop: 22 }}><Personas m={{ owner: true, partner: true }} nombres={nombres} /></div>
-      {entry.approvedAt && <Nota>Firmado el {fmtDiaHora(entry.approvedAt)} · +10 bambú{revisado}</Nota>}
+      {entry.approvedAt && <Nota>Firmado el {fmtDiaHora(entry.approvedAt)}{revisado}</Nota>}
       {reneg ? (
         <div style={{ margin: "22px 20px 0" }}>
           <div style={{ fontSize: 15, fontWeight: 800, color: K.ink2, marginBottom: 8 }}>Nueva versión del acuerdo</div>
@@ -351,7 +351,6 @@ function Firma({ ref_, entry, nombres, firmados, total, onListo }) {
       <div style={{ marginTop: 18 }}><Personas m={{ owner: true, partner: true }} nombres={nombres} /></div>
       <TarjetaTexto etiqueta="Acuerdo final" texto={entry.approvedText || entry.textoFirmar || ""}>
         <div style={{ display: "flex", gap: 12, marginTop: 14, flexWrap: "wrap" }}>
-          <Pill style={{ fontSize: 14 }}>+10 bambú</Pill>
           <Pill style={{ fontSize: 14 }}>{firmados} de {total} mochis</Pill>
         </div>
       </TarjetaTexto>
@@ -476,7 +475,7 @@ export default function Acuerdos({ burbuja, rol, nombres: nombresAB, secciones, 
   };
   const pendientesMios = grupos.responder.length + grupos.firmar.length;
 
-  // Si los dos firmaron a la vez, lo cierra el teléfono de quien creó la pareja (para no sumar bambú dos veces)
+  // Si los dos firmaron a la vez, lo cierra el teléfono de quien creó la pareja (para no guardarlo dos veces)
   const porCerrar = lista.filter(x => x.est.falta_cerrar).map(x => x.r.item.id).join(",");
   useEffect(() => {
     if (rol !== "owner" || !porCerrar || !acciones.cerrarFirmado) return;

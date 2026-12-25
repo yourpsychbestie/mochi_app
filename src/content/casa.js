@@ -32,7 +32,7 @@ export const CUARTOS = [
     { id: "tapete", name: "Tapete rosa", cost: 35, w: 434, h: 195, en: [[2001, 738]], capa: 1 },
     { id: "mesita", name: "Mesita de té", cost: 45, w: 218, h: 150, en: [[2235, 690]] },
   ] },
-  { id: "recamara", nombre: "Recámara", x: 2660, w: 1330, pandas: { x: 2880, y: 704 }, abre: { tipo: "racha", n: 7 }, muebles: [
+  { id: "recamara", nombre: "Recámara", x: 2660, w: 1330, pandas: { x: 2880, y: 704 }, abre: { tipo: "semillas", n: 5, antesRacha: 7 }, muebles: [
     { id: "ropero", name: "Ropero", cost: 85, w: 226, h: 350, en: [[2788, 465]] },
     { id: "comoda", name: "Cómoda", cost: 60, w: 212, h: 225, en: [[3028, 470]] },
     { id: "maceta", name: "Maceta colgante", cost: 30, w: 99, h: 215, en: [[3028, 227]], capa: 0 },

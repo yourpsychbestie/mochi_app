@@ -901,8 +901,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
     : GARDEN_ITEMS.filter(i => i.cat === shopTab)).filter(i => i && i.id && typeof i.cost === "number" && i.cost > 0))
     .filter(i => enPandas || seVende(i, garden)); // los regalos de las lecciones no se compran
 
-  const dry = water < 20;
-  const withering = water < 40;
+  const descansa = water < 40;
   const sky = useGardenNight();
   const cambiarLugar = casa => {
     setEnCasa(casa);
@@ -918,7 +917,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
           <div>
             <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.55rem", color: C.cream2 }}>{enCasa ? "La casita" : "El Jardín"}</div>
             <div style={{ fontSize: "0.72rem", color: `${C.cream}88`, fontWeight: 700, letterSpacing: "0.5px" }}>
-              {water < 20 ? "🏜️ JARDÍN SECO" : water < 40 ? "🌱 SEDIENTO" : water < 60 ? "🌿 SANO" : water < 80 ? "🌸 FLORECIENDO" : "🌺 RADIANTE"}
+              {water < 40 ? "🌙 DESCANSANDO" : water < 60 ? "🌿 SANO" : water < 80 ? "🌸 FLORECIENDO" : "🌺 RADIANTE"}
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -932,7 +931,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
           </div>
         </div>
         {/* Bars - solo AGUA */}
-        {[{l:"💧 AGUA",v:water,c:dry?"#e86030":withering?"#e8a030":C.sky}].map(b => (
+        {[{l:"💧 AGUA",v:water,c:C.sky}].map(b => (
           <div key={b.l} style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
             <span style={{ fontSize:"0.68rem", color:`${C.cream}88`, fontWeight:800, minWidth:54, letterSpacing:"0.5px" }}>{b.l}</span>
             <div style={{ flex:1, height:9, background:"rgba(255,255,255,0.14)", borderRadius:50, overflow:"hidden" }}>
@@ -941,8 +940,7 @@ function Jardin({ bamboo, happiness, water, garden, accessories, mochiHappy, pan
             <span style={{ fontSize:"0.68rem", color:`${C.cream}88`, fontWeight:800, minWidth:28, textAlign:"right" }}>{b.v}%</span>
           </div>
         ))}
-        {dry && <div role="button" onClick={onOpenRaices} style={{ cursor:"pointer", background:"#e86030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>⚠️ ¡El jardín se está secando! Cuida tus raíces para regarlo ›</div>}
-        {!dry && withering && <div role="button" onClick={onOpenRaices} style={{ cursor:"pointer", background:"#e8a030", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:"white", fontWeight:800, textAlign:"center", marginTop:6 }}>🌱 El jardín necesita agua: marca un hábito de hoy ›</div>}
+        {descansa && <div role="button" onClick={onOpenRaices} style={{ cursor:"pointer", background:"rgba(255,255,255,0.14)", borderRadius:8, padding:"6px 12px", fontSize:"0.76rem", color:C.cream2, fontWeight:800, textAlign:"center", marginTop:6 }}>🌙 Su jardín descansa. Cuando quieran, un hábito lo riega ›</div>}
       </div>
 
       {/* Garden scene */}
@@ -1681,7 +1679,6 @@ function ExModal({ ex, onClose, onComplete, nameA, nameB, user, onGoToGarden }) 
 
   if (done) {
     const skillUps = reward?.skillUps || [];
-    const streakBonus = reward?.streakBonus || 0;
     const masteryBonus = reward?.masteryBonus || 0;
     return (
       <div style={{ textAlign: "center", padding: "8px 0" }}>
@@ -1690,13 +1687,12 @@ function ExModal({ ex, onClose, onComplete, nameA, nameB, user, onGoToGarden }) 
         <div style={{ fontSize: "0.85rem", color: C.inkM, marginBottom: 12 }}>Sus pandas están muy felices de verlos crecer</div>
 
         <div style={{ background: C.gold, color: C.ink, borderRadius: 12, padding: "10px 22px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", display: "inline-block", marginBottom: 12, boxShadow: "0 3px 0 rgba(0,0,0,0.14)" }}>
-          +{pts + (streakBonus || 0) + (masteryBonus || 0)} bambú 🌿
+          +{pts + masteryBonus} bambú 🌿
         </div>
 
-        {(streakBonus > 0 || masteryBonus > 0) && (
+        {masteryBonus > 0 && (
           <div style={{ fontSize: "0.75rem", color: C.inkL, marginBottom: 12 }}>
-            {streakBonus > 0 && <span>🔥 Racha: +{streakBonus} · </span>}
-            {masteryBonus > 0 && <span>🌟 Maestría: +{masteryBonus}</span>}
+            🌟 Maestría: +{masteryBonus}
           </div>
         )}
 
@@ -4692,7 +4688,6 @@ export default function App() {
   const [album, setAlbum] = useState(null); // Logros: { pegadas, premios }; null = aún no llega
   const [jm, setJm] = useState(null); // Jardín Mochi: { v, owned, slots, ropa, ropaOwned }
   const [exDone, setExDone] = useState({});
-  const [exStreak, setExStreak] = useState({ count: 0, lastDate: null });
   const [messages, setMessages] = useState([]);
   const [conoce, setConoce] = useState({});
   const [burbuja, setBurbuja] = useState({});
@@ -4781,21 +4776,8 @@ export default function App() {
     screenRef.current = screen;
   }, [screen]);
 
-  // Garden decay on login: -5 water per day away, -2 happiness per day
-  const applyDecay = (savedState) => {
-    const last = savedState.lastVisit ? new Date(savedState.lastVisit) : new Date();
-    const now = new Date();
-    const daysDiff = Math.floor((now - last) / (1000 * 60 * 60 * 24));
-    if (daysDiff < 3) return savedState; // Only decay after 3+ days away
-    const periods = Math.floor(daysDiff / 3); // Each 3-day block = one decay tick
-    const waterLoss = Math.min(periods * 20, 80);
-    const happyLoss = Math.min(periods * 8, 30);
-    return {
-      ...savedState,
-      water: Math.max(0, (savedState.water || 40) - waterLoss),
-      happiness: Math.max(5, (savedState.happiness || 20) - happyLoss),
-    };
-  };
+  // El jardín no pierde agua por no entrar: solo descansa y da la bienvenida al volver
+  const diasSinEntrar = ultima => (ultima ? Math.floor((Date.now() - new Date(ultima)) / 86400000) : 0);
 
   const afterLogin = async (u, isNew) => {
     let resolvedUser = { ...u };
@@ -4861,7 +4843,7 @@ export default function App() {
       try { s = await fbGetProgress(resolvedUser.uid); } catch(e) {}
       if (!s) s = ls.get(saveKey(resolvedUser));
       if (s) {
-        s = applyDecay(s);
+        if (diasSinEntrar(s.lastVisit) >= 3) toast("Qué gusto verte. Su jardín los esperó y todo sigue aquí 🌿");
         if (s.bamboo != null) setBamboo(s.bamboo);
         if (s.happiness != null) setHappiness(s.happiness);
         if (s.water != null) setWater(s.water);
@@ -4869,7 +4851,6 @@ export default function App() {
         if (s.accessories) setAccessories(s.accessories);
         if (s.jm) setJm(s.jm);
         if (s.exDone) setExDone(s.exDone);
-        if (s.exStreak) setExStreak(s.exStreak);
         if (s.conoce) setConoce(s.conoce);
         if (s.burbuja) setBurbuja(s.burbuja);
         if (s.coupleInfo) setCoupleInfo(s.coupleInfo);
@@ -5610,7 +5591,8 @@ export default function App() {
     });
     fbNotarRaiz(user.code, raicesPartnerRole, fecha, h.id).catch(() => {});
     fbSendNotif(user.code, { type: "raices", msg: `${getMyName(user, "Tu pareja")} notó tu detalle: ${h.texto} 💗`, forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
-    ganarBambu(5, "💗 Se lo hiciste saber +5 bambú 🌿");
+    trigHappy();
+    toast("💗 Se lo hiciste saber");
   };
 
   // Juntos no está en el menú: se abre desde el Jardín
@@ -5763,7 +5745,8 @@ export default function App() {
     const notadoEn = new Date().toISOString();
     setBurbuja(prev => ({ ...prev, [b.key]: { ...b, notado: true, notadoEn } }));
     fbSaveBurbuja(user.code, b.key, { notado: true, notadoEn }).catch(() => {});
-    ganarBambu(5, "💗 +5 bambú 🌿");
+    trigHappy();
+    toast("💗 Se lo hiciste saber");
     fbSendNotif(user.code, { type: "reto", msg: CHK.notadoAviso.replace("{nombre}", getMyName(user, "Tu pareja")), forUid: raicesPartnerRole, fromUid: user.uid }).catch(() => {});
   };
 
@@ -6159,29 +6142,14 @@ export default function App() {
       }
     });
 
-    // Exercise streak
-    const today = new Date().toISOString().slice(0, 10);
-    let newStreak = { ...exStreak };
-    if (exStreak.lastDate !== today) {
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const wasYesterday = exStreak.lastDate === yesterday.toISOString().slice(0, 10);
-      newStreak = {
-        count: wasYesterday ? (exStreak.count || 0) + 1 : 1,
-        lastDate: today,
-      };
-    }
-    const streakBonus = newStreak.count >= 7 ? 30 : newStreak.count >= 3 ? 15 : 0;
-
     // Totals
     const masteryBonus = nd[ex.id] === 3 ? 30 : 0;
-    const total = pts + masteryBonus + streakBonus;
+    const total = pts + masteryBonus;
     const nh = Math.min(100, happiness + 8);
 
     // Update states
     setHappiness(nh);
     setExDone(nd);
-    setExStreak(newStreak);
     trigHappy();
 
     const myName = getMyName(user, "Yo");
@@ -6205,11 +6173,11 @@ export default function App() {
     save(null, {
       bamboo: finalBamboo, happiness: nh, water,
       garden, accessories,
-      exDone: nd, exStreak: newStreak,
+      exDone: nd,
       messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos
     });
 
-    return { skillUps, streakBonus, masteryBonus, total, newStreak, newSkillLevels: nextSkillLevels };
+    return { skillUps, masteryBonus, total, newSkillLevels: nextSkillLevels };
   };
 
   const sendMsg = (text, intencion = null) => {
@@ -6250,13 +6218,11 @@ export default function App() {
       const prev = ls.get(key) || [];
       ls.set(key, [msg, ...prev]);
     }
-    // Bambú solo con el primer mensaje del día: se pueden mandar todos los que quieran
-    const premio = primeraDelDia(ls, `mochi_mensaje_premio_${yoKey}`, getDateKeyLocal());
-    const nb = bamboo + (premio ? 5 : 0);
-    if (premio) ganarBambu(5); else trigHappy();
-    toast(`💌 Mensaje enviado. Solo tu pareja lo verá${premio ? " +5 bambú" : ""}`);
+    // El cariño no se paga: mensajes, gracias y "Lo noté" no dan bambú
+    trigHappy();
+    toast("💌 Mensaje enviado. Solo tu pareja lo verá");
     trackDailyInteraction("message");
-    save(null, { bamboo:nb, happiness, water, garden, accessories, exDone, messages:nextMessages, conoce, burbuja, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages:nextMessages, conoce, burbuja, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
   };
 
   const saveConoce = async (cat, qIdx, myAnswer, level, isNew) => {
@@ -6415,18 +6381,8 @@ export default function App() {
     const map = { ...burbuja, [id]: next };
     setBurbuja(map);
 
-    let nextBamboo = bamboo;
-    if (!alreadyAwarded) {
-      if (user?.code && !user?.isGuest) {
-        nextBamboo = await fbIncrementBamboo(user.code, 10).catch(() => bamboo + 10);
-      } else {
-        nextBamboo = bamboo + 10;
-      }
-      setBamboo(nextBamboo);
-    }
-
     trigHappy();
-    toast(alreadyAwarded ? "Acuerdo actualizado ✓" : "Acuerdo aprobado ✓ +10 bambú 🌿");
+    toast(alreadyAwarded ? "Acuerdo actualizado ✓" : "Acuerdo aprobado ✓");
     trackDailyInteraction("agreement");
 
     if (user?.code && !user?.isGuest) {
@@ -6442,7 +6398,7 @@ export default function App() {
       }
     }
 
-    save(null, { bamboo:nextBamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
   };
 
   // ─── ACUERDOS: aceptar, firmar (los dos), en persona, revisar ───
@@ -6476,15 +6432,8 @@ export default function App() {
     const prev = burbuja[id] || {};
     const me = getMyName(user, "Tu pareja");
     const { doc, cerrado } = firmarAcuerdoDoc(prev, myRole, texto);
-    let nextBamboo = bamboo;
     if (cerrado) {
-      if (!prev.bambooAwarded) {
-        nextBamboo = user?.code && !user?.isGuest
-          ? await fbIncrementBamboo(user.code, 10).catch(() => bamboo + 10)
-          : bamboo + 10;
-        setBamboo(nextBamboo);
-      }
-      doc.bambooAwarded = true;
+      doc.bambooAwarded = true; // firmar ya no da bambú; la marca evita que una versión anterior de la app lo sume
       trackDailyInteraction("agreement");
     }
     const map = await guardarAcuerdo(id, doc, cerrado ? `${me} firmó y su acuerdo quedó listo ✅` : `${me} firmó un acuerdo. Falta tu firma ✍️`);
@@ -6493,7 +6442,7 @@ export default function App() {
       const { nameA, nameB } = getCoupleNames(user);
       toast(`Firmaste ✓ Falta la firma de ${myRole === "owner" ? nameB : nameA}`);
     }
-    save(null, { bamboo:nextBamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
     return { cerrado };
   };
 
@@ -6503,14 +6452,9 @@ export default function App() {
     if (prev.status !== "firmar" || !prev.firmas?.owner || !prev.firmas?.partner) return;
     const myRole = user?.isOwner !== false ? "owner" : "partner";
     const doc = cerrarAcuerdoDoc(prev, myRole);
-    let nextBamboo = bamboo;
-    if (!prev.bambooAwarded) {
-      nextBamboo = user?.code && !user?.isGuest ? await fbIncrementBamboo(user.code, 10).catch(() => bamboo + 10) : bamboo + 10;
-      setBamboo(nextBamboo);
-    }
     doc.bambooAwarded = true;
     const map = await guardarAcuerdo(id, doc, null);
-    save(null, { bamboo:nextBamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
+    save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja:map, coupleInfo, lastVisit, testScores, lessonsDone, gratitud, momentos });
   };
 
   const enPersonaAcuerdo = async (id) => {
@@ -6559,37 +6503,28 @@ export default function App() {
   const addGratitud = async (entry, { quiet = false } = {}) => {
     const myName = getMyName(user, "Yo");
     const enriched = { ...entry, authorName: myName, authorUid: user?.uid || null, time: new Date().toISOString(), date: new Date().toLocaleDateString("es", {day:"numeric",month:"short"}) };
-    // Bambú solo con la primera flor del día
-    const clave = `mochi_gracias_premio_${yoKey}`;
-    const premio = primeraDelDia(ls, clave, getDateKeyLocal());
     trigHappy();
     if (user?.code && !user?.isGuest) {
       try {
         await fbAddGratitud(user.code, enriched);
       } catch {
-        if (premio) ls.set(clave, null);
         toast("No se pudo plantar la flor. Inténtalo otra vez.");
         return;
       }
-      if (premio) setBamboo(await fbIncrementBamboo(user.code, 5).catch(() => bamboo + 5));
       trackDailyInteraction("gratitude");
       // Notify partner
       if (user?.uid) fbSendNotif(user.code, { type:"gratitud", msg:`${myName} plantó una flor de gracias para ti 🌼`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
       const ng = [{ ...enriched, id: Date.now() }, ...gratitud];
       setGratitud(ng);
-      if (premio) setBamboo(b => b + 5);
       trackDailyInteraction("gratitude");
     }
-    if (!quiet) toast(premio ? "Flor plantada. +5 bambú 🌿" : "Flor plantada 🌿");
+    if (!quiet) toast("Flor plantada 🌼");
   };
 
-  // Devuelve si esta flor dio bambú, para que la hoja lo diga
   const submitDailyGratitude = (entry) => {
-    const premio = ls.get(`mochi_gracias_premio_${yoKey}`) !== getDateKeyLocal();
     addGratitud(entry, { quiet: true });
     ls.set(`mochi_gratitude_dismissed_${user?.email || user?.uid || "guest"}`, getDateKeyLocal());
-    return premio;
   };
 
   const dismissDailyGratitude = () => {
@@ -6610,8 +6545,6 @@ export default function App() {
       } else {
         await fbAddMomento(user.code, enriched).catch(() => {});
       }
-      const nb = await fbIncrementBamboo(user.code, 5).catch(() => bamboo + 5);
-      setBamboo(nb);
       trackDailyInteraction("moment");
       if (user?.uid) fbSendNotif(user.code, { type:"momento", msg:`${myName} guardó un momento especial ✨`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
@@ -6619,10 +6552,9 @@ export default function App() {
       if (foto) recordarFotoMomento(id, foto);
       const nm = [{ ...enriched, id, ...(foto ? { tieneFoto: true } : {}) }, ...momentos];
       setMomentos(nm);
-      setBamboo(b => b + 5);
       trackDailyInteraction("moment");
     }
-    if (!quiet) toast("✨ Guardado en el baúl de momentos +5 bambú 🌿");
+    if (!quiet) toast("✨ Guardado en el baúl de momentos");
   };
 
   const agregarFotoMomento = async (m, foto) => {
@@ -6689,19 +6621,13 @@ export default function App() {
       visibleToPartner: false, // La pareja NUNCA puede ver esto
     };
 
-    // +5 bambú con la primera entrada nueva del día (editar no cuenta)
-    const premio = !diarioEntries?.[privateEntry.id]
-      && !Object.values(diarioEntries || {}).some(e => e?.dateKey === dateKey);
-
     const next = { ...(diarioEntries || {}), [privateEntry.id]: privateEntry };
     setDiarioEntries(next);
 
     // localStorage + progress/{uid} (documento privado del dueño, nunca el compartido)
     persistYoPrivate({ diarioEntries: next });
 
-    const msg = isPositiveOnly ? "Guardé solo tu conclusión 🔒" : "Tu mochi ya está en la cajita 🔒";
-    if (premio) ganarBambu(5, `${msg} +5 bambú 🌿`);
-    else toast(msg);
+    toast(isPositiveOnly ? "Guardé solo tu conclusión 🔒" : "Tu mochi ya está en la cajita 🔒");
   };
 
   const claimDailyTip = async () => {

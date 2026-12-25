@@ -146,7 +146,7 @@ export default function CasaMapa({ garden, accessories, night, feliz, burbuja, o
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.35rem", lineHeight: 1.15, margin: "4px 0" }}>{actual.nombre}</div>
           {textoAbre(actual.abre)} para abrir este cuarto.
           <div className="cm-barra"><div style={{ width: `${(estados[actual.id].lleva / estados[actual.id].meta) * 100}%` }} /></div>
-          <div style={{ marginTop: 6, fontSize: "0.82rem", color: "#5a4a7d" }}>{textoLleva(actual.abre, estados[actual.id])}</div>
+          <div style={{ marginTop: 6, fontSize: "0.82rem", color: "#5a4a7d" }}>{textoLleva(estados[actual.id])}</div>
         </div>
       )}
       {abierto && <PistaGestos vista={vista} clave="mochi-pista-casa" arriba={grande ? "calc(env(safe-area-inset-top, 0px) + 64px)" : 60} />}

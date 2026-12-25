@@ -18,8 +18,11 @@ describe("casita", () => {
     expect(avanceCuarto(cuarto("sala")).abierto).toBe(true);
     expect(avanceCuarto(cuarto("cocina"), { lessonsDone: semillas(1, 0) })).toEqual({ abierto: false, lleva: 1, meta: 2 });
     expect(avanceCuarto(cuarto("cocina"), { lessonsDone: semillas(1, 1) }).abierto).toBe(true);
+    expect(avanceCuarto(cuarto("recamara"), { lessonsDone: semillas(2, 2) })).toEqual({ abierto: false, lleva: 4, meta: 5 });
+    expect(avanceCuarto(cuarto("recamara"), { lessonsDone: semillas(3, 2) }).abierto).toBe(true);
+    // a quien ya la abrió con la racha de antes no se le cierra
     expect(avanceCuarto(cuarto("recamara"), { rachaMasLarga: 6 }).abierto).toBe(false);
-    expect(avanceCuarto(cuarto("recamara"), { rachaMasLarga: 30 })).toEqual({ abierto: true, lleva: 7, meta: 7 });
+    expect(avanceCuarto(cuarto("recamara"), { rachaMasLarga: 7 }).abierto).toBe(true);
     expect(avanceCuarto(cuarto("bano"), { lessonsDone: semillas(4, 4) }).abierto).toBe(true);
   });
   it("los muebles comparten el guardado del jardín sin mezclarse", () => {

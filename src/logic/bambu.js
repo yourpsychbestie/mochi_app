@@ -25,7 +25,7 @@ export function devolverFlores(garden, jm, precios) {
 export const BAMBU_LECCION = 20;
 export const BAMBU_CONSEJO = 5;
 
-// true solo la primera vez del día para esa clave (mensajes, gracias, juegos)
+// true solo la primera vez del día para esa clave (juegos)
 export function primeraDelDia(ls, clave, hoy) {
   if (ls.get(clave) === hoy) return false;
   ls.set(clave, hoy);
