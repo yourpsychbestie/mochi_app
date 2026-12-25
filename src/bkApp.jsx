@@ -38,6 +38,8 @@ import { armarDonacion, INVESTIGACION_ACTIVA } from "./logic/investigacion";
 import { disponible } from "./content/tests";
 import Pandas16 from "./Pandas16";
 import { PANDAS16_QUIZ } from "./content/pandas16";
+import Mitos from "./Mitos";
+import { MITOS_QUIZ } from "./content/mitos";
 import { getDateKeyLocal } from "./dailySeed";
 import LessonCardWizard from "./components/LessonCardWizard";
 import LenguajesSerie from "./lessons/LenguajesSerie";
@@ -286,7 +288,7 @@ function isJourneyLevelCompletedByBoth(level, conoce, myRole, partnerRole) {
 const CONOCE_MAP_TOP_H = 1778;  // /conoce/paisaje.webp (1080×1920, con pandas)
 const CONOCE_MAP_TILE_H = 750;  // /conoce/paisaje-tile.webp (1080×810, se repite hacia abajo)
 // Los tests que esperan permiso de sus autores no aparecen en el camino
-const CONOCE_LEVEL_QUIZZES = Object.fromEntries(Object.entries({ 1: ["bigfive", "pandas16", "adventure"], 2: ["strengths", "lovestyles"], 3: ["attachment"] })
+const CONOCE_LEVEL_QUIZZES = Object.fromEntries(Object.entries({ 1: ["bigfive", "pandas16", "mitos", "adventure"], 2: ["strengths", "lovestyles"], 3: ["attachment"] })
   .map(([nivel, ids]) => [nivel, ids.filter(disponible)]));
 
 // Alterna categorías para que el camino no tenga dos preguntas seguidas del mismo tema
@@ -2039,6 +2041,11 @@ function Conocete({ step, onStepClose, conoce, onSave, user, onTestCompleto }) {
     return <Pandas16 conoce={conoce} onSave={onSave} user={user} miNombre={myLabel} nombrePareja={partnerLabel} onCerrar={() => setOpenQuizId(null)} />;
   }
 
+  // ─── ¿Mito o realidad?: pantalla propia
+  if (openQuizId === MITOS_QUIZ.id) {
+    return <Mitos conoce={conoce} onSave={onSave} user={user} nombrePareja={partnerLabel} onCerrar={() => setOpenQuizId(null)} />;
+  }
+
   // ─── Test de personalidad abierto desde el camino
   if (openQuizId) {
     return (
@@ -3658,7 +3665,7 @@ const CAMINO_STEPS = [1, 2, 3].flatMap(stage => {
       ...pasosLeccion(lesson),
       ...Q[r].map(pregunta),
       ...A[r].map(({ item, sec }) => ({ kind: "acuerdo", key: `a-${item.id}`, item, sec, caption: sec.title })),
-      ...T[r].map(quizId => ({ kind: "conoce", key: `t-${quizId}`, quizId, quiz: [...QUIZZES, PANDAS16_QUIZ].find(z => z.id === quizId), size: 62 })),
+      ...T[r].map(quizId => ({ kind: "conoce", key: `t-${quizId}`, quizId, quiz: [...QUIZZES, PANDAS16_QUIZ, MITOS_QUIZ].find(z => z.id === quizId), size: 62 })),
     ]),
     { kind: "premio", key: `p-${stage}`, size: 62 },
   ].map(st => ({ ...st, stage }));

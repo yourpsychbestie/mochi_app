@@ -1,0 +1,58 @@
+// "¿Mito o realidad?": 12 frases que se oyen sobre el amor, con lo que encontró un estudio.
+// Textos aprobados el 25 dic 2026. Las fuentes se comprobaron en el resumen del estudio o en notas sobre él, no en el artículo completo.
+// La respuesta de cada persona se guarda por posición: no cambiar el orden de la lista ya publicada.
+// Se dejaron fuera, por falta de respaldo suficiente: "revisar el celular a escondidas" y "los celos siempre son malos".
+export const MITOS = [
+  { id: "media_naranja", mito: true, frase: "Si es tu media naranja, la relación no da trabajo.",
+    dice: "Quienes creen que el amor ya está destinado tienden a alejarse cuando aparece un problema. Tener problemas no significa que te equivocaste de persona.",
+    prueba: "Cambien “¿será la persona correcta?” por “¿qué podemos hacer con esto?”.",
+    platica: "¿Qué cosa nuestra ha mejorado porque le echamos ganas?", fuente: "Knee, 1998. Journal of Personality and Social Psychology" },
+  { id: "dormir", mito: false, frase: "Dormir mal hace más probable que peleen al día siguiente.",
+    dice: "En un estudio con parejas, la gente contó más pleitos después de una mala noche. Los resolvían mejor cuando las dos personas habían descansado.",
+    prueba: "Si es la una de la mañana y mañana hay que madrugar, acuerden a qué hora seguir la plática.",
+    platica: "¿Cómo te pones cuando dormiste poco y qué te ayuda?", fuente: "Gordon y Chen, 2014. Social Psychological and Personality Science" },
+  { id: "coraje", mito: true, frase: "Para que se te baje el coraje hay que sacarlo: gritar o pegarle a un costal.",
+    dice: "Al juntar 154 estudios, lo que bajó el enojo fue calmar el cuerpo, como respirar lento o meditar. Lo que lo acelera casi no ayudó.",
+    prueba: "Antes de contestar ese mensaje, saca el aire despacio diez veces.",
+    platica: "¿Qué te calma de verdad cuando te enojas?", fuente: "Kjærvik y Bushman, 2024. Clinical Psychology Review" },
+  { id: "buenas_noticias", mito: false, frase: "Cómo reaccionas a sus buenas noticias importa tanto como estar en las malas.",
+    dice: "En un estudio con parejas, el apoyo en los buenos momentos se relacionó con su bienestar todavía más que el apoyo en los malos.",
+    prueba: "Si te cuenta que le fue bien en la chamba, deja lo que haces y pregúntale cómo fue.",
+    platica: "¿Qué buena noticia tuya te gustaría que celebráramos más?", fuente: "Gable, Gonzaga y Strachman, 2006. Journal of Personality and Social Psychology" },
+  { id: "adivinar", mito: true, frase: "Si te conoce bien, ya debería saber qué te pasa sin que se lo digas.",
+    dice: "En 25 experimentos, imaginar lo que piensa alguien no ayudó a atinarle, ni siquiera entre parejas. Preguntar sí ayudó.",
+    prueba: "Cambia el “nada, estoy bien” por “me pasa esto y me ayudaría que…”.",
+    platica: "¿Qué te gustaría que te preguntara más seguido?", fuente: "Eyal, Steffel y Epley, 2018. Journal of Personality and Social Psychology" },
+  { id: "celos", mito: true, frase: "Quien desconfía de todo es porque ama más.",
+    dice: "Sentir celos alguna vez le puede pasar a cualquiera. Pero sospechar todo el tiempo se relacionó con más inseguridad y menos autoestima. Sentir celos tampoco da permiso de revisar, vigilar o prohibir.",
+    prueba: "Di lo que sientes sin acusar: “me dio inseguridad y necesito platicarlo”.",
+    platica: "¿Qué te da tranquilidad en nuestra relación?", fuente: "Rydell y Bringle, 2007. Social Behavior and Personality" },
+  { id: "celular", mito: false, frase: "Estar en el celular mientras te hablan se relaciona con más pleitos.",
+    dice: "Al juntar 52 estudios, ignorar a la pareja por el celular se relacionó con más conflictos, más celos y menos satisfacción.",
+    prueba: "Elijan un rato sin celular, aunque sea lo que duran los tacos.",
+    platica: "¿En qué momento te gustaría que guardáramos los celulares?", fuente: "Ni y colaboradores, 2025. Frontiers in Psychology" },
+  { id: "opuestos", mito: true, frase: "Los polos opuestos se atraen.",
+    dice: "Al juntar 199 estudios, las parejas se parecían en casi todo lo que se midió. No hubo pruebas claras de que los opuestos se busquen. Eso no quiere decir que ser diferentes sea malo.",
+    prueba: "Busquen un gusto que compartan y denle espacio esta semana.",
+    platica: "¿En qué nos parecemos más de lo que creíamos?", fuente: "Horwitz y colaboradores, 2023. Nature Human Behaviour" },
+  { id: "perdon", mito: false, frase: "Al pedir perdón, lo que más pesa es reconocer lo que hiciste.",
+    dice: "En dos experimentos con 755 personas, reconocer la responsabilidad fue lo más importante de una disculpa. Después, ofrecer cómo repararlo.",
+    prueba: "Cambia el “perdón si te molestó” por “me equivoqué en esto y voy a hacer esto otro”.",
+    platica: "¿Qué necesitas escuchar para sentir que una disculpa va en serio?", fuente: "Lewicki, Polin y Lount, 2016. Negotiation and Conflict Management Research" },
+  { id: "lejos", mito: true, frase: "Amor de lejos siempre es peor que amor de cerca.",
+    dice: "En un estudio con 870 personas, quienes vivían lejos contaron una relación igual o mejor en varios aspectos. Con el tiempo, terminaron más o menos igual que las demás parejas.",
+    prueba: "Si están lejos, dejen puesta la fecha en que se van a ver.",
+    platica: "¿Qué te hace sentir cerca de mí cuando no nos vemos?", fuente: "Kelmer, Rhoades, Stanley y Markman, 2013. Family Process" },
+  { id: "nuevo", mito: false, frase: "Hacer algo nuevo, aunque sea unos minutos, puede acercar a una pareja.",
+    dice: "En tres experimentos, las parejas se sintieron mejor con su relación después de 7 minutos de una actividad nueva y movida que después de una aburrida.",
+    prueba: "Cambien un plan de siempre: otra ruta, otro puesto, una canción para bailar en la cocina.",
+    platica: "¿Qué cosa sencilla te gustaría que hiciéramos por primera vez?", fuente: "Aron y colaboradores, 2000. Journal of Personality and Social Psychology" },
+  { id: "terapia", mito: true, frase: "La terapia de pareja casi nunca sirve.",
+    dice: "Al juntar 58 estudios, las parejas que fueron a terapia terminaron, en promedio, bastante más contentas con su relación. No les funciona igual a todas.",
+    prueba: "No hace falta esperar a estar por tronar para pedir ayuda.",
+    platica: "¿Qué pensarías si un día te propongo ir a terapia de pareja?", fuente: "Roddy y colaboradores, 2020. Journal of Consulting and Clinical Psychology" },
+];
+
+export const MITOS_CAT = "quizMitos";
+// Para el Camino: un solo dato por persona con sus 12 respuestas
+export const MITOS_QUIZ = { id: "mitos", title: "¿Mito o realidad?", emoji: "🔎", catKey: MITOS_CAT, questions: [{ text: "resultado" }] };
