@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { RAICES_AREAS, RAICES_ICON, RAICES_CUSTOM_ICONS, RAICES_CUSTOM_COLORS, RAICES_MAX, RAICES_TEXTO_MAX } from "../content/raices";
 import { catalogoRaices, rutinaRaices, marcadosRaices, diasCuidando, mensajeRaices, diasRestantes, habitoVencido } from "../logic/raices";
+import { etiquetaSemilla } from "../content/ordenSemillas";
 import { HeartIcon } from "../lessons/ui";
 import { P, RAICES_CSS, tonoDe, Escena, Tierra, Orilla, Palomita, Gota } from "./raices/dibujos";
 
@@ -228,7 +229,7 @@ function CheckinHabitoSemilla({ h, modo, onDecidir }) {
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <Circulo icon={h.icon} color="#fff" />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ ...chica("0.88rem", { color: P.fuerteTexto }), display: "block" }}>{h.semilla?.etiqueta}</span>
+          <span style={{ ...chica("0.88rem", { color: P.fuerteTexto }), display: "block" }}>{etiquetaSemilla(h.semilla)}</span>
           <span style={{ ...letra("1.1rem"), display: "block" }}>{h.texto}</span>
         </span>
       </div>
@@ -273,7 +274,7 @@ function RutinaHoy({ modo, data, partnerData, partnerName, fecha, onToggle, onNo
       const quedan = h.semilla && h.hasta ? diasRestantes(h, fecha) : null;
       const on = hechos.includes(h.id);
       return { id: h.id, h, on, icon: h.icon, texto: h.texto, detalle: h.detalle, notado: notadosPorPareja.includes(h.id),
-        semilla: quedan === null ? null : `${h.semilla.etiqueta} · ${quedan === 1 ? "queda 1 día" : `quedan ${quedan} días`}`,
+        semilla: quedan === null ? null : `${etiquetaSemilla(h.semilla)} · ${quedan === 1 ? "queda 1 día" : `quedan ${quedan} días`}`,
         tocar: () => { if (!on) setGotas(g => ({ ...g, [h.id]: Date.now() })); onToggle(h); } };
     }),
   ].map((f, i) => ({ ...f, tono: tonoDe(f.h, i) }));

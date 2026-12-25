@@ -2,6 +2,7 @@
 import React, { useEffect, useRef } from "react";
 import { C, Capa, CIELO, Flores, Lienzo, NOTA, Nube, Panda, Pasto, Prado } from "./dibujos";
 import { Encabezado, Privado, Renglon } from "./base";
+import { T } from "../../ui";
 
 const mayuscula = t => t.replace(/^./, l => l.toUpperCase());
 
@@ -27,7 +28,7 @@ Tipp.Barra = ({ p, respuestas, setResp }) => {
           const [letra, nombre] = o.label.split(" · "), on = v === o.id;
           return (
             <React.Fragment key={o.id}>
-              <Renglon role="radio" aria-checked={on} aria-label={nombre} letra={letra} nombre={nombre} on={on} color={[C.azul, C.durazno, C.verde, C.lila][i]} onClick={() => { tocada.current = true; setResp({ [p.campo]: o.id }); }} />
+              <Renglon role="radio" aria-checked={on} aria-label={`${nombre}: ${o.resumen}`} letra={letra} nombre={<>{nombre}<span style={{ display: "block", fontFamily: T.font, fontSize: 14, fontWeight: 700, lineHeight: 1.25 }}>{o.resumen}</span></>} on={on} color={[C.azul, C.durazno, C.verde, C.lila][i]} onClick={() => { tocada.current = true; setResp({ [p.campo]: o.id }); }} />
               {on && (
                 <div ref={caja} className="mk-sale" aria-live="polite" style={{ padding: "9px 13px", borderRadius: 14, background: NOTA, fontSize: 15, fontWeight: 700, lineHeight: 1.36 }}>
                   <p style={{ margin: 0 }}>{mayuscula(o.detalle.replace(o.retro.texto, "").trim())}</p>

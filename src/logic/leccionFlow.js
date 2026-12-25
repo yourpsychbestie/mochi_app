@@ -491,6 +491,27 @@ export function soltarTarjeta(p, tablero = {}, tarjetaId, cajaId) {
 }
 export const juegoTerminado = (p, tablero = {}) => p.tarjetas.every(t => !!tablero.colocadas?.[t.id]);
 // Al volver a un juego ya terminado, todas las tarjetas están en su caja
+// Primera cosa pendiente de una pantalla que pide varias: [[ya está, "Falta…"], …]. El botón apagado lo dice (config `pendiente`).
+export const primeraFalta = (...partes) => partes.find(([listo]) => !listo)?.[1] || null;
+
+export const textoBoton = (p, respuestas = {}, eleccion = {}, habilitado = puedeContinuar(p, { respuestas, eleccion })) =>
+  (!habilitado && p.pendiente?.(respuestas, eleccion)) || valor(p.boton, respuestas);
+
+// "Paso 3 de 7" de las semillas: la portada y la pantalla final no cuentan. null si esta pantalla no es un paso.
+// Sigue el camino según lo que ya contestó, así que el total puede cambiar si una respuesta abre otra ruta.
+const FUERA_DE_PASOS = ["inicio", "listo", "listo_reto", "sembrada", "cierre_sin_reto"];
+export function avanceDe(config, pantalla, respuestas = {}) {
+  const ruta = [], vistas = new Set();
+  let id = config.inicio;
+  while (id && config.pantallas[id] && !vistas.has(id)) {
+    vistas.add(id);
+    if (!FUERA_DE_PASOS.includes(config.pantallas[id].tipo)) ruta.push(id);
+    id = siguientePantalla(config, id, respuestas);
+  }
+  const i = ruta.indexOf(pantalla);
+  return i < 0 || ruta.length < 2 ? null : { paso: i + 1, total: ruta.length };
+}
+
 export const tableroCompleto = p => ({ colocadas: Object.fromEntries(p.tarjetas.map(t => [t.id, t.caja])) });
 
 // ── Frase final (Semilla no.13) ──

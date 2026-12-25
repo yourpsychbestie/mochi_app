@@ -94,7 +94,7 @@ export const BANCO_ANTERIOR = {
   alCompartir: { mapas: m => Object.fromEntries(Object.entries(m || {}).map(([k, v]) => [k, { mia: v?.mia ?? null }])) },
   soloLocal: ["tablero"],
 
-  portada: { etiqueta: "Semilla no.8", titulo: TITULO },
+  portada: { etiqueta: "Semilla no.7", titulo: TITULO },
 
   pantallas: {
     // 01 · Lectura
@@ -104,7 +104,7 @@ export const BANCO_ANTERIOR = {
       boton: "Empezar",
       tarjetas: [
         {
-          etiqueta: "Semilla no.8",
+          etiqueta: "Semilla no.7",
           titulo: TITULO,
           autor: "John Gottman",
           subtitulo: "🏦 El banco emocional",

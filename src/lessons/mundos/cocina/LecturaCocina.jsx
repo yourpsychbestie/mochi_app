@@ -50,6 +50,7 @@ function TarjetaPapel({ c, i, activa }) {
               <span style={{ display: "block", fontSize: 13, fontWeight: 800, color: C.rosaTexto }}>{x.paso}</span>{x.t}
             </p>
           )))}
+      {c.guia && <p style={{ ...parrafo, color: C.tinta2, fontSize: 15 }}>{c.guia}</p>}
     </div>
   );
 }

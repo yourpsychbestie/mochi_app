@@ -77,7 +77,7 @@ export const APEGO_ANTERIOR = {
   },
 
   portada: {
-    etiqueta: "Semilla no.6",
+    etiqueta: "Semilla no.9",
     titulo: "Apego y calma",
     subtitulo: "Bowlby · Main · EFT",
     texto: "El apego es el lazo que nos hace buscar a alguien cuando tenemos miedo o tristeza. No es solo cosa de la infancia: toda la vida necesitamos personas que nos den seguridad. Y lo mejor: tu forma de apegarte no está escrita en piedra.",

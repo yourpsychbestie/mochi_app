@@ -6,7 +6,7 @@ import { SEMILLA_REGLA as S, subtituloGesto } from "../lessons/semilla9.config";
 import { RAICES_CUSTOM_ICONS } from "../content/raices";
 import LessonFlow from "../lessons/LessonFlow";
 import { mundoDe, piezaDe } from "../lessons/mundos";
-import { puedeContinuar, respuestasCompartibles, siguientePantalla } from "./leccionFlow";
+import { puedeContinuar, respuestasCompartibles, siguientePantalla, textoBoton } from "./leccionFlow";
 import { agregarHabitoSemilla, crearHabitoSemilla, rutinaRaices } from "./raices";
 import { DEL_DIA, alternarGesto, cieloFinal, cieloTerminado, estrellasDe, gestoElegido, hayLuz, momentoSugerido, responder, retomarAnterior } from "./cielo";
 
@@ -114,7 +114,7 @@ it("cada pantalla se dibuja, con respuestas y sin ellas, con nombre y sin él", 
   for (const respuestas of [R, {}]) for (const nombrePareja of ["Dani", undefined]) for (const [pantalla, p] of Object.entries(P)) {
     expect(piezaDe(S, p), pantalla).toBeTruthy();
     const html = renderToStaticMarkup(h(LessonFlow, { config: S, guardado: { pantalla, respuestas }, nombrePareja, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
-    expect(html, pantalla).toContain(valor(p.boton, respuestas));
+    expect(html, pantalla).toContain(textoBoton(p, respuestas));
     expect(html, pantalla).not.toMatch(/undefined|NaN|\{\w+\}|\[object|TODO|italic|\. tu pareja/);
   }
 });

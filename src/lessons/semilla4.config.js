@@ -8,6 +8,7 @@
 import { SERIE_LENGUAJES } from "./leccion1.config";
 import { nombreO } from "../logic/jacaranda";
 import { elegidas, encargo, encargoListo, cuandoEmpieza, reparto, retomarAnterior } from "../logic/casita";
+import { primeraFalta } from "../logic/leccionFlow";
 
 const DIAS = 14;
 
@@ -87,6 +88,7 @@ const TARJETAS = {
   nota: "No se busca quién tiene la culpa",
   boton: "Continuar",
   lista: r => !!r.enLaCabeza,
+  pendiente: () => "Contesta la pregunta", // APROBADO 25 dic 2026
   siguiente: "balanza",
 };
 
@@ -108,6 +110,7 @@ const BALANZA = {
   nota: "Es una foto de hoy. Solo la ves tú.",
   boton: "Continuar",
   lista: r => !!r.deseo,
+  pendiente: () => "Elige qué te gustaría", // APROBADO 25 dic 2026
   siguiente: "encargo",
 };
 
@@ -142,6 +145,7 @@ const ENCARGO = {
   nota: "Escoge algo chiquito que sí puedas hacer",
   boton: "Yo me encargo",
   lista: r => encargoListo(ENCARGO, r),
+  pendiente: r => { const x = encargo(ENCARGO, r); return primeraFalta([x.cuando, "Falta elegir cuándo"], [x.ayuda, "Falta elegir la ayuda"]); }, // APROBADO 25 dic 2026
   siguiente: "rutina",
 };
 
@@ -208,7 +212,7 @@ export const SEMILLA_SERVICIO = {
       titulo: "¡Casita encendida!",
       subtitulo: "Así se siente cuando alguien te aligera el día",
       empieza: r => cuandoEmpieza(encargo(ENCARGO, r).cuando || ENCARGO.cuandos[1]),
-      nota: "Mañana la casita te espera en tu rutina",
+      nota: "Cuando lo hagas, márcalo en Raíces, en la parte “Yo”. Son 14 días.", // APROBADO 25 dic 2026: antes "Mañana la casita te espera en tu rutina"
       boton: "Ir a mi rutina",
       irA: "rutina_yo",
       siguiente: null,

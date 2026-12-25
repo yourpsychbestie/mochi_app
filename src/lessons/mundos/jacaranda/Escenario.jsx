@@ -52,7 +52,7 @@ export default function Escenario({ onCerrar, onAtras, boton, children, etiqueta
       <style>{LESSON_CSS + CSS}</style>
       <div style={{ ...columna, flexShrink: 0, padding: "calc(var(--margen-arriba, 0px) + 10px) 16px 8px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         {onAtras ? <Redondo onClick={onAtras} ariaLabel="Regresar">M12 2.5L5.5 9l6.5 6.5</Redondo> : <span style={{ width: 44 }} />}
-        {etiqueta && <span style={{ background: "#fff", borderRadius: 22, padding: "7px 18px", fontFamily: T.fontTitle, fontWeight: 800, fontSize: 15.5, lineHeight: 1.4 }}>{etiqueta}</span>}
+        {etiqueta && <span style={{ background: "#fff", borderRadius: 22, padding: "7px clamp(9px, 4.4vw, 18px)", whiteSpace: "nowrap", fontFamily: T.fontTitle, fontWeight: 800, fontSize: "clamp(13px, 4.15vw, 15.5px)", lineHeight: 1.4 }}>{etiqueta}</span>}
         {onCerrar ? <Redondo onClick={onCerrar} ariaLabel="Salir de la semilla (tu avance se guarda)">M3 3l12 12M15 3L3 15</Redondo> : <span style={{ width: 44 }} />}
       </div>
       <div ref={scroll} style={{ flex: 1, minHeight: 0, overflowX: "hidden", overflowY: "auto" }}>

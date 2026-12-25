@@ -52,6 +52,7 @@ import CheckinReto, { CheckinPlan } from "./lessons/CheckinReto";
 import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
 import { LECCION_PALABRAS } from "./lessons/leccion1.config";
+import { avanceEtapa } from "./logic/camino";
 import { PALABRAS_ANTERIOR } from "./lessons/leccion1Anterior.config";
 import { frasesNuevas, ideaDelDia, nombreO, tocaAvisar } from "./logic/jacaranda";
 import { TIEMPO_ANTERIOR as SEMILLA_TIEMPO } from "./lessons/semilla2Anterior.config"; // planes que ya estaban en curso
@@ -2194,7 +2195,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, abrir,
     for (let k = nodes.length - 1; k >= 0; k--) if (nodes[k].status !== "locked") return k;
     return 0;
   }, [nodes]);
-  const doneCount = nodes.filter(n => n.status === "done").length;
+  const avance = avanceEtapa(nodes);
 
   // Al volver de un paso, centrar la parada que toca
   const focusRef = useRef(null);
@@ -2222,9 +2223,9 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, abrir,
           const firstIdx = nodes.findIndex(n => n.stage === stage);
           const locked = focusIdx < firstIdx && nodes[focusIdx]?.status === "current";
           return { ...CONOCE_LEVELS[stage], icon: CONOCE_LEVEL_ICON[stage], locked,
-            sub: locked ? `Termina ${CONOCE_LEVELS[stage - 1].label} para abrir` : CONOCE_LEVELS[stage].sub };
+            sub: locked ? `Termina la etapa ${CONOCE_LEVELS[stage - 1].label} para abrir` : CONOCE_LEVELS[stage].sub };
         }}
-        counter={`${doneCount}/${nodes.length} hechos`}
+        counter={`Etapa ${CONOCE_LEVELS[avance.etapa].label}: ${avance.hechas} de ${avance.total}`} // APROBADO 25 dic 2026
         focusIdx={focusIdx}
         focusRef={focusRef}
         onTap={openStep}
@@ -3666,6 +3667,11 @@ const CAMINO_LESSON_PRACTICE = {
   attachment_styles: "amor_idiomas", de_escalation: "respiracion", four_horsemen: "espejo", repair_attempts: "validacion", couples_communication: "espejo",
   emotional_flooding: "respiracion", emotional_regulation: "conflicto", cognitive_restructuring: "conflicto", acceptance_commitment: "perdida", intimacy_vulnerability: "carta",
 };
+// Letreros de las lecciones que todavía no son semilla: de qué tratan, sin nombres técnicos // APROBADO 25 dic 2026
+const LETRERO_LECCION = {
+  de_escalation: "Parar a tiempo", four_horsemen: "Lo que lastima al pelear",
+  repair_attempts: "Reconciliarse", emotional_flooding: "Cuando todo te rebasa",
+};
 // Reparte una lista en n rondas lo más parejo posible
 const spreadRounds = (list, n) => Array.from({ length: n }, (_, r) =>
   list.slice(Math.round((r * list.length) / n), Math.round(((r + 1) * list.length) / n)));
@@ -3697,7 +3703,7 @@ const CAMINO_STEPS = [1, 2, 3].flatMap(stage => {
     return sem ? { ...lesson, title: sem.portada.titulo, semillaId: sem.id } : lesson;
   };
   const pasosLeccion = lesson => lesson.id !== "love_languages"
-    ? [{ kind: "leccion", key: `l-${lesson.id}`, lesson: conSemilla(lesson), caption: SEMILLAS_SUELTAS.find(x => x.caminoId === lesson.id)?.caminoTitulo || lesson.title }]
+    ? [{ kind: "leccion", key: `l-${lesson.id}`, lesson: conSemilla(lesson), caption: SEMILLAS_SUELTAS.find(x => x.caminoId === lesson.id)?.caminoTitulo || LETRERO_LECCION[lesson.id] || lesson.title }]
     : SEMILLAS_CAMINO.flatMap((sem, i) => [
         { kind: "leccion", key: `l-${sem.id}`, lesson: sem, caption: sem.title },
         ...(i < SEMILLAS_CAMINO.length - 1
@@ -5721,9 +5727,10 @@ export default function App() {
     notifReto(reto);
   };
   const terminarLeccionLenguajes = (id, resultado) => {
-    actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: resultado }, progreso: { ...l.progreso, [id]: null } }));
-    // Cada semilla marca su propia parada del Camino (completeLesson no hace nada si ya estaba marcada)
     const sem = TODAS_SEMILLAS.find(s => s.id === id);
+    // `unir`: al repetirla no se pierde lo que ya tenía guardado (Semilla no.10: sus casos)
+    actualizarLenguajes(l => ({ ...l, lecciones: { ...l.lecciones, [id]: sem?.unir ? sem.unir(l.lecciones?.[id], resultado) : resultado }, progreso: { ...l.progreso, [id]: null } }));
+    // Cada semilla marca su propia parada del Camino (completeLesson no hace nada si ya estaba marcada)
     if (!sem) return;
     const lessonId = leccionCaminoId(sem);
     const miRol = user?.isOwner !== false ? "owner" : "partner";

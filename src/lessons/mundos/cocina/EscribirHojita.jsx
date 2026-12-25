@@ -17,6 +17,7 @@ export default function EscribirHojita({ p, respuestas, setResp, partes }) {
   return (
     <>
       {p.arriba && <p style={{ textAlign: "center", fontSize: 16.5, fontWeight: 800, lineHeight: 1.4, margin: "4px 0 10px" }}>{p.arriba}</p>}
+      {p.ayuda && <p style={{ textAlign: "center", color: C.tinta, fontSize: 15, fontWeight: 700, lineHeight: 1.4, margin: "0 0 10px" }}>{p.ayuda}</p>}
       {textoListo(p.pistaOtra) && <p style={{ textAlign: "center", color: C.tinta2, fontSize: 13.5, fontWeight: 700, lineHeight: 1.4, margin: "0 0 10px", overflowWrap: "anywhere" }}>{p.pistaOtra}</p>}
       <div style={papel}>
         <TituloPapel>Mi mensaje</TituloPapel>

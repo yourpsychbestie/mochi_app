@@ -15,6 +15,7 @@
 import { GUIA_REFLEXIONEN, AYUDA_MISION } from "./textos";
 import { venceReto } from "../logic/fechas";
 import { fraseDefusion, sinQueInicial, bajo, textoDefusion, guardarDefusion } from "../logic/defusion";
+import { primeraFalta } from "../logic/leccionFlow";
 
 // Diseño: el estanque (src/lessons/mundos/estanque), 17 pantallas aprobadas por la autora el 24 dic 2026.
 // `tituloMundo`, `bandeja` y `explica` solo se usan ahí.
@@ -157,14 +158,14 @@ export const SEMILLA_ACT = {
   // El tablero del juego y la defusión nunca se guardan en la cuenta (la defusión va a localStorage)
   soloLocal: ["tablero", ...DEFUSION_CAMPOS],
 
-  portada: { etiqueta: "Semilla no.11", titulo: TITULO },
+  portada: { etiqueta: "Semilla no.13", titulo: TITULO },
 
   pantallas: {
     // Portada: de qué trata, qué se hace hoy, cuánto dura y qué verá la pareja
     portada: {
       tipo: "inicio",
       pieza: "portada",
-      etiqueta: "Semilla no.11",
+      etiqueta: "Semilla no.13",
       titulo: "Hazle espacio a lo que sientes",
       subtitulo: "Los celos, el miedo o el enojo llegan sin avisar. Aprende a sentirlos y a elegir cómo actuar.",
       imagen: { src: "/onboarding/bienvenida.webp", w: 278, h: 290 },
@@ -184,7 +185,7 @@ export const SEMILLA_ACT = {
       saltar: "Saltar la lectura", // APROBADO: va directo al primer ejercicio
       tarjetas: [
         {
-          etiqueta: "Semilla no.11",
+          etiqueta: "Semilla no.13",
           titulo: `🌊 ${TITULO}`,
           escena: "intro",
           autor: AUTOR,
@@ -347,6 +348,7 @@ export const SEMILLA_ACT = {
     // 08 · Misión
     mision: {
       tipo: "elegir_plan",
+      pendiente: (_, e) => primeraFalta([e.accion, "Falta elegir la misión"], [e.cuando, "Falta elegir cuándo"]), // APROBADO 25 dic 2026
       pieza: "mision",
       titulo: "Elige tu misión",
       ayuda: AYUDA_MISION,
@@ -384,7 +386,7 @@ export const SEMILLA_ACT = {
     },
   },
 
-  mochi: { esperando: "Esperando a {pareja}", boton: "Volver a mis semillas" },
+  mochi: { esperando: "Esperando a {pareja}", boton: "Volver al camino" },
 
   // Al volver a abrirla
   completada: {

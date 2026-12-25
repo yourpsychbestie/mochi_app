@@ -13,6 +13,6 @@ import Completada from "./Completada";
 import { Hojita } from "./piezas";
 
 export const COCINA = {
-  Escenario, Hojita, Completada,
+  Escenario, Hojita, Completada, puntos: true, // su marco ya lleva los puntitos de avance
   piezas: { lectura: LecturaCocina, juego: JuegoCocina, tazas: Tazas, frascos: Frascos, escribir: EscribirHojita, mensaje: MensajeListo, ollitas: Ollitas, refri: Refri, sembrada: Sembrada },
 };

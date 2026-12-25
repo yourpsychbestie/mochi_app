@@ -6,6 +6,7 @@
 import { TODO_TEXTO, IMG } from "./textos";
 import { PALABRAS_ANTERIOR } from "./leccion1Anterior.config";
 import { listonesColgados, fraseCompleta, armarFrase, retomarAnterior } from "../logic/jacaranda";
+import { primeraFalta } from "../logic/leccionFlow";
 
 export { TODO_TEXTO };
 
@@ -70,6 +71,7 @@ const ARMA = {
   agregar: "Listo",
   boton: "Colgar mi frase",
   lista: r => fraseCompleta(ARMA, r),
+  pendiente: r => `Contesta: ${ARMA.piezas.find(x => !r.frase?.[x.id]?.trim())?.pregunta || ""}`, // APROBADO 25 dic 2026
   siguiente: "nudos",
 };
 
@@ -94,6 +96,7 @@ const MOMENTO = {
   nota: "Solo tú verás tu frase",
   boton: "Ponerlo en mi rutina",
   lista: r => !!r.momento && !!r.canal,
+  pendiente: r => primeraFalta([r.momento, "Falta elegir cuándo"], [r.canal, "Falta elegir cómo"]), // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, da bambú y pone la misión en la rutina
   siguiente: "final",
 };

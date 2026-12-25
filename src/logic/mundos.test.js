@@ -11,10 +11,14 @@ import { SEMILLA_CONTACTO as S5 } from "../lessons/semilla5.config";
 import { SEMILLA_APEGO as S6 } from "../lessons/semilla6.config";
 import { SEMILLA_BANCO as S8 } from "../lessons/semilla8.config";
 import { SEMILLA_REGLA as S9 } from "../lessons/semilla9.config";
+import { SEMILLA_TCC10 as S10 } from "../lessons/semilla10.config";
 import { SEMILLA_ACT as S11 } from "../lessons/semilla11.config";
 import { SEMILLA_12 as S12 } from "../lessons/semilla12.config";
 import { SEMILLA_14 as S14 } from "../lessons/semilla14.config";
 import { AvisoVentanita, VentanitaRecibida } from "../lessons/mundos/calle/Jardin";
+import SemillaCompletadaPrivada from "../lessons/componentes/SemillaCompletadaPrivada";
+import { valor, textoBoton } from "./leccionFlow";
+import { SEMILLA_OFERTAS as S7 } from "../lessons/semilla7.config";
 import SemillaCompletada, { configArmar } from "../lessons/componentes/SemillaCompletada";
 import LessonFlow from "../lessons/LessonFlow";
 import { mundoDe, piezaDe } from "../lessons/mundos";
@@ -24,8 +28,8 @@ import { sinEmoji, lineasHojita } from "../logic/mundos";
 const P = S.pantallas;
 
 describe("mundos de las semillas", () => {
-  it("solo las Semillas no.1, no.2, no.3, no.4, no.5, no.6, no.8, no.9, no.11, no.12, no.13 y no.14 tienen mundo; las demás se dibujan como siempre", () => {
-    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2 && x !== S3 && x !== S4 && x !== S5 && x !== S6 && x !== S8 && x !== S9 && x !== S11 && x !== S12 && x !== S14)) {
+  it("solo las Semillas no.1, no.2, no.3, no.4, no.5, no.6, no.7, no.8, no.9, no.10, no.11, no.12, no.13 y no.14 tienen mundo; las demás se dibujan como siempre", () => {
+    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2 && x !== S3 && x !== S4 && x !== S5 && x !== S6 && x !== S7 && x !== S8 && x !== S9 && x !== S10 && x !== S11 && x !== S12 && x !== S14)) {
       expect(mundoDe(s)).toBeNull();
       for (const p of Object.values(s.pantallas)) expect(piezaDe(s, p)).toBeNull();
     }
@@ -48,7 +52,7 @@ describe("mundos de las semillas", () => {
     for (const respuestas of [r, {}]) for (const [pantalla, p] of Object.entries(S2.pantallas)) {
       expect(piezaDe(S2, p), pantalla).toBeTruthy();
       const html = renderToStaticMarkup(h(LessonFlow, { config: S2, guardado: { pantalla, respuestas }, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
-      expect(html, pantalla).toContain(p.boton);
+      expect(html, pantalla).toContain(textoBoton(p, respuestas));
       expect(html, pantalla).not.toMatch(/undefined|NaN|\[object|TODO|italic/);
     }
   });
@@ -59,7 +63,7 @@ describe("mundos de las semillas", () => {
     for (const respuestas of [r, {}]) for (const nombrePareja of ["Dani", undefined]) for (const [pantalla, p] of Object.entries(S3.pantallas)) {
       expect(piezaDe(S3, p), pantalla).toBeTruthy();
       const html = renderToStaticMarkup(h(LessonFlow, { config: S3, guardado: { pantalla, respuestas }, nombrePareja, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
-      expect(html, pantalla).toContain(p.boton);
+      expect(html, pantalla).toContain(textoBoton(p, respuestas));
       expect(html, pantalla).not.toMatch(/undefined|NaN|\{pareja\}|\[object|TODO|italic/);
     }
   });
@@ -69,7 +73,7 @@ describe("mundos de las semillas", () => {
     for (const respuestas of [r, {}]) for (const nombrePareja of ["Dani", undefined]) for (const [pantalla, p] of Object.entries(S4.pantallas)) {
       expect(piezaDe(S4, p), pantalla).toBeTruthy();
       const html = renderToStaticMarkup(h(LessonFlow, { config: S4, guardado: { pantalla, respuestas }, nombrePareja, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
-      expect(html, pantalla).toContain(p.boton);
+      expect(html, pantalla).toContain(textoBoton(p, respuestas));
       expect(html, pantalla).not.toMatch(/undefined|NaN|\{pareja\}|\[object|TODO|italic/);
     }
   });
@@ -79,9 +83,30 @@ describe("mundos de las semillas", () => {
     for (const respuestas of [r, {}]) for (const nombrePareja of ["Dani", undefined]) for (const [pantalla, p] of Object.entries(S5.pantallas)) {
       expect(piezaDe(S5, p), pantalla).toBeTruthy();
       const html = renderToStaticMarkup(h(LessonFlow, { config: S5, guardado: { pantalla, respuestas }, nombrePareja, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
-      expect(html, pantalla).toContain(p.boton);
+      expect(html, pantalla).toContain(textoBoton(p, respuestas));
       expect(html, pantalla).not.toMatch(/undefined|NaN|\{pareja\}|\[object|TODO|italic/);
     }
+  });
+  it("toda la Semilla no.10 pasa en el tablero del detective y cada pantalla se dibuja, con respuestas y sin ellas", () => {
+    const r = { visto: "otra", vistoOtra: "Se quedó sin pila", vistoEmocion: "calma", truco: "siempre", trucosVistos: ["siempre"], juego: { idx: 1, respuestas: { exagero: "etiquetas", tarde: "por_mi" } },
+      loQuePaso: "Canceló la cena", pensamiento: "No le importo", intensidadAntes: 4, cartas: [{ id: "a", texto: "Salió tarde", va: "pista" }], sobres: { amistad: "Pregúntale" }, sobre: "dia", otraExplicacion: "Día pesado", intensidadDespues: 2, tipo: "malentendido" };
+    const nada = () => {};
+    for (const respuestas of [r, {}]) for (const nombrePareja of ["Dani", undefined]) for (const [pantalla, p] of Object.entries(S10.pantallas)) {
+      expect(piezaDe(S10, p), pantalla).toBeTruthy();
+      const html = renderToStaticMarkup(h(LessonFlow, { config: S10, guardado: { pantalla, respuestas }, nombrePareja, onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada, onRepetir: nada }));
+      expect(html, pantalla).toContain(textoBoton(p, respuestas));
+      expect(html, pantalla).not.toMatch(/undefined|NaN|\{pareja\}|\[object|TODO|italic/);
+    }
+    const final = yaHecha => renderToStaticMarkup(h(LessonFlow, { config: S10, guardado: { pantalla: "final", respuestas: r }, yaHecha, onRepetir: nada }));
+    for (const t of ["Bajó de 4 a 2", "Día pesado", "Buscar una pista antes de creerlo", "Investigar otra idea", "Ganaste 20 de bambú"]) expect(final(false)).toContain(t);
+    expect(final(true)).not.toContain("Ganaste");
+  });
+  it("Semilla no.10 terminada: «Mis casos» muestra también los de la versión anterior", () => {
+    const ver = investigaciones => renderToStaticMarkup(h(SemillaCompletadaPrivada, { config: S10, mias: { investigaciones }, onActualizar() {}, onGuardarProgreso() {}, onCerrar() {} }));
+    const html = ver([{ pensamiento: "Ya no me quiere", aFavor: "x", tipo: "hablar", intensidadAntes: 3, intensidadDespues: 3, fecha: "2026-12-01T12:00:00Z" }]);
+    for (const t of ["Mis casos", "Ya no me quiere", "Algo que hay que hablar", "Sigue en 3", "Investigar otra idea"]) expect(html).toContain(t);
+    expect(ver([])).toContain("Aquí van a aparecer");
+    expect(ver(undefined)).not.toMatch(/undefined|NaN/);
   });
   it("Semilla no.5 terminada: las respuestas de la pareja solo salen cuando terminan los dos, y lo privado nunca", () => {
     const { Completada } = mundoDe(S5);

@@ -15,6 +15,7 @@
 //   Es complicado                 → cierre con cuidado → fin (sin gesto en la rutina)
 import { SERIE_LENGUAJES } from "./leccion1.config";
 import { momentosCon, gestoElegido, detalleGesto, retomarAnterior } from "../logic/cobija";
+import { primeraFalta } from "../logic/leccionFlow";
 
 const DIAS = 14;
 
@@ -160,9 +161,10 @@ const GESTO = {
   bandeja: "Así se verá en tu rutina",
   vacio: "Tu gesto", // PROPUESTO: antes de elegir
   dias: `${DIAS} días`,
-  nota: "Solo tú la ves, en Yo",
+  nota: "Solo tú lo ves, en Raíces, en la parte “Yo”", // APROBADO 25 dic 2026
   boton: "Ponerlo en mi rutina",
   lista: r => { const x = gestoElegido(GESTO, r); return !!x.gesto && !!x.momento; },
+  pendiente: r => { const x = gestoElegido(GESTO, r); return primeraFalta([x.gesto, "Falta elegir el gesto"], [x.momento, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, comparte la cobija, da bambú y pone el gesto en la rutina
   siguiente: "final",
 };

@@ -12,6 +12,7 @@
 //   - PRIVADO (solo su cuenta): los juegos, lo que adivinó y su moneda de cada día.
 //   - COMPARTIBLE (cuando los dos terminan): saldo (qué tan lleno lo siente) y depositos (sus tres monedas favoritas).
 import { faltan, planElegido, retomarAnterior, textoFaltan } from "../logic/cochinito";
+import { primeraFalta } from "../logic/leccionFlow";
 
 const DIAS = 14;
 
@@ -171,6 +172,7 @@ const MONEDA = {
   privado: "Solo tú lo ves en tu rutina.",
   boton: "Guardar en mi rutina",
   lista: r => { const x = planElegido(MONEDA, r); return !!x.accion && !!x.momento; },
+  pendiente: r => { const x = planElegido(MONEDA, r); return primeraFalta([x.accion, "Falta elegir qué harás"], [x.momento, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, comparte, da bambú y pone la moneda en la rutina
   siguiente: "final",
 };
@@ -210,7 +212,7 @@ export const SEMILLA_BANCO = {
     boton: "Volver al camino",
   },
 
-  portada: { etiqueta: "Semilla no.8", titulo: "El cochinito del cariño", boton: "Empezar" },
+  portada: { etiqueta: "Semilla no.7", titulo: "El cochinito del cariño", boton: "Empezar" },
 
   pantallas: {
     portada: {

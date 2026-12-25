@@ -12,7 +12,7 @@ export default function MensajeListo({ p, respuestas, setResp }) {
   const base = p.armar(respuestas);
   return (
     <>
-      <Encabezado>{p.titulo}</Encabezado>
+      <Encabezado ayuda={p.ayuda}>{p.titulo}</Encabezado>
       <div style={{ ...papel, marginTop: 10 }}>
         <TituloPapel>Mi mensaje</TituloPapel>
         <textarea value={fraseActual(p, respuestas)} onChange={e => setResp({ [p.campo]: { texto: e.target.value, base } })} aria-label={p.titulo} rows={6} style={{ ...campoPapel, fontWeight: 800, marginBottom: 6 }} />

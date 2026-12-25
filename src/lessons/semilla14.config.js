@@ -33,6 +33,7 @@
 //   - PRIVADO (solo su cuenta): facilidad, frenos, respuesta, ciclo, las ventanitas guardadas solo para sí y el reto.
 import { GUIA_REFLEXIONEN, AYUDA_MISION } from "./textos";
 import { venceReto } from "../logic/fechas";
+import { primeraFalta } from "../logic/leccionFlow";
 
 // Ilustraciones de la autora: van en public/lessons/semilla14/ con estos nombres.
 // Mientras falte el archivo, la pantalla deja el espacio con su nombre.
@@ -110,9 +111,10 @@ const ventanita = {
   pieza: "ventanita",
   paso: 5,
   titulo: "Una ventanita",
-  ayuda: "Una ventanita es algo tuyo que casi no cuentas. Primero escríbela y después decide: guardarla solo para ti o enviársela a tu pareja.", // APROBADO
+  ayuda: "Una ventanita es algo tuyo que casi no cuentas. Elige qué tan profunda, escríbela y decide: guardarla solo para ti o enviársela a tu pareja.", // APROBADO 25 dic 2026: antes "Primero escríbela y después decide:", y el campo no sale hasta elegir
   imagen: img("06_ventanita"),
-  profundidad: { titulo: "¿Qué tan profundo quieres ir hoy?", campo: "profundidad", opciones: PROFUNDIDAD },
+  profundidad: { titulo: "¿Qué tan profundo quieres ir hoy?", campo: "profundidad", opciones: PROFUNDIDAD,
+    pista: "Elige una y aquí escribes. Ligera: algo de tu día. Media: algo que te da miedo. Profunda: algo que casi no cuentas." }, // APROBADO 25 dic 2026: la pista
   campo: "ventanitaTexto",
   campoId: "ventanitaId",
   maxTexto: 2000, // igual que en firestore.rules
@@ -318,6 +320,7 @@ export const SEMILLA_14 = {
     // 08 · Misión
     mision: {
       tipo: "elegir_plan",
+      pendiente: (_, e) => primeraFalta([e.accion, "Falta elegir la misión"], [e.cuando, "Falta elegir cuándo"]), // APROBADO 25 dic 2026
       pieza: "mision",
       titulo: "Elige tu misión",
       ayuda: AYUDA_MISION,
@@ -347,7 +350,7 @@ export const SEMILLA_14 = {
     },
   },
 
-  mochi: { esperando: "Esperando a {pareja}", boton: "Volver a mis semillas" },
+  mochi: { esperando: "Esperando a {pareja}", boton: "Volver al camino" },
 
   // Al volver a abrirla
   completada: {

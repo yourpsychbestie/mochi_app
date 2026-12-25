@@ -20,6 +20,7 @@
 import { GUIA_REFLEXIONEN, AYUDA_MISION } from "./textos";
 import { venceReto } from "../logic/fechas";
 import { subio } from "../logic/semilla12";
+import { primeraFalta } from "../logic/leccionFlow";
 
 // Ilustraciones de la autora: van en public/lessons/semilla12/ con estos nombres.
 // Mientras falte el archivo, la pantalla deja el espacio con su nombre.
@@ -116,6 +117,14 @@ const respiracion = {
   siguiente: r => (r.respiracion === "luego" ? "tipp" : "respira_despues"),
 };
 
+// Qué se hace en cada una, para elegir sin haber leído la lección // APROBADO 25 dic 2026
+const RESUMEN_TIPP = {
+  temperatura: "Mojarte la cara con agua fría",
+  ejercicio: "Saltar o correr unos minutos",
+  respiracion: "Respirar lento",
+  musculos: "Apretar y soltar los músculos",
+};
+
 // La calma se contesta con un clima; estos nombres los lee el lector de pantalla // APROBADO
 const CLIMAS = ["Tormenta", "Lluvia", "Nublado", "Sol con nubes", "Cielo despejado"];
 
@@ -149,14 +158,14 @@ export const SEMILLA_12 = {
   compartir: ["meAyuda", "palabraPropuesta", "palabraElegida", "palabraElegidaEn"],
   soloLocal: ["tablero", "stopJuego"],
 
-  portada: { etiqueta: "Semilla no.12", titulo: TITULO },
+  portada: { etiqueta: "Semilla no.11", titulo: TITULO },
 
   pantallas: {
     // APROBADO · Portada: de qué trata, qué se hace hoy, cuánto dura y qué verá la pareja
     portada: {
       tipo: "inicio",
       pieza: "portada",
-      etiqueta: "Semilla no.12",
+      etiqueta: "Semilla no.11",
       titulo: "Calma antes de explotar",
       subtitulo: "Cuando el enojo sube mucho es fácil decir algo que lastima. Aprende a bajarlo antes de hablar.",
       imagen: { src: "/lessons/dbt/dbt_portada.png", w: 290, h: 165 },
@@ -175,7 +184,7 @@ export const SEMILLA_12 = {
       saltar: "Saltar la lectura", // APROBADO: va directo al primer ejercicio
       tarjetas: [
         {
-          etiqueta: "Semilla no.12",
+          etiqueta: "Semilla no.11",
           titulo: `🧘 ${TITULO}`,
           escena: "intro",
           autor: AUTOR,
@@ -277,6 +286,7 @@ export const SEMILLA_12 = {
       opciones: TIPP.letras.map(l => ({
         id: l.id,
         label: `${l.letra} · ${l.nombre}`,
+        resumen: RESUMEN_TIPP[l.id],
         detalle: l.texto,
         imagen: img(`05_tipp_${l.id}`, 120, 120),
         retro: PRECAUCION[l.id] || RETRO_TIPP,
@@ -359,6 +369,7 @@ export const SEMILLA_12 = {
     // 08 · Misión
     mision: {
       tipo: "elegir_plan",
+      pendiente: (_, e) => primeraFalta([e.accion, "Falta elegir la misión"], [e.cuando, "Falta elegir cuándo"]), // APROBADO 25 dic 2026
       pieza: "mision",
       titulo: "Elige tu misión",
       ayuda: AYUDA_MISION,
@@ -388,7 +399,7 @@ export const SEMILLA_12 = {
     },
   },
 
-  mochi: { esperando: "Esperando a {pareja}", boton: "Volver a mis semillas" },
+  mochi: { esperando: "Esperando a {pareja}", boton: "Volver al camino" },
 
   // Al volver a abrirla
   completada: {

@@ -7,6 +7,7 @@
 // en la pareja (McDaniel y Coyne; Roberts y David) y planes "si pasa X, entonces Y" (Gollwitzer).
 import { SERIE_LENGUAJES } from "./leccion1.config";
 import { cojinesElegidos, celsDormidos, lugarElegido, planRescate, ratito, ratitoListo, detalleRatito, cuandoEstrenan, retomarAnterior } from "../logic/fuerte";
+import { primeraFalta } from "../logic/leccionFlow";
 
 const DIAS = 14;
 
@@ -49,6 +50,7 @@ const CELULARES = {
   nota: "¿Viven lejos? Dejen solo la videollamada",
   boton: "Buenas noches, cel",
   lista: r => celsDormidos(CELULARES, r),
+  pendiente: () => "Guarda los dos celulares", // APROBADO 25 dic 2026
   siguiente: "frenos",
 };
 
@@ -102,6 +104,7 @@ const RATITO = {
   notaSinPareja: "Por ahora solo queda en tu rutina", // PROPUESTO: cuando todavía no se vinculan
   boton: "Ponerlo en la rutina",
   lista: r => ratitoListo(COJINES, RATITO, r),
+  pendiente: r => { const x = ratito(COJINES, RATITO, r); return primeraFalta([x.que, "Falta elegir qué"], [x.cuando, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, da bambú y pone el hábito en la rutina
   siguiente: "final",
 };
@@ -163,7 +166,7 @@ export const SEMILLA_TIEMPO = {
       titulo: "¡Su fuerte está listo!",
       subtitulo: r => cuandoEstrenan(elRatito(r).cuando || RATITO.cuandos[1]),
       cojines: r => { const x = elRatito(r); return [x.que?.label, x.cuanto?.label, x.cuando?.label].filter(Boolean); },
-      yaEsta: "Ya está en su rutina de Nosotros",
+      yaEsta: "Ya está en Raíces, en la parte “Nosotros”", // APROBADO 25 dic 2026: antes "en su rutina de Nosotros", igual que la pestaña del menú
       nota: `${DIAS} días para probarlo, a su ritmo`,
       boton: "Ir a la rutina",
       irA: "rutina",

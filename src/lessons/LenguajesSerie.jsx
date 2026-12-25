@@ -19,11 +19,13 @@ import { SEMILLA_DBT } from "./semillaDbt.config";
 import { SEMILLA_APEGO } from "./semilla6.config";
 import { APEGO_ANTERIOR } from "./semilla6Anterior.config";
 import { SEMILLA_OFERTAS } from "./semilla7.config";
+import { OFERTAS_ANTERIOR } from "./semilla7Anterior.config";
 import { SEMILLA_BANCO } from "./semilla8.config";
 import { BANCO_ANTERIOR } from "./semilla8Anterior.config";
 import { SEMILLA_REGLA } from "./semilla9.config";
 import { REGLA_ANTERIOR } from "./semilla9Anterior.config";
 import { SEMILLA_TCC10 } from "./semilla10.config";
+import { TCC10_ANTERIOR } from "./semilla10Anterior.config";
 import { SEMILLA_ACT } from "./semilla11.config";
 import { SEMILLA_12 } from "./semilla12.config";
 import { SEMILLA_13 } from "./semilla13.config";
@@ -43,10 +45,12 @@ export const TODAS_SEMILLAS = [...SEMILLAS, ...SEMILLAS_SUELTAS];
 // La Semilla no.3 anterior: su misión de la semana y su libreta en Perfil.
 // La Semilla no.4 anterior: su misión de la semana, su libreta en Perfil y su acuerdo.
 // Las Semillas no.5 y no.6 anteriores: las misiones que alguien ya tenía en su rutina.
+// La Semilla no.7 anterior: las misiones que alguien ya tenía en su rutina.
+// La Semilla no.10 anterior: las misiones que alguien ya tenía en su rutina.
+// La Semilla no.9 anterior: también sus misiones en curso.
 // La semilla DBT anterior: su Caja de emergencia en Perfil se queda para quien ya la tenía.
 // La Semilla no.8 anterior: las misiones que alguien ya tenía en su rutina.
-// La Semilla no.9 anterior: las misiones que alguien ya tenía en su rutina.
-export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA, SEMILLA_DBT, REGALOS_ANTERIOR, SERVICIO_ANTERIOR, CONTACTO_ANTERIOR, APEGO_ANTERIOR, BANCO_ANTERIOR, REGLA_ANTERIOR];
+export const SEMILLAS_RETIRADAS = [SEMILLA_COGNITIVA, TCC10_ANTERIOR, SEMILLA_DBT, REGALOS_ANTERIOR, SERVICIO_ANTERIOR, CONTACTO_ANTERIOR, REGLA_ANTERIOR, APEGO_ANTERIOR, BANCO_ANTERIOR, OFERTAS_ANTERIOR];
 
 export const semillaActual = (datos) => SEMILLAS.find(s => !datos?.lecciones?.[s.id]) || SEMILLAS[SEMILLAS.length - 1];
 
@@ -95,12 +99,17 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
   // La portada de la serie iba antes de la Semilla no.1; ahora esa semilla empieza en su jacaranda
   const [vista, setVista] = useState(vistaInicial || (verMochi ? "mochi" : leccion.sinPortada ? "flujo" : leccion.id === SEMILLAS[0].id ? "serie" : "portada"));
 
+  // Si ya la había terminado antes de abrirla, la pantalla final no vuelve a decir que ganó bambú (Semilla no.10)
+  const [yaHecha] = useState(() => !!datos?.lecciones?.[leccion.id]);
+
   const otras = leccion.deOtras ? leccion.deOtras(datos?.lecciones || {}) : null;
   const mochi = mochiSemilla(lessonsDone?.[leccionCaminoId(leccion)], miRol, rolPareja);
 
-  if (vista === "mochi" && leccion.completada?.privada) {
+  // "repetir": llega desde "Investigar otra idea" en la pantalla final
+  if ((vista === "mochi" || vista === "repetir") && leccion.completada?.privada && datos?.lecciones?.[leccion.id]) {
     const clave = `${leccion.id}_repetir`;
     return <SemillaCompletadaPrivada config={leccion} mias={datos.lecciones[leccion.id]} progreso={datos?.progreso?.[clave]}
+      repetirAlAbrir={vista === "repetir"} onOtraVez={() => setVista("flujo")}
       onGuardarProgreso={prog => onGuardarProgreso(clave, prog)}
       onActualizar={cambios => onActualizarLeccion(leccion.id, cambios)} onCerrar={onCerrar} />;
   }
@@ -166,6 +175,8 @@ export default function LenguajesSerie({ datos, onGuardarProgreso, onGuardarFras
       // Flecha "atrás" en la primera pantalla (semilla DBT): regresa a la portada
       onAtrasInicio={() => (leccion.pantallas.portada ? onCerrar() : setVista("portada"))}
       onIrARutina={onIrARutina}
+      yaHecha={yaHecha}
+      onRepetir={() => setVista("repetir")}
     />
   );
 }

@@ -88,7 +88,7 @@ export const REGLA_ANTERIOR = {
 
   compartir: ["horas", "historialHoras", "gesto"],
 
-  portada: { etiqueta: "Semilla no.9", titulo: TITULO },
+  portada: { etiqueta: "Semilla no.8", titulo: TITULO },
 
   pantallas: {
     // 01 · Lectura
@@ -98,7 +98,7 @@ export const REGLA_ANTERIOR = {
       boton: "Empezar",
       tarjetas: [
         {
-          etiqueta: "Semilla no.9",
+          etiqueta: "Semilla no.8",
           titulo: TITULO,
           autor: "John Gottman",
           subtitulo: "Gottman · Actos de bondad",

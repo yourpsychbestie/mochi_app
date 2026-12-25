@@ -2,7 +2,7 @@
 // (leccion1.config.js, semilla2.config.js…) y guarda el avance para retomar donde se quedó.
 import React, { useEffect, useRef, useState } from "react";
 import { T, titleStyle, LockIcon, PrimaryButton, SecondaryButton, Chip, OptionRow, PhraseCard, ReasonCarousel, PandaArt, LessonScreen, ToggleCard, PlanCard } from "./ui";
-import { valor, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales, suyaVisible, juegoTerminado, tableroCompleto, pantallaResuelta, estadoEscenas, fraseActual } from "../logic/leccionFlow";
+import { valor, avanceDe, textoBoton, siguientePantalla, puedeContinuar, alternarOpcion, opcionDesactivada, opcionesElegidas, razonesVisibles, textoListo, nuevoId, crearReto, textoReto, estadoGafas, conMedidor, comprobarOrden, agregarFraseCaja, sinCamposLocales, suyaVisible, juegoTerminado, tableroCompleto, pantallaResuelta, estadoEscenas, fraseActual } from "../logic/leccionFlow";
 import { AcuerdoContenido, AcuerdoBotones } from "./AcuerdoOpcional";
 import CierreSinReto from "./CierreSinReto";
 import TestLikert from "./TestLikert";
@@ -382,8 +382,9 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   };
 
   const canalLabel = id => config.pantallas.elige_una?.canales.find(c => c.id === id)?.label || id;
+  // `pendiente(respuestas, eleccion)`: con el botón apagado, dice qué falta por contestar
   // El texto del botón puede depender de la respuesta (Semilla no.12: "Entendido" después de una precaución)
-  let contenido, boton = <PrimaryButton onClick={continuar} disabled={!habilitado}>{valor(p.boton, respuestas)}</PrimaryButton>, centrado = false;
+  let contenido, boton = <PrimaryButton onClick={continuar} disabled={!habilitado}>{textoBoton(p, respuestas, eleccion, habilitado)}</PrimaryButton>, centrado = false;
 
   // Semillas con su propio mundo (config.mundo): la pieza dibuja lo mismo a su manera; lo demás no cambia
   const pieza = piezaDe(config, p);
@@ -786,10 +787,13 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     : enLectura && respuestas.lecturaIdx ? () => setResp({ lecturaIdx: respuestas.lecturaIdx - 1 }) : escenaIdx ? () => setResp({ [p.campo]: { ...respuestas[p.campo], idx: escenaIdx - 1 } }) : atras;
 
   if (Pieza || Juntas) {
-    const { Escenario, Hojita } = mundoDe(config);
+    const { Escenario, Hojita, puntos } = mundoDe(config);
+    // "Semilla no.7 · Paso 3 de 7", salvo en la cocina, que ya lleva sus puntitos
+    const avance = puntos ? null : avanceDe(config, pantalla, respuestas);
+    const etiqueta = [config.portada?.etiqueta, avance && `Paso ${avance.paso} de ${avance.total}`].filter(Boolean).join(" · "); // APROBADO 25 dic 2026
     const V = Pieza || Juntas || {};
     return (
-      <Escenario paso={p.paso} total={config.totalPasos} {...V.avance?.({ p, respuestas })} lleno={V.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={config.portada?.etiqueta}
+      <Escenario paso={p.paso} total={config.totalPasos} {...V.avance?.({ p, respuestas })} lleno={V.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={etiqueta}
         ancho={V.ancho} fondo={typeof V.fondo === "function" ? V.fondo({ p, respuestas }) : V.fondo} barra={V.Barra && <V.Barra key={pantalla} p={p} opciones={opcionesPlan} eleccion={eleccion} setEleccion={setEleccion} mision={mision} respuestas={respuestas} setResp={setResp} config={config} nombrePareja={nombrePareja} suyas={suyas} suya={suya} nombreYo={nombreYo} vinculada={!!ventanitas?.puedeEnviar} onContinuar={continuar} yaHecha={yaHecha} />} panda={!V.sinPanda} altoMin={V.altoMin}
         hojita={p.hojita && Hojita && !V.sinHojita ? <Hojita partes={config.hojita(respuestas)} actual={p.hojita} /> : null}>
         <div key={juntas ? `${pantalla}_mochi` : pantalla} style={{ animation: `mlIn ${T.anim}`, ...(V.lleno ? { height: "100%" } : { minHeight: "100%", display: "flex", flexDirection: "column" }) }}>{contenido}</div>

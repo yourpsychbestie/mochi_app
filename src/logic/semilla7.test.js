@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { SEMILLAS_SUELTAS, TODAS_SEMILLAS, semillaDeLeccion, leccionCaminoId } from "../lessons/LenguajesSerie";
-import { SEMILLA_OFERTAS as S } from "../lessons/semilla7.config";
+import { TODAS_SEMILLAS, SEMILLAS_RETIRADAS } from "../lessons/LenguajesSerie";
+import { OFERTAS_ANTERIOR as S } from "../lessons/semilla7Anterior.config"; // sus misiones en curso siguen funcionando; la nueva: golondrinas.test.js
 import { respuestasCompartibles, soltarTarjeta, juegoTerminado, reprogramarReto, crearRetoRutina, retosEnRutina, puedeContinuar, alternarOpcion } from "./leccionFlow";
 import { TODO_TEXTO } from "../lessons/textos";
 
@@ -11,14 +11,9 @@ const completas = {
   meVoltea: 2, cuandoNoPuedo: "aja", escuchado: { texto: " cuando le conté… ", compartido: false },
 };
 
-describe("Semilla no.7 conectada al Camino", () => {
-  it("ocupa la parada vieja 'Las ofertas de conexión'", () => {
-    expect(SEMILLAS_SUELTAS).toContain(S);
-    expect(leccionCaminoId(S)).toBe("bids_connection");
-    expect(semillaDeLeccion("bids_connection")).toBe(S);
-  });
+describe("Semilla no.7 anterior", () => {
   it("su reto de rutina se encuentra por tipo", () => {
-    expect(TODAS_SEMILLAS.filter(s => s.reto?.rutina && s.reto.tipo === "ofertas")).toEqual([S]);
+    expect([...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].filter(s => s.reto?.rutina && s.reto.tipo === "ofertas")).toEqual([S]);
   });
   it("todas las pantallas apuntan a pantallas que existen; 5 pasos con punto", () => {
     expect(P[S.inicio]).toBeTruthy();

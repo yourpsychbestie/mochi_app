@@ -32,6 +32,7 @@ Ventanita.Barra = ({ p, respuestas, setResp }) => {
           );
         })}
       </div>
+      {!elegida && <Texto>{prof.pista}</Texto>}
       <div ref={hoja}>{elegida && (enviada
         ? <div style={{ ...campo, marginTop: 10, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{texto.trim()}</div>
         : <textarea value={texto} onChange={e => setResp({ [p.campo]: e.target.value })} aria-label={`${p.titulo}: ${elegida.label}`} rows={3} maxLength={p.maxTexto} style={{ ...campo, marginTop: 10, fontFamily: T.font }} />)}</div>

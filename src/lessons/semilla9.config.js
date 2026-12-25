@@ -12,6 +12,7 @@
 //   - PRIVADO (solo su cuenta): la nube, el juego y el gesto que se lleva a su rutina.
 //   - COMPARTIBLE (cuando los dos terminan): estrellas y el gesto que más le llena.
 import { estrellasDe, faltanGestos, favoritoListo, gestoElegido, momentoSugerido, retomarAnterior } from "../logic/cielo";
+import { primeraFalta } from "../logic/leccionFlow";
 
 const DIAS = 14;
 const RESPUESTAS = [{ id: "siempre", label: "Casi siempre" }, { id: "a_veces", label: "A veces" }, { id: "todavia_no", label: "Todavía no" }];
@@ -72,6 +73,7 @@ const SEMANA = {
   nota: "Si todavía no, está bien: es una idea para probar. {pareja} verá tus respuestas cuando terminen los dos.",
   boton: "Continuar",
   lista: r => SEMANA.ratos.every(x => !!r.semana?.[x.id]),
+  pendiente: r => (SEMANA.ratos.some(x => r.semana?.[x.id]) ? "Te falta 1 pregunta" : "Contesta las 2 preguntas"), // APROBADO 25 dic 2026
   siguiente: "juego",
 };
 
@@ -162,6 +164,7 @@ const GESTO = {
   nota: "Raíces es donde viven tus hábitos. Este solo lo ves tú. Si un día se te pasa, sigues al otro.",
   boton: "Ponerlo en mi rutina",
   lista: r => { const x = gestoElegido(GESTO, r); return !!x.gesto && !!x.momento; },
+  pendiente: r => { const x = gestoElegido(GESTO, r); return primeraFalta([x.gesto, "Falta elegir el gesto"], [x.momento, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, comparte las estrellas, da bambú y pone el gesto en la rutina
   siguiente: "final",
 };
@@ -198,7 +201,7 @@ export const SEMILLA_REGLA = {
     boton: "Volver al camino",
   },
 
-  portada: { etiqueta: "Semilla no.9", titulo: "La regla de oro", boton: "Empezar" },
+  portada: { etiqueta: "Semilla no.8", titulo: "La regla de oro", boton: "Empezar" },
 
   pantallas: {
     portada: {
@@ -230,7 +233,7 @@ export const SEMILLA_REGLA = {
       subtituloSinLuz: "Cada estrella es un gesto que pueden probar. La rosa es el que tú vas a empezar.", // Si todavía no hay ninguna prendida
       nuevo: "Tu gesto nuevo",
       yaEsta: "Ya está en tu rutina",
-      nota: "Hoy mismo puedes empezar. Cuando {pareja} termine su semilla, verán juntos el cielo de los dos.",
+      nota: "Márcalo en Raíces, en la parte “Yo”. Cuando {pareja} termine su semilla, verán juntos el cielo de los dos.", // APROBADO 25 dic 2026: la primera frase
       yaTermino: "Hoy mismo puedes empezar. {pareja} ya terminó: abran su cielo desde el camino.",
       boton: "Ir a mi rutina",
       irA: "rutina_yo",

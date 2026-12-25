@@ -85,6 +85,7 @@ const ENVUELVE = {
   para: "Para {pareja}",
   boton: "Ya está envuelto",
   lista: r => !!regaloElegido(PISTAS, ENVUELVE, r),
+  pendiente: () => "Falta elegir qué le das", // APROBADO 25 dic 2026
   siguiente: "frenos",
 };
 
@@ -103,6 +104,7 @@ const CUANDO = {
   nota: "Solo tú lo ves. Será sorpresa.",
   boton: "Ponerlo en mi rutina",
   lista: r => typeof r.dia === "number",
+  pendiente: () => "Falta elegir el día", // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, da bambú y pone las dos misiones en la rutina
   siguiente: "final",
 };
@@ -192,7 +194,7 @@ export const SEMILLA_REGALOS = {
       titulo: "¡Tu cómoda está llena!",
       subtitulo: r => `${cuandoEs(fechaElegida(r), hoyClave()).replace("Este ", "El ")} toca darle su detalle`,
       nota: "{pareja} no sabrá nada hasta que se lo des",
-      ayuda: "Tus dos misiones están en Raíces, en la parte de Nosotros.",
+      ayuda: "Tus dos misiones están en Raíces, en la parte “Nosotros”. Solo salen en tu teléfono.", // APROBADO 25 dic 2026: la segunda frase
       boton: "Ir a mi rutina",
       irA: "rutina",
       siguiente: null,

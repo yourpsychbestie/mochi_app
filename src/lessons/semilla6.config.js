@@ -12,6 +12,7 @@
 //            → elige tu gesto (rutina "Yo", 14 días) → puente completo
 import { calcularApego6 } from "../logic/apego";
 import { respuestasRio, gestoPuente, textoGesto, retomarAnterior } from "../logic/puente";
+import { primeraFalta } from "../logic/leccionFlow";
 
 const DIAS = 14;
 
@@ -184,6 +185,7 @@ const GESTO = {
   privado: `Solo tú lo ves · ${DIAS} días`,
   boton: "Agregar a mi rutina",
   lista: r => { const x = gestoPuente(GESTO, r); return !!x.gesto && !!x.momento; },
+  pendiente: r => { const x = gestoPuente(GESTO, r); return primeraFalta([x.gesto, "Falta elegir el gesto"], [x.momento, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, comparte las tablas, da bambú y pone el gesto en la rutina
   siguiente: "final",
 };
@@ -214,7 +216,7 @@ export const SEMILLA_APEGO = {
     boton: "Volver al camino",
   },
 
-  portada: { etiqueta: "Semilla no.6", titulo: "Apego y calma", boton: "Empezar" },
+  portada: { etiqueta: "Semilla no.9", titulo: "Apego y calma", boton: "Empezar" },
 
   pantallas: {
     portada: {

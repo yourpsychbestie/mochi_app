@@ -18,7 +18,7 @@
 //   - Los tableros de los juegos no se guardan en la cuenta (soloLocal).
 import { venceReto } from "../logic/fechas";
 import { tieneAbsolutos, esPregunta, armarFrase, textoOpcion, pensamientoParaHablar, cambiarMensaje, nuevoMensaje, guardarMensaje } from "../logic/semilla13";
-import { nuevoId } from "../logic/leccionFlow";
+import { nuevoId, primeraFalta } from "../logic/leccionFlow";
 
 // Ilustraciones de la autora: van en public/lessons/semilla13/ con estos nombres.
 // Mientras falte el archivo, la pantalla deja el espacio con su nombre.
@@ -193,7 +193,7 @@ export const SEMILLA_13 = {
   // Datos de otras semillas que lee (Semilla no.10). Solo de la misma persona y nunca se comparten.
   deOtras: lecciones => ({ pensamientoHablar: pensamientoParaHablar(lecciones) }),
 
-  portada: { etiqueta: "Semilla no.13", titulo: TITULO },
+  portada: { etiqueta: "Semilla no.10", titulo: TITULO },
 
   pantallas: {
     // 01 · Lectura
@@ -205,7 +205,7 @@ export const SEMILLA_13 = {
       boton: "Empezar",
       tarjetas: [
         {
-          etiqueta: "Semilla no.13",
+          etiqueta: "Semilla no.10",
           titulo: `💬 ${TITULO}`,
           autor: AUTOR,
           imagen: img("01_lectura_intro"),
@@ -310,6 +310,7 @@ export const SEMILLA_13 = {
       paso: 3,
       imagen: img("04_necesidad"),
       titulo: "¿Qué necesidad hay detrás?",
+      ayuda: `Frase ${ronda[1]} de 3. Imagina que alguien te dice esto. ¿Qué crees que le hace falta?`, // APROBADO 25 dic 2026
       frase,
       campo: `necesidad_${ronda}`,
       opciones: opciones.map(([oid, label]) => ({ id: oid, label })),
@@ -362,6 +363,7 @@ export const SEMILLA_13 = {
     // 08 · Misión
     mision: {
       tipo: "elegir_plan",
+      pendiente: (_, e) => primeraFalta([e.accion, "Falta elegir la misión"], [e.cuando, "Falta elegir cuándo"]), // APROBADO 25 dic 2026
       pieza: "refri",
       titulo: "Elige tu misión",
       imagen: img("08_mision"),
@@ -387,7 +389,7 @@ export const SEMILLA_13 = {
     },
   },
 
-  mochi: { esperando: "Esperando a {pareja}", boton: "Volver a mis semillas" },
+  mochi: { esperando: "Esperando a {pareja}", boton: "Volver al camino" },
 
   // Al volver a abrirla
   completada: {
