@@ -1,5 +1,5 @@
 // Puntaje de Los 16 pandas (funciones puras).
-import { PREGUNTAS_PANDAS, EJES, PANDAS } from "../content/pandas16";
+import { PREGUNTAS_PANDAS, FRASES_ADIVINA, EJES, PANDAS } from "../content/pandas16";
 
 // Punto medio de cada rasgo, de 0 a 100. Es el centro de la escala de respuestas, no un promedio de población:
 // no hay promedios mexicanos publicados. Con datos propios, este es el único lugar que hay que ajustar.
@@ -14,13 +14,13 @@ export const conPrevias = (previas, nuevas) => Object.fromEntries(PREGUNTAS_PAND
   .map((q, i) => [i, valido(nuevas?.[i]) ? nuevas[i] : q.mini != null ? previas?.[q.mini] : null])
   .filter(([, v]) => valido(v)).map(([i, v]) => [i, String(v)]));
 
-export const primeraVacia = (respuestas) => PREGUNTAS_PANDAS.findIndex((_, i) => !valido(respuestas?.[i]));
+export const primeraVacia = (respuestas, frases = PREGUNTAS_PANDAS) => frases.findIndex((_, i) => !valido(respuestas?.[i]));
 
 // { E, O, A, C } de 0 a 100, o null si falta alguna respuesta
-export function calcularEjes(respuestas) {
-  if (primeraVacia(respuestas) !== -1) return null;
+export function calcularEjes(respuestas, frases = PREGUNTAS_PANDAS) {
+  if (primeraVacia(respuestas, frases) !== -1) return null;
   return Object.fromEntries(EJES.map(({ id }) => {
-    const puntos = PREGUNTAS_PANDAS.map((q, i) => (q.domain !== id ? null : q.key === "reverse" ? 6 - Number(respuestas[i]) : Number(respuestas[i])))
+    const puntos = frases.map((q, i) => (q.domain !== id ? null : q.key === "reverse" ? 6 - Number(respuestas[i]) : Number(respuestas[i])))
       .filter((v) => v != null);
     return [id, Math.round(((puntos.reduce((a, b) => a + b, 0) / puntos.length - 1) / 4) * 100)];
   }));
@@ -54,4 +54,15 @@ export function comparar(yo, pareja, nombreYo, nombrePareja) {
       : eje.iguales[(a + b) / 2 >= CORTE[eje.id] ? 1 : 0];
     return { id: eje.id, dif, distintos, texto };
   }).sort((x, y) => y.distintos - x.distintos || y.dif - x.dif);
+}
+
+export const calcularAdivinanza = (respuestas) => calcularEjes(respuestas, FRASES_ADIVINA);
+
+// Qué tan cerca quedó lo que imaginé de cómo se describió mi pareja. Sin calificación total: es para platicar.
+const CERCA = 15, LEJOS = 30;
+export function compararAdivinanza(adivinanza, real) {
+  return EJES.map((eje) => {
+    const dif = Math.abs(adivinanza[eje.id] - real[eje.id]);
+    return { id: eje.id, dif, nivel: dif <= CERCA ? "cerca" : dif <= LEJOS ? "casi" : "sorpresa" };
+  });
 }

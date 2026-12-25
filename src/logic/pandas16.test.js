@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
-import { PREGUNTAS_PANDAS, EJES, PANDAS } from "../content/pandas16";
+import { PREGUNTAS_PANDAS, FRASES_ADIVINA, EJES, PANDAS } from "../content/pandas16";
 import { MINI_IPIP } from "../content/tests";
 import { capasRopa } from "./jardin";
-import { calcularEjes, conPrevias, primeraVacia, guardar, leer, resultado, comparar } from "./pandas16";
+import { calcularEjes, conPrevias, primeraVacia, guardar, leer, resultado, comparar, calcularAdivinanza, compararAdivinanza } from "./pandas16";
 
 const todas = (f) => Object.fromEntries(PREGUNTAS_PANDAS.map((q, i) => [i, String(f(q))]));
 
@@ -82,4 +82,27 @@ describe("pareja", () => {
     expect(resultado({ E: 52, O: 80, A: 80, C: 80 }).vecino.nombre).toBe(PANDAS["0111"].nombre);
     expect(resultado({ E: 90, O: 80, A: 80, C: 80 }).vecino).toBeNull();
   });
+});
+
+describe("¿Qué tanto me conoces?", () => {
+  const como = (f) => Object.fromEntries(FRASES_ADIVINA.map((q, i) => [i, String(f(q))]));
+  it("4 frases por rasgo, las mismas del test y con su misma clave", () => {
+    EJES.forEach(({ id }) => expect(FRASES_ADIVINA.filter((q) => q.domain === id)).toHaveLength(4));
+    const delTest = Object.fromEntries(PREGUNTAS_PANDAS.filter((q) => q.mini != null).map((q) => [q.mini, q.key]));
+    expect(Object.fromEntries(FRASES_ADIVINA.map((q) => [q.mini, q.key]))).toEqual(delTest);
+    FRASES_ADIVINA.forEach((q) => { expect(q.text).not.toBe(MINI_IPIP[q.mini].text); expect(q.text).not.toMatch(/o\/a/); });
+  });
+  it("llega a los 16 pandas y pide las 16 respuestas", () => {
+    Object.keys(PANDAS).forEach((clave) => {
+      const alto = Object.fromEntries(EJES.map((e, i) => [e.id, clave[i] === "1"]));
+      expect(resultado(calcularAdivinanza(como((q) => (alto[q.domain] === (q.key === "direct") ? 5 : 1)))).clave).toBe(clave);
+    });
+    const r = como(() => 3); delete r[15];
+    expect(calcularAdivinanza(r)).toBeNull();
+  });
+  it("dice qué tan cerca quedó en cada rasgo", () => {
+    const c = compararAdivinanza({ E: 50, O: 50, A: 50, C: 50 }, { E: 65, O: 66, A: 20, C: 81 });
+    expect(c.map((x) => x.nivel)).toEqual(["cerca", "casi", "casi", "sorpresa"]);
+  });
+  it("cada rasgo trae su pregunta", () => EJES.forEach((e) => expect(e.pregunta).toMatch(/^¿|^Cuando.*¿/)));
 });

@@ -1,57 +1,14 @@
-// "¿Qué panda eres?": portada → 40 frases, una por pantalla → tu panda, tus rasgos y la comparación con tu pareja.
+// "¿Qué panda eres?" (y desde aquí, "¿Qué tanto me conoces?"): portada → 40 frases, una por pantalla → tu panda, tus rasgos y la comparación con tu pareja.
 // Las respuestas se quedan en este teléfono; en la cuenta solo se guarda dónde quedó cada rasgo.
 import React, { useEffect, useRef, useState } from "react";
 import { C } from "./constants/colors";
-import { capasRopa } from "./logic/jardin";
+import { TITULO, TARJETA, Btn, PandaVestido, Rasgo, Punto, Seccion, Marco, Frase } from "./components/PandasPiezas";
+import PandasAdivina, { ResultadoAdivina } from "./PandasAdivina";
 import { ESCALA_ME_DESCRIBE, MINI_IPIP } from "./content/tests";
-import { PREGUNTAS_PANDAS, EJES, PANDAS, PANDAS16_CAT } from "./content/pandas16";
+import { PREGUNTAS_PANDAS, EJES, PANDAS, PANDAS16_CAT, ADIVINA_CAT } from "./content/pandas16";
 import { calcularEjes, conPrevias, primeraVacia, guardar, leer, resultado, comparar } from "./logic/pandas16";
 
-const TITULO = { fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, color: C.dark, lineHeight: 1.15 };
-const TARJETA = { background: "#fff", borderRadius: 22, padding: "16px 18px", marginBottom: 12, textAlign: "left" };
 const TOTAL = PREGUNTAS_PANDAS.length;
-
-const Btn = ({ claro, style, ...p }) => (
-  <button {...p} style={{ width: "100%", fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.1rem", borderRadius: 26, padding: "15px 24px", cursor: "pointer",
-    border: "none", background: claro ? "#fff" : C.dark, color: claro ? C.dark : C.cream2, boxShadow: "0 3px 0 rgba(0,0,0,.18)", ...style }} />
-);
-
-function PandaVestido({ ropa, lado = "a", alto = 200 }) {
-  const accesorios = Object.fromEntries(ropa.map((r) => [r, true]));
-  const capa = { position: "absolute", inset: 0, width: "100%", height: "100%" };
-  return (
-    <div aria-hidden="true" style={{ position: "relative", width: alto * 0.647, height: alto, margin: "0 auto", flexShrink: 0 }}>
-      <img src={`/jardin/panda-${lado}.webp`} alt="" draggable={false} style={capa} />
-      {capasRopa(accesorios, lado).map((n) => <img key={n} src={`/jardin/ropa/${n}.webp`} alt="" draggable={false} style={capa} />)}
-    </div>
-  );
-}
-
-// Un rasgo con sus dos polos; un punto por persona
-function Rasgo({ eje, puntos, mitad }) {
-  return (
-    <div style={{ marginBottom: 16 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.86rem", fontWeight: 800, color: C.ink, marginBottom: 8 }}>
-        <span>{eje.bajo}</span><span>{eje.alto}</span>
-      </div>
-      <div style={{ position: "relative", height: 10, borderRadius: 6, background: `${eje.color}38`, margin: "0 11px" }}>
-        <div style={{ position: "absolute", left: "50%", top: -3, width: 2, height: 16, marginLeft: -1, background: `${eje.color}88` }} />
-        {puntos.map((p, i) => (
-          <div key={p.nombre + i} role="img" aria-label={`${p.nombre}: ${p.valor} de 100 hacia ${eje.alto}`}
-            style={{ position: "absolute", left: `${p.valor}%`, top: -6, width: 22, height: 22, marginLeft: -11, boxSizing: "border-box", borderRadius: "50%",
-              background: i ? "#fff" : eje.color, border: `4px solid ${i ? eje.color : "#fff"}`, boxShadow: "0 1px 4px rgba(58,42,82,.35)", zIndex: i ? 1 : 2 }} />
-        ))}
-      </div>
-      {mitad && <div style={{ fontSize: "0.8rem", color: C.inkM, marginTop: 10 }}>Quedaste casi a la mitad: tienes un poco de las dos.</div>}
-    </div>
-  );
-}
-
-const Punto = ({ lleno, children }) => (
-  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginRight: 14 }}>
-    <span style={{ width: 13, height: 13, boxSizing: "border-box", borderRadius: "50%", background: lleno ? C.olive : "#fff", border: `3px solid ${C.olive}` }} />{children}
-  </span>
-);
 
 const leerBorrador = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
 
@@ -60,11 +17,22 @@ export default function Pandas16({ conoce, onSave, user, miNombre, nombrePareja,
   const otro = rol === "owner" ? "partner" : "owner";
   const lado = rol === "owner" ? "a" : "b";
   const llave = `mochi_pandas16_${user?.uid || "invitado"}`;
+  const destapar = () => {
+    setSinAdivinar(true);
+    try { localStorage.setItem(`${llave}_visto`, "1"); } catch { /* sin almacenamiento */ }
+  };
   const fila = conoce?.[`${PANDAS16_CAT}-0`];
 
   const [recien, setRecien] = useState(null); // lo que acabo de terminar, mientras la cuenta se actualiza
   const mio = resultado(recien || leer(fila?.[rol]));
-  const suyo = resultado(leer(fila?.[otro]));
+  // "¿Qué tanto me conoces?": antes de destapar el panda de mi pareja puedo adivinarlo
+  const filaAdivina = conoce?.[`${ADIVINA_CAT}-0`];
+  const [apuesta, setApuesta] = useState(null); // lo que acabo de adivinar, mientras la cuenta se actualiza
+  const miApuesta = resultado(apuesta || leer(filaAdivina?.[rol]));
+  const comoMeVe = resultado(leer(filaAdivina?.[otro]));
+  const [sinAdivinar, setSinAdivinar] = useState(() => { try { return localStorage.getItem(`${llave}_visto`) === "1"; } catch { return false; } });
+  const real = resultado(leer(fila?.[otro]));
+  const suyo = miApuesta || sinAdivinar ? real : null; // solo se enseña ya destapado
   const previas = Object.fromEntries(MINI_IPIP.map((_, i) => [i, conoce?.[`quizMiniIPIP-${i}`]?.[rol]]));
 
   const [nuevas, setNuevas] = useState(() => leerBorrador(llave));
@@ -120,12 +88,7 @@ export default function Pandas16({ conoce, onSave, user, miNombre, nombrePareja,
     setNuevas({}); setDeCero(true); setHistorial([]); setN(0); setVista("preguntas");
   };
 
-  const marco = (fondo, contenido, atras) => (
-    <div style={{ minHeight: "100vh", boxSizing: "border-box", background: fondo, padding: "calc(var(--margen-arriba, 0px) + 14px) 16px 110px", transition: "background .3s", fontFamily: "'Nunito',sans-serif", color: C.ink }}>
-      <button onClick={atras.accion} style={{ border: "none", background: "rgba(255,255,255,.85)", borderRadius: 14, padding: "11px 15px", fontSize: "0.85rem", fontWeight: 800, color: C.inkM, cursor: "pointer", fontFamily: "'Nunito',sans-serif" }}>← {atras.texto}</button>
-      <div style={{ maxWidth: 440, margin: "0 auto", textAlign: "center" }}>{contenido}</div>
-    </div>
-  );
+  const marco = (fondo, contenido, atras) => <Marco fondo={fondo} atras={atras.texto} onAtras={atras.accion}>{contenido}</Marco>;
   const alCamino = { texto: "Camino", accion: onCerrar };
 
   if (vista === "portada") return marco("#e6dcf7", (
@@ -144,26 +107,20 @@ export default function Pandas16({ conoce, onSave, user, miNombre, nombrePareja,
     </>
   ), alCamino);
 
-  if (vista === "preguntas") return marco(C.sandL, (
-    <>
-      <div style={{ margin: "18px 0 8px", fontSize: "0.9rem", fontWeight: 800, color: C.inkM }}>{Math.min(hechas + 1, TOTAL)} de {TOTAL}</div>
-      <div style={{ height: 10, borderRadius: 6, background: C.sand, overflow: "hidden" }}>
-        <div style={{ height: "100%", width: `${(hechas / TOTAL) * 100}%`, borderRadius: 6, background: C.olive, transition: "width .3s" }} />
-      </div>
-      <h2 aria-live="polite" style={{ ...TITULO, fontSize: "1.65rem", margin: "20px 0", minHeight: 116, display: "flex", alignItems: "center", justifyContent: "center" }}>{PREGUNTAS_PANDAS[n].text}</h2>
-      {[...ESCALA_ME_DESCRIBE].reverse().map((op) => {
-        const puesta = nuevas[n] === op.id;
-        return (
-          <button key={op.id} onClick={() => contestar(op.id)} aria-pressed={puesta}
-            style={{ display: "block", width: "100%", minHeight: 54, marginBottom: 10, borderRadius: 20, border: `2.5px solid ${puesta ? C.olive : "transparent"}`, background: puesta ? "#e4d8fa" : "#fff", color: C.ink, fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.08rem", cursor: "pointer" }}>{op.label}</button>
-        );
-      })}
-    </>
-  ), { texto: historial.length ? "Anterior" : "Salir", accion: regresar });
+  if (vista === "preguntas") return marco(C.sandL,
+    <Frase texto={PREGUNTAS_PANDAS[n].text} hechas={hechas} total={TOTAL} escala={ESCALA_ME_DESCRIBE} elegida={nuevas[n]} onElegir={contestar} />,
+    { texto: historial.length ? "Anterior" : "Salir", accion: regresar });
+
+  if (vista === "adivinar") return (
+    <PandasAdivina nombre={nombrePareja} llave={`${llave}_adivina`} onCerrar={() => setVista("resultado")} onTerminar={(ejes) => {
+      setApuesta(ejes);
+      onSave(ADIVINA_CAT, 0, guardar(ejes), null, !filaAdivina?.[rol]);
+      setVista("resultado");
+    }} />
+  );
 
   if (!mio) return null;
   const { panda, ejes, mitad, vecino } = mio;
-  const seccion = (titulo, texto) => <div style={TARJETA}><div style={{ ...TITULO, fontSize: "1.15rem", marginBottom: 4 }}>{titulo}</div><div style={{ fontSize: "0.98rem", lineHeight: 1.5 }}>{texto}</div></div>;
   const ideas = suyo ? comparar(ejes, suyo.ejes, miNombre, nombrePareja) : [];
   return marco(panda.fondo, (
     <>
@@ -172,14 +129,26 @@ export default function Pandas16({ conoce, onSave, user, miNombre, nombrePareja,
       <p style={{ fontSize: "1.08rem", fontWeight: 700, margin: "0 0 16px" }}>{panda.lema}</p>
       {vecino && <p style={{ fontSize: "0.92rem", lineHeight: 1.45, margin: "-8px 0 16px" }}>También tienes mucho de <strong>{vecino.nombre}</strong>.</p>}
 
-      {seccion("Lo que aportas", panda.aporta)}
-      {seccion("Lo que te puede costar", panda.cuida)}
-      {seccion("Prueba esto", panda.prueba)}
+      <Seccion titulo="Lo que aportas">{panda.aporta}</Seccion>
+      <Seccion titulo="Lo que te puede costar">{panda.cuida}</Seccion>
+      <Seccion titulo="Prueba esto">{panda.prueba}</Seccion>
+
+      {!miApuesta && !suyo && (
+        <div style={{ ...TARJETA, textAlign: "center", border: `3px solid ${C.oliveL}` }}>
+          <div style={{ ...TITULO, fontSize: "1.45rem", marginBottom: 6 }}>¿Qué tanto conoces a {nombrePareja}?</div>
+          <div style={{ fontSize: "0.98rem", lineHeight: 1.5, marginBottom: 14 }}>
+            {real ? `${nombrePareja} ya tiene su panda. Antes de verlo, adivina cuál le salió.` : `${nombrePareja} todavía no termina su test. Mientras, adivina qué panda le va a salir.`}
+          </div>
+          <Btn onClick={() => setVista("adivinar")}>Adivinar</Btn>
+          {real && <button onClick={destapar} style={{ border: "none", background: "transparent", color: C.inkM, fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: "0.92rem", padding: "14px 12px 4px", cursor: "pointer", textDecoration: "underline" }}>Mejor ver su panda</button>}
+        </div>
+      )}
+      {miApuesta && real && <ResultadoAdivina nombre={nombrePareja} apuesta={miApuesta} real={real} lado={otro === "owner" ? "a" : "b"} />}
 
       <div style={TARJETA}>
         <div style={{ ...TITULO, fontSize: "1.15rem", marginBottom: 12 }}>{suyo ? "Sus rasgos" : "Tus rasgos"}</div>
         {suyo && <div style={{ fontSize: "0.86rem", fontWeight: 800, marginBottom: 14 }}><Punto lleno>{miNombre}</Punto><Punto>{nombrePareja}</Punto></div>}
-        {EJES.map((e) => <Rasgo key={e.id} eje={e} mitad={mitad.includes(e.id)} puntos={[{ nombre: miNombre, valor: ejes[e.id] }, ...(suyo ? [{ nombre: nombrePareja, valor: suyo.ejes[e.id] }] : [])]} />)}
+        {EJES.map((e) => <Rasgo key={e.id} eje={e} nota={mitad.includes(e.id) && "Quedaste casi a la mitad: tienes un poco de las dos."} puntos={[{ nombre: miNombre, valor: ejes[e.id] }, ...(suyo ? [{ nombre: nombrePareja, valor: suyo.ejes[e.id] }] : [])]} />)}
       </div>
 
       {suyo ? (
@@ -203,7 +172,26 @@ export default function Pandas16({ conoce, onSave, user, miNombre, nombrePareja,
           })}
           <div style={{ fontSize: "0.88rem", color: C.inkM, lineHeight: 1.5 }}>Ninguna combinación es mejor que otra. Esto no mide si son compatibles.</div>
         </div>
-      ) : seccion(`Falta ${nombrePareja}`, "Cuando termine su test, aquí verán en qué se parecen, en qué no y qué hacer con eso.")}
+      ) : miApuesta && (
+        <Seccion titulo="Tu apuesta está guardada">Crees que {nombrePareja} es <strong>{miApuesta.panda.nombre}</strong>. Cuando termine su test, aquí se destapa.</Seccion>
+      )}
+
+      {comoMeVe && (
+        <div style={TARJETA}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+            <PandaVestido ropa={comoMeVe.panda.ropa} lado={lado} alto={120} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: "0.88rem", fontWeight: 800, color: C.inkM }}>Así te ve {nombrePareja}</div>
+              <div style={{ ...TITULO, fontSize: "1.35rem" }}>{comoMeVe.panda.nombre}</div>
+              <div style={{ fontSize: "0.92rem", lineHeight: 1.45 }}>{comoMeVe.panda.lema}</div>
+            </div>
+          </div>
+          <div style={{ fontSize: "0.95rem", lineHeight: 1.5 }}>
+            {comoMeVe.clave === mio.clave ? "Es el mismo panda que te salió a ti." : "No es el mismo que te salió, y está bien. A veces mostramos en casa algo distinto de lo que sentimos por dentro."}
+            <div style={{ marginTop: 8, fontWeight: 800 }}>Pregúntale: “¿qué hago yo que te hizo pensar en ese panda?”.</div>
+          </div>
+        </div>
+      )}
 
       <Btn claro onClick={() => setVerTodos(!verTodos)} style={{ marginBottom: 14 }}>{verTodos ? "Ocultar los 16 pandas" : "Ver los 16 pandas"}</Btn>
       {verTodos && (

@@ -29,22 +29,30 @@ export const PREGUNTAS_PANDAS = [
 // Aprobado el 25 dic 2026. Orden E, O, A, C. `iguales` = [los dos abajo, los dos arriba]; {alto} y {bajo} son los nombres.
 export const EJES = [
   {
-    id: "E", color: "#e8925a", bajo: "Calma", alto: "Fiesta",
+    id: "E", color: "#e8925a", bajo: "Calma",
+    pregunta: "¿Con quién te sientes más a gusto y con quién te cansas?", // para cuando la adivinanza quedó lejos
+    alto: "Fiesta",
     iguales: ["Los dos recargan en lo tranquilo. Agenden de vez en cuando un plan con más gente.", "A los dos les gusta el ambiente. Aparten también una noche solo para ustedes."],
     distintos: "{alto} se recarga con gente y {bajo} con calma. Antes de una fiesta, acuerden a qué hora se van.",
   },
   {
-    id: "O", color: "#8b6fc9", bajo: "Pies en la tierra", alto: "Imaginación",
+    id: "O", color: "#8b6fc9", bajo: "Pies en la tierra",
+    pregunta: "¿Qué idea traes en la cabeza que no me has contado?", // para cuando la adivinanza quedó lejos
+    alto: "Imaginación",
     iguales: ["Los dos van a lo práctico. Una vez al mes, sueñen algo sin pensar en cuánto cuesta.", "A los dos les sobran ideas. Elijan una y pónganle fecha."],
     distintos: "{alto} trae la idea y {bajo} pregunta cómo se hace. Primero escuchen la idea completa y luego hagan cuentas.",
   },
   {
-    id: "A", color: "#dd6f95", bajo: "Cabeza fría", alto: "Corazón",
+    id: "A", color: "#dd6f95", bajo: "Cabeza fría",
+    pregunta: "Cuando alguien te cuenta un problema, ¿qué sientes por dentro?", // para cuando la adivinanza quedó lejos
+    alto: "Corazón",
     iguales: ["Los dos guardan distancia cuando algo se pone intenso. Pregúntense “¿cómo te sentiste?” aunque ya esté resuelto.", "Los dos cuidan mucho a los demás. Digan también lo que necesitan, no solo lo que pueden dar."],
     distintos: "{alto} siente primero y {bajo} piensa primero. Cuando algo duela, pregunten: “¿quieres que te escuche o que busquemos una solución?”.",
   },
   {
-    id: "C", color: "#5f9e74", bajo: "Sobre la marcha", alto: "Plan",
+    id: "C", color: "#5f9e74", bajo: "Sobre la marcha",
+    pregunta: "¿Qué cosa te da paz tener bajo control y cuál te da igual?", // para cuando la adivinanza quedó lejos
+    alto: "Plan",
     iguales: ["A los dos se les da improvisar. Elijan un pendiente de la casa que sí tenga día fijo.", "A los dos les gusta el orden. Dejen una tarde libre, sin plan."],
     distintos: "A {alto} le da paz tener plan y a {bajo} tener espacio. Decidan juntos el día y dejen abierto el resto.",
   },
@@ -121,3 +129,16 @@ export const PANDAS = {
 export const PANDAS16_CAT = "quizPandas16";
 // Para el Camino: se guarda un solo dato por persona (dónde quedó cada rasgo), nunca sus 40 respuestas.
 export const PANDAS16_QUIZ = { id: "pandas16", title: "¿Qué panda eres?", emoji: "🐼", catKey: PANDAS16_CAT, questions: [{ text: "resultado" }] };
+
+// ─── ¿Qué tanto me conoces? ───
+// Las mismas 16 frases del Mini-IPIP que ya usa el test, dichas de la pareja. Su lugar en la lista es el del Mini-IPIP.
+// Aprobado el 25 dic 2026: redacción en tercera persona, sin género.
+const DE_TU_PAREJA = {
+  0: "Es el alma de la fiesta.", 1: "Le conmueve lo que sienten los demás.", 2: "Hace sus pendientes en cuanto puede.", 4: "Tiene una imaginación muy viva.",
+  5: "No habla mucho.", 6: "No le interesan los problemas de otras personas.", 7: "Seguido olvida regresar las cosas a su lugar.", 9: "No le interesan las ideas abstractas.",
+  10: "En las fiestas platica con mucha gente distinta.", 11: "Siente las emociones de los demás.", 12: "Le gusta el orden.", 14: "Le cuesta entender las ideas abstractas.",
+  15: "Prefiere quedarse en segundo plano.", 16: "En realidad no le interesan mucho los demás.", 17: "Suele hacer un desorden con sus cosas.", 19: "No tiene mucha imaginación.",
+};
+export const FRASES_ADIVINA = Object.entries(DE_TU_PAREJA).map(([i, text]) => ({ ...MINI_IPIP[i], mini: Number(i), text }));
+export const ESCALA_ADIVINA = ["Nada que ver", "Poco", "Más o menos", "Bastante", "Así es"].map((label, i) => ({ id: String(i + 1), label }));
+export const ADIVINA_CAT = "quizPandas16Adivina";
