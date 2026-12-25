@@ -1,82 +1,67 @@
-import React, { useState } from "react";
-import { C } from "../constants/colors";
+import React, { useEffect, useState } from "react";
 import { RAICES_AREAS, RAICES_ICON, RAICES_CUSTOM_ICONS, RAICES_CUSTOM_COLORS, RAICES_MAX, RAICES_TEXTO_MAX } from "../content/raices";
 import { catalogoRaices, rutinaRaices, marcadosRaices, diasCuidando, mensajeRaices, diasRestantes, habitoVencido } from "../logic/raices";
 import { HeartIcon } from "../lessons/ui";
+import { P, RAICES_CSS, tonoDe, Escena, Tierra, Orilla, Palomita, Gota } from "./raices/dibujos";
 
 const FONT = "'Baloo 2',sans-serif";
-const CARD_BG = "#fdfafc";
+const NUNITO = "'Nunito',sans-serif";
+const BORDE = `2.4px solid ${P.linea}`;
 
-// Acento por modo: "yo" lila, "nosotros" rosa
-const ACENTO = {
-  yo: { fuerte: C.olive, suave: "#ece3fb", borde: C.oliveL },
-  nosotros: { fuerte: C.salmon, suave: "#fbdde8", borde: "#f2a7c2" },
+// Cada espacio tiene su cielo y su acento: "yo" lila, "nosotros" menta y rosa
+const MODO = {
+  yo: { cielo: "#E6DCFA", fondo: "#CFECDD", fuerte: "#7F5FC2" },
+  nosotros: { cielo: "#BFE8E0", fondo: "#DCCFF5", fuerte: P.fuerte },
 };
 
-const CSS = `
-@keyframes raizGota { 0% { opacity: 0; transform: translateY(0) scale(0.7); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1.1); } }
-@keyframes raizPop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
-@keyframes raizIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.raiz-scroll::-webkit-scrollbar { display: none; }
-`;
+const letra = (fontSize, x) => ({ fontFamily: FONT, fontWeight: 800, fontSize, lineHeight: 1.15, color: P.tinta, ...x });
+const chica = (fontSize = "0.95rem", x) => ({ fontFamily: NUNITO, fontWeight: 700, fontSize, lineHeight: 1.35, color: P.tinta2, ...x });
 
 const fechaBonita = (d = new Date()) => {
-  const dia = d.toLocaleDateString("es", { weekday: "short" }).replace(".", "");
-  const mes = d.toLocaleDateString("es", { month: "long" });
-  return `${dia.charAt(0).toUpperCase()}${dia.slice(1)} ${d.getDate()} · ${mes}`;
+  const t = d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
+  return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
-function Icono({ h, size = 40 }) {
-  if (h.propio) {
-    return (
-      <div style={{ width: size, height: size, borderRadius: "50%", background: h.color || RAICES_CUSTOM_COLORS[0], display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-        <img src={RAICES_ICON(h.icon)} alt="" style={{ width: size * 0.74, height: size * 0.74 }} />
-      </div>
-    );
-  }
-  return <img src={RAICES_ICON(h.icon)} alt="" style={{ width: size, height: size, flexShrink: 0 }} />;
-}
+const Circulo = ({ icon, color, size = 46 }) => (
+  <span aria-hidden="true" style={{ width: size, height: size, boxSizing: "border-box", flexShrink: 0, borderRadius: "50%", border: `2.2px solid ${P.linea}`, background: color, display: "grid", placeItems: "center" }}>
+    <img src={RAICES_ICON(icon)} alt="" style={{ width: "88%", height: "88%" }} />
+  </span>
+);
 
 function BotonAtras({ onClick }) {
   return (
-    <button onClick={onClick} aria-label="Volver" style={{ width: 42, height: 42, borderRadius: "50%", border: `1.5px solid ${C.border}`, background: "rgba(255,255,255,0.75)", color: C.dark, fontSize: "1.25rem", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>←</button>
+    <button type="button" onClick={onClick} aria-label="Volver" style={{ width: 44, height: 44, borderRadius: "50%", border: "none", background: "#fff", padding: 0, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M12 2.5L5.5 9l6.5 6.5" stroke={P.tinta} strokeWidth="3.6" fill="none" /></svg>
+    </button>
   );
 }
 
-function BotonGrande({ children, onClick, disabled, color = C.oliveL }) {
-  return (
-    <button onClick={onClick} disabled={disabled} style={{ width: "100%", border: "none", borderRadius: 999, padding: "14px 20px", background: disabled ? C.sand : color, color: "#fff", fontFamily: FONT, fontSize: "1.2rem", fontWeight: 700, cursor: disabled ? "default" : "pointer", boxShadow: disabled ? "none" : "0 4px 0 rgba(63,47,90,0.18)" }}>{children}</button>
-  );
-}
+const BotonGrande = ({ children, onClick, disabled }) => (
+  <button type="button" onClick={onClick} disabled={disabled} style={{ width: "100%", minHeight: 56, border: "none", borderRadius: 20, padding: "10px 20px", background: disabled ? "#E6DDF0" : P.fuerte, color: disabled ? P.tinta2 : "#fff", fontSize: "1.3rem", cursor: disabled ? "default" : "pointer", boxShadow: `0 5px 0 ${disabled ? "#C9BCDC" : P.fuerteSombra}` }}>{children}</button>
+);
 
-// Panda(s) asomados sobre el borde superior de la tarjeta
-function PandasAsomados({ modo }) {
-  const doble = modo === "nosotros";
-  return (
-    <div style={{ display: "flex", justifyContent: "center", position: "relative", zIndex: 2, marginBottom: doble ? -6 : -10 }}>
-      <img src={doble ? "/raices/pandas-asomados.webp" : "/raices/panda-asomado.webp"} alt="" style={{ width: doble ? "min(64%, 270px)" : "min(48%, 200px)" }} />
-    </div>
-  );
-}
+const Tarjeta = ({ children, color = P.papel, style }) => (
+  <div style={{ boxSizing: "border-box", background: color, borderRadius: 20, border: BORDE, padding: "20px 18px 22px", ...style }}>{children}</div>
+);
 
-function Tarjeta({ children, style }) {
-  return (
-    <div style={{ background: CARD_BG, borderRadius: 30, border: `1.5px solid ${C.border}`, boxShadow: "0 10px 30px rgba(63,47,90,0.12)", padding: "22px 16px 18px", position: "relative", zIndex: 1, ...style }}>{children}</div>
-  );
-}
+// ─── INTRO Y RUTINA VACÍA ─────────────────────────────
+const EJEMPLO = [0, 1, 2, 3, 4].map(i => ({ id: `e${i}`, on: true, tono: tonoDe(null, i) }));
+const VACIA = [{ id: "v", on: false, tono: tonoDe(null, 0) }];
 
-// ─── INTRO ────────────────────────────────────────────
-function Intro({ onEmpezar }) {
+function Invitacion({ modo, flores, titulo, children, boton, onClick }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", padding: "14px 16px 24px" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "8px 0" }}>
-        <img src="/raices/intro.webp" alt="" style={{ width: "min(96%, 400px)", animation: "raizIn 0.5s ease" }} />
-      </div>
-      <Tarjeta style={{ textAlign: "center", padding: "26px 22px 24px" }}>
-        <div style={{ fontFamily: FONT, fontSize: "1.3rem", fontWeight: 800, color: C.dark, lineHeight: 1.25, margin: "0 0 20px" }}>Crea los hábitos que te cuidan a ti y a tu relación</div>
-        <BotonGrande onClick={onEmpezar}>Empezar</BotonGrande>
-      </Tarjeta>
-    </div>
+    <>
+      <div style={{ height: 22 }} />
+      <Escena flores={flores} modo={modo} />
+      <Tierra raices={[]}>
+        <Tarjeta style={{ textAlign: "center" }}>
+          <div style={letra("1.45rem")}>{titulo}</div>
+          <div style={chica("1rem", { margin: "8px 0 18px" })}>{children}</div>
+          <BotonGrande onClick={onClick}>{boton}</BotonGrande>
+        </Tarjeta>
+      </Tierra>
+      <Orilla color={MODO[modo].fondo} />
+    </>
   );
 }
 
@@ -87,40 +72,51 @@ function NuevoHabito({ modo, onAgregar, onClose }) {
   const [color, setColor] = useState(RAICES_CUSTOM_COLORS[0]);
   const [para, setPara] = useState("ti");
   const limpio = texto.trim();
+  const tono = c => tonoDe({ propio: true, color: c }, 0);
   const agregar = () => {
     if (!limpio) return;
     onAgregar({ id: `c_${Date.now()}`, texto: limpio, icon, color, ...(modo === "nosotros" ? { para } : {}) });
   };
+  useEffect(() => {
+    const tecla = e => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [onClose]);
+  const subtitulo = letra("1.1rem", { margin: "18px 0 10px" });
   return (
-    <div onClick={e => { if (e.target === e.currentTarget) onClose(); }} style={{ position: "fixed", inset: 0, background: "rgba(40,28,60,0.5)", zIndex: 10, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div style={{ width: "100%", maxWidth: 480, animation: "raizIn 0.25s ease" }}>
-        <PandasAsomados modo="nosotros" />
-        <div style={{ background: CARD_BG, borderRadius: "30px 30px 0 0", padding: "20px 18px calc(env(safe-area-inset-bottom) + 20px)", maxHeight: "78vh", overflowY: "auto" }}>
-          <div style={{ fontFamily: FONT, fontSize: "1.6rem", fontWeight: 800, color: C.dark, textAlign: "center", marginBottom: 12 }}>Nuevo hábito</div>
-          <input value={texto} maxLength={RAICES_TEXTO_MAX} onChange={e => setTexto(e.target.value)} placeholder={modo === "yo" ? "Ej. Tomar agua" : "Ej. Llamarle en la comida"} autoFocus
-            style={{ width: "100%", boxSizing: "border-box", border: `1.5px solid ${C.inkL}`, borderRadius: 14, padding: "13px 14px", fontFamily: FONT, fontSize: "1.05rem", color: C.ink, background: "#fff", outline: "none" }} />
+    <div onClick={e => { if (e.target === e.currentTarget) onClose(); }} style={{ position: "fixed", inset: 0, background: "rgba(63,47,90,0.55)", zIndex: 10, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div role="dialog" aria-modal="true" aria-label="Nuevo hábito" style={{ width: "100%", maxWidth: 480, animation: "raizIn 0.25s ease" }}>
+        <div style={{ boxSizing: "border-box", background: P.papel, border: BORDE, borderBottom: "none", borderRadius: "26px 26px 0 0", padding: "14px 18px calc(env(safe-area-inset-bottom) + 24px)", maxHeight: "86vh", overflowY: "auto" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+            <span style={{ width: 44 }} />
+            <span style={letra("1.6rem")}>Nuevo hábito</span>
+            <button type="button" onClick={onClose} aria-label="Cerrar" style={{ width: 44, height: 44, borderRadius: "50%", border: "none", background: "#EFE6FB", padding: 0, display: "grid", placeItems: "center", cursor: "pointer" }}>
+              <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke={P.tinta} strokeWidth="3.6" /></svg>
+            </button>
+          </div>
+          <input value={texto} maxLength={RAICES_TEXTO_MAX} onChange={e => setTexto(e.target.value)} placeholder={modo === "yo" ? "Ej. Tomar agua" : "Ej. Llamarle en la comida"} aria-label="¿Qué quieres hacer?" autoFocus
+            style={{ width: "100%", boxSizing: "border-box", minHeight: 52, border: BORDE, borderRadius: 16, padding: "10px 14px", fontFamily: NUNITO, fontWeight: 700, fontSize: "1.05rem", color: P.tinta, background: "#fff" }} />
 
           {modo === "nosotros" && (
-            <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-              {[{ id: "ti", l: "💌 Para ti" }, { id: "juntos", l: "🐼🐼 Juntos" }].map(o => (
-                <button key={o.id} onClick={() => setPara(o.id)} style={{ flex: 1, borderRadius: 999, padding: "9px 0", fontFamily: FONT, fontSize: "0.98rem", fontWeight: 700, cursor: "pointer", border: `1.5px solid ${para === o.id ? C.oliveL : C.border}`, background: para === o.id ? C.oliveL : "#fff", color: para === o.id ? "#fff" : C.inkM }}>{o.l}</button>
+            <div style={{ display: "flex", gap: 9, marginTop: 14 }}>
+              {[{ id: "ti", l: "Para mi pareja" }, { id: "juntos", l: "Para los dos" }].map(o => (
+                <button type="button" key={o.id} onClick={() => setPara(o.id)} aria-pressed={para === o.id} style={{ flex: 1, minHeight: 46, borderRadius: 16, fontSize: "1rem", cursor: "pointer", border: BORDE, background: para === o.id ? P.amarillo : "#fff", color: P.tinta }}>{o.l}</button>
               ))}
             </div>
           )}
 
-          <div style={{ fontFamily: FONT, fontSize: "1.05rem", fontWeight: 700, color: C.dark, margin: "16px 0 10px" }}>Elige un ícono</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 8 }}>
-            {RAICES_CUSTOM_ICONS.map((ic, i) => (
-              <button key={ic} onClick={() => setIcon(ic)} aria-label={ic} style={{ aspectRatio: "1", borderRadius: "50%", border: icon === ic ? `3px solid ${C.olive}` : "3px solid transparent", background: RAICES_CUSTOM_COLORS[i % RAICES_CUSTOM_COLORS.length], display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0 }}>
-                <img src={RAICES_ICON(ic)} alt="" style={{ width: "72%", height: "72%" }} />
-              </button>
+          <div style={subtitulo}>Elige un color</div>
+          <div style={{ display: "flex", gap: 14 }}>
+            {RAICES_CUSTOM_COLORS.map((c, i) => (
+              <button type="button" key={c} onClick={() => setColor(c)} aria-label={`Color ${["lila", "verde", "rosa", "durazno"][i]}`} aria-pressed={color === c} style={{ width: 46, height: 46, borderRadius: "50%", background: tono(c).vivo, cursor: "pointer", border: BORDE, padding: 0, display: "grid", placeItems: "center" }}>{color === c && <Palomita ancho={20} />}</button>
             ))}
           </div>
-
-          <div style={{ fontFamily: FONT, fontSize: "1.05rem", fontWeight: 700, color: C.dark, margin: "16px 0 10px", textAlign: "center" }}>Color</div>
-          <div style={{ display: "flex", justifyContent: "center", gap: 14, marginBottom: 20 }}>
-            {RAICES_CUSTOM_COLORS.map(c => (
-              <button key={c} onClick={() => setColor(c)} aria-label="color" style={{ width: 40, height: 40, borderRadius: "50%", background: c, cursor: "pointer", border: color === c ? `3px solid ${C.olive}` : `1.5px solid ${C.border}` }} />
+          <div style={subtitulo}>Elige un dibujo</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 8, marginBottom: 22 }}>
+            {RAICES_CUSTOM_ICONS.map(ic => (
+              <button type="button" key={ic} onClick={() => setIcon(ic)} aria-label={ic.replace("-", " ")} aria-pressed={icon === ic} style={{ aspectRatio: "1", borderRadius: "50%", border: icon === ic ? `4px solid ${P.fuerte}` : `2.2px solid ${P.linea}`, background: icon === ic ? tono(color).claro : "#fff", display: "grid", placeItems: "center", cursor: "pointer", padding: 0 }}>
+                <img src={RAICES_ICON(ic)} alt="" style={{ width: "82%", height: "82%" }} />
+              </button>
             ))}
           </div>
           <BotonGrande onClick={agregar} disabled={!limpio}>Agregar a mi rutina</BotonGrande>
@@ -138,7 +134,7 @@ function CrearRutina({ modo, data, onGuardar, onBack, onToast }) {
   const [nuevo, setNuevo] = useState(false);
   const catalogo = catalogoRaices(modo, { custom });
   const areas = [{ id: "todas", label: "Todas" }, ...RAICES_AREAS[modo], ...(custom.length ? [{ id: "propio", label: "Míos" }] : [])];
-  const visibles = area === "todas" ? catalogo : catalogo.filter(h => h.area === area);
+  const visibles = catalogo.map((h, i) => ({ h, tono: tonoDe(h, i) })).filter(({ h }) => area === "todas" || h.area === area);
 
   const toggle = id => {
     if (sel.includes(id)) return setSel(sel.filter(x => x !== id));
@@ -157,66 +153,67 @@ function CrearRutina({ modo, data, onGuardar, onBack, onToast }) {
   };
 
   return (
-    <div style={{ minHeight: "100%", padding: "calc(var(--margen-arriba, 0px) + 14px) 14px 0", display: "flex", flexDirection: "column" }}>
-      <BotonAtras onClick={onBack} />
-      <div style={{ marginTop: 2 }}><PandasAsomados modo={modo} /></div>
-      <Tarjeta style={{ flex: 1, borderRadius: "30px 30px 0 0", padding: "20px 14px 0", borderBottom: "none" }}>
-        <div style={{ fontFamily: FONT, fontSize: "1.9rem", fontWeight: 800, color: C.dark, textAlign: "center", lineHeight: 1.05 }}>Crea tu rutina</div>
-        <div style={{ fontFamily: FONT, fontSize: "1.05rem", fontWeight: 600, color: C.dark, textAlign: "center", marginTop: 4 }}>
-          {modo === "yo" ? "Elige lo que quieras cuidar" : "Elige qué harás tú por la relación"}
-        </div>
-
-        <div className="raiz-scroll" style={{ display: "flex", gap: 8, overflowX: "auto", padding: "14px 2px 12px", scrollbarWidth: "none" }}>
+    <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+      <div style={{ padding: "calc(var(--margen-arriba, 0px) + 12px) 14px 12px" }}>
+        <BotonAtras onClick={onBack} />
+        <h1 style={letra("1.85rem", { margin: "2px 0 0", textAlign: "center" })}>Crea tu rutina</h1>
+        <div style={chica("1rem", { textAlign: "center", marginTop: 4 })}>{modo === "yo" ? "Elige lo que quieras cuidar de ti" : "Elige qué harás tú por la relación"}</div>
+        <div style={chica("0.95rem", { textAlign: "center" })}>Con dos o tres basta para empezar</div>
+      </div>
+      <div style={{ flex: 1, background: P.papel, borderTop: BORDE, padding: "0 14px", display: "flex", flexDirection: "column" }}>
+        <div className="raiz-scroll" style={{ display: "flex", gap: 8, overflowX: "auto", padding: "14px 2px 14px", margin: "0 -2px", scrollbarWidth: "none" }}>
           {areas.map(a => (
-            <button key={a.id} onClick={() => setArea(a.id)} style={{ flexShrink: 0, borderRadius: 999, padding: "7px 16px", fontFamily: FONT, fontSize: "0.98rem", fontWeight: 700, cursor: "pointer", border: `1.5px solid ${area === a.id ? C.oliveL : C.sand}`, background: area === a.id ? C.oliveL : "#fff", color: area === a.id ? "#fff" : C.ink }}>{a.label}</button>
+            <button type="button" key={a.id} onClick={() => setArea(a.id)} aria-pressed={area === a.id} style={{ flexShrink: 0, minHeight: 44, borderRadius: 16, padding: "4px 16px", fontSize: "1rem", cursor: "pointer", border: BORDE, background: area === a.id ? P.amarillo : "#fff", color: P.tinta }}>{a.label}</button>
           ))}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-          <button onClick={() => setNuevo(true)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 72, borderRadius: 18, border: `2px dashed ${C.oliveL}`, background: "rgba(184,160,232,0.08)", fontFamily: FONT, fontSize: "0.95rem", fontWeight: 700, color: C.olive, cursor: "pointer" }}>
-            <span style={{ fontSize: "1.4rem", lineHeight: 1 }}>＋</span> Crear el mío
-          </button>
-          {visibles.map(h => {
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 11 }}>
+          <button type="button" onClick={() => setNuevo(true)} style={{ minHeight: 78, borderRadius: 18, border: `2.4px dashed ${P.linea}`, background: "transparent", fontSize: "1rem", color: P.tinta, cursor: "pointer" }}>+ Crear el mío</button>
+          {visibles.map(({ h, tono }) => {
             const on = sel.includes(h.id);
             return (
-              <button key={h.id} onClick={() => toggle(h.id)} style={{ position: "relative", display: "flex", alignItems: "center", gap: 8, minHeight: 72, padding: "10px 8px", borderRadius: 18, background: "#fff", cursor: "pointer", textAlign: "left", border: on ? `2px solid ${C.oliveL}` : `1.5px solid ${C.line}`, boxShadow: on ? "0 3px 0 rgba(139,111,201,0.18)" : "none" }}>
-                <Icono h={h} size={40} />
-                <span style={{ fontFamily: FONT, fontSize: "0.86rem", fontWeight: 600, color: C.ink, lineHeight: 1.15 }}>{h.texto}</span>
-                {h.propio && <span role="button" aria-label="Borrar hábito" onClick={e => { e.stopPropagation(); borrar(h.id); }} style={{ position: "absolute", bottom: 4, right: 6, fontSize: "0.75rem", fontWeight: 800, color: C.inkL, padding: 4 }}>✕</span>}
-                {on && <span style={{ position: "absolute", top: -8, right: -8, width: 26, height: 26, borderRadius: "50%", background: C.oliveL, color: "#fff", fontSize: "0.85rem", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid #fff" }}>✓</span>}
-              </button>
+              <div key={h.id} style={{ position: "relative", display: "flex" }}>
+                <button type="button" onClick={() => toggle(h.id)} aria-pressed={on} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, minHeight: 78, padding: h.propio ? "8px 26px 8px 8px" : 8, borderRadius: 18, background: on ? tono.claro : "#fff", cursor: "pointer", textAlign: "left", border: BORDE, color: P.tinta, fontSize: "0.93rem", lineHeight: 1.15, transition: "background .2s" }}>
+                  <Circulo icon={h.icon} color={on ? P.papel : tono.claro} size={42} />
+                  <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{h.texto}</span>
+                </button>
+                {h.propio && (
+                  <button type="button" aria-label={`Borrar hábito: ${h.texto}`} onClick={() => borrar(h.id)} style={{ position: "absolute", bottom: 0, right: 0, width: 36, height: 36, border: "none", background: "none", padding: 0, display: "grid", placeItems: "center", cursor: "pointer" }}>
+                    <svg width="11" height="11" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke={P.tinta} strokeWidth="4" /></svg>
+                  </button>
+                )}
+                {on && <span aria-hidden="true" style={{ position: "absolute", top: -7, right: -6, width: 28, height: 28, borderRadius: "50%", background: P.fuerte, display: "grid", placeItems: "center", border: `2.2px solid ${P.linea}`, boxSizing: "border-box", pointerEvents: "none", animation: "raizPop .3s ease-out" }}><Palomita ancho={13} /></span>}
+              </div>
             );
           })}
         </div>
 
-
-        <div style={{ position: "sticky", bottom: 0, padding: "14px 0 calc(env(safe-area-inset-bottom) + 16px)", background: CARD_BG }}>
-          <BotonGrande onClick={() => onGuardar(sel, custom)} disabled={sel.length === 0}>Guardar rutina{sel.length ? ` (${sel.length})` : ""}</BotonGrande>
+        <div style={{ position: "sticky", bottom: 0, marginTop: "auto", padding: "14px 0 calc(env(safe-area-inset-bottom) + 20px)", background: P.papel }}>
+          <BotonGrande onClick={() => onGuardar(sel, custom)} disabled={sel.length === 0}>{sel.length ? `Guardar rutina (${sel.length})` : "Elige al menos un hábito"}</BotonGrande>
         </div>
-      </Tarjeta>
+      </div>
       {nuevo && <NuevoHabito modo={modo} onAgregar={agregar} onClose={() => setNuevo(false)} />}
     </div>
   );
 }
 
 // ─── RUTINA DE HOY ────────────────────────────────────
-// Retos de las semillas en la rutina: solo en el teléfono de quien los creó (datos privados).
-// Van con el rosa de las semillas para distinguirlos de los hábitos.
-const ROSA_SEMILLA = { fuerte: "#F28DA8", suave: "#FDEFF3" };
-function FilaRetoSemilla({ r, onHecho }) {
-  const on = r.estado === "hecho";
-  const linea = (r.detalles || []).filter(Boolean).join(" · ");
+// Una tarjeta de la rutina: hábito normal, hábito de semilla o reto de semilla
+function Fila({ f, onTocar, gota }) {
   return (
-    <button onClick={() => !on && onHecho(r)} disabled={on} aria-label={`${r.titulo ? r.titulo + ": " : ""}${r.texto}${linea ? ". " + linea : ""}${r.idea ? ". " + r.idea : ""}`} aria-pressed={on}
-      style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 66, padding: "8px 12px 8px 14px", borderRadius: r.idea ? 30 : 999, cursor: on ? "default" : "pointer", textAlign: "left",
-        background: ROSA_SEMILLA.suave, border: `1.5px solid ${ROSA_SEMILLA.fuerte}`, transition: "background 0.15s" }}>
-      <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: "50%", flexShrink: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.35rem" }}>{r.corazon ? <HeartIcon size={24} color="#E8608C" /> : "🌱"}</span>
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontFamily: FONT, fontSize: "1.08rem", fontWeight: 700, color: C.ink, lineHeight: 1.15 }}>{r.texto}</span>
-        {linea && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.88rem", fontWeight: 600, color: C.inkM, marginTop: 2 }}>{linea}</span>}
-        {r.idea && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.88rem", fontWeight: 700, color: "#9A3057", marginTop: 2, overflowWrap: "anywhere" }}>{r.idea}</span>}
+    <button type="button" onClick={onTocar} disabled={f.fijo} aria-pressed={f.on} aria-label={f.lectura} style={{ position: "relative", width: "100%", minHeight: 68, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 10, padding: "8px 10px 8px 9px", borderRadius: 18, border: BORDE, background: f.on ? f.tono.claro : P.papel, color: P.tinta, textAlign: "left", cursor: f.fijo ? "default" : "pointer", boxShadow: "0 4px 0 rgba(94,54,34,.28)", transition: "background .25s" }}>
+      {f.corazon
+        ? <span aria-hidden="true" style={{ width: 46, height: 46, boxSizing: "border-box", flexShrink: 0, borderRadius: "50%", border: `2.2px solid ${P.linea}`, background: f.on ? P.papel : f.tono.claro, display: "grid", placeItems: "center" }}><HeartIcon size={26} color={P.fuerte} /></span>
+        : <Circulo icon={f.icon} color={f.on ? P.papel : f.tono.claro} />}
+      <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
+        <span style={{ display: "block", fontSize: "1.04rem", lineHeight: 1.15 }}>{f.texto}</span>
+        {f.detalle && <span style={{ ...chica("0.85rem", { color: P.tinta, lineHeight: 1.25, marginTop: 2 }), display: "block" }}>{f.detalle}</span>}
+        {f.idea && <span style={{ ...chica("0.85rem", { color: P.fuerteTexto, lineHeight: 1.25, marginTop: 2 }), display: "block" }}>{f.idea}</span>}
+        {f.semilla && <span style={{ ...chica("0.83rem", { color: P.fuerteTexto, lineHeight: 1.25, marginTop: 2 }), display: "block" }}>{f.semilla}</span>}
       </span>
-      <span key={on ? "on" : "off"} style={{ width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: on ? ROSA_SEMILLA.fuerte : "#fff", border: on ? "none" : `2px solid ${ROSA_SEMILLA.fuerte}`, color: "#fff", fontSize: "1.15rem", fontWeight: 800, animation: on ? "raizPop 0.35s ease" : "none" }}>{on ? "✓" : ""}</span>
+      {f.notado && <span role="img" aria-label="Tu pareja lo notó" title="Tu pareja lo notó" style={{ display: "flex" }}><HeartIcon size={20} color={P.fuerte} /></span>}
+      <span key={f.on ? "on" : "off"} aria-hidden="true" style={{ width: 36, height: 36, boxSizing: "border-box", borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", background: f.on ? P.fuerte : "#fff", border: BORDE, animation: f.on ? "raizPop .35s ease" : "none" }}>{f.on && <Palomita />}</span>
+      {gota && <span key={gota} aria-hidden="true" style={{ position: "absolute", right: 14, top: -8, display: "flex", alignItems: "center", gap: 2, fontSize: "1.05rem", animation: "raizGota .9s ease forwards", pointerEvents: "none" }}>+<Gota /></span>}
     </button>
   );
 }
@@ -224,37 +221,34 @@ function FilaRetoSemilla({ r, onHecho }) {
 // Hábito que vino de una semilla y ya cumplió sus días: cada quien decide qué hacer con él
 function CheckinHabitoSemilla({ h, modo, onDecidir }) {
   const opcion = (id, label, primario) => (
-    <button onClick={() => onDecidir(h, id)} style={{ width: "100%", borderRadius: 999, padding: "11px 14px", fontFamily: FONT, fontSize: "1rem", fontWeight: 700, cursor: "pointer",
-      border: primario ? "none" : `1.5px solid ${ROSA_SEMILLA.fuerte}`, background: primario ? ROSA_SEMILLA.fuerte : "#fff", color: primario ? "#fff" : C.ink }}>{label}</button>
+    <button type="button" onClick={() => onDecidir(h, id)} style={{ width: "100%", minHeight: 48, borderRadius: 16, padding: "8px 14px", fontSize: "1.05rem", cursor: "pointer", border: BORDE, background: primario ? P.amarillo : "#fff", color: P.tinta }}>{label}</button>
   );
   return (
-    <div style={{ borderRadius: 26, padding: "16px 14px 14px", background: ROSA_SEMILLA.suave, border: `1.5px solid ${ROSA_SEMILLA.fuerte}`, animation: "raizIn 0.3s ease" }}>
+    <Tarjeta color="#FDE3EA" style={{ padding: "16px 14px", animation: "raizIn 0.3s ease" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <Icono h={{ ...h, propio: true }} size={42} />
+        <Circulo icon={h.icon} color="#fff" />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontFamily: FONT, fontSize: "0.85rem", fontWeight: 700, color: ROSA_SEMILLA.fuerte }}>🌱 {h.semilla?.etiqueta}</span>
-          <span style={{ display: "block", fontFamily: FONT, fontSize: "1.05rem", fontWeight: 700, color: C.ink, lineHeight: 1.15 }}>{h.texto}</span>
+          <span style={{ ...chica("0.88rem", { color: P.fuerteTexto }), display: "block" }}>{h.semilla?.etiqueta}</span>
+          <span style={{ ...letra("1.1rem"), display: "block" }}>{h.texto}</span>
         </span>
       </div>
-      <div style={{ fontFamily: FONT, fontSize: "1.12rem", fontWeight: 800, color: C.dark, textAlign: "center", margin: "12px 0 10px" }}>Ya pasaron sus días de prueba. {modo === "yo" ? "¿Le sigues?" : "¿Lo siguen?"}</div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={letra("1.12rem", { textAlign: "center", margin: "14px 0 12px" })}>Ya pasaron sus días de prueba. {modo === "yo" ? "¿Le sigues?" : "¿Lo siguen?"}</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
         {opcion("seguir", modo === "yo" ? "Se queda en mi rutina" : "Se queda en nuestra rutina", true)}
         {opcion("soltar", "Ya cumplió su función")}
         {h.semilla?.id && !h.sinAcuerdo && opcion("acuerdo", "Volverlo acuerdo en Burbuja")}
       </div>
-    </div>
+    </Tarjeta>
   );
 }
 
 function RutinaHoy({ modo, data, partnerData, partnerName, fecha, onToggle, onNotar, onEditar, retosSemilla = [], onRetoSemilla, renderCheckin, onDecidirSemilla }) {
-  const [gotas, setGotas] = useState({}); // id → timestamp de la animación "+💧"
-  const ac = ACENTO[modo];
+  const [gotas, setGotas] = useState({}); // id → momento de la animación de la gota
   // Los hábitos de semilla vencidos no cuentan en el progreso: se muestran como pregunta
   const todos = rutinaRaices(modo, data);
   const porRevisar = todos.filter(h => habitoVencido(h, fecha));
   const rutina = todos.filter(h => !habitoVencido(h, fecha));
   const hechos = marcadosRaices(data, fecha);
-  const hechosEnRutina = rutina.filter(h => hechos.includes(h.id)).length;
   const notadosPorPareja = data?.notados?.[fecha] || [];
   const dias = diasCuidando(data, fecha);
 
@@ -265,141 +259,124 @@ function RutinaHoy({ modo, data, partnerData, partnerName, fecha, onToggle, onNo
   // Los "Lo noté" se guardan en el documento de quien hizo el hábito
   const notadosHoy = partnerData?.notados?.[fecha] || [];
 
-  const tocar = h => {
-    const marcando = !hechos.includes(h.id);
-    if (marcando) setGotas(g => ({ ...g, [h.id]: Date.now() }));
-    onToggle(h);
-  };
+  const conCheckin = retosSemilla.filter(r => r.vencido && renderCheckin);
+  // Retos de las semillas: solo en el teléfono de quien los creó (datos privados)
+  const filas = [
+    ...retosSemilla.filter(r => !conCheckin.includes(r)).map(r => {
+      const detalle = (r.detalles || []).filter(Boolean).join(" · ");
+      const on = r.estado === "hecho";
+      return { id: `r_${r.id}`, on, fijo: on, corazon: r.corazon, icon: "maceta", texto: r.texto, detalle, idea: r.idea,
+        lectura: [r.titulo ? `${r.titulo}: ${r.texto}` : r.texto, detalle, r.idea].filter(Boolean).join(". "),
+        tocar: () => onRetoSemilla?.(r.id, "hecho") };
+    }),
+    ...rutina.map(h => {
+      const quedan = h.semilla && h.hasta ? diasRestantes(h, fecha) : null;
+      const on = hechos.includes(h.id);
+      return { id: h.id, h, on, icon: h.icon, texto: h.texto, detalle: h.detalle, notado: notadosPorPareja.includes(h.id),
+        semilla: quedan === null ? null : `${h.semilla.etiqueta} · ${quedan === 1 ? "queda 1 día" : `quedan ${quedan} días`}`,
+        tocar: () => { if (!on) setGotas(g => ({ ...g, [h.id]: Date.now() })); onToggle(h); } };
+    }),
+  ].map((f, i) => ({ ...f, tono: tonoDe(f.h, i) }));
+  const listos = filas.filter(f => f.on).length;
 
   return (
-    <div style={{ padding: "18px 14px 24px" }}>
-      <PandasAsomados modo={modo} />
-      <Tarjeta>
-        <div style={{ fontFamily: FONT, fontSize: "1.55rem", fontWeight: 700, color: C.dark, textAlign: "center" }}>{fechaBonita()}</div>
-        <div style={{ display: "flex", justifyContent: "center", gap: 8, margin: "8px 0 14px", flexWrap: "wrap" }}>
-          <span style={{ background: "#fbdde8", borderRadius: 999, padding: "5px 14px", fontFamily: FONT, fontSize: "1rem", fontWeight: 700, color: C.dark }}>💧 {dias} {dias === 1 ? "día" : "días"} {modo === "yo" ? "cuidándote" : "cuidándonos"}</span>
-        </div>
-
-        <div style={{ position: "relative", height: 30, borderRadius: 999, background: C.sandL, overflow: "hidden" }}>
-          <div style={{ position: "absolute", inset: 0, width: `${rutina.length ? (hechosEnRutina / rutina.length) * 100 : 0}%`, background: C.oliveL, borderRadius: 999, transition: "width 0.5s ease" }} />
-          <div style={{ position: "relative", textAlign: "center", lineHeight: "30px", fontFamily: FONT, fontSize: "1.05rem", fontWeight: 800, color: hechosEnRutina ? "#fff" : C.inkM, textShadow: hechosEnRutina ? "0 1px 2px rgba(63,47,90,0.35)" : "none" }}>{hechosEnRutina} / {rutina.length}</div>
-        </div>
-        <div style={{ fontFamily: FONT, fontSize: "1.08rem", fontWeight: 700, color: C.dark, textAlign: "center", margin: "10px 0 14px" }}>{mensajeRaices(hechosEnRutina, rutina.length)}</div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {retosSemilla.map(r => (r.vencido && renderCheckin
-            ? <div key={r.id}>{renderCheckin(r)}</div>
-            : <FilaRetoSemilla key={r.id} r={r} onHecho={x => onRetoSemilla?.(x.id, "hecho")} />))}
+    <>
+      <div style={{ textAlign: "center", padding: "14px 14px 0" }}>
+        <div style={letra("1.12rem")}>{fechaBonita()}</div>
+        <span style={{ ...letra("1rem"), display: "inline-block", background: P.amarillo, border: `2.2px solid ${P.linea}`, borderRadius: 14, padding: "5px 14px", marginTop: 7 }}>
+          {filas.length > 0 && listos === filas.length ? mensajeRaices(listos, filas.length)
+            : dias === 0 ? mensajeRaices(0, filas.length)
+            : `${dias} ${dias === 1 ? "día" : "días"} ${modo === "yo" ? "cuidándote" : "cuidándonos"} este mes`}
+        </span>
+        <span role="status" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)" }}>{listos} de {filas.length} hábitos de hoy</span>
+      </div>
+      <Escena flores={filas} modo={modo} />
+      <Tierra raices={filas} abajo={(conCheckin.length > 0 || porRevisar.length > 0) && (
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 12, marginTop: filas.length ? 20 : 0 }}>
+          {conCheckin.map(r => <div key={r.id}>{renderCheckin(r)}</div>)}
           {porRevisar.map(h => <CheckinHabitoSemilla key={h.id} h={h} modo={modo} onDecidir={(x, d) => onDecidirSemilla?.(x, d)} />)}
-          {rutina.map(h => {
-            const on = hechos.includes(h.id);
-            const notado = notadosPorPareja.includes(h.id);
-            // Hábito de semilla: rosa de las semillas, etiqueta y días que le quedan
-            const sem = h.semilla && h.hasta;
-            const quedan = sem ? diasRestantes(h, fecha) : null;
-            return (
-              <button key={h.id} onClick={() => tocar(h)} style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, minHeight: 66, padding: "8px 12px 8px 14px", borderRadius: 999, cursor: "pointer", textAlign: "left", transition: "background 0.2s",
-                background: sem ? ROSA_SEMILLA.suave : on ? ac.suave : "#fff", border: `1.5px solid ${sem ? ROSA_SEMILLA.fuerte : on ? "transparent" : C.line}` }}>
-                <Icono h={h} size={42} />
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  {sem && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.8rem", fontWeight: 700, color: ROSA_SEMILLA.fuerte, lineHeight: 1.2 }}>🌱 {h.semilla.etiqueta} · {quedan === 1 ? "queda 1 día" : `quedan ${quedan} días`}</span>}
-                  <span style={{ display: "block", fontFamily: FONT, fontSize: "1.08rem", fontWeight: 600, color: C.ink, lineHeight: 1.15 }}>{h.texto}</span>
-                  {h.detalle && <span style={{ display: "block", fontFamily: FONT, fontSize: "0.9rem", fontWeight: 600, color: C.ink, opacity: 0.8, lineHeight: 1.2 }}>{h.detalle}</span>}
-                </span>
-                {notado && <span title="Tu pareja lo notó" style={{ fontSize: "1.1rem" }}>💗</span>}
-                <span key={on ? "on" : "off"} style={{ width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: on ? (sem ? ROSA_SEMILLA.fuerte : ac.fuerte) : "#fff", border: on ? "none" : `2px solid ${sem ? ROSA_SEMILLA.fuerte : C.oliveL}`, color: "#fff", fontSize: "1.15rem", fontWeight: 800, animation: on ? "raizPop 0.35s ease" : "none" }}>{on ? "✓" : ""}</span>
-                {gotas[h.id] && <span key={gotas[h.id]} style={{ position: "absolute", right: 18, top: -4, fontFamily: FONT, fontWeight: 800, color: C.sky, fontSize: "0.95rem", animation: "raizGota 0.9s ease forwards", pointerEvents: "none" }}>+💧</span>}
-              </button>
-            );
-          })}
         </div>
-
+      )}>
+        {filas.map(f => <Fila key={f.id} f={f} onTocar={f.tocar} gota={gotas[f.id]} />)}
+      </Tierra>
+      <Orilla color={MODO[modo].fondo} />
+      <div style={{ background: MODO[modo].fondo, padding: "12px 14px 20px" }}>
         {modo === "nosotros" && (
-          <div style={{ marginTop: 18, borderTop: `1.5px dashed ${C.sand}`, paddingTop: 14 }}>
-            <div style={{ fontFamily: FONT, fontSize: "1.15rem", fontWeight: 800, color: C.dark, marginBottom: 8 }}>💌 Hoy {partnerName} te dedicó</div>
+          <div style={{ marginBottom: 18 }}>
+            <h2 style={letra("1.25rem", { textAlign: "center", margin: "0 0 10px" })}>Hoy {partnerName} te dedicó</h2>
             {dePareja.length === 0 ? (
-              <div style={{ fontFamily: FONT, fontSize: "0.98rem", color: C.inkM, fontWeight: 600 }}>Cuando {partnerName} marque algo para ti, aparecerá aquí.</div>
-            ) : dePareja.map(h => {
-              const yaNotado = notadosHoy.includes(h.id);
-              return (
-                <div key={h.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 4px" }}>
-                  <Icono h={h} size={34} />
-                  <span style={{ flex: 1, fontFamily: FONT, fontSize: "1rem", fontWeight: 600, color: C.ink, lineHeight: 1.15 }}>{h.texto}</span>
-                  <button onClick={() => !yaNotado && onNotar(h)} disabled={yaNotado} style={{ flexShrink: 0, borderRadius: 999, padding: "6px 12px", fontFamily: FONT, fontSize: "0.92rem", fontWeight: 700, border: "none", cursor: yaNotado ? "default" : "pointer", background: yaNotado ? "#fbdde8" : C.salmon, color: yaNotado ? C.salmon : "#fff" }}>{yaNotado ? "💗 Notado" : "Lo noté 💗"}</button>
-                </div>
-              );
-            })}
+              <div style={chica("1rem", { textAlign: "center" })}>Cuando {partnerName} marque algo para ti, aparecerá aquí.</div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {dePareja.map((h, i) => {
+                  const yaNotado = notadosHoy.includes(h.id);
+                  return (
+                    <div key={h.id} style={{ boxSizing: "border-box", minHeight: 68, display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 18, border: BORDE, background: "#fff" }}>
+                      <Circulo icon={h.icon} color={tonoDe(h, i + 5).claro} />
+                      <span style={letra("1.02rem", { flex: 1, minWidth: 0, overflowWrap: "anywhere" })}>{h.recibes || h.texto}</span>
+                      <button type="button" onClick={() => !yaNotado && onNotar(h)} disabled={yaNotado} aria-label={`${yaNotado ? "Notado" : "Lo noté"}: ${h.recibes || h.texto}`} style={{ flexShrink: 0, minHeight: 44, display: "flex", alignItems: "center", gap: 6, borderRadius: 14, padding: "4px 14px", fontSize: "1rem", border: "none", cursor: yaNotado ? "default" : "pointer", background: yaNotado ? "#FDE3EA" : P.fuerte, color: yaNotado ? P.fuerteTexto : "#fff", boxShadow: yaNotado ? "none" : `0 4px 0 ${P.fuerteSombra}` }}>{yaNotado && <HeartIcon size={17} color={P.fuerte} />}{yaNotado ? "Notado" : "Lo noté"}</button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
-
-        <button onClick={onEditar} style={{ display: "block", margin: "16px auto 2px", background: "none", border: "none", fontFamily: FONT, fontSize: "1.08rem", fontWeight: 700, color: C.oliveL, cursor: "pointer" }}>✏️ Cambiar mi rutina</button>
-      </Tarjeta>
-    </div>
+        <button type="button" onClick={onEditar} style={{ width: "100%", minHeight: 50, borderRadius: 18, border: BORDE, background: P.amarillo, color: P.tinta, fontSize: "1.12rem", cursor: "pointer" }}>Cambiar mi rutina</button>
+      </div>
+    </>
   );
 }
 
 // ─── PESTAÑA ──────────────────────────────────────────
-// Aún sin hábitos elegidos: invitación a armar la rutina
-function SinRutina({ modo, onCrear }) {
-  return (
-    <div style={{ padding: "26px 14px 24px" }}>
-      <PandasAsomados modo={modo} />
-      <Tarjeta style={{ textAlign: "center", padding: "26px 22px 24px" }}>
-        <div style={{ fontFamily: FONT, fontSize: "1.6rem", fontWeight: 800, color: C.dark, lineHeight: 1.1 }}>{modo === "yo" ? "Tu rutina" : "Tu rutina para cuidar la relación"}</div>
-        <div style={{ fontFamily: FONT, fontSize: "1.08rem", fontWeight: 600, color: C.dark, lineHeight: 1.3, margin: "10px 0 20px" }}>
-          {modo === "yo" ? "Elige los hábitos que te cuidan a ti. Solo tú los ves 🔒" : "Son acciones que haces tú y les hacen bien a los dos"}
-        </div>
-        <BotonGrande onClick={onCrear} color={ACENTO[modo].fuerte}>Crear rutina</BotonGrande>
-      </Tarjeta>
-    </div>
-  );
-}
-
 // progreso: { yo: { total, hechos }, nosotros: { total, hechos } }
 export default function Raices({ modo, onModo, progreso, data, partnerData, partnerName, bamboo, fecha, introVisto, onIntroVisto, onGuardarRutina, onToggle, onNotar, onToast, retosSemilla = [], onRetoSemilla, renderCheckin, onDecidirSemilla }) {
   // Con un reto de semilla pendiente, la rutina de hoy se muestra aunque aún no haya hábitos elegidos
   const tieneRutina = (data?.seleccion || []).length > 0 || retosSemilla.length > 0;
   const [creando, setCreando] = useState(false);
+  const vista = introVisto ? modo : "nosotros"; // la bienvenida siempre sale con los dos pandas
+  const m = MODO[vista];
 
   return (
-    <div style={{ position: "relative", minHeight: "100vh", paddingBottom: 90, background: C.cream }}>
-      <style>{CSS}</style>
-      <div aria-hidden="true" style={{ position: "fixed", top: 0, bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 480, background: "url(/raices/fondo.webp) center bottom / cover no-repeat", pointerEvents: "none" }} />
-      <div style={{ position: "relative" }}>
-        {/* Encabezado igual que Camino y Nosotros */}
-        <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 18px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: "1.6rem", color: C.cream2 }}>Raíces</div>
-          <div style={{ background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: FONT, fontSize: "0.85rem", color: C.cream2 }}>{bamboo} 🌿</div>
+    <div className="raices" style={{ position: "relative", minHeight: "100vh", boxSizing: "border-box", paddingBottom: 24, color: P.tinta, fontFamily: NUNITO, background: m.fondo }}>
+      <style>{RAICES_CSS}</style>
+      <div style={{ background: m.cielo, transition: "background .3s" }}>
+        <div style={{ position: "relative", padding: "max(40px, calc(var(--margen-arriba, 0px) + 12px)) 14px 0", textAlign: "center" }}>
+          <div style={{ position: "relative" }}>
+            <h1 style={letra("1.95rem", { margin: 0 })}>Raíces</h1>
+            <span aria-label={`Tienes ${bamboo} de bambú`} style={{ ...letra("0.98rem"), position: "absolute", right: 0, top: 2, display: "flex", alignItems: "center", gap: 4, background: "#fff", borderRadius: 20, padding: "5px 11px" }}>{bamboo} <img src="/jardin/obj/bamboo1.webp" alt="" style={{ height: 20 }} /></span>
+          </div>
+          {introVisto && <div style={chica("0.98rem", { marginTop: 3 })}>{!tieneRutina ? (modo === "yo" ? "Los hábitos que te cuidan a ti" : "Lo que haces tú por su relación") : modo === "yo" ? "Toca lo que ya hiciste hoy por ti" : "Toca lo que ya hiciste hoy por su relación"}</div>}
         </div>
 
-        {!introVisto ? <Intro onEmpezar={onIntroVisto} /> : (
-          <>
-            <div style={{ display: "flex", gap: 10, padding: "16px 14px 0" }}>
-              {[{ id: "yo", label: "Yo" }, { id: "nosotros", label: "Nosotros" }].map(m => {
-                const activo = modo === m.id;
-                const p = progreso[m.id];
-                return (
-                  <button key={m.id} onClick={() => onModo(m.id)} aria-pressed={activo} style={{ flex: 1, minHeight: 52, borderRadius: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                    fontFamily: FONT, fontSize: "1.1rem", fontWeight: 700, background: activo ? ACENTO[m.id].fuerte : C.white, color: activo ? "#fff" : C.inkM,
-                    border: `1.5px solid ${activo ? ACENTO[m.id].fuerte : C.border}`, boxShadow: activo ? "0 4px 0 rgba(0,0,0,0.18)" : `0 3px 0 ${C.border}` }}>
-                    {m.label}
-                    {p?.total > 0 && <span style={{ fontSize: "0.85rem", fontWeight: 800, opacity: 0.9 }}>{p.hechos >= p.total ? "🌸" : `${p.hechos}/${p.total}`}</span>}
-                  </button>
-                );
-              })}
-            </div>
-            {tieneRutina
-              ? <RutinaHoy key={modo} modo={modo} data={data} partnerData={partnerData} partnerName={partnerName} fecha={fecha}
-                  onToggle={onToggle} onNotar={onNotar} onEditar={() => setCreando(true)}
-                  retosSemilla={retosSemilla} onRetoSemilla={onRetoSemilla} renderCheckin={renderCheckin} onDecidirSemilla={onDecidirSemilla} />
-              : <SinRutina modo={modo} onCrear={() => setCreando(true)} />}
-          </>
-        )}
+        {!introVisto
+          ? <Invitacion modo="nosotros" flores={EJEMPLO} titulo="Hábitos chiquitos que los hacen crecer" boton="Empezar" onClick={onIntroVisto}>Aquí eliges qué hacer cada día para cuidarte y cuidar su relación. Cada hábito que marcas pinta una raíz y abre una flor.</Invitacion>
+          : (
+            <>
+              <div style={{ margin: "12px 14px 0", display: "flex", border: BORDE, borderRadius: 18, background: "#fff", overflow: "hidden" }}>
+                {[{ id: "yo", label: "Yo" }, { id: "nosotros", label: "Nosotros" }].map((o, i) => {
+                  const activo = modo === o.id, p = progreso[o.id];
+                  return (
+                    <button type="button" key={o.id} onClick={() => onModo(o.id)} aria-pressed={activo} style={{ flex: 1, minHeight: 50, border: "none", borderLeft: i ? BORDE : "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: "1.15rem", background: activo ? MODO[o.id].fuerte : "#fff", color: activo ? "#fff" : P.tinta }}>
+                      {o.label}{p?.total > 0 && <span style={{ fontSize: "0.95rem" }}>{p.hechos}/{p.total}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              {tieneRutina
+                ? <RutinaHoy key={modo} modo={modo} data={data} partnerData={partnerData} partnerName={partnerName} fecha={fecha}
+                    onToggle={onToggle} onNotar={onNotar} onEditar={() => setCreando(true)}
+                    retosSemilla={retosSemilla} onRetoSemilla={onRetoSemilla} renderCheckin={renderCheckin} onDecidirSemilla={onDecidirSemilla} />
+                : <Invitacion key={modo} modo={modo} flores={VACIA} titulo={modo === "yo" ? "Tu rutina" : "Tu rutina para cuidar la relación"} boton="Crear rutina" onClick={() => setCreando(true)}>
+                    {modo === "yo" ? "Elige los hábitos que te cuidan a ti. Solo tú los ves." : "Son acciones que haces tú y les hacen bien a los dos."}
+                  </Invitacion>}
+            </>
+          )}
       </div>
 
       {/* Elegir hábitos ocupa toda la pantalla, encima del menú */}
       {creando && (
-        <div className="raiz-scroll" style={{ position: "fixed", inset: 0, zIndex: 5500, overflowY: "auto", background: `${C.cream} url(/raices/fondo.webp) center bottom / cover no-repeat fixed` }}>
+        <div className="raiz-scroll" style={{ position: "fixed", inset: 0, zIndex: 5500, overflowY: "auto", background: m.cielo }}>
           <div style={{ maxWidth: 480, margin: "0 auto", minHeight: "100%", display: "flex", flexDirection: "column" }}>
             <CrearRutina modo={modo} data={data} onToast={onToast} onBack={() => setCreando(false)}
               onGuardar={(sel, custom) => { onGuardarRutina(sel, custom); setCreando(false); window.scrollTo(0, 0); }} />

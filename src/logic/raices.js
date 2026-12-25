@@ -41,8 +41,8 @@ export const diasCuidando = (data, fecha) => {
 
 export const mensajeRaices = (hechos, total) => {
   if (total === 0 || hechos === 0) return "Hoy puedes empezar con una sola cosa.";
-  if (hechos >= total) return "Tu jardín está feliz hoy 🌸";
-  return "Vas muy bien 🌱";
+  if (hechos >= total) return "Tu jardín está feliz hoy";
+  return "Vas muy bien";
 };
 
 // ─── HÁBITOS QUE VIENEN DE UNA SEMILLA ────────────────
