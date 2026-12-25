@@ -81,6 +81,7 @@ import CasaMapa from "./components/CasaMapa";
 import BotonMusica from "./components/BotonMusica";
 import Hoy from "./components/Hoy";
 import { HOY_VACIO, anotarHoy } from "./logic/hoy";
+import { leerInvitado, guardarInvitado, guardarFotoInvitado, leerFotoInvitado, quitarFotoInvitado, borrarInvitado } from "./logic/invitado";
 import { CUARTOS } from "./content/casa";
 import { avanceCuarto, itemsDeCuarto, textoAbre } from "./logic/casa";
 import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
@@ -1096,7 +1097,9 @@ function Login({ onLogin }) {
   const [tab, setTab] = useState("login");
   const [email, setEmail] = useState(""); const [pass, setPass] = useState("");
   const [nameA, setNameA] = useState(""); const [nameB, setNameB] = useState("");
-  const [guestOpen, setGuestOpen] = useState(false); const [guestA, setGuestA] = useState(""); const [guestB, setGuestB] = useState("");
+  const [guestOpen, setGuestOpen] = useState(false);
+  const [invitadoPrevio] = useState(leerInvitado); // ya probó sin cuenta en este teléfono
+  const [guestA, setGuestA] = useState(() => (invitadoPrevio ? getCoupleNames(invitadoPrevio).nameA : "")); const [guestB, setGuestB] = useState(() => (invitadoPrevio ? getCoupleNames(invitadoPrevio).nameB : ""));
   const [pCode, setPCode] = useState(""); const [pEmail, setPEmail] = useState(""); const [pPass, setPPass] = useState("");
   const [err, setErr] = useState("");
   const makeCode = () => "MO" + Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -1395,7 +1398,7 @@ function Login({ onLogin }) {
                 <Inp value={guestB} onChange={setGuestB} placeholder="Tu pareja" />
               </div>
               <Btn onClick={() => onLogin({ isGuest: true, names: `${guestA.trim() || "Persona A"} & ${guestB.trim() || "Persona B"}`, since: "Siempre juntos" }, true)} variant="sand" style={{ width: "100%", fontSize: "0.85rem" }}>Entrar</Btn>
-              <div style={{ fontSize: "0.68rem", color: C.inkL, fontWeight: 700, textAlign: "center", marginTop: 6 }}>Sin cuenta, el progreso solo se guarda en este dispositivo.</div>
+              <div style={{ fontSize: "0.68rem", color: C.inkL, fontWeight: 700, textAlign: "center", marginTop: 6 }}>{invitadoPrevio ? "Su progreso sigue guardado en este teléfono." /* PROPUESTO */ : "Sin cuenta, el progreso solo se guarda en este dispositivo."}</div>
             </div>
           )}
         </>}
@@ -4778,8 +4781,10 @@ export default function App() {
   // El jardín no pierde agua por no entrar: solo descansa y da la bienvenida al volver
   const diasSinEntrar = ultima => (ultima ? Math.floor((Date.now() - new Date(ultima)) / 86400000) : 0);
 
-  const afterLogin = async (u, isNew) => {
+  const afterLogin = async (u, nuevo) => {
     let resolvedUser = { ...u };
+    const previo = resolvedUser.isGuest ? leerInvitado() : null; // sin cuenta: lo que dejó en este teléfono
+    const isNew = nuevo && !previo;
     if (!resolvedUser?.isGuest && resolvedUser?.uid && !resolvedUser?.code) {
       const found = await fbFindCodeByUid(resolvedUser.uid).catch(() => null);
       if (found?.code) {
@@ -4837,10 +4842,15 @@ export default function App() {
     setUser(resolvedUser);
     ls.set("mochi_last", resolvedUser.email || "guest");
     let s = null;
-    if (!isNew && resolvedUser.uid) {
+    if (!isNew && (resolvedUser.uid || previo)) {
       // Try Firebase first, fallback to localStorage
-      try { s = await fbGetProgress(resolvedUser.uid); } catch(e) {}
-      if (!s) s = ls.get(saveKey(resolvedUser));
+      if (previo) {
+        s = previo;
+        (s.momentos || []).forEach(m => { const foto = m.tieneFoto && leerFotoInvitado(m.id); if (foto) recordarFotoMomento(m.id, foto); });
+      } else {
+        try { s = await fbGetProgress(resolvedUser.uid); } catch(e) {}
+        if (!s) s = ls.get(saveKey(resolvedUser));
+      }
       if (s) {
         if (diasSinEntrar(s.lastVisit) >= 3) toast("Qué gusto verte. Su jardín los esperó y todo sigue aquí 🌿");
         if (s.bamboo != null) setBamboo(s.bamboo);
@@ -4873,7 +4883,7 @@ export default function App() {
       const unsub = fbListenMessages(resolvedUser.code, msgs => setMessages(msgs));
       window._mochiMsgUnsub = unsub;
     } else {
-      const sharedMsgs = resolvedUser.code ? (ls.get("mochi_msgs_" + resolvedUser.code) || []) : [];
+      const sharedMsgs = resolvedUser.code ? (ls.get("mochi_msgs_" + resolvedUser.code) || []) : (previo?.messages || []);
       setMessages(sharedMsgs);
     }
     setLastVisit(new Date().toISOString());
@@ -5001,6 +5011,9 @@ export default function App() {
           }
         }
       } else {
+        // Quien estaba probando sin cuenta sigue donde se quedó
+        const previo = ls.get("mochi_last") === "guest" ? leerInvitado() : null;
+        if (previo) { afterLogin({ isGuest: true, names: previo.names || "Persona A & Persona B", since: "Siempre juntos" }, false); return; }
         // If Firebase session is gone, ensure app state returns to login.
         setUser(null);
         setScreen("login");
@@ -5155,6 +5168,14 @@ export default function App() {
     const unsub = fbListenTest(user.code, data => setTestStatus({ mine: data?.[`${myKey}Done`] === true, other: data?.[`${otherKey}Done`] === true }));
     return () => unsub();
   }, [user?.code, user?.isGuest, user?.isOwner]);
+
+  // Sin cuenta no hay nube: todo lo que cambia se guarda en este teléfono
+  useEffect(() => {
+    if (!user?.isGuest) return;
+    guardarInvitado({ names: user.names, bamboo, happiness, water, garden, accessories, album, jm, exDone, messages, conoce, burbuja, coupleInfo,
+      lastVisit, testScores, lastTestDate, lessonsDone, gratitud, momentos, streakInteractions, streakData });
+  }, [user?.isGuest, user?.names, bamboo, happiness, water, garden, accessories, album, jm, exDone, messages, conoce, burbuja, coupleInfo,
+    lastVisit, testScores, lastTestDate, lessonsDone, gratitud, momentos, streakInteractions, streakData]);
 
   // ─── CARRIL "YO": persistencia privada + racha personal ───
   const yoKey = user?.email || user?.uid || "guest";
@@ -5602,7 +5623,7 @@ export default function App() {
   // ─── TARJETA "HOY" DEL JARDÍN ─── lo que ya hizo hoy se guarda solo en este teléfono
   const claveHoy = `mochi_hoy_${yoKey}`;
   const [hoyEstado, setHoyEstado] = useState(HOY_VACIO);
-  useEffect(() => { setHoyEstado(ls.get(claveHoy) || HOY_VACIO); }, [claveHoy]);
+  useEffect(() => { setHoyEstado(ls.get(claveHoy) || HOY_VACIO); }, [claveHoy, !!user]); // eslint-disable-line react-hooks/exhaustive-deps
   const anotarEnHoy = (semilla = false) => {
     const next = anotarHoy(ls.get(claveHoy), getDateKeyLocal(), semilla);
     ls.set(claveHoy, next);
@@ -6566,7 +6587,7 @@ export default function App() {
       if (user?.uid) fbSendNotif(user.code, { type:"momento", msg:`${myName} guardó un momento especial ✨`, forUid:user?.isOwner !== false ? "partner" : "owner", fromUid: user.uid }).catch(()=>{});
     } else {
       const id = Date.now();
-      if (foto) recordarFotoMomento(id, foto);
+      if (foto) { recordarFotoMomento(id, foto); guardarFotoInvitado(id, foto); }
       const nm = [{ ...enriched, id, ...(foto ? { tieneFoto: true } : {}) }, ...momentos];
       setMomentos(nm);
       trackDailyInteraction("moment");
@@ -6584,6 +6605,7 @@ export default function App() {
       }
     } else {
       recordarFotoMomento(m.id, foto);
+      guardarFotoInvitado(m.id, foto);
     }
     setMomentos(ms => ms.map(x => x.id === m.id ? { ...x, tieneFoto: true } : x));
     toast("Foto agregada 📷");
@@ -6597,7 +6619,7 @@ export default function App() {
         toast("No se pudo quitar la foto. Intenta de nuevo.");
         return;
       }
-    }
+    } else quitarFotoInvitado(m.id);
     setMomentos(ms => ms.map(x => x.id === m.id ? { ...x, tieneFoto: false } : x));
     toast("Foto eliminada");
   };
@@ -6668,10 +6690,11 @@ export default function App() {
   };
 
   const logout = async () => {
-    await fbLogout().catch(() => {});
-    ls.set("mochi_last", null); setUser(null); setScreen("login");
+    ls.set("mochi_last", null);
+    await fbLogout().catch(() => {}); setUser(null); setScreen("login"); setTab("jardin");
     setBamboo(0); setHappiness(20); setWater(40); setGarden({});
     setAccessories({}); setAlbum(null); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
+    setLessonsDone({}); setTestScores(null); setLastTestDate(null);
     setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {}, longestStreak: 0 });
     setRaicesYo(RAICES_VACIO); setRaicesNos({}); setRaicesModo("yo");
     setLenguajes(LENGUAJES_VACIO); setTestsPrivados(TESTS_PRIVADOS_VACIO); setCheckinRetoId(null); setPlanAbiertoId(null); setCheckinPlanId(null);
@@ -6735,7 +6758,9 @@ export default function App() {
     } catch (e) {}
     borrarDefusion(yoKey); // Semilla no.11: el pensamiento que solo vivía en este teléfono
     toast("Cuenta eliminada correctamente");
+    const eraInvitado = user?.isGuest;
     await logout();
+    if (eraInvitado) borrarInvitado();
   };
 
   if (screen === "login") return <><style>{STYLES}</style><Login onLogin={afterLogin}/></>;
