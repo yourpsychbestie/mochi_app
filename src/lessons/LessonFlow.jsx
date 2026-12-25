@@ -7,6 +7,7 @@ import { AcuerdoContenido, AcuerdoBotones } from "./AcuerdoOpcional";
 import CierreSinReto from "./CierreSinReto";
 import TestLikert from "./TestLikert";
 import { primeraPendiente } from "../logic/apego";
+import { abrirWhatsApp } from "../logic/whatsapp";
 import { SemillaSVG } from "../components/SemillaSVG";
 import { Ayuda, BotonTexto, conNombre } from "./componentes/base";
 import Lectura from "./componentes/Lectura";
@@ -765,6 +766,14 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   // En la última tarjeta de la lectura ya está "A practicar"
   const ultimaTarjeta = p.tipo === "lectura" && (respuestas.lecturaIdx || 0) >= p.tarjetas.length - 1;
   if (p.saltar && !ultimaTarjeta && !juntas && !(p.saltarSoloAntes && habilitado)) boton = <>{boton}<BotonTexto onClick={saltar}>{p.saltar}</BotonTexto></>;
+
+  // "Mandar por WhatsApp" en la pantalla final (Semilla no.1). Al volver de WhatsApp, el botón principal ya es el de la rutina
+  if (p.mandar) {
+    const mandar = () => { setResp({ mandada: true }); abrirWhatsApp(p.mandar.texto(respuestas)); };
+    boton = respuestas.mandada
+      ? <>{boton}<BotonTexto onClick={mandar}>{p.mandar.otraVez}</BotonTexto></>
+      : <><PrimaryButton onClick={mandar}>{p.mandar.boton}</PrimaryButton><BotonTexto onClick={continuar}>{p.mandar.despues}</BotonTexto></>;
+  }
 
   // "Investigar otra idea" en la pantalla final (Semilla no.10)
   if (p.repetir && onRepetir) boton = <><BotonTexto onClick={onRepetir}>{p.repetir}</BotonTexto>{boton}</>;

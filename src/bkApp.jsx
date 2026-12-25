@@ -27,6 +27,7 @@ import {
 } from "./firebase";
 import { SEMILLA_14 } from "./lessons/semilla14.config";
 import { AvisoVentanita, VentanitaRecibida } from "./lessons/mundos/calle/Jardin";
+import { abrirWhatsApp } from "./logic/whatsapp";
 import { guardarVentanita as guardarEnLista, ocultarVentanita, conRespuestas, visibles as ventanitasVisibles, porResponder, respuestasNuevas, marcarRespuestaVista, docCompartido } from "./logic/ventanitas";
 import Raices from "./components/Raices";
 import MomentosSection from "./components/Momentos";
@@ -875,7 +876,7 @@ function useGardenNight() {
 // ═══════════════════════════════════════════════
 // Lo que se manda por WhatsApp para que la pareja se una
 const textoInvitacion = code => `Te invito a nuestro jardín en Mochi 🐼 Entra a https://mochi-app.netlify.app, toca "Tengo código" y escribe: ${code}`;
-const invitarPorWhatsApp = code => window.open(`https://wa.me/?text=${encodeURIComponent(textoInvitacion(code))}`, "_blank");
+const invitarPorWhatsApp = code => abrirWhatsApp(textoInvitacion(code));
 
 // Avisa mientras una lección está en pantalla, se cierre como se cierre
 function MientrasAbierta({ onCambio }) {

@@ -38,7 +38,7 @@ describe("mundos de las semillas", () => {
     for (const [pantalla, p] of Object.entries(S1.pantallas)) {
       expect(piezaDe(S1, p), pantalla).toBeTruthy();
       const html = renderToStaticMarkup(h(LessonFlow, { config: S1, guardado: { pantalla, respuestas: r }, nombrePareja: "Dani", onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
-      expect(html, pantalla).toContain(p.boton);
+      expect(html, pantalla).toContain(p.mandar?.boton || p.boton);
       expect(html, pantalla).not.toMatch(/undefined|\{pareja\}|\[object|TODO|italic/);
     }
   });

@@ -182,8 +182,16 @@ export const LECCION_PALABRAS = {
       sinAtras: true, // la semilla ya quedó terminada
       noGuardar: true, // al volver a abrirla empieza desde la portada
       titulo: "¡Tu jacaranda floreció!",
-      subtitulo: r => `Mañana ${etiqueta(MOMENTO.momentos, r.momento).toLowerCase()} te toca esta`,
-      nota: "Tu pareja solo sabrá que le dijiste algo bonito",
+      // Muestra aprobada por Johana, 25 dic 2026: prototipos/semillas/muestra-mandaselo.png
+      subtitulo: r => (r.mandada ? `Tu rutina empieza mañana ${etiqueta(MOMENTO.momentos, r.momento).toLowerCase()}` /* PROPUESTO */ : "Tu frase ya está lista. ¿Se la mandas a {pareja}?"),
+      para: "Para {pareja}",
+      // Mandarla es opcional y no da bambú; Mochi solo abre WhatsApp con la frase escrita
+      mandar: {
+        texto: r => armarFrase(ARMA, r),
+        boton: "Mandar por WhatsApp",
+        despues: "Mejor se la digo después",
+        otraVez: "Abrir WhatsApp otra vez", // PROPUESTO
+      },
       boton: "Ir a mi rutina",
       irA: "rutina",
       siguiente: null,
