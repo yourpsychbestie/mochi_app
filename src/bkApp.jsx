@@ -66,6 +66,7 @@ import { BuzonSVG } from "./components/BuzonSVG";
 import Mensajes from "./components/Mensajes";
 import Album from "./components/Album";
 import Loteria from "./components/Loteria";
+import Pica from "./components/Pica";
 import { contarAlbum, sobresPendientes, pegar as pegarEstampa, entregarPremio } from "./logic/album";
 import { PAGINAS as PAGINAS_ALBUM } from "./content/album";
 import { claveBuzon, mensajesNuevos, textoNuevos } from "./logic/buzon";
@@ -4030,6 +4031,7 @@ function Onboarding({ onDone }) {
 // JUEGOS — menú
 // ═══════════════════════════════════════════════════════════════════════════════
 const LISTA_JUEGOS = [
+  { id: "pica", img: "/juegos/chile.svg", nombre: "¿Qué tanto pica?", mins: 10, desc: "Den una pista y adivinen cómo ve las cosas su pareja.", Componente: JuegoPica },
   { id: "esto", emoji: "⚖️", nombre: "Esto o aquello", mins: 5, desc: "Elijan en secreto entre dos opciones y descubran cuánto coinciden.", Componente: JuegoEstoOAquello },
   { id: "tres", emoji: "❤️", nombre: "Gato", mins: 5, desc: "Corazones contra pandas. ¡Quien haga tres en línea gana!", Componente: JuegoTresEnRaya },
   { id: "memoria", img: "/jardin/obj/love_stone.webp", nombre: "Lotería de nosotros", mins: 10, desc: "Encuentren los pares y contesten una preguntita en cada uno.", Componente: JuegoLoteria },
@@ -4080,6 +4082,14 @@ function Juntos({ user, onJuegoTerminado, onBack }) {
 function JuegoLoteria({ onBack, user, onTerminar }) {
   const { nameA, nameB } = getCoupleNames(user);
   return <Loteria onBack={onBack} nombres={[nameA, nameB]} onTerminar={onTerminar} />;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ¿QUÉ TANTO PICA?
+// ═══════════════════════════════════════════════════════════════════════════════
+function JuegoPica({ onBack, user, onTerminar }) {
+  const { nameA, nameB } = getCoupleNames(user);
+  return <Pica onBack={onBack} nombres={[nameA, nameB]} onTerminar={onTerminar} />;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
