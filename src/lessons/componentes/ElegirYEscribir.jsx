@@ -4,7 +4,7 @@
 // Guarda la lista de ids en p.chips.campo y el texto (string) en p.corto.campo.
 import React from "react";
 import { T, Chip, PandaArt } from "../ui";
-import { Titulo } from "./base";
+import { Titulo, Ayuda } from "./base";
 import { alternarOpcion, opcionDesactivada } from "../../logic/leccionFlow";
 
 const subtitulo = { fontSize: 17, fontWeight: 800, color: T.text, textAlign: "center", margin: "22px 0 0", lineHeight: 1.35 };
@@ -18,6 +18,7 @@ export default function ElegirYEscribir({ p, respuestas, setResp }) {
     <>
       <PandaArt img={p.imagen} maxH={120} />
       <Titulo size={25} style={{ marginTop: 10 }}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
 
       <h2 id="ey-chips" style={subtitulo}>{chips.titulo}</h2>
       <div aria-live="polite" style={{ textAlign: "center", color: T.text2, fontSize: 14, fontWeight: 800, marginTop: 6 }}>
@@ -36,6 +37,7 @@ export default function ElegirYEscribir({ p, respuestas, setResp }) {
 
       <label style={{ display: "block" }}>
         <span style={{ ...subtitulo, display: "block", marginTop: 28 }}>{corto.titulo}</span>
+        {corto.ayuda && <span style={{ display: "block", marginTop: 4, textAlign: "center", color: T.text2, fontSize: 14.5, fontWeight: 600, lineHeight: 1.4 }}>{corto.ayuda}</span>}
         <input value={texto} onChange={e => setResp({ [corto.campo]: e.target.value })} maxLength={corto.max} enterKeyHint="done"
           style={{ width: "100%", boxSizing: "border-box", marginTop: 12, minHeight: 52, padding: "0 16px", borderRadius: T.radius, border: `1.5px solid ${T.purple}`,
             background: T.white, color: T.text, fontSize: 16, fontWeight: 600, fontFamily: T.font, outline: "none" }} />

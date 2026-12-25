@@ -135,7 +135,8 @@ export default function SemillaCompletada({ config, mias, mochi, nombreYo, nombr
   if (Mundo) {
     return <Mundo config={config} mias={mias} suya={abierto ? suya : null} estado={estado} nombreYo={nombreYo} nombrePareja={nombrePareja} mensajes={mensajes}
       onCambiar={(id, cambios) => onActualizar({ mensajes: cambiarMensaje(mensajes, id, cambios) })}
-      onBorrar={id => onActualizar({ mensajes: borrarMensaje(mensajes, id) })} onArmar={() => setArmando(true)} onCerrar={onCerrar} />;
+      onBorrar={id => onActualizar({ mensajes: borrarMensaje(mensajes, id) })} onArmar={() => setArmando(true)} onPracticar={() => setPracticando(true)} onElegirPalabra={t => onActualizar(elegirPalabra(t))}
+      ventanitas={ventanitas} onAbrirVentanita={() => setAbriendo(true)} onCerrar={onCerrar} />;
   }
 
   return (

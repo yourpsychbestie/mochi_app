@@ -5,7 +5,7 @@
 // Opcionales: `p.citar` (lo que escribió en otro campo, arriba) y `p.tamTitulo`. Un extremo con TODO_TEXTO no se muestra.
 import React from "react";
 import { T, PandaArt } from "../ui";
-import { Titulo, NotaPrivada, TarjetaCita } from "./base";
+import { Titulo, Ayuda, NotaPrivada, TarjetaCita } from "./base";
 import { valor, textoListo } from "../../logic/leccionFlow";
 import TarjetaRetro from "./TarjetaRetro";
 
@@ -28,6 +28,7 @@ export default function Escala({ p, respuestas, setResp }) {
         </div>
       )}
       <Titulo size={p.tamTitulo} style={{ marginTop: 14 }}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
       {p.privado && <NotaPrivada>{p.privado}</NotaPrivada>}
       <div role="radiogroup" aria-label={p.titulo} style={{ display: "flex", justifyContent: "space-between", gap: 6, marginTop: 22 }}>
         {p.niveles.map((dibujo, i) => {

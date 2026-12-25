@@ -11,6 +11,10 @@ import { SEMILLA_CONTACTO as S5 } from "../lessons/semilla5.config";
 import { SEMILLA_APEGO as S6 } from "../lessons/semilla6.config";
 import { SEMILLA_BANCO as S8 } from "../lessons/semilla8.config";
 import { SEMILLA_REGLA as S9 } from "../lessons/semilla9.config";
+import { SEMILLA_ACT as S11 } from "../lessons/semilla11.config";
+import { SEMILLA_12 as S12 } from "../lessons/semilla12.config";
+import { SEMILLA_14 as S14 } from "../lessons/semilla14.config";
+import { AvisoVentanita, VentanitaRecibida } from "../lessons/mundos/calle/Jardin";
 import SemillaCompletada, { configArmar } from "../lessons/componentes/SemillaCompletada";
 import LessonFlow from "../lessons/LessonFlow";
 import { mundoDe, piezaDe } from "../lessons/mundos";
@@ -20,8 +24,8 @@ import { sinEmoji, lineasHojita } from "../logic/mundos";
 const P = S.pantallas;
 
 describe("mundos de las semillas", () => {
-  it("solo las Semillas no.1, no.2, no.3, no.4, no.5, no.6, no.8, no.9 y no.13 tienen mundo; las demás se dibujan como siempre", () => {
-    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2 && x !== S3 && x !== S4 && x !== S5 && x !== S6 && x !== S8 && x !== S9)) {
+  it("solo las Semillas no.1, no.2, no.3, no.4, no.5, no.6, no.8, no.9, no.11, no.12, no.13 y no.14 tienen mundo; las demás se dibujan como siempre", () => {
+    for (const s of TODAS_SEMILLAS.filter(x => x !== S && x !== S1 && x !== S2 && x !== S3 && x !== S4 && x !== S5 && x !== S6 && x !== S8 && x !== S9 && x !== S11 && x !== S12 && x !== S14)) {
       expect(mundoDe(s)).toBeNull();
       for (const p of Object.values(s.pantallas)) expect(piezaDe(s, p)).toBeNull();
     }
@@ -109,6 +113,100 @@ describe("mundos de las semillas", () => {
     expect(ver(false)).not.toContain("Un rato a solas");
     for (const t of ["Sus dos puentes", "Un rato a solas", "Un abrazo"]) expect(ver(true)).toContain(t);
     for (const x of [true, false]) expect(ver(x)).not.toMatch(/Tiendes|undefined/);
+  });
+  it("toda la Semilla no.11 pasa en el estanque y cada pantalla se dibuja, con respuestas y sin ellas", () => {
+    const r = { emocion: "otra", otraEmocion: "Nostalgia", defusionPensamiento: { texto: "que no le importo" }, defusionAntes: 5, defusionDespues: 2, valores: ["carino", "humor"], cincoAnos: { texto: "Alguien que escucha" },
+      tablero: { colocadas: { hable: "meta" }, ultima: { tarjeta: "hable", ok: true } } };
+    const nada = () => {};
+    const ver = (pantalla, respuestas, mas = {}) => renderToStaticMarkup(h(LessonFlow, { config: S11, guardado: { pantalla, respuestas, ...mas }, nombrePareja: "Dani", onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada }));
+    for (const respuestas of [r, {}, ...[1, 2, 3, 4, 5].map(lecturaIdx => ({ lecturaIdx }))]) for (const [pantalla, p] of Object.entries(S11.pantallas)) {
+      expect(piezaDe(S11, p), pantalla).toBeTruthy();
+      const html = ver(pantalla, respuestas);
+      if (pantalla !== "lectura") expect(html, pantalla).toContain(p.titulo);
+      expect(html, pantalla).not.toMatch(/undefined|NaN|\{[a-z]+\}|\[object|TODO|italic/);
+    }
+    expect(ver("jala_despues", r)).toContain("no le importo");
+    expect(ver("sembrada", r)).toContain("Dani verá tus valores. Tu pensamiento no sale de tu teléfono.");
+    expect(ver("sembrada", {})).not.toContain("verá tus valores");
+    // La pelota: sin botón hasta terminarla; luego ya no se ofrece saltarla
+    expect(ver("pelota", {})).not.toContain("Continuar");
+    expect(ver("pelota", { pelota: "hecho" })).not.toContain("Saltar");
+  });
+  it("toda la Semilla no.14 pasa en la calle y cada pantalla se dibuja, con respuestas y sin ellas", () => {
+    const r = { facilidad: 3, frenos: ["debil"], respuesta: "para_tanto", ciclo: { idx: 2, terminado: false }, profundidad: "media", ventanitaTexto: "Me da miedo fallarte", necesito: ["abrazo"] };
+    const nada = () => {}, props = { nombreYo: "Ana", nombrePareja: "Dani", onCerrar: nada };
+    const ver = (pantalla, respuestas, mas = {}) => renderToStaticMarkup(h(LessonFlow, { config: S14, guardado: { pantalla, respuestas }, ...props, onGuardarProgreso: nada, onTerminar: nada, ...mas }));
+    const limpio = (html, donde) => expect(html, donde).not.toMatch(/undefined|NaN|\{[a-z]+\}|\[object|TODO|italic|💛|🔓/);
+    const hechas = { ...r, ciclo: { idx: 4, terminado: true }, ventanitaId: "v1", ventanitaEnviada: true };
+    for (const respuestas of [r, {}, hechas, ...[1, 2, 3, 4, 5].map(lecturaIdx => ({ lecturaIdx }))]) for (const [pantalla, p] of Object.entries(S14.pantallas)) {
+      expect(piezaDe(S14, p), pantalla).toBeTruthy();
+      const html = ver(pantalla, respuestas);
+      if (pantalla !== "lectura") expect(html, pantalla).toContain(p.titulo);
+      limpio(html, pantalla);
+    }
+    // Solo con pareja conectada se puede enviar; ya enviada, no se edita
+    expect(ver("ventanita", r)).not.toContain("Enviar a mi pareja");
+    expect(ver("ventanita", r, { ventanitas: { puedeEnviar: true } })).toContain("Enviar a mi pareja");
+    expect(ver("ventanita", hechas)).not.toContain("<textarea");
+    // Lo de su pareja, solo después de juntarlo
+    const suyas = { necesito: ["preguntes"] };
+    expect(ver("necesito", r, { suyas })).not.toContain("Cuando Dani se abre");
+    const juntos = ver("necesito", { ...r, juntas: { necesito: true } }, { suyas });
+    for (const t of ["Cuando Dani se abre", "Cuando Ana se abre"]) expect(juntos).toContain(t);
+    // Terminada: mis ventanitas, sin "visto"
+    const lista = [{ id: "a", texto: "Me da miedo fallarte", profundidad: "media", enviada: true, respuesta: "gracias" }, { id: "b", texto: "Hoy me sentí sin fuerzas", profundidad: "ligera", enviada: false }];
+    const fin = (abierto, ventanitas) => renderToStaticMarkup(h(SemillaCompletada, { config: S14, mias: r, mochi: { mia: true, suya: suyas, abierto }, ventanitas, onActualizar: nada, ...props }));
+    const lleno = fin(true, { lista, onOcultar: nada });
+    for (const t of ["Mis ventanitas", "Dani te respondió", "Solo para mí", "Que me preguntes más", "Abrir otra ventanita"]) expect(lleno).toContain(t);
+    expect(fin(false, { lista: [], onOcultar: nada })).not.toContain("Que me preguntes más");
+    limpio(lleno, "completada");
+    // En el Jardín: el aviso no enseña el texto
+    const t = S14.jardin, aviso = renderToStaticMarkup(h(AvisoVentanita, { t, tipo: "recibida", nombrePareja: "Dani" }));
+    expect(aviso).toContain("Dani te abrió una ventanita");
+    limpio(aviso, "aviso");
+    limpio(renderToStaticMarkup(h(AvisoVentanita, { t, tipo: "respuesta", respuesta: "gracias", nombrePareja: "Dani" })), "respuesta");
+    const recibida = renderToStaticMarkup(h(VentanitaRecibida, { t, ventanita: lista[0], nombrePareja: "Dani", onResponder: nada, onCerrar: nada }));
+    for (const x of ["Me da miedo fallarte", "Gracias por contarme", "Aquí estoy", "¿Me cuentas más?"]) expect(recibida).toContain(x);
+    limpio(recibida, "recibida");
+  });
+  it("toda la Semilla no.12 pasa en el clima y cada pantalla se dibuja, con respuestas y sin ellas", () => {
+    const r = { cuandoExploto: "silencio", stopJuego: { puestas: ["S"], ultima: { id: "P", ok: false } }, respiraAntes: 2, respiraDespues: 4, tipp: "temperatura", meAyuda: ["abrazo"], palabraPropuesta: "Tiempo",
+      tablero: { colocadas: { entiendo: "valida" }, ultima: { tarjeta: "entiendo", ok: true } } };
+    const nada = () => {};
+    const ver = (pantalla, respuestas, mas = {}) => renderToStaticMarkup(h(LessonFlow, { config: S12, guardado: { pantalla, respuestas }, nombreYo: "Ana", nombrePareja: "Dani", onGuardarProgreso: nada, onCerrar: nada, onTerminar: nada, ...mas }));
+    const hechas = { ...r, stop: { terminado: true }, respiracion: "hecho", validar: { terminado: true }, tablero: undefined };
+    for (const respuestas of [r, {}, hechas, ...[1, 2, 3, 4].map(lecturaIdx => ({ lecturaIdx }))]) for (const [pantalla, p] of Object.entries(S12.pantallas)) {
+      expect(piezaDe(S12, p), pantalla).toBeTruthy();
+      const html = ver(pantalla, respuestas);
+      if (pantalla !== "lectura") expect(html, pantalla).toContain(p.titulo);
+      expect(html, pantalla).not.toMatch(/undefined|NaN|\{[a-z]+\}|\[object|TODO|italic|carita/);
+    }
+    // La precaución completa de Temperatura se lee al elegirla, y el botón es "Entendido"
+    const tipp = ver("tipp", r);
+    for (const t of ["problema del corazón", "betabloqueadores", "alergia al frío", "Entendido"]) expect(tipp).toContain(t);
+    expect(ver("respira_despues", r)).toContain("Eso hace tu cuerpo");
+    expect(ver("respira", {})).not.toContain("Continuar");
+    expect(ver("respira", { respiracion: "hecho" })).not.toContain("Luego");
+    // El plan de los dos: solo después de juntarlo
+    const suyas = { meAyuda: ["espacio"], palabraPropuesta: "Pausa panda" };
+    expect(ver("plan", r, { suyas })).not.toContain("Cuando Dani se desborda");
+    const juntos = ver("plan", { ...r, juntas: { plan: true } }, { suyas });
+    for (const t of ["Cuando Ana se desborda", "Cuando Dani se desborda", "Que me des espacio un rato", "La propuso Dani", "La propuso Ana"]) expect(juntos).toContain(t);
+  });
+  it("Semilla no.12 terminada: el plan de la pareja solo sale cuando terminan los dos, y se puede respirar otra vez", () => {
+    const mia = { meAyuda: ["abrazo"], palabraPropuesta: "Tiempo" }, mias = { ...mia, cuandoExploto: "silencio", tipp: "musculos" };
+    const ver = (abierto, suya) => renderToStaticMarkup(h(SemillaCompletada, { config: S12, mias, mochi: { mia, suya, abierto }, nombreYo: "Ana", nombrePareja: "Dani", onActualizar() {}, onCerrar() {} }));
+    const suya = { meAyuda: ["espacio"], palabraPropuesta: "Pausa panda" };
+    for (const t of ["mundo-jacaranda", "Que me des espacio un rato", "Pausa panda", "Respirar ahora", "Toma distancia", "Temperatura", "Reflexionen juntos", "hirviendo por dentro"]) expect(ver(true, suya)).toContain(t);
+    expect(ver(false, suya)).not.toMatch(/Que me des espacio|Pausa panda|undefined/);
+  });
+  it("Semilla no.11 terminada: los valores de la pareja solo salen cuando terminan los dos, y se puede practicar la defusión", () => {
+    const mia = { valores: ["carino"], cincoAnos: "Alguien que escucha", emocion: "celos" };
+    const ver = (abierto, suya) => renderToStaticMarkup(h(SemillaCompletada, { config: S11, mias: mia, mochi: { mia, suya, abierto }, nombreYo: "Ana", nombrePareja: "Dani", onActualizar() {}, onCerrar() {} }));
+    const html = ver(true, { valores: ["lealtad"] });
+    for (const t of ["mundo-jacaranda", "Así quiere amarte Dani", "Lealtad", "Cariño", "Reflexionen juntos", "Alguien que escucha", "Practicar defusión"]) expect(html).toContain(t);
+    expect(ver(false, { valores: ["lealtad"] })).not.toMatch(/Lealtad|Así quiere amarte/);
+    expect(html).not.toMatch(/Celos|undefined/);
   });
   it("Semilla no.1: sin nombre dice «tu pareja»; el avance de la versión anterior abre en la portada", () => {
     const abrir = x => renderToStaticMarkup(h(LessonFlow, { config: S1, onGuardarProgreso() {}, onCerrar() {}, ...x }));

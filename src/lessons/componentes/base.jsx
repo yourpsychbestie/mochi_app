@@ -6,6 +6,10 @@ export const Titulo = ({ children, size = 26, style, id }) => <h1 id={id} style=
 
 export const conNombre = (t, pareja) => String(t || "").replace("{pareja}", pareja);
 
+// Una línea debajo del título: qué significa la pregunta y qué hay que hacer (p.ayuda, opcional)
+export const Ayuda = ({ children, style }) => (children
+  ? <p style={{ textAlign: "center", color: T.text, fontSize: 15.5, fontWeight: 600, lineHeight: 1.45, margin: "8px 0 0", ...style }}>{children}</p> : null);
+
 // Candado + "Esto solo lo verás tú"
 export const NotaPrivada = ({ children }) => (
   <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, color: T.text2, fontSize: 13, fontWeight: 700, textAlign: "center" }}>

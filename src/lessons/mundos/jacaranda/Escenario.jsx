@@ -1,5 +1,5 @@
 // El marco de la jacaranda: fondo de color por pantalla, botones redondos, bandeja y botón siempre a la vista.
-// Mismas props que LessonScreen, más `fondo` y `barra` (la bandeja de papel, arriba del botón).
+// Mismas props que LessonScreen, más `fondo`, `barra` (la bandeja de papel, arriba del botón) y `ancho` (sin bandeja, el dibujo llega a las orillas).
 import React, { useEffect, useRef } from "react";
 import { T, LESSON_CSS } from "../../ui";
 import { usePantallaVisible } from "../../../usePantallaVisible";
@@ -37,7 +37,7 @@ const Redondo = ({ onClick, ariaLabel, children }) => (
   </button>
 );
 
-export default function Escenario({ onCerrar, onAtras, boton, children, etiqueta, barra = null, fondo = C.cielo }) {
+export default function Escenario({ onCerrar, onAtras, boton, children, etiqueta, barra = null, ancho = false, fondo = C.cielo }) {
   const scroll = useRef(null);
   const visible = usePantallaVisible();
   useEffect(() => { scroll.current?.scrollTo?.(0, 0); }, [children?.key]);
@@ -52,12 +52,12 @@ export default function Escenario({ onCerrar, onAtras, boton, children, etiqueta
       <style>{LESSON_CSS + CSS}</style>
       <div style={{ ...columna, flexShrink: 0, padding: "calc(var(--margen-arriba, 0px) + 10px) 16px 8px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         {onAtras ? <Redondo onClick={onAtras} ariaLabel="Regresar">M12 2.5L5.5 9l6.5 6.5</Redondo> : <span style={{ width: 44 }} />}
-        <span style={{ background: "#fff", borderRadius: 22, padding: "7px 18px", fontFamily: T.fontTitle, fontWeight: 800, fontSize: 15.5, lineHeight: 1.4 }}>{etiqueta}</span>
+        {etiqueta && <span style={{ background: "#fff", borderRadius: 22, padding: "7px 18px", fontFamily: T.fontTitle, fontWeight: 800, fontSize: 15.5, lineHeight: 1.4 }}>{etiqueta}</span>}
         {onCerrar ? <Redondo onClick={onCerrar} ariaLabel="Salir de la semilla (tu avance se guarda)">M3 3l12 12M15 3L3 15</Redondo> : <span style={{ width: 44 }} />}
       </div>
       <div ref={scroll} style={{ flex: 1, minHeight: 0, overflowX: "hidden", overflowY: "auto" }}>
         <div style={{ minHeight: "100%", display: "flex", flexDirection: "column" }}>
-          <div className="mj-pantalla" style={{ ...columna, maxWidth: barra ? "none" : 480, flex: 1, display: "flex", flexDirection: "column" }}>{children}</div>
+          <div className="mj-pantalla" style={{ ...columna, maxWidth: barra || ancho ? "none" : 480, flex: 1, display: "flex", flexDirection: "column" }}>{children}</div>
           {barra && <div style={{ flexShrink: 0, background: C.papel, borderTop: `2.4px solid ${C.linea}` }}><div style={{ ...columna, padding: "14px 16px 4px" }}>{barra}</div></div>}
         </div>
       </div>

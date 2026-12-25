@@ -2,6 +2,7 @@ import React from "react";
 import { T } from "../../ui";
 import { C, Puente } from "./dibujos";
 import { conPareja, Encabezado, Pregunta } from "./base";
+import { Nota } from "../jacaranda/base";
 
 export default function Portada({ p, nombrePareja }) {
   return (
@@ -22,5 +23,6 @@ Portada.Barra = ({ p }) => (
         </li>
       ))}
     </ol>
+    {p.duracion && <Nota>{p.duracion}</Nota>}
   </>
 );

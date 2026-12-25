@@ -26,7 +26,7 @@ import {
   fbCrearVentanita, fbResponderVentanita, fbListenVentanitas,
 } from "./firebase";
 import { SEMILLA_14 } from "./lessons/semilla14.config";
-import { AvisoVentanita, VentanitaRecibida } from "./lessons/componentes/VentanitasJardin";
+import { AvisoVentanita, VentanitaRecibida } from "./lessons/mundos/calle/Jardin";
 import { guardarVentanita as guardarEnLista, ocultarVentanita, conRespuestas, visibles as ventanitasVisibles, porResponder, respuestasNuevas, marcarRespuestaVista, docCompartido } from "./logic/ventanitas";
 import Raices from "./components/Raices";
 import MomentosSection from "./components/Momentos";
@@ -538,8 +538,10 @@ function CaminoMapa({ map, nodes, stageInfo, tints = PATH_TINTS, counter, focusI
             )}
             {n.caption && (
               <div style={{
-                position: "absolute", width: "max-content", maxWidth: 100, background: "rgba(255,255,255,0.9)", borderRadius: 10, padding: "2px 8px",
+                position: "absolute", width: "max-content", background: "rgba(255,255,255,0.9)", borderRadius: 10, padding: "2px 8px",
                 fontSize: "0.64rem", fontWeight: 800, color: look === PATH_GRAY ? C.inkL : C.inkM, lineHeight: 1.25, textAlign: "center",
+                // Hasta donde alcanza la orilla del mapa en un teléfono de 360 px
+                maxWidth: side ? Math.min(100, Math.floor((side === "left" ? n.x : 1000 - n.x) * 0.36) - 58) : 100,
                 ...(side === "left" ? { right: "100%", marginRight: 10, top: "50%", transform: "translateY(-50%)" }
                   : side === "right" ? { left: "100%", marginLeft: 10, top: "50%", transform: "translateY(-50%)" }
                   : { top: "100%", left: "50%", transform: "translateX(-50%)", marginTop: 9 }),

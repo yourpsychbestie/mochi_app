@@ -37,6 +37,8 @@ const TarjetaLectura = ({ c, i }) => (
     {c.subtitulo && <h2 style={{ ...titleStyle, fontSize: 22, marginTop: 18 }}>{c.subtitulo}</h2>}
     {c.texto && <p style={{ textAlign: "center", color: T.text, fontSize: 17, fontWeight: 600, lineHeight: 1.5, margin: "14px 0 0", whiteSpace: "pre-line" }}>{c.texto}</p>}
     {c.letras && <ListaLetras letras={c.letras} />}
+    {/* `guia`: qué hacer con esta tarjeta */}
+    {c.guia && <p style={{ textAlign: "center", color: T.text2, fontSize: 15, fontWeight: 800, lineHeight: 1.45, margin: "16px 0 0" }}>{c.guia}</p>}
     {c.lista && (
       <ul style={{ listStyle: "none", margin: "18px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 16, textAlign: "left" }}>
         {c.lista.map(f => <li key={f.id}><FilaIlustrada f={f} /></li>)}

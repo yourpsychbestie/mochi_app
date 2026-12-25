@@ -5,7 +5,7 @@
 // No avanza solo: cada paso es un toque (o Enter / espacio con lector de pantalla).
 import React from "react";
 import { T, PandaArt } from "../ui";
-import { Titulo } from "./base";
+import { Titulo, Ayuda } from "./base";
 import TarjetaRetro from "./TarjetaRetro";
 
 const quieto = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -30,6 +30,7 @@ export default function CicloTocar({ p, respuestas, setResp }) {
   return (
     <>
       <Titulo size={24}>{p.titulo}</Titulo>
+      <Ayuda>{p.ayuda}</Ayuda>
       <button type="button" onClick={avanzar} aria-label={terminado ? p.final : `${anuncio}. ${p.tocarAria}`} aria-disabled={terminado}
         style={{ position: "relative", display: "block", width: CAJA, maxWidth: "100%", height: CAJA, margin: "18px auto 0", padding: 0, border: "none",
           background: "transparent", cursor: terminado ? "default" : "pointer" }}>

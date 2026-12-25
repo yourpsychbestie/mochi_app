@@ -4,7 +4,7 @@
 // Sin puntos ni marcador. Reutilizable: p = { titulo, imagen, globo y etiquetaGlobo (opcionales), final (opcional: { titulo, texto }), cajas: [{id,label,imagen}], tarjetas: [{id,texto,caja,retro,equivocada}] }
 import React, { useRef, useState } from "react";
 import { T, PandaArt } from "../ui";
-import { Titulo } from "./base";
+import { Titulo, Ayuda } from "./base";
 import TarjetaRetro from "./TarjetaRetro";
 import { soltarTarjeta } from "../../logic/leccionFlow";
 
@@ -62,6 +62,7 @@ export default function JuegoClasificar({ p, tablero = {}, onTablero, vista = {}
     <>
       <PandaArt img={p.imagen} maxH={110} />
       <Titulo style={{ marginTop: 10, ...vista.titulo }}>{p.titulo}</Titulo>
+      <Ayuda style={vista.ayuda}>{p.ayuda}</Ayuda>
       {p.globo && (
         <div style={{ position: "relative", margin: "14px auto 0", width: "fit-content", maxWidth: "100%", boxSizing: "border-box", padding: "12px 20px", background: T.white, border: `1.5px solid ${T.border}`,
           borderRadius: 20, color: T.text, fontSize: 16.5, fontWeight: 800, textAlign: "center" }}>

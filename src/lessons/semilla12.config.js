@@ -1,20 +1,23 @@
 // Semilla no.12: Regulación emocional (DBT · Terapia Dialéctica Conductual).
 // Objetivo: armar su caja de emergencia: saber qué hace cada quien cuando se desborda y qué le ayuda.
 //
-// Textos: copiados del encargo de la Semilla 12. Lo marcado // PROPUESTO lo escribió Claude porque el encargo
-// no lo traía o porque la autora le pidió decidir; necesita su visto bueno antes de publicar.
+// Textos: copiados del encargo de la Semilla 12. Lo marcado // APROBADO lo escribió Claude porque el encargo
+// no lo traía o porque la autora le pidió decidir; ella lo aprobó el 25 dic 2026.
 // Decisiones de Claude (16 dic 2026), a petición de la autora:
 //   - Ocupa la parada "emotional_regulation" del Camino; la semilla DBT anterior pasa a SEMILLAS_RETIRADAS.
 //     La "Caja de emergencia" de Perfil se queda para quien ya la tenía.
-//   - Precaución de TIPP: texto de la lección + ampliación PROPUESTA; también en "Intenso ejercicio".
+//   - Precaución de TIPP: texto de la lección + ampliación APROBADA; también en "Intenso ejercicio".
 //   - La respiración: la ilustración fija del panda dentro de un círculo que crece y se encoge.
 //   - "REFLEXIONEN JUNTOS" también aparece en la semilla completada (como en la no.11).
+//
+// Diseño: el clima (src/lessons/mundos/clima), 17 pantallas aprobadas por la autora el 24 dic 2026.
 //
 // Privacidad:
 //   - COMPARTIBLE (mochi, cuando los dos terminan): solo el plan de emergencia (paso 6): meAyuda,
 //     palabraPropuesta y la palabra que cada quien tocó como "Nuestra palabra".
 //   - PRIVADO (solo su cuenta): cuandoExploto, stop, respiración, tipp, validar y el reto.
 //   - Los tableros de los juegos no se guardan en la cuenta (soloLocal).
+import { GUIA_REFLEXIONEN, AYUDA_MISION } from "./textos";
 import { venceReto } from "../logic/fechas";
 import { subio } from "../logic/semilla12";
 
@@ -57,10 +60,11 @@ export const TIPP = {
 };
 export const VALIDAR = {
   titulo: "💚 Validar antes de solucionar",
-  texto: 'Cuando tu pareja está molesta, antes de buscar soluciones, reconoce lo que siente: "Entiendo que te moleste, tiene sentido después de lo que pasó". Validar significa reconocer que sus emociones tienen una razón de ser, aunque tú lo veas diferente. Sentirse comprendido baja mucho la defensiva.',
+  texto: 'Cuando tu pareja está molesta, antes de buscar soluciones, reconoce lo que siente: "Entiendo que te moleste, tiene sentido después de lo que pasó". Validar significa reconocer que sus emociones tienen una razón de ser, aunque tú lo veas diferente. Sentir que te comprenden baja mucho la defensiva.',
 };
 export const REFLEXIONEN = {
   titulo: "🤔 REFLEXIONEN JUNTOS",
+  tituloMundo: "Reflexionen juntos",
   preguntas: [
     "¿Qué técnica creen que les serviría más?",
     "¿En qué momento de la semana podrían practicarla?",
@@ -68,16 +72,16 @@ export const REFLEXIONEN = {
   ],
 };
 
-// Precauciones de TIPP. La de Temperatura empieza con el texto de la lección; lo demás es PROPUESTO
+// Precauciones de TIPP. La de Temperatura empieza con el texto de la lección; lo demás es APROBADO
 // (basado en las precauciones del manual de habilidades DBT de Linehan para el agua fría y el ejercicio intenso).
 const PRECAUCION = {
   temperatura: {
     texto: CUIDADO_CORAZON,
-    cita: "Si tomas medicamento para la presión o el corazón (como betabloqueadores), tienes alergia al frío o vives con un trastorno de la conducta alimentaria, consulta también antes de probarla.", // PROPUESTO
+    cita: "Si tomas medicamento para la presión o el corazón (como betabloqueadores), tienes alergia al frío o vives con un trastorno de la conducta alimentaria, consulta también antes de probarla.", // APROBADO
   },
   ejercicio: {
     texto: "Guárdala para cuando la emoción esté muy alta.",
-    cita: "Si tienes alguna condición médica o vives con un trastorno de la conducta alimentaria, consulta antes con tu médico.", // PROPUESTO
+    cita: "Si tienes alguna condición médica o vives con un trastorno de la conducta alimentaria, consulta antes con tu médico.", // APROBADO
   },
 };
 const RETRO_TIPP = { texto: "Guárdala para cuando la emoción esté muy alta." };
@@ -86,8 +90,11 @@ const RETRO_TIPP = { texto: "Guárdala para cuando la emoción esté muy alta." 
 const respiracion = {
   tipo: "practica",
   animacion: "respiracion",
+  pieza: "respirar",
   paso: 3,
   titulo: "Respiración pausada",
+  ayuda: "Inhala cuando el círculo crece y saca el aire despacio cuando se encoge.", // APROBADO
+  explica: "Cada respiración despeja una nube. Dura 1 minuto.", // APROBADO
   imagen: { src: "/lessons/dbt/dbt_respira.png", w: 200, h: 200 }, // el panda oficial que ya respiraba en la semilla DBT anterior
   campo: "respiracion",
   inhala: 4,
@@ -97,8 +104,8 @@ const respiracion = {
     empezar: "Empezar",
     inhala: "Inhala",
     exhala: "Exhala",
-    contador: "Respiración {n} de {total}", // PROPUESTO
-    listo: "¡Listo! Un minuto completo.", // PROPUESTO
+    contador: "Respiración {n} de {total}", // APROBADO
+    listo: "¡Listo! Un minuto completo.", // APROBADO
   },
   ocultarBotonHastaHecho: true, // antes de empezar solo se ven "Empezar" y "Luego"
   boton: "Continuar",
@@ -109,7 +116,8 @@ const respiracion = {
   siguiente: r => (r.respiracion === "luego" ? "tipp" : "respira_despues"),
 };
 
-const CARITAS = ["😣", "😟", "😐", "🙂", "😌"];
+// La calma se contesta con un clima; estos nombres los lee el lector de pantalla // APROBADO
+const CLIMAS = ["Tormenta", "Lluvia", "Nublado", "Sol con nubes", "Cielo despejado"];
 
 export const MISIONES_12 = [
   { id: "respirar", label: "Respirar 1 minuto al día", detalle: '"Inhala en 4, exhala en 6."', fija: { cuando: "esta_semana" } },
@@ -127,14 +135,16 @@ export const ME_AYUDA = [
 
 export const SEMILLA_12 = {
   id: "semilla12",
+  mundo: "clima",
   caminoId: "emotional_regulation", // ocupa la parada de la semilla DBT anterior
+  caminoTitulo: "Calmar el enojo", // APROBADO: en el Camino se lee de qué trata, no el nombre del mundo
   totalPasos: 6,
   puntos: true,
   bambu: 20,
   premiarSiYaLeida: true,
   atras: true,
   sinPortada: true,
-  inicio: "lectura",
+  inicio: "portada",
 
   compartir: ["meAyuda", "palabraPropuesta", "palabraElegida", "palabraElegidaEn"],
   soloLocal: ["tablero", "stopJuego"],
@@ -142,23 +152,40 @@ export const SEMILLA_12 = {
   portada: { etiqueta: "Semilla no.12", titulo: TITULO },
 
   pantallas: {
+    // APROBADO · Portada: de qué trata, qué se hace hoy, cuánto dura y qué verá la pareja
+    portada: {
+      tipo: "inicio",
+      pieza: "portada",
+      etiqueta: "Semilla no.12",
+      titulo: "Calma antes de explotar",
+      subtitulo: "Cuando el enojo sube mucho es fácil decir algo que lastima. Aprende a bajarlo antes de hablar.",
+      imagen: { src: "/lessons/dbt/dbt_portada.png", w: 290, h: 165 },
+      bandeja: "Hoy vas a…",
+      pasos: ["Conocer dos técnicas para calmarte", "Practicar una respiración de 1 minuto", "Armar tu parte del plan para cuando discutan"],
+      duracion: "Unos 10 minutos. Tu pareja solo verá qué te ayuda y la palabra de pausa que propongas, cuando los dos terminen.",
+      boton: "Empezar",
+      siguiente: "lectura",
+    },
     // 01 · Lectura
     lectura: {
       tipo: "lectura",
+      pieza: "lectura",
       botonSiguiente: "Siguiente",
-      boton: "Empezar",
+      boton: "A practicar", // APROBADO: "Empezar" ya está en la portada
+      saltar: "Saltar la lectura", // APROBADO: va directo al primer ejercicio
       tarjetas: [
         {
           etiqueta: "Semilla no.12",
           titulo: `🧘 ${TITULO}`,
+          escena: "intro",
           autor: AUTOR,
           imagen: img("01_lectura_intro"),
           texto: "Las emociones intensas pueden llevarnos a decir o hacer cosas que dañan la relación. La DBT, creada por Marsha Linehan, nos da herramientas concretas para bajar la intensidad y responder con más calma. Piensen en esta semilla como su caja de emergencia.",
         },
-        { titulo: STOP.titulo, subtitulo: STOP.subtitulo, imagen: img("01_lectura_stop"), letras: STOP.letras },
-        { titulo: TIPP.titulo, subtitulo: TIPP.subtitulo, imagen: img("01_lectura_tipp"), letras: TIPP.letras },
-        { titulo: VALIDAR.titulo, imagen: img("01_lectura_validar"), texto: VALIDAR.texto },
-        { titulo: REFLEXIONEN.titulo, texto: REFLEXIONEN.preguntas.join("\n") },
+        { titulo: STOP.titulo, escena: "stop", subtitulo: STOP.subtitulo, imagen: img("01_lectura_stop"), letras: STOP.letras, guia: "Cada letra es un paso. Las letras vienen del inglés." },
+        { titulo: TIPP.titulo, escena: "tipp", subtitulo: TIPP.subtitulo, imagen: img("01_lectura_tipp"), letras: TIPP.letras, guia: "Son cuatro opciones. Con una que te funcione es suficiente." },
+        { titulo: VALIDAR.titulo, escena: "validar", imagen: img("01_lectura_validar"), texto: VALIDAR.texto },
+        { titulo: REFLEXIONEN.titulo, tituloMundo: REFLEXIONEN.tituloMundo, escena: "juntos", preguntas: REFLEXIONEN.preguntas, texto: REFLEXIONEN.preguntas.join("\n"), guia: GUIA_REFLEXIONEN },
       ],
       siguiente: "cuandoExploto",
     },
@@ -166,8 +193,10 @@ export const SEMILLA_12 = {
     // 02 · Paso 1 · PRIVADO
     cuandoExploto: {
       tipo: "elegir_una",
+      pieza: "exploto",
       paso: 1,
       titulo: "Cuando sientes que vas a explotar, ¿qué haces casi siempre?",
+      ayuda: "Piensa en la última vez que te enojaste mucho y elige lo que más se parezca.", // APROBADO
       imagen: img("02_explotar"),
       campo: "cuandoExploto",
       opciones: [
@@ -186,13 +215,17 @@ export const SEMILLA_12 = {
     // 03 · Paso 2 · PRIVADO
     stop: {
       tipo: "ordenar",
+      pieza: "ordenar",
+      primero: "¿Cuál va primero?", // APROBADO
+      sigue: "¿Cuál sigue?", // APROBADO
       paso: 2,
-      titulo: "Pon en orden el STOP", // PROPUESTO (el mismo de la semilla DBT anterior)
+      titulo: "Pon en orden el STOP", // APROBADO (el mismo de la semilla DBT anterior)
+      ayuda: "Son los cuatro pasos para frenar antes de explotar. Toca primero el que harías primero, luego el que sigue.", // APROBADO
       campo: "stop",
       campoJuego: "stopJuego",
       tarjetas: STOP.letras, // en el orden correcto
       revueltas: ["O", "S", "P", "T"],
-      equivocada: "Esa va más adelante. ¿Cuál va primero?", // PROPUESTO
+      equivocada: "Esa va más adelante. ¿Cuál va primero?", // APROBADO
       retro: { texto: "Ya tienes tu STOP." },
       boton: "Continuar",
       siguiente: "respira_antes",
@@ -203,9 +236,12 @@ export const SEMILLA_12 = {
       tipo: "escala",
       paso: 3,
       titulo: "¿Cuánta calma sientes ahorita?",
+      ayuda: "Vas a respirar un minuto y a comparar tu calma antes y después. Toca un clima.", // APROBADO
+      pieza: "calma",
+      explica: "Tormenta es nada de calma. Cielo despejado es mucha calma.", // APROBADO
       campo: "respiraAntes",
-      niveles: CARITAS,
-      extremos: ["Nada", "Mucho"],
+      niveles: CLIMAS,
+      extremos: ["Nada", "Mucha"],
       privado: PRIVADO,
       boton: "Continuar",
       siguiente: "respira",
@@ -215,9 +251,13 @@ export const SEMILLA_12 = {
       tipo: "escala",
       paso: 3,
       titulo: "¿Y ahora?",
+      ayuda: "¿Cuánta calma sientes después de respirar? Toca un clima.", // APROBADO
+      pieza: "calma",
+      campoAntes: "respiraAntes",
+      marcaAntes: "Antes", // APROBADO
       campo: "respiraDespues",
-      niveles: CARITAS,
-      extremos: ["Nada", "Mucho"],
+      niveles: CLIMAS,
+      extremos: ["Nada", "Mucha"],
       privado: PRIVADO,
       retro: r => (!r.respiraDespues ? null : subio(r.respiraAntes, r.respiraDespues)
         ? { texto: "Eso hace tu cuerpo cuando exhalas más largo." }
@@ -229,8 +269,10 @@ export const SEMILLA_12 = {
     // 05 · Paso 4 · PRIVADO
     tipp: {
       tipo: "elegir_una",
+      pieza: "tipp",
       paso: 4,
       titulo: "¿Qué parte de TIPP te late probar?",
+      ayuda: "Son cuatro formas de calmar tu cuerpo cuando la emoción es muy fuerte. Elige una.", // APROBADO
       campo: "tipp",
       opciones: TIPP.letras.map(l => ({
         id: l.id,
@@ -248,10 +290,15 @@ export const SEMILLA_12 = {
     // 06 · Paso 5 · PRIVADO
     validar: {
       tipo: "clasificar",
+      pieza: "validar",
+      bandeja: "Toca una frase y luego su nube", // APROBADO
+      intenta: "Prueba con la otra nube.", // APROBADO
+      terminado: "¡Listo! Cada frase está en su nube", // APROBADO
       paso: 5,
       titulo: "¿Valida o no valida?",
+      ayuda: "Validar es reconocer lo que tu pareja siente, aunque tú lo veas distinto.", // APROBADO
       imagen: img("06_validar"),
-      etiquetaGlobo: "Tu pareja dice:", // PROPUESTO
+      etiquetaGlobo: "Tu pareja dice:", // APROBADO
       globo: '"Me sentí muy mal cuando no llegaste a la cena"',
       campo: "validar",
       cajas: [
@@ -272,8 +319,10 @@ export const SEMILLA_12 = {
     // 07 · Paso 6 · COMPARTIBLE (mochi)
     plan: {
       tipo: "elegir_y_escribir",
+      pieza: "plan",
       paso: 6,
       titulo: "Nuestro plan de emergencia",
+      ayuda: "Es lo que harán cuando una plática suba de tono. Contesta tu parte; tu pareja contestará la suya.", // APROBADO
       imagen: img("07_plan"),
       chips: {
         titulo: "Cuando me desbordo, lo que me ayuda es…",
@@ -284,8 +333,10 @@ export const SEMILLA_12 = {
       },
       corto: {
         titulo: "Nuestra palabra para pedir pausa",
+        ayuda: "Si alguien la dice, paran un rato y retoman la plática con más calma. Propón una.", // APROBADO
         campo: "palabraPropuesta",
-        max: 30, // PROPUESTO
+        max: 30, // APROBADO
+        ideas: "Ideas:", // APROBADO
         pistas: ["Pausa panda", "Tiempo"],
       },
       // El mochi se junta con las dos partes; la palabra elegida también viaja en la mitad de cada quien
@@ -293,10 +344,11 @@ export const SEMILLA_12 = {
       camposSaltar: ["meAyuda", "palabraPropuesta"],
       mochi: {
         titulo: "Nuestro plan de emergencia",
+        listo: "Ya contestaron los dos. Este es su plan.", // APROBADO
         leAyuda: "Cuando {nombre} se desborda, le ayuda…",
         palabraTitulo: "Nuestra palabra",
-        palabraInstruccion: "Toquen una para elegirla. La pueden cambiar cuando quieran.", // PROPUESTO
-        propuso: "La propuso {nombre}", // PROPUESTO
+        palabraInstruccion: "Toquen una para elegirla. La pueden cambiar cuando quieran.", // APROBADO
+        propuso: "La propuso {nombre}", // APROBADO
       },
       nota: COMPARTIDO,
       boton: "Continuar",
@@ -307,7 +359,9 @@ export const SEMILLA_12 = {
     // 08 · Misión
     mision: {
       tipo: "elegir_plan",
+      pieza: "mision",
       titulo: "Elige tu misión",
+      ayuda: AYUDA_MISION,
       imagen: img("08_mision"),
       campo: "accion",
       opciones: MISIONES_12,
@@ -319,6 +373,10 @@ export const SEMILLA_12 = {
     // 09
     sembrada: {
       tipo: "sembrada",
+      pieza: "final",
+      subtitulo: "Tu misión ya está en tu rutina de Raíces.",
+      privado: "Solo tú la ves",
+      nota: "Cuando la hagas, márcala en Raíces, en la parte “Yo”. Si esta semana no se puede, no pierdes nada.",
       mochiBrote: true, // el mochi amarillo con brote del Camino, en lugar de 09_sembrada.png
       sinAtras: true,
       titulo: "¡Semilla sembrada!",
@@ -338,7 +396,7 @@ export const SEMILLA_12 = {
     practicar: { boton: "Respirar ahora", arriba: true, inicio: "respira", pantallas: { respira: { ...respiracion, paso: undefined } } },
     consulta: [STOP, TIPP],
     bloques: [],
-    platicar: { titulo: REFLEXIONEN.titulo, preguntas: REFLEXIONEN.preguntas },
+    platicar: { titulo: REFLEXIONEN.titulo, tituloMundo: REFLEXIONEN.tituloMundo, preguntas: REFLEXIONEN.preguntas },
     propias: ["cuandoExploto", "tipp"],
     notaPrivada: PRIVADO,
   },
