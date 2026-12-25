@@ -177,6 +177,19 @@ export const PALABRAS_ANTERIOR = {
     todasTitulo: "Mis estrellitas",
     reto: "Mi reto",
     cerrar: "Cerrar",
+    // Contexto e instrucciones: aprobados por Johana, 25 dic 2026
+    contexto: "Cada estrellita guarda algo que te encanta de tu pareja",
+    salioContexto: "Lo bonito que ves en tu pareja",
+    salioIdea: "Recuerda un momento así. Si quieres, díselo hoy.",
+    retoContexto: "Lo que elegiste decirle a tu pareja, y cómo",
+    guia: {
+      abrir: "Cómo funciona",
+      titulo: "¿Para qué es mi frasquito?",
+      texto: "Para tener a la mano lo bonito que ves en tu pareja, sobre todo cuando no sabes qué decirle.",
+      pasos: ["Saca una estrellita", "Recuerda un momento así", "Si quieres, díselo con tus palabras"],
+      mas: "Las estrellitas salen de lo que escribes en la Semilla no.1. Si la repites, puedes juntar más.",
+      boton: "Entendido",
+    },
   },
 
   // Check-in a los 3 días. Textos propuestos en la conversación y aprobados,
