@@ -8,7 +8,7 @@ import LessonFlow from "../lessons/LessonFlow";
 import { mundoDe, piezaDe } from "../lessons/mundos";
 import { puedeContinuar, respuestasCompartibles, siguientePantalla, textoBoton } from "./leccionFlow";
 import { agregarHabitoSemilla, crearHabitoSemilla, rutinaRaices } from "./raices";
-import { DEL_DIA, alternarGesto, cieloFinal, cieloTerminado, estrellasDe, gestoElegido, hayLuz, momentoSugerido, responder, retomarAnterior } from "./cielo";
+import { DEL_DIA, cieloFinal, cieloTerminado, estrellasDe, gestoElegido, hayLuz, momentoSugerido, responder, retomarAnterior } from "./cielo";
 
 const P = S.pantallas;
 const valor = (x, r) => (typeof x === "function" ? x(r) : x);
@@ -26,18 +26,10 @@ describe("Semilla no.9 · De sol a luna", () => {
     expect(semillaDeLeccion("lesson8")).toBe(S);
     const camino = [S.inicio];
     while (P[camino.at(-1)].siguiente) camino.push(siguientePantalla(S, camino.at(-1), R));
-    expect(camino).toEqual(["portada", "nube", "dia", "semana", "juego", "favorito", "gesto", "final"]);
+    expect(camino).toEqual(["portada", "dia", "semana", "favorito", "gesto", "final"]);
   });
   it("sin besos, caricias, abrazos, acuerdos ni barras de género", () => {
     expect(JSON.stringify(S)).not.toMatch(/beso|caricia|abraz|acuerdo|o\/a\b/i);
-  });
-  it("la nube se despeja con los 5 gestos y se puede quitar uno", () => {
-    const con = nube => ({ respuestas: { nube } });
-    expect(P.nube.boton({ nube: R.nube.slice(0, 3) })).toBe("Te faltan 2");
-    expect(P.nube.boton({ nube: R.nube.slice(0, 4) })).toBe("Te falta 1");
-    expect(puedeContinuar(P.nube, con(R.nube.slice(1)))).toBe(false);
-    expect(puedeContinuar(P.nube, con(R.nube))).toBe(true);
-    expect(alternarGesto(["a", "b"], "a")).toEqual(["b"]);
   });
   it("cada momento guarda su respuesta y se puede cambiar", () => {
     let r = responder(P.dia, {}, "salir", "a_veces");

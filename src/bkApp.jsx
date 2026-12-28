@@ -19,7 +19,7 @@ import {
   fbSaveBurbuja, fbListenBurbuja,
   fbSendNotif, fbListenNotifs, fbMarkNotifRead,
   fbSaveStreakInteraction, fbListenStreakInteractions,
-  fbSaveStreakProfile, fbListenStreakProfile,
+  fbListenStreakProfile,
   fbPegarEstampa, fbRecogerPremioAlbum, fbEntregarRegalos,
   fbSaveDailyAnswer,
   fbSaveRaicesNos, fbNotarRaiz, fbListenRaicesNos, fbAgregarRaizSemilla,
@@ -57,7 +57,9 @@ import { MITOS_QUIZ } from "./content/mitos";
 import { getDateKeyLocal } from "./dailySeed";
 import LessonCardWizard from "./components/LessonCardWizard";
 import LenguajesSerie from "./lessons/LenguajesSerie";
+import { LETRERO_LECCION } from "./content/objetivos";
 import { borrarDefusion } from "./logic/defusion";
+import { borrarPractica, guardarPractica, leerPractica } from "./logic/practica";
 import CheckinReto, { CheckinPlan } from "./lessons/CheckinReto";
 import InvitacionPlan from "./lessons/InvitacionPlan";
 import Frasquito from "./lessons/Frasquito";
@@ -103,7 +105,6 @@ import { HOY } from "./content/hoy";
 import { leerInvitado, guardarInvitado, guardarFotoInvitado, leerFotoInvitado, quitarFotoInvitado, borrarInvitado } from "./logic/invitado";
 import { CUARTOS } from "./content/casa";
 import { avanceCuarto, itemsDeCuarto, textoAbre } from "./logic/casa";
-import { toJsDate, STREAK_MILESTONES, addDaysToKey, computeDailyStreakData, computeStreakAnalytics, WEEKDAY_NAMES } from "./logic/racha";
 import { calcularAjusteJm, devolverFlores, primeraDelDia, BAMBU_LECCION, BAMBU_CONSEJO } from "./logic/bambu";
 import { calcularEntrega, regalosPendientes, aplicarEntrega, seVende } from "./logic/regalos";
 import Regalo from "./components/Regalo";
@@ -159,7 +160,7 @@ const LENGUAJES_VACIO = { frasquito: [], lecciones: {}, progreso: {}, retos: [],
 const MAX_MESSAGE_LENGTH = 220;
 const BUBBLE_PREVIEW_LENGTH = 38;
 
-const STREAK_TYPES = {
+const TIPOS_CONEXION = {
   message: "Mensaje de amor",
   exercise: "Ejercicio o lección",
   gratitude: "Gratitud",
@@ -168,12 +169,6 @@ const STREAK_TYPES = {
   agreement: "Acuerdo en Burbuja",
   dailySeed: "Semilla del día",
 };
-
-const STREAK_RESOURCES = [
-  { type: "Artículo", title: "Escucha activa en pareja (5 minutos)", url: "https://www.gottman.com/blog/active-listening/" },
-  { type: "Video", title: "Reparar conflictos con calidez", url: "https://www.youtube.com/watch?v=AKTyPgwfPgg" },
-  { type: "Artículo", title: "Microhábitos de conexión emocional", url: "https://positivepsychology.com/emotional-intimacy/" },
-];
 
 class SectionErrorBoundary extends React.Component {
   constructor(props) {
@@ -1791,7 +1786,7 @@ function ExModal({ ex, onClose, onComplete, nameA, nameB, user, onGoToGarden }) 
       <div style={{ textAlign: "center", padding: "8px 0" }}>
         <div style={{ marginBottom: 10 }}><CouplePandaSVG happy size={110} /></div>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.5rem", color: C.dark, marginBottom: 4 }}>¡Lo hicieron juntos!</div>
-        <div style={{ fontSize: "0.85rem", color: C.inkM, marginBottom: 12 }}>Sus pandas están muy felices de verlos crecer</div>
+        <div style={{ fontSize: "0.85rem", color: C.inkM, marginBottom: 12 }}>Sus pandas están bien contentos</div>
 
         <div style={{ background: C.gold, color: C.ink, borderRadius: 12, padding: "10px 22px", fontFamily: "'Baloo 2',sans-serif", fontSize: "1.1rem", display: "inline-block", marginBottom: 12, boxShadow: "0 3px 0 rgba(0,0,0,0.14)" }}>
           +{pts + masteryBonus} bambú 🌿
@@ -2225,15 +2220,18 @@ function getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole) {
 }
 
 // `abrir` = parada que se abre al entrar (viene de la tarjeta "Hoy"); al cerrarla se avisa con `onVolver`
-function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, toast, abrir, onVolver }) {
+function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, toast, abrir, onVolver, claveLocal }) {
   const myRole = user?.isOwner !== false ? "owner" : "partner";
   const partnerRole = myRole === "owner" ? "partner" : "owner";
   const [step, setStep] = useState(null);
   const deHoy = useRef(false);
   const closeStep = useCallback(() => { setStep(null); if (deHoy.current) { deHoy.current = false; onVolver?.(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Al terminar una lección, invitar a practicarla ahí mismo
+  // Al terminar una lección, invitar a practicarla. Si se va a Raíces con "Ver mi rutina", la invitación espera a que vuelva
   const [pendingLesson, setPendingLesson] = useState(null);
+  const [porPracticar, setPorPracticar] = useState(() => leerPractica(claveLocal));
   const [practice, setPractice] = useState(null);
+  const recienHecha = useRef(false);
+  const cerrarPractica = () => { borrarPractica(claveLocal); setPorPracticar(null); setPractice(null); };
   // Semilla recién terminada: lleva destellos mientras sigan en el Camino
   const [justDone, setJustDone] = useState(null);
   const openStep = st => {
@@ -2241,13 +2239,23 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, toast,
     setStep(st);
   };
   useEffect(() => {
-    if (step || !pendingLesson || !lessonsDone?.[pendingLesson]?.[myRole]) return;
+    if (!pendingLesson || !lessonsDone?.[pendingLesson]?.[myRole]) return;
+    if (CAMINO_LESSON_PRACTICE[pendingLesson]) { // se guarda antes de cerrar: el último botón puede sacar del Camino
+      recienHecha.current = true;
+      guardarPractica(claveLocal, pendingLesson);
+      setPorPracticar(pendingLesson);
+    }
+    if (step) return;
     setJustDone(pendingLesson);
-    // Después del aviso de "Lección completada" para no taparlo
-    const ex = EXERCISES.find(e => e.id === CAMINO_LESSON_PRACTICE[pendingLesson]) || null;
-    const t = setTimeout(() => { setPendingLesson(null); setPractice(ex); }, 2200);
+    setPendingLesson(null);
+  }, [step, pendingLesson, lessonsDone, myRole, claveLocal]);
+  useEffect(() => {
+    const ex = !step && porPracticar && EXERCISES.find(e => e.id === CAMINO_LESSON_PRACTICE[porPracticar]);
+    if (!ex) return;
+    // Recién terminada: después del aviso de "Semilla completada" para no taparlo
+    const t = setTimeout(() => { recienHecha.current = false; setPractice(ex); }, recienHecha.current ? 2200 : 900);
     return () => clearTimeout(t);
-  }, [step, pendingLesson, lessonsDone, myRole]);
+  }, [step, porPracticar]);
 
   const nodes = useMemo(() => getCaminoNodes(conoce, burbuja, lessonsDone, myRole, partnerRole)
     .map(n => (n.kind === "leccion" && justDone && n.lesson?.id === justDone ? { ...n, justDone: true } : n)),
@@ -2305,7 +2313,7 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, toast,
 
       {overlayStep && renderStep(step, closeStep)}
       {practice && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(15,25,15,0.55)", zIndex: 5000, display: "flex", alignItems: "flex-end" }} onClick={e => { if (e.target === e.currentTarget) setPractice(null); }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15,25,15,0.55)", zIndex: 5000, display: "flex", alignItems: "flex-end" }} onClick={e => { if (e.target === e.currentTarget) cerrarPractica(); }}>
           <div style={{ background: C.white, borderRadius: "22px 22px 0 0", padding: "18px 20px 34px", width: "100%", maxWidth: 480, margin: "0 auto", textAlign: "center", animation: "fadeIn 0.25s ease" }}>
             <div style={{ width: 34, height: 5, background: C.border, borderRadius: 50, margin: "0 auto 14px" }} />
             <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "#3f7a44", letterSpacing: "0.3px", marginBottom: 6 }}>¿LO PRACTICAN JUNTOS?</div>
@@ -2314,8 +2322,8 @@ function Camino({ user, conoce, burbuja, lessonsDone, bamboo, renderStep, toast,
             <div style={{ fontSize: "0.82rem", color: C.inkM, lineHeight: 1.55, margin: "8px 0 16px" }}>
               Cuando estén en el mismo lugar, prueben esto para llevar la semilla a la vida real. ⏱ {practice.time}
             </div>
-            <Btn onClick={() => { const ex = practice; setPractice(null); openStep({ kind: "ejercicio", ex }); }} style={{ width: "100%", marginBottom: 8 }}>Hacerlo ahora →</Btn>
-            <button onClick={() => setPractice(null)} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Ahora no</button>
+            <Btn onClick={() => { const ex = practice; cerrarPractica(); openStep({ kind: "ejercicio", ex }); }} style={{ width: "100%", marginBottom: 8 }}>Hacerlo ahora →</Btn>
+            <button onClick={cerrarPractica} style={{ background: "none", border: "none", color: C.inkL, fontWeight: 800, fontSize: "0.85rem", cursor: "pointer", padding: 8 }}>Ahora no</button>
           </div>
         </div>
       )}
@@ -2376,164 +2384,6 @@ function Burbuja({ step, onStepClose, onBack, burbuja, user, planes = [], onAbri
     <Acuerdos burbuja={burbuja} rol={myRole} nombres={{ owner: nameA, partner: nameB }} secciones={secciones}
       Icono={ConoceIcon} step={step} onStepClose={onStepClose} onBack={onBack} acciones={acciones}
       extraArriba={hayPlanes ? <div style={{ marginTop: 18 }}><BurbujaPlanes planes={planes} myRole={myRole} onAbrir={onAbrirPlan} /></div> : null} />
-  );
-}
-
-function StreakSection({ streakInfo, streakAnalytics, onUpdateSettings, user }) {
-  const [openSettings, setOpenSettings] = useState(false);
-  const settings = streakInfo?.settings || { reminderEnabled: true, reminderHour: "20:00", reminderTone: "suave" };
-  const current = streakInfo?.currentStreak || 0;
-  const longest = streakInfo?.longestStreak || 0;
-  const nextMilestone = streakInfo?.nextMilestone || null;
-  const todayDone = !!streakInfo?.todayDone;
-  const pairName = user?.names || "su pareja";
-  const toneText = {
-    suave: `Hola ${pairName}, hoy una mini conexion de 3 minutos ya cuenta 💚`,
-    amistoso: `Equipo ${pairName}: su Mochi diario los espera 🐼`,
-    energico: `Vamos ${pairName}, mantengan viva la racha de hoy ⚡`,
-  };
-
-  const saveSetting = (patch) => {
-    onUpdateSettings({
-      ...settings,
-      ...patch,
-    });
-  };
-
-  return (
-    <div style={{ margin: "0 14px 12px", background: C.white, borderRadius: 18, padding: 16, boxShadow: `0 3px 0 ${C.border}`, border: `1.5px solid ${C.border}` }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
-        <div>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1rem", color: C.dark }}>Su racha de conexión</div>
-          <div style={{ fontSize: "0.76rem", color: C.inkL, fontWeight: 700 }}>Conecten un poquito cada día y la racha sigue viva</div>
-        </div>
-        <div style={{ background: todayDone ? C.mint : C.sandL, borderRadius: 999, padding: "6px 10px", fontSize: "0.68rem", fontWeight: 800, color: todayDone ? C.teal : C.inkL }}>
-          {todayDone ? "Hoy completado" : "Hoy pendiente"}
-        </div>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
-        <div style={{ background: C.cream, borderRadius: 12, padding: "10px 12px", border: `1px solid ${C.border}` }}>
-          <div style={{ fontSize: "0.68rem", color: C.inkL, fontWeight: 800 }}>Racha actual</div>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.45rem", color: C.dark }}>{current} dias</div>
-        </div>
-        <div style={{ background: C.cream, borderRadius: 12, padding: "10px 12px", border: `1px solid ${C.border}` }}>
-          <div style={{ fontSize: "0.68rem", color: C.inkL, fontWeight: 800 }}>Mejor racha</div>
-          <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.45rem", color: C.dark }}>{longest} dias</div>
-        </div>
-      </div>
-
-      <div style={{ marginBottom: 8 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-          <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800 }}>Camino a la siguiente meta</div>
-          <div style={{ fontSize: "0.72rem", color: C.inkM, fontWeight: 800 }}>
-            {nextMilestone ? `Meta: ${nextMilestone} días` : "Todas las metas desbloqueadas"}
-          </div>
-        </div>
-        <div style={{ width: "100%", height: 12, borderRadius: 999, background: C.sand, overflow: "hidden", border: `1px solid ${C.border}` }}>
-          <div style={{ width: `${streakInfo?.progressPct || 0}%`, height: "100%", background: "linear-gradient(90deg, #8bbe6a 0%, #4f7a5e 100%)", transition: "width 0.35s ease" }} />
-        </div>
-      </div>
-
-      <div style={{ marginBottom: 10, display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
-        {STREAK_MILESTONES.map(m => {
-          const done = (streakInfo?.unlockedMilestones || []).includes(m);
-          return (
-            <div key={m} style={{ minWidth: 108, borderRadius: 12, padding: "10px 9px", border: `1px solid ${done ? C.teal : C.border}`, background: done ? "#e8f7f1" : C.sandL, textAlign: "center", opacity: done ? 1 : 0.72 }}>
-              <div style={{ fontSize: "1.1rem", marginBottom: 2 }}>🐼</div>
-              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: C.dark }}>Mochi {m}</div>
-              <div style={{ fontSize: "0.64rem", color: C.inkL, fontWeight: 700 }}>{done ? "Desbloqueado" : `${m} días`}</div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div style={{ background: C.sandL, borderRadius: 12, padding: "10px 10px", border: `1px solid ${C.border}`, marginBottom: 10 }}>
-        <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800, marginBottom: 7 }}>Cómo van</div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
-          <div style={{ background: C.white, borderRadius: 9, padding: "8px 9px", border: `1px solid ${C.border}` }}>
-            <div style={{ fontSize: "0.64rem", color: C.inkL, fontWeight: 800 }}>Últimos 7 días</div>
-            <div style={{ fontSize: "1rem", color: C.dark, fontWeight: 800 }}>{streakAnalytics?.retention7 || 0}%</div>
-            <div style={{ fontSize: "0.62rem", color: C.inkM, fontWeight: 700 }}>{streakAnalytics?.active7 || 0}/7 días activos</div>
-          </div>
-          <div style={{ background: C.white, borderRadius: 9, padding: "8px 9px", border: `1px solid ${C.border}` }}>
-            <div style={{ fontSize: "0.64rem", color: C.inkL, fontWeight: 800 }}>Últimos 30 días</div>
-            <div style={{ fontSize: "1rem", color: C.dark, fontWeight: 800 }}>{streakAnalytics?.retention30 || 0}%</div>
-            <div style={{ fontSize: "0.62rem", color: C.inkM, fontWeight: 700 }}>{streakAnalytics?.active30 || 0}/30 días activos</div>
-          </div>
-        </div>
-        <div style={{ fontSize: "0.7rem", color: C.inkM, fontWeight: 700, lineHeight: 1.55 }}>
-          Tendencia semanal: {streakAnalytics?.trendDeltaDays >= 0 ? `+${streakAnalytics?.trendDeltaDays || 0}` : streakAnalytics?.trendDeltaDays || 0} dias vs semana anterior.
-          Dia mas flojo: {streakAnalytics?.weakestWeekday?.name || "-"}.
-        </div>
-      </div>
-
-      {!!streakInfo?.celebrationText && (
-        <div style={{ background: "linear-gradient(120deg, #fff1c2 0%, #ffe5b4 100%)", borderRadius: 12, padding: "9px 10px", border: "1px solid #f3d38a", marginBottom: 10, animation: "fadeIn 0.25s ease" }}>
-          <div style={{ fontSize: "0.78rem", color: "#7a5a11", fontWeight: 800 }}>{streakInfo.celebrationText}</div>
-        </div>
-      )}
-
-      <div style={{ background: C.cream, borderRadius: 12, padding: "9px 10px", border: `1px solid ${C.border}`, marginBottom: 8 }}>
-        <div style={{ fontSize: "0.74rem", color: C.inkM, lineHeight: 1.6, fontWeight: 700 }}>
-          Hoy para {pairName}: compartan una apreciacion especifica, una emocion del dia y una accion de cuidado mutuo.
-        </div>
-      </div>
-
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => setOpenSettings(v => !v)}>
-        <div style={{ fontSize: "0.74rem", color: C.inkL, fontWeight: 800 }}>Recordatorios</div>
-        <div style={{ fontSize: "0.74rem", color: C.inkM, fontWeight: 800 }}>{openSettings ? "Ocultar" : "Configurar"}</div>
-      </div>
-
-      {openSettings && (
-        <div style={{ marginTop: 8, background: C.sandL, borderRadius: 12, padding: "10px 10px", border: `1px solid ${C.border}` }}>
-          <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, fontSize: "0.76rem", color: C.ink, fontWeight: 700 }}>
-            <input type="checkbox" checked={!!settings.reminderEnabled} onChange={(e) => saveSetting({ reminderEnabled: e.target.checked })} />
-            Enviar recordatorio suave
-          </label>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            <div>
-              <div style={{ fontSize: "0.66rem", color: C.inkL, fontWeight: 800, marginBottom: 4 }}>Hora sugerida</div>
-              <input type="time" value={settings.reminderHour || "20:00"} onChange={(e) => saveSetting({ reminderHour: e.target.value })} style={{ width: "100%", border: `1.5px solid ${C.border}`, borderRadius: 8, padding: "7px 8px", fontFamily: "'Nunito',sans-serif" }} />
-            </div>
-            <div>
-              <div style={{ fontSize: "0.66rem", color: C.inkL, fontWeight: 800, marginBottom: 4 }}>Tono</div>
-              <select value={settings.reminderTone || "suave"} onChange={(e) => saveSetting({ reminderTone: e.target.value })} style={{ width: "100%", border: `1.5px solid ${C.border}`, borderRadius: 8, padding: "7px 8px", fontFamily: "'Nunito',sans-serif", background: C.white }}>
-                <option value="suave">Suave</option>
-                <option value="amistoso">Amistoso</option>
-                <option value="energico">Enérgico</option>
-              </select>
-            </div>
-          </div>
-          <div style={{ marginTop: 8, fontSize: "0.72rem", color: C.inkM, fontWeight: 700, lineHeight: 1.6 }}>
-            Vista previa: {toneText[settings.reminderTone || "suave"]}
-          </div>
-        </div>
-      )}
-
-      <div style={{ marginTop: 10, background: C.cream, borderRadius: 12, padding: "9px 10px", border: `1px solid ${C.border}` }}>
-        <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800, marginBottom: 4 }}>Cómo recuperar la racha</div>
-        <div style={{ fontSize: "0.74rem", color: C.inkM, fontWeight: 700, lineHeight: 1.65 }}>
-          1) Hagan algo juntos hoy: un mensaje, una gratitud, un momento, un ejercicio, Conócete o un acuerdo.
-        </div>
-        <div style={{ fontSize: "0.74rem", color: C.inkM, fontWeight: 700, lineHeight: 1.65 }}>
-          2) Cuando los dos vuelven a conectar, la racha arranca de nuevo y sube cada día.
-        </div>
-        <div style={{ fontSize: "0.74rem", color: C.inkM, fontWeight: 700, lineHeight: 1.65 }}>
-          3) Al llegar a cada meta, se desbloquea su recompensa Mochi 🐼.
-        </div>
-      </div>
-
-      <div style={{ marginTop: 10 }}>
-        <div style={{ fontSize: "0.72rem", color: C.inkL, fontWeight: 800, marginBottom: 5 }}>Para leer o ver juntos</div>
-        {STREAK_RESOURCES.map(r => (
-          <a key={r.url} href={r.url} target="_blank" rel="noreferrer" style={{ display: "block", textDecoration: "none", background: C.sandL, border: `1px solid ${C.border}`, borderRadius: 10, padding: "8px 9px", marginBottom: 6 }}>
-            <div style={{ fontSize: "0.68rem", color: C.inkL, fontWeight: 800 }}>{r.type}</div>
-            <div style={{ fontSize: "0.78rem", color: C.ink, fontWeight: 700, lineHeight: 1.5 }}>{r.title}</div>
-          </a>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -3004,14 +2854,13 @@ function ConsejoDelDiaSection({ user, onClaimReward, openRef }) {
 // ═══════════════════════════════════════════════════════
 // TEST STATS SECTION — Muestra estadísticas del test en el perfil
 // ═══════════════════════════════════════════════════════
-function TestStatsSection({ testScores, onRetakeTest, lastTestDate, streakInfo }) {
+function TestStatsSection({ testScores, onRetakeTest, lastTestDate }) {
 
   // Calcular cuándo se puede repetir el test
   const now = new Date();
   const lastTest = lastTestDate ? new Date(lastTestDate) : null;
   const daysSinceLastTest = lastTest ? Math.floor((now - lastTest) / (1000 * 60 * 60 * 24)) : 999;
-  const currentStreak = streakInfo?.currentStreak || 0;
-  const canRetake = daysSinceLastTest >= 7 || currentStreak === 6;
+  const canRetake = daysSinceLastTest >= 7;
   const daysRemaining = Math.max(0, 7 - daysSinceLastTest);
 
   const diagnosis = buildTestDiagnosis(testScores || {});
@@ -3046,7 +2895,7 @@ function TestStatsSection({ testScores, onRetakeTest, lastTestDate, streakInfo }
 }
 
 // ═══════════════════════════════════════════════════════
-// CARRIL "YO" — amor propio: racha personal + diario privado
+// CARRIL "YO" — amor propio: check-in + diario privado
 // ═══════════════════════════════════════════════════════
 const YO_MOODS = [
   { k: "muy_bajo", e: "😞", l: "Muy bajo" },
@@ -3058,16 +2907,16 @@ const YO_MOODS = [
 
 const AUTOCOMPASION_PROMPTS = [
   "Si alguien que quieres hubiera vivido tu día de hoy, ¿qué le dirías?",
-  "Nombra una cosa que hiciste bien hoy, aunque sea diminuta.",
+  "¿Qué hiciste bien hoy, aunque sea chiquito?",
   "¿Qué necesitas hoy que todavía no le has pedido a nadie?",
-  "¿Qué emoción está pidiendo tu atención ahora mismo?",
+  "¿Qué es lo que más estás sintiendo ahorita?",
   "¿Qué estás cargando que no te toca cargar?",
   "¿En qué te pareciste hoy a la persona que quieres ser?",
-  "¿Cuál es el paso más pequeño posible hacia lo que te importa?",
+  "¿Qué pasito puedes dar hoy hacia algo que te importa?",
   "¿Dónde te exigiste hoy más de lo que le exigirías a alguien más?",
 ];
 
-function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
+function CarrilYo({ user, entries, yo, onCheckin, onSaveEntry }) {
   const [view, setView] = useState("home");
   const [quickType, setQuickType] = useState(null);
 
@@ -3098,11 +2947,6 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
   const dayIndex = Math.floor(new Date(`${todayKey}T00:00:00`).getTime() / 86400000);
   const prompt = AUTOCOMPASION_PROMPTS[Math.abs(dayIndex) % AUTOCOMPASION_PROMPTS.length];
 
-  const cur = streak?.currentStreak || 0;
-  const best = Math.max(streak?.longestStreak || 0, cur);
-  const week = streak?.last7 || [];
-  const weekDone = week.filter(d => d.done).length;
-  const weekGoal = 4;
   const card = { background: C.white, borderRadius: 18, padding: "15px 16px", marginBottom: 12, border: `1.5px solid ${C.border}`, boxShadow: `0 3px 0 ${C.border}` };
   const h = { fontFamily: "'Baloo 2',sans-serif", fontSize: "1.05rem", color: C.dark, marginBottom: 4 };
 
@@ -3111,70 +2955,16 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
       <div style={{ background: C.dark, padding: "max(44px, calc(var(--margen-arriba, 0px) + 12px)) 20px 22px" }}>
         <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "1.5rem", color: C.cream2, marginBottom: 4 }}>🪷 Yo</div>
         <div style={{ fontSize: "0.82rem", color: `${C.cream}99`, lineHeight: 1.55 }}>
-          Tu carril propio. No necesitas a nadie más para avanzar aquí.
+          Esto es solo para ti, a tu ritmo.
         </div>
       </div>
 
       <div style={{ padding: "12px 14px 0" }}>
-        {/* ─── Racha personal ─── */}
-        <div style={{ ...card, background: C.cream }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ minWidth: 64, textAlign: "center" }}>
-              <div style={{ fontFamily: "'Baloo 2',sans-serif", fontSize: "2.4rem", color: C.dark, lineHeight: 1 }}>{cur}</div>
-              <div style={{ fontSize: "0.66rem", fontWeight: 800, color: C.inkL, textTransform: "uppercase", letterSpacing: "0.5px", marginTop: 2 }}>
-                {cur === 1 ? "día" : "días"}
-              </div>
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={h}>Mi racha personal</div>
-              <div style={{ fontSize: "0.78rem", color: C.inkM, lineHeight: 1.55 }}>
-                Días seguidos en que te dedicaste algo a ti. Es tuya: no depende de tu pareja.
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: "flex", gap: 6, marginTop: 14 }}>
-            {week.map(d => (
-              <div key={d.key} style={{ flex: 1, textAlign: "center" }}>
-                <div style={{
-                  height: 30, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center",
-                  background: d.done ? C.dark : C.white,
-                  border: `1.5px solid ${d.done ? C.dark : C.border}`,
-                  color: d.done ? C.cream2 : C.inkL, fontSize: "0.8rem",
-                }}>{d.done ? "🌿" : ""}</div>
-                <div style={{ fontSize: "0.6rem", fontWeight: 800, color: d.key === todayKey ? C.dark : C.inkL, marginTop: 3 }}>{d.name}</div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ marginTop: 12, background: C.white, borderRadius: 12, padding: "10px 12px", border: `1.5px solid ${C.border}` }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-              <span style={{ fontSize: "0.78rem", fontWeight: 800, color: C.dark }}>
-                {weekDone >= weekGoal ? "Meta de la semana cumplida 🌿" : `Meta amable: ${weekGoal} de 7 días`}
-              </span>
-              <span style={{ fontSize: "0.74rem", fontWeight: 800, color: C.inkL }}>{weekDone}/7</span>
-            </div>
-            <div style={{ height: 8, background: C.border, borderRadius: 50, overflow: "hidden" }}>
-              <div style={{ width: `${Math.min(100, Math.round((weekDone / weekGoal) * 100))}%`, height: "100%", background: C.dark, borderRadius: 50, transition: "width .4s" }} />
-            </div>
-            {streak?.nextMilestone && (
-              <div style={{ fontSize: "0.72rem", color: C.inkL, marginTop: 8 }}>
-                Siguiente marca: {streak.nextMilestone} días ({streak.progressPct}%)
-              </div>
-            )}
-          </div>
-
-          <div style={{ fontSize: "0.75rem", color: C.inkM, lineHeight: 1.55, marginTop: 10 }}>
-            Un día sin aparecer no borra nada. Tu récord sigue siendo <b>{best} {best === 1 ? "día" : "días"}</b>:
-            aquí volver cuenta más que no fallar.
-          </div>
-        </div>
-
         {/* ─── Check-in de hoy ─── */}
         <div style={card}>
           <div style={h}>¿Cómo estoy hoy?</div>
           <div style={{ fontSize: "0.78rem", color: C.inkM, lineHeight: 1.55, marginBottom: 12 }}>
-            Un toque. Ponerle nombre a lo que sientes ya baja un poco la intensidad.
+            Con un toque basta. Ponerle nombre a lo que sientes ayuda a que pese un poco menos.
           </div>
           <div style={{ display: "flex", gap: 7 }}>
             {YO_MOODS.map(m => {
@@ -3241,7 +3031,7 @@ function CarrilYo({ user, entries, yo, streak, onCheckin, onSaveEntry }) {
         </div>
 
         <div style={{ fontSize: "0.73rem", color: C.inkL, lineHeight: 1.6, textAlign: "center", padding: "4px 8px 8px" }}>
-          🔒 Nada de esta pestaña se comparte: ni tus entradas, ni tu ánimo, ni tu racha personal.
+          🔒 Nada de esta pestaña se comparte: ni tus entradas ni tu ánimo.
           Se guarda en tu cuenta y tu pareja no tiene acceso.
         </div>
       </div>
@@ -3340,7 +3130,7 @@ function EliminarCuenta({ user, ocupado, onOcupado, onCancelar, onEliminar }) {
   );
 }
 
-function Perfil({ user, onCerrarAyuda, cerrado, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, streakInfo, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onQuitarFotoMomento, onAgregarFotoMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAlbum, sobres = 0, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [], falta = "", onInvitar }) {
+function Perfil({ user, onCerrarAyuda, cerrado, bamboo, garden, accessories, exDone, messages, burbuja, conoce, lessonsDone, coupleInfo, onSaveCoupleInfo, onSaveNames, onLogout, testScores, onRetakeTest, onDeleteAccount, gratitud, momentos, onAddGratitud, onAddMomento, onQuitarFotoMomento, onAgregarFotoMomento, onSendMessage, onClaimDailyTip, diarioEntries, onSaveDiarioEntry, semillasHechas = [], renderAlbum, sobres = 0, renderAcuerdos, renderFrasquito, tieneFrasquito, renderTestsPrivados, libretas = [], falta = "", onInvitar }) {
   const [editMode, setEditMode] = useState(false);
   const [acuerdosView, setAcuerdosView] = useState(false);
   const [frasquitoView, setFrasquitoView] = useState(false);
@@ -3412,7 +3202,7 @@ function Perfil({ user, onCerrarAyuda, cerrado, bamboo, garden, accessories, exD
     { key: "favoriteMovie", label: "🎬 Película favorita juntos", ph: "La que ven siempre" },
     { key: "sharedDream", label: "🌙 Sueño compartido", ph: "Lo que sueñan juntos" },
     { key: "petNames", label: "🐾 Apodos del uno al otro", ph: "Ej: mi osito, mi sol..." },
-    { key: "mantra", label: "✨ Mantra de la relación", ph: "Una frase que los define" },
+    { key: "mantra", label: "✨ Su frase", ph: "Una frase muy de ustedes" },
     { key: "nextAdventure", label: "🗺 Próxima aventura", ph: "A dónde quieren ir" },
     { key: "bucketList", label: "📋 Lista de deseos", ph: "Cosas que quieren hacer juntos" },
   ];
@@ -3491,7 +3281,7 @@ function Perfil({ user, onCerrarAyuda, cerrado, bamboo, garden, accessories, exD
         <div style={{ padding: "14px 14px 0", animation: "fadeIn 0.25s ease" }}>
           {seccion === "momentos" && <MomentosSection user={user} momentos={momentos} onAddMomento={onAddMomento} onQuitarFoto={onQuitarFotoMomento} onAgregarFoto={onAgregarFotoMomento} />}
           {seccion === "gratitud" && <GratitudSection user={user} gratitud={gratitud} onAddGratitud={onAddGratitud} />}
-          {seccion === "test" && <TestStatsSection testScores={testScores} onRetakeTest={onRetakeTest} lastTestDate={user?.lastTestDate} streakInfo={streakInfo} />}
+          {seccion === "test" && <TestStatsSection testScores={testScores} onRetakeTest={onRetakeTest} lastTestDate={user?.lastTestDate} />}
         </div>
       </div>
     );
@@ -3524,7 +3314,6 @@ function Perfil({ user, onCerrarAyuda, cerrado, bamboo, garden, accessories, exD
   // Mismo sistema que Juntos y Camino: etiquetas en mayúsculas, tarjetas blancas con borde y sombra
   const etiqueta = { fontSize: "0.74rem", fontWeight: 800, color: "#756391", letterSpacing: "0.3px", margin: "14px 18px 7px" };
   const tarjeta = { background: C.white, border: `1.5px solid ${C.border}`, boxShadow: `0 3px 0 ${C.border}`, borderRadius: 18 };
-  const racha = streakInfo?.currentStreak || 0;
 
   if (seccion === "ayuda") return <Ayuda onCerrar={onCerrarAyuda} />;
 
@@ -3624,11 +3413,10 @@ function Perfil({ user, onCerrarAyuda, cerrado, bamboo, garden, accessories, exD
   return (
     <div className="nos" style={{ background: C.sandL, minHeight: "100vh", paddingBottom: 90 }}>
       <style>{NOS_CSS}</style>
-      {/* ── ENCABEZADO: nombres, racha, bambú y el engrane de Ajustes ── */}
+      {/* ── ENCABEZADO: nombres, bambú y el engrane de Ajustes ── */}
       <div style={{ background: C.dark, padding: "max(42px, calc(var(--margen-arriba, 0px) + 12px)) 16px 14px", display: "flex", alignItems: "center", gap: 10 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: "'Baloo 2',sans-serif", fontWeight: 800, fontSize: "1.6rem", color: C.cream2, lineHeight: 1.08, overflowWrap: "anywhere" }}>{user?.names || "Nosotros"}</div>
-          {racha > 0 && <div style={{ fontSize: "0.88rem", color: "#cfc3e2", fontWeight: 800, marginTop: 3 }}>🔥 {racha} {racha === 1 ? "día" : "días"} de racha</div>}
         </div>
         <div style={{ flexShrink: 0, background: C.olive, borderRadius: 20, padding: "5px 12px", fontFamily: "'Baloo 2',sans-serif", fontSize: "0.92rem", color: C.cream2 }}>{bamboo} 🌿</div>
         <button type="button" aria-label="Ajustes" onClick={() => abrir("ajustes")} style={{ flexShrink: 0, width: 44, height: 44, padding: 0, border: 0, borderRadius: "50%", background: "rgba(255,255,255,0.14)", display: "grid", placeItems: "center", cursor: "pointer" }}>
@@ -3735,21 +3523,21 @@ select { appearance: none; }
 // porque, sabiendo tu propia respuesta, se podría deducir la del otro.
 const TEST_CATEGORIES = [
   { min: 4.2, label: "Raíces fuertes", emoji: "🌳", color: "#4a9a40",
-    prognosis: "Su relación tiene bases muy sólidas. Mochi los acompañará a crecer aún más.",
-    goingWell: "Se sienten cerca, seguros y en el mismo equipo. Eso es un gran refugio para los dos.",
-    toGrow: "Sigan cuidando lo que ya funciona: pequeños rituales diarios y momentos nuevos juntos." },
+    prognosis: "Se nota que están bien y que se cuidan. Aquí hay ideas para seguir así.",
+    goingWell: "Se sienten cerca y en el mismo equipo.",
+    toGrow: "Sigan con lo que ya les funciona y prueben algo nuevo de vez en cuando." },
   { min: 3.2, label: "Jardín en flor", emoji: "🌸", color: "#7ab848",
-    prognosis: "Tienen mucho amor y algunas cosas para trabajar juntos. ¡Están en el lugar correcto!",
-    goingWell: "Hay cariño y ganas de estar bien. Tienen una base desde donde crecer.",
-    toGrow: "Dedicar un rato cada semana a hablar de cómo se sienten puede hacer una gran diferencia." },
+    prognosis: "Se quieren y hay algunas cosas que pueden mejorar. Vamos por partes.",
+    goingWell: "Hay cariño y ganas de estar bien.",
+    toGrow: "Aparten un rato a la semana para platicar cómo se sienten. Ayuda más de lo que parece." },
   { min: 2.2, label: "Brote con potencial", emoji: "🌱", color: "#e8a030",
-    prognosis: "Su relación tiene potencial real. Las herramientas de Mochi pueden hacer una gran diferencia.",
-    goingWell: "Están aquí, buscando cuidar su relación. Ese ya es un paso muy valioso.",
-    toGrow: "Empiecen con lo pequeño: escucharse sin interrumpir y reconocer lo que el otro hace bien." },
+    prognosis: "Hay cosas que hoy les cuestan. Con práctica pueden mejorar, y Mochi les va diciendo por dónde.",
+    goingWell: "Los dos contestaron y quieren estar mejor. Eso cuenta.",
+    toGrow: "Empiecen con algo chiquito: escucharse sin interrumpir y decirse qué hizo bien el otro." },
   { min: 0, label: "Semilla valiente", emoji: "💪", color: "#e86040",
-    prognosis: "Se necesita valentía para ser honestos. Mochi está aquí para acompañarlos paso a paso.",
-    goingWell: "Ser honestos sobre cómo están es el primer paso para estar mejor.",
-    toGrow: "Vayan poco a poco con las lecciones de Mochi y, si lo sienten necesario, consideren apoyo de un profesional." },
+    prognosis: "Andan pasando por algo difícil, y decirlo cuesta. Vamos paso a paso.",
+    goingWell: "Contestaron con honestidad, aunque no fuera fácil.",
+    toGrow: "Vayan poco a poco con las lecciones. Una terapia de pareja también puede ayudarles mucho." },
 ];
 
 function buildTestDiagnosis(scoresByArea) {
@@ -3795,19 +3583,15 @@ function TestDiagnosisCards({ diagnosis, compact }) {
 // Orden de lo más ligero y divertido a lo más serio
 const CAMINO_LESSONS = {
   1: ["love_languages", "bids_connection", "positive_sentiment", "lesson8"],
-  2: ["attachment_styles", "de_escalation", "four_horsemen", "repair_attempts", "couples_communication"],
-  3: ["emotional_flooding", "emotional_regulation", "cognitive_restructuring", "acceptance_commitment", "intimacy_vulnerability", "stress_together"],
+  // Decisión de la autora, 25 dic 2026: primero calmarse, luego revisar lo que piensan, luego hablarlo y al final reconciliarse
+  2: ["attachment_styles", "de_escalation", "emotional_flooding", "emotional_regulation", "four_horsemen"],
+  3: ["cognitive_restructuring", "couples_communication", "repair_attempts", "acceptance_commitment", "intimacy_vulnerability", "stress_together"],
 };
 // Ejercicio que lleva cada lección a la práctica (siempre de su misma etapa o antes)
 const CAMINO_LESSON_PRACTICE = {
   love_languages: "apreciacion", bids_connection: "presencia", positive_sentiment: "ojos", lesson8: "apreciacion",
-  attachment_styles: "amor_idiomas", de_escalation: "respiracion", four_horsemen: "espejo", repair_attempts: "validacion", couples_communication: "espejo",
-  emotional_flooding: "respiracion", emotional_regulation: "conflicto", cognitive_restructuring: "conflicto", acceptance_commitment: "perdida", intimacy_vulnerability: "carta", stress_together: "espejo",
-};
-// Letreros de las lecciones que todavía no son semilla: de qué tratan, sin nombres técnicos // APROBADO 25 dic 2026
-const LETRERO_LECCION = {
-  de_escalation: "Parar a tiempo", four_horsemen: "Lo que lastima al pelear",
-  repair_attempts: "Reconciliarse", emotional_flooding: "Cuando todo te rebasa",
+  attachment_styles: "presencia", de_escalation: "respiracion", four_horsemen: "espejo", repair_attempts: "validacion", couples_communication: "espejo",
+  emotional_flooding: "respiracion", emotional_regulation: "validacion", cognitive_restructuring: "conflicto", acceptance_commitment: "perdida", intimacy_vulnerability: "suenos", stress_together: "espejo",
 };
 // Reparte una lista en n rondas lo más parejo posible
 const spreadRounds = (list, n) => Array.from({ length: n }, (_, r) =>
@@ -4903,7 +4687,7 @@ export default function App() {
   // "Luego": se esconde solo hasta que vuelva a abrir la app (no se guarda en ningún lado)
   const [ventanitasLuego, setVentanitasLuego] = useState([]);
   const [diarioEntries, setDiarioEntries] = useState({});
-  const [yo, setYo] = useState({ checkins: {}, longestStreak: 0 });
+  const [yo, setYo] = useState({ checkins: {} });
   // Raíces: "yo" es privado (progress/{uid}); "nosotros" se comparte por pareja ({ owner, partner })
   const [raicesYo, setRaicesYo] = useState(RAICES_VACIO);
   const [raicesNos, setRaicesNos] = useState({});
@@ -4918,17 +4702,8 @@ export default function App() {
   const [planAbiertoId, setPlanAbiertoId] = useState(null);   // invitación / propuesta de plan abierta
   const [checkinPlanId, setCheckinPlanId] = useState(null);
   const [streakInteractions, setStreakInteractions] = useState([]);
-  const [streakData, setStreakData] = useState({
-    currentStreak: 0,
-    longestStreak: 0,
-    unlockedMilestones: [],
-    nextMilestone: STREAK_MILESTONES[0],
-    progressPct: 0,
-    settings: { reminderEnabled: true, reminderHour: "20:00", reminderTone: "suave" },
-    rewards: [],
-    todayDone: false,
-    celebrationText: "",
-  });
+  // Solo lo que ya tenían guardado (abre la Recámara a quien la ganó antes); ya no se calcula ni crece
+  const [streakData, setStreakData] = useState({ longestStreak: 0 });
   const [showDailyGratitude, setShowDailyGratitude] = useState(false);
   const [testDue, setTestDue] = useState(false);
   const [testStatus, setTestStatus] = useState({ mine: false, other: false });
@@ -4943,7 +4718,6 @@ export default function App() {
   };
   const happyTimer = useRef(null);
   const screenRef = useRef("login");
-  const streakAnalytics = useMemo(() => computeStreakAnalytics(streakInteractions), [streakInteractions]);
 
 
   const saveKey = u => u?.email ? "mochi_prog_" + u.email : null;
@@ -5084,12 +4858,11 @@ export default function App() {
     setLastVisit(new Date().toISOString());
     const introFlowOpen = screenRef.current === "onboarding" || screenRef.current === "reltest";
     
-    // Lógica para mostrar el test: cada 7 días o cuando la racha llega a 6
+    // Lógica para mostrar el test: cada 7 días
     const now = new Date();
     const lastTest = s?.lastTestDate ? new Date(s.lastTestDate) : null;
     const daysSinceLastTest = lastTest ? Math.floor((now - lastTest) / (1000 * 60 * 60 * 24)) : null;
-    const streakFromLoaded = s?.streakData?.currentStreak || 0;
-    const shouldShowTest = !s?.testScores || daysSinceLastTest >= 7 || streakFromLoaded === 6;
+    const shouldShowTest = !s?.testScores || daysSinceLastTest >= 7;
     const hasCompletedTest = !!s?.testScores && !shouldShowTest;
     
     // El test ya no bloquea la entrada: si toca hacerlo, se sugiere desde el jardín
@@ -5167,10 +4940,10 @@ export default function App() {
 
     // Notifications
     unsubs.push(fbListenNotifs(code, items => {
-      setNotifs(items);
+      setNotifs(items.filter(n => n.type !== "racha")); // avisos viejos de racha: ya no se muestran
     }));
 
-    // Daily streak interactions and summary profile
+    // Días en que conectaron (álbum y gratitud del día) y su marca guardada de antes
     unsubs.push(fbListenStreakInteractions(code, items => setStreakInteractions(items)));
     unsubs.push(fbListenStreakProfile(code, data => {
       if (data) {
@@ -5219,7 +4992,7 @@ export default function App() {
   }, []); // eslint-disable-line
 
   const trackDailyInteraction = useCallback(async (type) => {
-    if (!STREAK_TYPES[type]) return;
+    if (!TIPOS_CONEXION[type]) return;
     const date = getDateKeyLocal();
     const item = {
       id: `${user?.code || "guest"}_${date}_${type}`,
@@ -5243,90 +5016,6 @@ export default function App() {
       await fbSaveStreakInteraction(user.code, date, type, true, { completedBy: user?.uid || "unknown" }).catch(() => {});
     }
   }, [user?.code, user?.isGuest, user?.uid]);
-
-  const updateStreakSettings = useCallback(async (settingsPatch) => {
-    const nextSettings = {
-      ...(streakData.settings || { reminderEnabled: true, reminderHour: "20:00", reminderTone: "suave" }),
-      ...settingsPatch,
-    };
-    setStreakData(prev => ({ ...prev, settings: nextSettings }));
-    if (user?.code && !user?.isGuest) {
-      await fbSaveStreakProfile(user.code, { settings: nextSettings }).catch(() => {});
-    }
-  }, [streakData.settings, user?.code, user?.isGuest]);
-
-  useEffect(() => {
-    const defaultSettings = streakData.settings || { reminderEnabled: true, reminderHour: "20:00", reminderTone: "suave" };
-    const computed = computeDailyStreakData(streakInteractions, streakData.longestStreak || 0);
-    const prevUnlocked = streakData.unlockedMilestones || [];
-    const newlyUnlocked = computed.unlockedMilestones.filter(m => !prevUnlocked.includes(m));
-    const nextRewards = [...(streakData.rewards || [])];
-
-    newlyUnlocked.forEach(m => {
-      if (!nextRewards.find(r => r.id === `mochi-${m}`)) {
-        nextRewards.push({
-          id: `mochi-${m}`,
-          milestone: m,
-          name: `Mochi de ${m} dias`,
-          unlockedAt: new Date().toISOString(),
-        });
-      }
-    });
-
-    const celebrationText = newlyUnlocked.length
-      ? `¡Meta desbloqueada: Mochi ${newlyUnlocked[newlyUnlocked.length - 1]}! 🐼`
-      : streakData.celebrationText || "";
-
-    const changed =
-      computed.currentStreak !== streakData.currentStreak
-      || computed.longestStreak !== streakData.longestStreak
-      || computed.todayDone !== streakData.todayDone
-      || computed.nextMilestone !== streakData.nextMilestone
-      || computed.progressPct !== streakData.progressPct
-      || JSON.stringify(computed.unlockedMilestones) !== JSON.stringify(prevUnlocked)
-      || JSON.stringify(nextRewards) !== JSON.stringify(streakData.rewards || []);
-
-    if (!changed && !newlyUnlocked.length) return;
-
-    const merged = {
-      ...streakData,
-      ...computed,
-      unlockedMilestones: computed.unlockedMilestones,
-      rewards: nextRewards,
-      settings: defaultSettings,
-      celebrationText,
-    };
-
-    setStreakData(merged);
-
-    if (newlyUnlocked.length) {
-      trigHappy();
-      toast(`Hito de racha: ${newlyUnlocked[newlyUnlocked.length - 1]} dias. Recompensa Mochi desbloqueada 🐼`);
-      if (user?.code && !user?.isGuest && user?.uid) {
-        const myName = getMyName(user, "Tu pareja");
-        fbSendNotif(user.code, {
-          type: "racha",
-          msg: `${myName} alcanzo un nuevo hito de racha 🐼`,
-          forUid: user?.isOwner !== false ? "partner" : "owner",
-          fromUid: user.uid,
-        }).catch(() => {});
-      }
-    }
-
-    if (user?.code && !user?.isGuest) {
-      fbSaveStreakProfile(user.code, {
-        currentStreak: merged.currentStreak,
-        longestStreak: merged.longestStreak,
-        todayDone: merged.todayDone,
-        unlockedMilestones: merged.unlockedMilestones,
-        nextMilestone: merged.nextMilestone,
-        progressPct: merged.progressPct,
-        rewards: merged.rewards,
-        settings: merged.settings,
-        celebrationText: merged.celebrationText,
-      }).catch(() => {});
-    }
-  }, [streakInteractions, streakData, user?.code, user?.isGuest, user?.uid, trigHappy]);
 
   // ─── MICRO-GRATITUD DIARIA AL ABRIR ───
   useEffect(() => {
@@ -5382,7 +5071,7 @@ export default function App() {
   }, [user?.isGuest, user?.names, bamboo, happiness, water, garden, accessories, vestuario, album, jm, exDone, messages, conoce, burbuja, coupleInfo,
     lastVisit, testScores, lastTestDate, lessonsDone, gratitud, momentos, streakInteractions, streakData]);
 
-  // ─── CARRIL "YO": persistencia privada + racha personal ───
+  // ─── CARRIL "YO": persistencia privada ───
   const yoKey = user?.email || user?.uid || "guest";
 
   // Se guarda en progress/{uid} (solo legible por su dueño) y en localStorage.
@@ -5421,37 +5110,10 @@ export default function App() {
           ...y,
           ...prev,
           checkins: { ...(y.checkins || {}), ...(prev.checkins || {}) },
-          longestStreak: Math.max(y.longestStreak || 0, prev.longestStreak || 0),
         }));
       }
     } catch (e) {}
   }, [yoKey, user]);
-
-  const yoStreak = useMemo(() => {
-    const dates = new Set(Object.keys(yo?.checkins || {}));
-    Object.values(diarioEntries || {}).forEach(e => {
-      const k = e?.dateKey || (e?.ts ? getDateKeyLocal(new Date(e.ts)) : null);
-      if (k) dates.add(k);
-    });
-    const base = computeDailyStreakData([...dates].map(d => ({ date: d, completed: true })), yo?.longestStreak || 0);
-    const todayKey = getDateKeyLocal();
-    const last7 = [];
-    for (let i = 6; i >= 0; i -= 1) {
-      const key = addDaysToKey(todayKey, -i);
-      const [yy, mm, dd] = key.split("-").map(Number);
-      last7.push({ key, name: WEEKDAY_NAMES[new Date(yy, mm - 1, dd).getDay()], done: !!base.byDate[key] });
-    }
-    return { ...base, last7 };
-  }, [yo, diarioEntries]);
-
-  // El récord personal se conserva aunque la racha actual se corte
-  useEffect(() => {
-    if (yoStreak.longestStreak > (yo?.longestStreak || 0)) {
-      const nextYo = { ...(yo || {}), longestStreak: yoStreak.longestStreak };
-      setYo(nextYo);
-      persistYoPrivate({ yo: nextYo });
-    }
-  }, [yoStreak.longestStreak, yo, persistYoPrivate]);
 
   const saveYoCheckin = (mood) => {
     const dateKey = getDateKeyLocal();
@@ -5631,8 +5293,8 @@ export default function App() {
   }, [user, garden, jm]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── LOGROS: álbum de estampas ───
-  const datosAlbum = useMemo(() => ({ lessonsDone, cuentas: contarAlbum({ messages, burbuja, conoce, gratitud, momentos, rachaMasLarga: streakData?.longestStreak }) }),
-    [lessonsDone, messages, burbuja, conoce, gratitud, momentos, streakData?.longestStreak]);
+  const datosAlbum = useMemo(() => ({ lessonsDone, cuentas: contarAlbum({ messages, burbuja, conoce, gratitud, momentos, dias: streakInteractions, rachaMasLarga: streakData?.longestStreak }) }),
+    [lessonsDone, messages, burbuja, conoce, gratitud, momentos, streakInteractions, streakData?.longestStreak]);
   const sobresAlbum = useMemo(() => sobresPendientes(album, datosAlbum).length, [album, datosAlbum]);
   const claveVistas = `mochi_album_vistas_${user?.uid || user?.code || "guest"}`;
   const guardarAlbumLocal = (cambio) => save(null, { bamboo, happiness, water, garden, accessories, exDone, messages, conoce, burbuja, coupleInfo, lastVisit: new Date().toISOString(), testScores, lessonsDone, gratitud, momentos, ...cambio });
@@ -6872,21 +6534,11 @@ export default function App() {
     setBamboo(0); setHappiness(20); setWater(40); setGarden({});
     setAccessories({}); setVestuario({}); setAlbum(null); setJm(null); setExDone({}); setMessages([]); setConoce({}); setBurbuja({}); setCoupleInfo({});
     setLessonsDone({}); setTestScores(null); setLastTestDate(null);
-    setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {}, longestStreak: 0 });
+    setGratitud([]); setMomentos([]); setDiarioEntries({}); setYo({ checkins: {} });
     setRaicesYo(RAICES_VACIO); setRaicesNos({}); setRaicesModo("yo");
     setLenguajes(LENGUAJES_VACIO); setTestsPrivados(TESTS_PRIVADOS_VACIO); setCheckinRetoId(null); setPlanAbiertoId(null); setCheckinPlanId(null);
     setStreakInteractions([]);
-    setStreakData({
-      currentStreak: 0,
-      longestStreak: 0,
-      unlockedMilestones: [],
-      nextMilestone: STREAK_MILESTONES[0],
-      progressPct: 0,
-      settings: { reminderEnabled: true, reminderHour: "20:00", reminderTone: "suave" },
-      rewards: [],
-      todayDone: false,
-      celebrationText: "",
-    });
+    setStreakData({ longestStreak: 0 });
   };
 
   // Devuelve el texto del error, o nada si se borró
@@ -6920,6 +6572,7 @@ export default function App() {
       localStorage.removeItem(`mochi_yo_${yoKey}`);
       localStorage.removeItem(`mochi_lenguajes_${yoKey}`);
     } catch (e) {}
+    borrarPractica(yoKey);
     borrarDefusion(yoKey); // Semilla no.11: el pensamiento que solo vivía en este teléfono
     toast(ELIMINAR.listo);
     const eraInvitado = user?.isGuest;
@@ -6969,7 +6622,7 @@ export default function App() {
           onToggle={h => toggleRaicesHabito(raicesModo, h)} onNotar={notarRaiz}
           retosSemilla={raicesModo === "nosotros" ? retosRutinaHoy : []} onRetoSemilla={tocarRetoRutina} renderCheckin={renderCheckinRutina}
           onDecidirSemilla={raicesModo === "yo" ? decidirHabitoSemillaYo : decidirHabitoSemillaNos} onToast={toast}/>}
-        {tab==="camino" && <Camino user={user} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} bamboo={bamboo} toast={toast} abrir={pasoDeHoy} onVolver={() => { setTab(t => (t === "camino" ? "jardin" : t)); window.scrollTo(0, 0); }}
+        {tab==="camino" && <Camino user={user} claveLocal={yoKey} conoce={conoce} burbuja={burbuja} lessonsDone={lessonsDone} bamboo={bamboo} toast={toast} abrir={pasoDeHoy} onVolver={() => { setTab(t => (t === "camino" ? "jardin" : t)); window.scrollTo(0, 0); }}
           renderStep={(step, close) =>
             step.kind === "leccion" && step.lesson?.semillaId ? <><MientrasAbierta onCambio={setLeccionAbierta}/><LenguajesSerie key={step.lesson.semillaId} semillaId={step.lesson.semillaId} datos={lenguajes} claveLocal={yoKey}
                 onGuardarProgreso={guardarProgresoLeccion} onGuardarFrasquito={guardarFrasquito} onCrearReto={crearRetoLenguajes}
@@ -6988,7 +6641,7 @@ export default function App() {
           miNombre={raicesRole === "owner" ? getCoupleNames(user).nameA : getCoupleNames(user).nameB}
           nombrePareja={raicesRole === "owner" ? getCoupleNames(user).nameB : getCoupleNames(user).nameA}/>}
         {tab==="juntos" && <Juntos onBack={() => { setTab("jardin"); window.scrollTo(0, 0); }} onJuegoTerminado={premiarJuego} user={user}/>}
-        {tab==="perfil" && <Perfil user={user} onCerrarAyuda={() => { setTab("jardin"); window.scrollTo(0, 0); }} cerrado={jardinCerrado} falta={partnerConnected === false && !jardinCerrado && user?.code && !user?.isGuest ? nombreO(nombreDeMiPareja) : ""} onInvitar={() => setInvitando(true)} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} streakInfo={streakData} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onQuitarFotoMomento={quitarFotoMomento} onAgregarFotoMomento={agregarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
+        {tab==="perfil" && <Perfil user={user} onCerrarAyuda={() => { setTab("jardin"); window.scrollTo(0, 0); }} cerrado={jardinCerrado} falta={partnerConnected === false && !jardinCerrado && user?.code && !user?.isGuest ? nombreO(nombreDeMiPareja) : ""} onInvitar={() => setInvitando(true)} bamboo={bamboo} garden={garden} accessories={accessories} exDone={exDone} messages={messages} burbuja={burbuja} conoce={conoce} lessonsDone={lessonsDone} coupleInfo={coupleInfo} onSaveCoupleInfo={saveCoupleInfo} onSaveNames={saveNames} onLogout={logout} testScores={testScores} onRetakeTest={retakeTest} onDeleteAccount={deleteAccount} gratitud={gratitud} momentos={momentos} onAddGratitud={addGratitud} onAddMomento={addMomento} onQuitarFotoMomento={quitarFotoMomento} onAgregarFotoMomento={agregarFotoMomento} onSendMessage={sendMsg} onClaimDailyTip={claimDailyTip} diarioEntries={diarioEntries} onSaveDiarioEntry={saveDiarioEntry} semillasHechas={Object.keys(lenguajes.lecciones || {})}
           sobres={sobresAlbum}
           renderAlbum={back => <Album album={album} datos={datosAlbum} garden={garden} vistasIniciales={ls.get(claveVistas)} onVistas={v => ls.set(claveVistas, v)} onPegar={pegarEnAlbum} onPremio={recogerPremioAlbum} onVolver={back}/>}
           renderAcuerdos={back => <Burbuja onBack={back} burbuja={burbuja} acciones={accionesAcuerdos} user={user} planes={planes} onAbrirPlan={setPlanAbiertoId}/>}
@@ -7007,7 +6660,7 @@ export default function App() {
             if (x.fromUid && user?.uid && x.fromUid === user.uid) return false;
             return x.forUid === user?.uid || x.forUid === myNotifRole || (x.forUid === "partner" && myNotifRole === "partner");
           };
-          const notifTypes = { "raices":["raices"], "camino":["leccion","conoce","ejercicio"], "perfil":["racha","mensaje","gratitud","momento","acuerdo"] };
+          const notifTypes = { "raices":["raices"], "camino":["leccion","conoce","ejercicio"], "perfil":["mensaje","gratitud","momento","acuerdo"] };
           const nBadge = notifTypes[n.id] ? notifs.filter(x => isNotifForMe(x) && notifTypes[n.id].includes(x.type)).length + (n.id === "perfil" ? sobresAlbum : 0) : 0;
           const badge = nBadge > 0 ? nBadge : null;
           return (
@@ -7187,7 +6840,7 @@ function Baul({ user, gratitud, momentos, onAddGratitud, onAddMomento }) {
           <>
             <div style={{ background:"#fffde8", borderRadius:16, padding:14, marginBottom:14, border:`1.5px solid #e8d840` }}>
               <div style={{ fontSize:"0.84rem", color:"#7a7020", lineHeight:1.6 }}>
-                💡 Escribe algo lindo que tu pareja hizo por ti. Será un regalo privado: solo tu pareja lo verá aquí.
+                💡 Escribe algo lindo que tu pareja hizo por ti. Solo tu pareja lo va a ver.
               </div>
             </div>
 
@@ -7237,7 +6890,7 @@ function Baul({ user, gratitud, momentos, onAddGratitud, onAddMomento }) {
           <>
             <div style={{ background:"#eef6e4", borderRadius:16, padding:14, marginBottom:14, border:`1.5px solid #a8d488` }}>
               <div style={{ fontSize:"0.84rem", color:"#3e5e28", lineHeight:1.6 }}>
-                ✨ Guarden aquí los momentos que no quieren olvidar. Su historia de pareja, escrita por ustedes.
+                ✨ Guarden aquí los momentos que no quieren olvidar.
               </div>
             </div>
 

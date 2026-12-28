@@ -36,12 +36,12 @@ export function agregarPropia(p, r = {}, texto, id = nuevoId()) {
   return lista.length > p.max ? {} : conPropias(p, r, lista, mismo ? [] : [{ id, texto: mayuscula(t) }]);
 }
 
-// ── ¿Cómo va el reparto? ── -2 = yo hago más, 0 = parejo, 2 = mi pareja hace más
+// ── ¿Cómo va el reparto? ── (solo la usa la balanza, sin uso desde el 27 dic 2026) -2 = yo hago más, 0 = parejo, 2 = mi pareja hace más
 export const reparto = (r = {}) => (Number.isFinite(r.reparto) ? Math.max(-2, Math.min(2, r.reparto)) : 0);
 
 // ── Yo me encargo ──
-// A quien ya hace más, o quiere soltar algo, también se le ofrece pedir ayuda: no se trata de cargarle otra cosa
-export const opcionesEncargo = (p, r = {}) => p.opciones.filter(o => !o.siCarga || r.deseo === "soltar" || reparto(r) < 0);
+// A quien trae más en la cabeza ("Lo que no se ve") también se le ofrece pedir ayuda: no se trata de cargarle otra cosa
+export const opcionesEncargo = (p, r = {}) => p.opciones.filter(o => !o.siCarga || r.enLaCabeza === "yo");
 
 // "el perro" → "del perro"; "sacar la basura" → "de sacar la basura"
 const conDe = t => (/^el /i.test(t) ? `del ${t.slice(3)}` : `de ${minuscula(t)}`);

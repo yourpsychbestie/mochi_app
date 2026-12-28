@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { textoGracias, florDe, campoPorMes, esMia, paginas, POR_PAGINA, floresJardin, porBrotar } from "./gratitud";
+import { CUALIDADES, textoGracias, florDe, campoPorMes, esMia, paginas, POR_PAGINA, floresJardin, porBrotar } from "./gratitud";
 
 const g = (iso, extra = {}) => ({ id: iso, time: new Date(iso).toISOString(), ...extra });
 const hoy = new Date("2026-12-21T12:00");
@@ -17,6 +17,12 @@ describe("gratitud", () => {
     expect(florDe({ cualidad: "paciencia" })).toEqual({ color: "amarilla", cualidad: "paciencia" });
     expect(florDe({ text: "vieja" })).toEqual({ color: "rosa", cualidad: null });
     expect(florDe({ cualidad: "inventada" })).toEqual({ color: "rosa", cualidad: null });
+  });
+
+  it("solo se eligen tres cualidades; las de antes conservan su flor", () => {
+    expect(CUALIDADES.map(c => c.label)).toEqual(["Paciencia", "Esfuerzo", "Consideración"]);
+    expect(florDe({ cualidad: "humor" })).toEqual({ color: "coral", cualidad: "humor" });
+    expect(florDe({ cualidad: "apoyo" })).toEqual({ color: "lila", cualidad: "apoyo" });
   });
 
   it("siempre empieza con el campo de este mes, aunque esté vacío", () => {

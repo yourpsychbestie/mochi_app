@@ -125,7 +125,7 @@ export const TCC10_ANTERIOR = {
   repetir: ["pensamiento", "a_favor", "en_contra", "amiga", "otra", "despues", "tipo"],
   resultadoRepetir: r => investigacion(r),
 
-  portada: { etiqueta: "Semilla no.12", titulo: TITULO },
+  portada: { etiqueta: "Semilla no.11", titulo: TITULO },
 
   pantallas: {
     // 01 · Lectura
@@ -135,7 +135,7 @@ export const TCC10_ANTERIOR = {
       boton: "Empezar",
       tarjetas: [
         {
-          etiqueta: "Semilla no.12",
+          etiqueta: "Semilla no.11",
           titulo: TITULO,
           autor: AUTOR,
           nota: PRIVADO,

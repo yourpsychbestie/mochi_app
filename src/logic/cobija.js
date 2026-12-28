@@ -4,7 +4,7 @@
 export const LUGARES = [0, 1, 2, 3, 5];
 export const CORAZON = 4;
 
-// ── Los 8 momentos ── respuestas.momentos = { idx, respuestas: { [id]: "una" | "dos" | "depende" | "saltar" } }
+// ── Los momentos ── respuestas.momentos = { idx, respuestas: { [id]: "una" | "dos" | "depende" | "saltar" } }
 export const responderMomento = (p, r = {}, id, valor) => {
   const q = r[p.campo] || {};
   return { [p.campo]: { ...q, respuestas: { ...(q.respuestas || {}), [id]: valor } } };
@@ -41,6 +41,12 @@ export function retomarAnterior(guardado) {
   // Si marcó el mismo momento en las dos preguntas, depende del día
   for (const id of r.momentosEspacio || []) respuestas[id] = respuestas[id] ? "depende" : "dos";
   return { contactoFavorito: r.contactoFavorito || [], momentos: { respuestas } };
+}
+
+// Quien iba a la mitad cuando eran 8 momentos sigue en el primero que le falta, sin brincarse ninguno
+export function primerMomento(p, r = {}) {
+  const q = r[p.campo], falta = p.escenas.findIndex(e => !q?.respuestas?.[e.id]);
+  return !q?.idx || falta < 0 || falta >= q.idx ? r : { ...r, [p.campo]: { ...q, idx: falta } };
 }
 
 // "Saltar este" pasa solo al siguiente momento; en el último se queda marcado y el botón ya deja seguir

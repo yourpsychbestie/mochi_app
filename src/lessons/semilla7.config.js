@@ -180,6 +180,7 @@ export const SEMILLA_OFERTAS = {
   atras: true,
   sinPortada: true, // la portada es la primera pantalla del mundo
   inicio: "portada",
+  partes: ["descubrir", "llamaditos", "habito"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
   retomar: g => retomarAnterior(LLAMADITOS, g),
 
   compartir: ["comoHagoOfertas", "otraOferta"],

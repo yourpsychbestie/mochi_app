@@ -223,14 +223,14 @@ describe("mundos de las semillas", () => {
     const mia = { meAyuda: ["abrazo"], palabraPropuesta: "Tiempo" }, mias = { ...mia, cuandoExploto: "silencio", tipp: "musculos" };
     const ver = (abierto, suya) => renderToStaticMarkup(h(SemillaCompletada, { config: S12, mias, mochi: { mia, suya, abierto }, nombreYo: "Ana", nombrePareja: "Dani", onActualizar() {}, onCerrar() {} }));
     const suya = { meAyuda: ["espacio"], palabraPropuesta: "Pausa panda" };
-    for (const t of ["mundo-jacaranda", "Que me des espacio un rato", "Pausa panda", "Respirar ahora", "Toma distancia", "Temperatura", "Reflexionen juntos", "hirviendo por dentro"]) expect(ver(true, suya)).toContain(t);
+    for (const t of ["mundo-jacaranda", "Que me des espacio un rato", "Pausa panda", "Respirar ahora", "Toma distancia", "Agua fría", "Reflexionen juntos", "hirviendo por dentro"]) expect(ver(true, suya)).toContain(t);
     expect(ver(false, suya)).not.toMatch(/Que me des espacio|Pausa panda|undefined/);
   });
   it("Semilla no.11 terminada: los valores de la pareja solo salen cuando terminan los dos, y se puede practicar la defusión", () => {
     const mia = { valores: ["carino"], cincoAnos: "Alguien que escucha", emocion: "celos" };
     const ver = (abierto, suya) => renderToStaticMarkup(h(SemillaCompletada, { config: S11, mias: mia, mochi: { mia, suya, abierto }, nombreYo: "Ana", nombrePareja: "Dani", onActualizar() {}, onCerrar() {} }));
     const html = ver(true, { valores: ["lealtad"] });
-    for (const t of ["mundo-jacaranda", "Así quiere amarte Dani", "Lealtad", "Cariño", "Reflexionen juntos", "Alguien que escucha", "Practicar defusión"]) expect(html).toContain(t);
+    for (const t of ["mundo-jacaranda", "Así quiere amarte Dani", "Lealtad", "Cariño", "Reflexionen juntos", "Alguien que escucha", "Tomar distancia de un pensamiento"]) expect(html).toContain(t);
     expect(ver(false, { valores: ["lealtad"] })).not.toMatch(/Lealtad|Así quiere amarte/);
     expect(html).not.toMatch(/Celos|undefined/);
   });
@@ -256,7 +256,7 @@ describe("mundos de las semillas", () => {
   it("Semilla no.1: sin nombre dice «tu pareja»; el avance de la versión anterior abre en la portada", () => {
     const abrir = x => renderToStaticMarkup(h(LessonFlow, { config: S1, onGuardarProgreso() {}, onCerrar() {}, ...x }));
     for (const nombrePareja of [undefined, "", "Persona B"]) expect(abrir({ nombrePareja, guardado: { pantalla: "listones" } })).toContain("¿Qué te encanta de tu pareja?");
-    expect(abrir({ guardado: { pantalla: "por_que", respuestas: { seLoDice: "no", motivos: [] }, frases: [{ id: "a", texto: "x" }] } })).toContain("La jacaranda de los deseos");
+    expect(abrir({ guardado: { pantalla: "por_que", respuestas: { seLoDice: "no", motivos: [] }, frases: [{ id: "a", texto: "x" }] } })).toContain("La jacaranda de lo que me encanta");
   });
   it("cada pieza que pide la config existe", () => {
     const pedidas = Object.values(P).filter(p => p.pieza);
@@ -284,8 +284,8 @@ describe("mundos de las semillas", () => {
 });
 
 describe("lectura de la cocina", () => {
-  it("siguen siendo 7 tarjetas y los pedacitos dicen lo mismo que la lección, en orden", () => {
-    expect(P.lectura.tarjetas).toHaveLength(7);
+  it("son 2 tarjetas y los pedacitos dicen lo mismo que la lección, en orden", () => {
+    expect(P.lectura.tarjetas).toHaveLength(2);
     for (const t of P.lectura.tarjetas) {
       let resto = t.texto, desde = 0;
       for (const x of t.partes.flatMap(x => (typeof x === "string" ? [x] : x.t ? [x.t] : [x.antes, x.despues]))) {

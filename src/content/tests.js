@@ -134,8 +134,8 @@ export const AUTOCOMPASION_NIVELES = {
   baja: {
     label: "Te tratas con dureza",
     emoji: "🌧️",
-    desc: "Cuando algo sale mal, tu voz interna suele ser exigente. La buena noticia: la amabilidad contigo se entrena.",
-    tip: "La próxima vez que falles, pregúntate: ¿qué le diría a mi mejor amigo/a si le pasara esto?",
+    desc: "Cuando algo sale mal, te hablas muy duro. Hablarte con más cariño se puede practicar.",
+    tip: "La próxima vez que falles, pregúntate: ¿qué le diría a alguien que quiero si le pasara esto?",
   },
   media: {
     label: "A veces te cuidas, a veces te exiges",

@@ -187,6 +187,7 @@ export const SEMILLA_BANCO = {
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
+  partes: ["juego", "favoritas", "moneda"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
   retomar: retomarAnterior,
 
   // Solo esto se comparte con la pareja, y se ve cuando los dos terminan
@@ -221,13 +222,14 @@ export const SEMILLA_BANCO = {
       pieza: "portada",
       titulo: "El cochinito del cariño",
       subtitulo: "Imagina que su relación tiene una alcancía.\nEn vez de dinero, guarda el cariño de los dos.",
-      bandeja: "Así funciona",
-      pasos: [
-        { titulo: "Un detalle bonito", texto: "mete una moneda", flecha: "mete" },
+      // APROBADO 27 dic 2026: `funciona` en dos fichas y la lista de lo que van a hacer
+      funciona: [
+        { titulo: "Algo bonito", texto: "mete una moneda", flecha: "mete" },
         { titulo: "Algo que lastima", texto: "saca una moneda", flecha: "saca" },
-        { titulo: "Si hay monedas guardadas", texto: "los días difíciles pesan menos" },
       ],
-      nota: "Vas a jugar y a elegir los gestos que más te gustan. Son unos 6 minutos, cada quien en su teléfono. Al final verán las respuestas de los dos.", // APROBADO 25 dic 2026
+      bandeja: "Hoy vas a…",
+      pasos: ["Jugar: ¿mete o saca moneda?", "Elegir los gestos que más te llenan", "Elegir un detalle para cada día"],
+      nota: "Unos 6 minutos, cada quien en su teléfono. Al final verán las respuestas de los dos.",
       boton: "Empezar",
       siguiente: "juego",
     },
@@ -244,9 +246,9 @@ export const SEMILLA_BANCO = {
       noGuardar: true, // al volver a abrirla se ven los dos cochinitos
       titulo: "¡Cochinito lleno!",
       subtitulo: "Ya sabes qué le mete cariño a su relación.\nAhora toca hacerlo poquito a poquito.",
-      bandeja: "Tu misión ya está en tu rutina",
+      bandeja: "Tu hábito ya está en tu rutina", // APROBADO 27 dic 2026
       dias: DIAS,
-      nota: "Está en Raíces y solo tú la ves. Si un día se te pasa, sigues al siguiente. No pierdes nada.",
+      nota: "Está en Raíces y solo tú lo ves. Si un día se te pasa, sigues al siguiente. No pierdes nada.",
       boton: "Ver mi rutina",
       irA: "rutina_yo",
       siguiente: null,

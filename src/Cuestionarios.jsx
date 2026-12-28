@@ -103,7 +103,7 @@ const ATTACHMENT_STYLES = [
     key: "fearful",
     label: "Temeroso",
     emoji: "🌊",
-    desc: "Deseas cercanía pero también te da miedo. A veces sientes que te jalan las dos necesidades.",
+    desc: "Quieres cercanía y también te da miedo. A veces te jalan las dos cosas.",
   },
 ];
 
@@ -223,13 +223,13 @@ function getSingleQuizResult(conoce, role, quizId) {
 function adventureTip(me, them, otherName) {
   if (me.profile === them.profile && me.profile !== "mixto") {
     return me.profile === "aventura"
-      ? "Los dos aman la novedad. Cuiden también los momentos tranquilos: ahí se dice lo importante."
-      : "Los dos son de casa. Un toque nuevo de vez en cuando (aunque sea una receta) mantiene viva la chispa.";
+      ? "A los dos les gusta probar cosas nuevas. Aparten también un rato tranquilo para platicar."
+      : "Los dos son de casa. De vez en cuando prueben algo nuevo, aunque sea una receta.";
   }
   if (me.profile !== them.profile && me.profile !== "mixto" && them.profile !== "mixto") {
-    return `Tú y ${otherName} se complementan: quien es aventurero propone el plan y quien es hogareño elige el día y el ritmo.`;
+    return `A uno de los dos le gusta salir y al otro quedarse en casa. Tú y ${otherName} pueden repartirse: uno propone el plan y el otro elige el día y el ritmo.`;
   }
-  return "Tienen un buen punto medio: alternen un plan nuevo con uno conocido.";
+  return "Les gusta un poco de todo: un fin prueben algo nuevo y al otro repitan un plan de siempre.";
 }
 
 function datesFor(me, them) {
@@ -267,7 +267,7 @@ function generateComparison(me, partner) {
     const diff = bfMe.N.score - bfPartner.N.score;
     if (Math.abs(diff) > 25) {
       tips.push(
-        `Uno de ustedes vive el estrés más intenso que el otro. Acuerden una señal de "necesito pausa" para no sobrecargarse.`
+        `A uno de los dos el estrés le pega más. Elijan una palabra o seña para decir “necesito una pausa”.`
       );
     }
   }
@@ -275,7 +275,7 @@ function generateComparison(me, partner) {
     const diff = bfMe.E.score - bfPartner.E.score;
     if (Math.abs(diff) > 25) {
       tips.push(
-        `Tienen niveles de energía social distintos. Negocien cuántos planes compartidos al mes se sienten bien para ambos.`
+        `A uno le gusta más salir con gente que al otro. Pónganse de acuerdo en cuántos planes al mes les quedan bien a los dos.`
       );
     }
   }
@@ -287,7 +287,7 @@ function generateComparison(me, partner) {
     const myPrimary = LOVE_STYLE_LABELS[lsMe.primary].split(" (")[0];
     const theirPrimary = LOVE_STYLE_LABELS[lsPartner.primary].split(" (")[0];
     tips.push(
-      `Tus estilos de amor principales son ${myPrimary} y ${theirPrimary}. Lo que a uno le dice "te quiero" puede no ser lo mismo para el otro: pregúntense "¿cómo sientes su amor hoy?".`
+      `Tus estilos de amor principales son ${myPrimary} y ${theirPrimary}. Lo que para uno es un “te quiero”, el otro a veces ni lo nota. Pregúntense: “¿qué hago que te hace sentir amor?”.`
     );
   }
 
@@ -297,16 +297,16 @@ function generateComparison(me, partner) {
   const atPartner = calculateAttachment(partner.attachment || {});
   if (atMe.style === "secure" && atPartner.style !== "secure") {
     tips.push(
-      `Uno tiene un apego más seguro. Esa calma puede ser un ancla para el otro: ofrezcan seguridad sin presionar.`
+      `A uno de los dos le es más fácil confiar. Esa calma le puede ayudar al otro, sin presionar.`
     );
   } else if (atMe.style !== "secure" && atPartner.style !== "secure") {
     tips.push(
-      `Ambos tienen inquietudes en la cercanía. Acuerden pequeños rituales de conexión diarios para construir confianza poco a poco.`
+      `A los dos les cuesta a veces la cercanía. Elijan algo chiquito para todos los días, como un mensaje de buenas noches.`
     );
   }
   if ((atMe.style === "anxious" && atPartner.style === "avoidant") || (atMe.style === "avoidant" && atPartner.style === "anxious")) {
     tips.push(
-      `Uno busca cercanía y el otro espacio: esto puede crear un ciclo de persecución-distancia. Pídanse lo que necesitan en lugar de exigirlo.`
+      `Uno busca cercanía y el otro espacio. Entre más busca uno, más se aleja el otro. Ayuda pedir lo que necesitan sin exigirlo.`
     );
   }
 
@@ -403,7 +403,7 @@ export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset,
         {QUIZZES.length} tests para conocerse mejor
       </div>
       <div style={{ fontSize: "0.78rem", color: "#5f4d7f", marginBottom: 10, lineHeight: 1.55 }}>
-        Respondan individualmente y luego comparen resultados. Mochi les sugiere consejos personalizados cuando ambos terminen.
+        Cada quien contesta por su lado. Cuando terminen los dos, comparan resultados y Mochi les da ideas.
       </div>
 
       {QUIZZES.map((quiz) => {
@@ -540,7 +540,7 @@ export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset,
               </div>
             ) : (
               <div style={{ fontSize: "0.74rem", color: "#5f4d7f", lineHeight: 1.6 }}>
-                Resultados listos. Presiona "Ver" para descubrirlos juntos.
+                Resultados listos. Presiona "Ver" para verlos juntos.
               </div>
             )}
           </div>
@@ -604,8 +604,8 @@ export default function Cuestionarios({ conoce, onSave, onQuizComplete, onReset,
                   {theirStr && (
                     <div style={{ marginTop: 8, background: "#f8f6ff", borderRadius: 9, padding: 9 }}>
                       {shared.length > 0
-                        ? <div style={{ fontWeight: 800, marginBottom: 4 }}>Comparten {shared.map((k) => STRENGTHS[k].label).join(" y ")}: es parte de su base como pareja.</div>
-                        : <div style={{ fontWeight: 800, marginBottom: 4 }}>Sus fortalezas son distintas: juntos cubren más terreno.</div>}
+                        ? <div style={{ fontWeight: 800, marginBottom: 4 }}>Comparten {shared.map((k) => STRENGTHS[k].label).join(" y ")}: cuenten con ella cuando algo se ponga difícil.</div>
+                        : <div style={{ fontWeight: 800, marginBottom: 4 }}>Tienen fortalezas distintas, así que se pueden echar la mano.</div>}
                       <div>Reto: esta semana dile a {otherName} “Vi tu {STRENGTHS[theirStr.top[0]].label.toLowerCase()} cuando…”.</div>
                     </div>
                   )}

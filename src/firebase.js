@@ -554,13 +554,6 @@ export const fbListenStreakInteractions = (coupleCode, cb) => {
   }, () => cb([]));
 };
 
-export const fbSaveStreakProfile = (coupleCode, data) =>
-  setDoc(doc(db, "streaks", coupleCode), {
-    ...data,
-    coupleCode,
-    updatedAt: serverTimestamp()
-  }, { merge: true });
-
 export const fbListenStreakProfile = (coupleCode, cb) =>
   onSnapshot(doc(db, "streaks", coupleCode), snap => {
     cb(snap.exists() ? snap.data() : null);

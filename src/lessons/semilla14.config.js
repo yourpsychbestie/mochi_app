@@ -31,7 +31,7 @@
 //   - COMPARTIBLE (mochi, cuando los dos terminan): solo `necesito` (paso 6).
 //   - Una ventanita ENVIADA va a la colección compartida "ventanitas" (ver logic/ventanitas.js).
 //   - PRIVADO (solo su cuenta): facilidad, frenos, respuesta, ciclo, las ventanitas guardadas solo para sí y el reto.
-import { GUIA_REFLEXIONEN, AYUDA_MISION } from "./textos";
+import { AYUDA_MISION } from "./textos";
 import { venceReto } from "../logic/fechas";
 import { primeraFalta } from "../logic/leccionFlow";
 
@@ -41,7 +41,7 @@ const img = (nombre, w = 300, h = 200) => ({ src: `/lessons/semilla14/${nombre}.
 
 const PRIVADO = "Esto solo lo verás tú";
 const COMPARTIDO = "Tu pareja lo verá cuando los dos contesten.";
-const TITULO = "La Valentía de Ser Vulnerable";
+const TITULO = "Abrirte con tu pareja"; // APROBADO 27 dic 2026
 const AUTOR = "Brené Brown · Investigación sobre vulnerabilidad";
 
 const CUANDO_14 = [
@@ -53,7 +53,7 @@ const CUANDO_14 = [
 // ── Texto de la lección (no cambiar nada) ──
 export const FORTALEZA = {
   titulo: "🏰 El mito de la fortaleza",
-  texto: 'Muchas veces creemos que mostrar lo que sentimos nos hace ver débiles. La investigación muestra lo contrario: abrirnos genera cercanía. Cuando dices "tengo miedo de perderte", le permites al otro conocerte de verdad y acercarse a ti.',
+  texto: 'Mucha gente cree que mostrar lo que siente le hace ver débil. Los estudios apuntan a otra cosa: contarlo acerca. Cuando dices "tengo miedo de perderte", tu pareja te conoce un poco más.',
 };
 export const TRES_FRASES = ["Gracias por contarme", "Entiendo por qué eso es difícil", "Aquí estoy"];
 // CAMBIO: "siento que me comprendes", antes "me siento comprendido" (para que le quede a cualquier persona)
@@ -85,7 +85,7 @@ export const RESPUESTAS_VENTANITA = [
 
 // Paso 6 · lo que cada quien necesita, y la misión en que se convierte para su pareja
 export const NECESITO = [
-  { id: "escuches", label: "Que me escuches sin arreglar", mision: "Escucharle sin dar soluciones", ejemplo: "Solo escucha hasta el final." },
+  { id: "escuches", label: "Que me escuches sin darme soluciones", mision: "Escucharle sin dar soluciones", ejemplo: "Solo escucha hasta el final." }, // APROBADO 27 dic 2026
   { id: "abrazo", label: "Un abrazo", mision: "Darle un abrazo cuando se abra", ejemplo: "Sin decir nada más." },
   { id: "preguntes", label: "Que me preguntes más", mision: 'Preguntarle "¿me cuentas más?"', ejemplo: "Y escuchar la respuesta." },
   { id: "entiendes", label: "Que me digas que me entiendes", mision: 'Decirle "entiendo por qué eso es difícil"', ejemplo: "Aunque tú lo veas distinto." },
@@ -143,6 +143,7 @@ export const SEMILLA_14 = {
   atras: true,
   sinPortada: true,
   inicio: "portada",
+  partes: ["lectura", "responder", "ventanita"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
 
   compartir: ["necesito"],
 
@@ -177,28 +178,15 @@ export const SEMILLA_14 = {
           escena: "intro",
           autor: AUTOR,
           imagen: img("01_lectura_intro"),
-          texto: "La intimidad emocional nace cuando nos dejamos ver tal como somos, con nuestros miedos e imperfecciones. Brené Brown ha estudiado durante años la vulnerabilidad y dice que de ahí nacen la conexión, la empatía y el amor.",
-        },
-        { titulo: FORTALEZA.titulo, escena: "castillo", imagen: img("01_lectura_fortaleza"), texto: FORTALEZA.texto },
-        {
-          titulo: "✨ Pequeños momentos de vulnerabilidad",
-          escena: "ventanas",
-          imagen: img("01_lectura_ventanas"),
-          texto: 'No hace falta una gran confesión. Basta con compartir cosas como: "Hoy sentí inseguridad en el trabajo", "Me da miedo envejecer", "A veces siento que no soy suficiente para ti". Son pequeñas ventanas que invitan al otro a acercarse.', // CAMBIO: antes "Hoy me sentí inseguro en el trabajo"
+          // APROBADO 27 dic 2026: dos tarjetas con una sola historia. Lo demás se explica en su ejercicio
+          texto: 'Tu pareja te pregunta cómo te fue hoy. Puedes decir "Bien" y ya. O puedes decir "Hoy sentí que no doy una". Lo segundo cuesta más, y no te hace débil: deja que te conozca de verdad.',
         },
         {
-          titulo: "🤲 Responder a la vulnerabilidad",
+          titulo: "🤲 Y del otro lado", // APROBADO 27 dic 2026
           escena: "responder",
           imagen: img("01_lectura_responder"),
-          texto: 'Cuando tu pareja se abre, lo más importante es estar presente. Evita frases como "no es para tanto" o correr a dar soluciones. Mejor di: "Gracias por contarme", "Entiendo por qué eso es difícil", "Aquí estoy". Cómo respondes en ese momento le enseña si es seguro volver a abrirse contigo.',
+          texto: 'Si tu pareja contesta "No es para tanto", dan ganas de ya no contarle. Si contesta "Aquí estoy, ¿me cuentas más?", sientes que te comprende y la próxima vez es más fácil abrirte.', // APROBADO 27 dic 2026
         },
-        {
-          titulo: "🔄 El ciclo de la intimidad",
-          escena: "ciclo",
-          imagen: img("01_lectura_ciclo"),
-          texto: `Los psicólogos Reis y Shaver describieron cómo crece la intimidad: ${CICLO_PASOS.join(" → ")}. Cada vuelta del ciclo los acerca un poco más. ${PRIMER_PASO}`,
-        },
-        { titulo: REFLEXIONEN.titulo, tituloMundo: REFLEXIONEN.tituloMundo, escena: "juntos", preguntas: REFLEXIONEN.preguntas, texto: REFLEXIONEN.preguntas.join(" "), guia: GUIA_REFLEXIONEN },
       ],
       siguiente: "facilidad",
     },
@@ -241,7 +229,7 @@ export const SEMILLA_14 = {
         { id: "casa", label: "En mi casa no se hablaba de eso" },
         { id: "nada", label: "Nada, me sale fácil", excluyente: true },
       ],
-      retro: { titulo: FORTALEZA.titulo, texto: FORTALEZA.texto }, // en la calle no se repite: ya está en la lectura
+      retro: { titulo: FORTALEZA.titulo, texto: FORTALEZA.texto }, // en la calle no se ve; la idea está en la primera tarjeta de la lectura
       privado: PRIVADO,
       boton: "Continuar",
       saltar: "Saltar",
@@ -262,8 +250,8 @@ export const SEMILLA_14 = {
       campo: "respuesta",
       opciones: [
         { id: "para_tanto", label: '"No es para tanto"', retro: { texto: "Aunque lo digas con cariño, le dice que lo que siente no cuenta." } }, // CAMBIO: antes "Aunque sea con cariño, le dice…"
-        { id: "ganas", label: '"Pues échale ganas"', retro: { texto: "Correr a dar soluciones cierra la puerta." } },
-        { id: "aqui", abre: true, label: '"Gracias por contarme. Aquí estoy"', retro: { texto: "Esto le enseña que es seguro volver a abrirse." } },
+        { id: "ganas", label: '"Pues échale ganas"', retro: { texto: "Si corres a dar soluciones, se quitan las ganas de seguir contando." } },
+        { id: "aqui", abre: true, label: '"Gracias por contarme. Aquí estoy"', retro: { texto: "Así sabe que puede volver a contarte." } },
         { id: "yo_tambien", label: '"Yo también me siento así y…"', detalle: "y cambias el tema a ti",
           retro: { texto: "Compartir está bien, pero primero escucha. Si no, la plática se vuelve sobre ti." } }, // CAMBIO: antes "Compartir está bien, después de escucharle."
       ].map(o => ({ ...o, retro: { ...o.retro, cita: TRES_FRASES.map(f => `"${f}"`).join("\n") } })),
@@ -279,8 +267,8 @@ export const SEMILLA_14 = {
       tipo: "ciclo",
       pieza: "ciclo",
       paso: 4,
-      titulo: "El ciclo de la intimidad",
-      ayuda: "Así crece la confianza entre dos personas, un paso a la vez.", // APROBADO
+      titulo: "Cómo crece la confianza", // APROBADO 27 dic 2026
+      ayuda: "Pasa entre dos personas, un paso a la vez.", // APROBADO 27 dic 2026
       campo: "ciclo",
       pasos: CICLO_PASOS.map((texto, i) => ({ texto, imagen: img(`05_ciclo_${i + 1}`, 240, 240) })),
       imagenQuieta: img("01_lectura_ciclo", 300, 300), // con "Reducir movimiento": el círculo completo

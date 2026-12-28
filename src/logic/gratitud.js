@@ -1,12 +1,17 @@
 // Lógica del campo de las gracias: frase, color de cada flor y campo por mes.
 import { agruparPorMes, fechaMomento, ordenarMomentos } from "./momentos";
 
-// PROPUESTO: cualidades que se reconocen en la pareja. Cada una tiene su flor.
+// Cualidades que se reconocen en la pareja. Cada una tiene su flor.
 export const CUALIDADES = [
   { id: "paciencia", label: "Paciencia", color: "amarilla", bg: "#ffe9a8", ink: "#6d4b00" },
+  { id: "esfuerzo", label: "Esfuerzo", color: "azul", bg: "#d6e5ff", ink: "#2f4d8a" },
+  { id: "consideracion", label: "Consideración", color: "coral", bg: "#ffd9cb", ink: "#8a3216" },
+];
+
+// Ya no se pueden elegir, pero las gracias guardadas con ellas conservan su flor y su nombre
+const CUALIDADES_DE_ANTES = [
   { id: "humor", label: "Humor", color: "coral", bg: "#ffd9cb", ink: "#8a3216" },
   { id: "ternura", label: "Ternura", color: "rosa", bg: "#ffdbe6", ink: "#963058" },
-  { id: "esfuerzo", label: "Esfuerzo", color: "azul", bg: "#d6e5ff", ink: "#2f4d8a" },
   { id: "apoyo", label: "Apoyo", color: "lila", bg: "#e5d9fa", ink: "#54359a" },
 ];
 
@@ -14,7 +19,7 @@ export const IDEAS_GRACIAS = ["escucharme", "hacerme reír", "echarme la mano"];
 
 export const TEXTO_MAX = 280;
 
-export const cualidadDe = (id) => CUALIDADES.find(c => c.id === id) || null;
+export const cualidadDe = (id) => [...CUALIDADES, ...CUALIDADES_DE_ANTES].find(c => c.id === id) || null;
 
 // Las gracias de antes no traen cualidad: son rosas
 export const florDe = (g) => {

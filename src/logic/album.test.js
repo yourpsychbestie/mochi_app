@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { PAGINAS } from "../content/album";
 import { GARDEN_ITEMS } from "../content/tienda";
 import { DAILY_LESSONS } from "../content/lecciones";
+import { LETRERO_LECCION } from "../content/objetivos";
 import { TODAS_SEMILLAS, leccionCaminoId } from "../lessons/LenguajesSerie";
 import { contarAlbum, nivelGanado, sobresPendientes, pegar, paginaLlena, premioPorRecoger, entregarPremio, sinVer, totalPegadas, TOTAL_ESTAMPAS } from "./album";
 
@@ -26,6 +27,10 @@ describe("contenido del álbum", () => {
       else expect(DAILY_LESSONS.some(l => l.id === e.gana.leccion), e.id).toBe(true);
     }
   });
+  it("nombra las lecciones igual que el letrero del Camino", () => {
+    for (const [clave, letrero] of Object.entries(LETRERO_LECCION))
+      expect(todas.find(e => e.gana.leccion === clave)?.como).toBe(`Terminen "${letrero}" en el Camino`);
+  });
   it("los premios son objetos del jardín", () => {
     for (const p of PAGINAS) expect(GARDEN_ITEMS.some(i => i.id === p.premio.item)).toBe(true);
   });
@@ -37,8 +42,15 @@ describe("ganar estampas", () => {
     expect([con(undefined), con({ respuestas: {} }), con({ partner: true }), con({ owner: true, partner: true })]).toEqual([0, 0, 1, 2]);
   });
   it("cuenta lo de la pareja sin tronar si falta algo", () => {
-    expect(contarAlbum()).toEqual({ mensajes: 0, acuerdos: 0, preguntas: 0, gracias: 0, momentos: 0, racha: 0 });
+    expect(contarAlbum()).toEqual({ mensajes: 0, acuerdos: 0, preguntas: 0, gracias: 0, momentos: 0, dias: 0 });
     expect(contarAlbum({ messages: null, burbuja: { a: { status: "approved" }, b: { status: "pending" } }, conoce: { x: { owner: "sí" }, y: {} } })).toMatchObject({ acuerdos: 1, preguntas: 1 });
+  });
+  it("los días se juntan aunque haya huecos y nadie pierde lo que ya llevaba", () => {
+    const dia = (date, completed = true) => ({ date, completed });
+    const dias = [dia("2026-11-01"), dia("2026-11-01"), dia("2026-11-09"), dia("2026-12-20"), dia("2026-12-21", false)];
+    expect(contarAlbum({ dias }).dias).toBe(3);
+    expect(contarAlbum({ dias, rachaMasLarga: 7 }).dias).toBe(7);
+    expect(nivelGanado(de("semana"), { cuentas: { dias: 7 } })).toBe(1);
   });
   it("sin lo guardado no hay sobres", () => expect(sobresPendientes(null, { cuentas: { gracias: 3 } })).toEqual([]));
   it("un sobre por estampa: nuevas primero y directo a dorada si ya alcanza", () => {

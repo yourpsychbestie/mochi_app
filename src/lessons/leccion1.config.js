@@ -111,11 +111,12 @@ export const LECCION_PALABRAS = {
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
+  partes: ["listones", "juego", "nudos"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
   retomar: retomarAnterior,
 
   portada: {
     etiqueta: "Semilla no.1",
-    titulo: "La jacaranda de los deseos",
+    titulo: "La jacaranda de lo que me encanta", // APROBADO 27 dic 2026
     boton: "Empezar",
   },
 
@@ -123,11 +124,11 @@ export const LECCION_PALABRAS = {
     portada: {
       tipo: "inicio",
       pieza: "portada",
-      titulo: "La jacaranda de los deseos",
+      titulo: "La jacaranda de lo que me encanta", // APROBADO 27 dic 2026
       subtitulo: "Aprende a decirle a {pareja} lo que te gusta de su forma de ser", // Aprobado por Johana, 24 dic 2026
       ayuda: "Escuchar algo bonito y sincero ayuda a sentirse cerca.",
       bandeja: "Hoy vas a…",
-      pasos: ["Elige lo que te encanta de {pareja}", "Arma una frase bonita", "Decide cuándo decírsela"],
+      pasos: ["Elegir lo que te encanta de {pareja}", "Armar una frase bonita", "Decidir cuándo decírsela"], // APROBADO 27 dic 2026
       duracion: "Unos 5 minutos. Tus respuestas solo las ves tú.",
       boton: "Empezar",
       siguiente: "listones",

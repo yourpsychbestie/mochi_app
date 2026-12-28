@@ -161,6 +161,7 @@ export const SEMILLA_15 = {
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
+  partes: ["nubes", "diferencia", "gesto"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
 
   // Se comparte con la pareja. Las nubes, la frase y el hábito NUNCA van aquí.
   compartir: ["meAyuda"],

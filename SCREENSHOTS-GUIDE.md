@@ -36,9 +36,9 @@ Para crear screenshots profesionales para App Store, necesitas:
 **Contenido:** Preguntas y respuestas
 **Colores:** Cálido y acogedor
 
-### Screenshot 5: Racha y Logros
-**Texto superpuesto:** "Mantén la llama viva"
-**Contenido:** Perfil con racha semanal
+### Screenshot 5: Álbum de estampas
+**Texto superpuesto:** "Llenen su álbum juntos"
+**Contenido:** Nosotros > Logros, con varias estampas pegadas
 **Colores:** Motivacional
 
 ---
@@ -69,14 +69,14 @@ Para crear screenshots profesionales para App Store, necesitas:
 2. "Chatea en privado con tu pareja"
 3. "Juega y diviértete juntos"
 4. "Descubre más sobre tu pareja"
-5. "Mantén tu racha de conexión"
+5. "Llenen su álbum juntos"
 
 ### Inglés (opcional):
 1. "Grow your love garden"
 2. "Chat privately with your partner"
 3. "Play and have fun together"
 4. "Discover more about your partner"
-5. "Keep your connection streak"
+5. "Fill your album together"
 
 ---
 

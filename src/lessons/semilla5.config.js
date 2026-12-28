@@ -14,7 +14,7 @@
 //   Quisiera más / Quisiera menos → consejo → gesto → final
 //   Es complicado                 → cierre con cuidado → fin (sin gesto en la rutina)
 import { SERIE_LENGUAJES } from "./leccion1.config";
-import { momentosCon, gestoElegido, detalleGesto, retomarAnterior } from "../logic/cobija";
+import { momentosCon, gestoElegido, detalleGesto, retomarAnterior, primerMomento } from "../logic/cobija";
 import { primeraFalta } from "../logic/leccionFlow";
 
 const DIAS = 14;
@@ -57,15 +57,11 @@ const MOMENTOS = {
   campo: "momentos",
   titulo: "¿Una o dos cobijas?",
   subtitulo: "Imagina este momento con {pareja}. ¿Qué se te antoja?", // PROPUESTO: introducción e instrucciones
-  // PROPUESTO: los momentos, menos "Al despertar" (salen de los que ya tenía la versión anterior, con los mismos ids)
+  // APROBADO 27 dic 2026: de 8 momentos quedaron estos 4. Los que se quitaron están en `momentosAntes`
   escenas: [
-    { id: "reencontrarnos", label: "Al reencontrarnos", dibujo: "casa" },
     { id: "publico", label: "En público", dibujo: "arbol" },
-    { id: "despertar", label: "Al despertar", dibujo: "sol" },
     { id: "dia_pesado", label: "Después de un día pesado", dibujo: "nube" },
-    { id: "viendo_algo", label: "Viendo una peli", dibujo: "tele" },
     { id: "enojo", label: "Cuando me enojo", dibujo: "rayo" },
-    { id: "triste", label: "En un día triste", dibujo: "gotas" },
     { id: "antes_dormir", label: "Antes de dormir", dibujo: "luna" },
   ],
   una: "Una para los dos",
@@ -142,7 +138,7 @@ const RECIBIR_NO = {
 const GESTO = {
   tipo: "gesto",
   pieza: "gesto",
-  titulo: "Elige tu gesto",
+  titulo: "Elige tu hábito", // APROBADO 27 dic 2026
   subtitulo: "Es algo chiquito para practicar 14 días. Siempre se ofrece, nunca se impone.", // PROPUESTO: introducción e instrucciones
   // Siempre ofrecer, preguntar o respetar; nunca imponer
   gestos: [
@@ -159,12 +155,12 @@ const GESTO = {
     { id: "noche", label: "En la noche" },
   ],
   bandeja: "Así se verá en tu rutina",
-  vacio: "Tu gesto", // PROPUESTO: antes de elegir
+  vacio: "Tu hábito", // APROBADO 27 dic 2026: antes de elegir
   dias: `${DIAS} días`,
   nota: "Solo tú lo ves, en Raíces, en la parte “Yo”", // APROBADO 25 dic 2026
   boton: "Ponerlo en mi rutina",
   lista: r => { const x = gestoElegido(GESTO, r); return !!x.gesto && !!x.momento; },
-  pendiente: r => { const x = gestoElegido(GESTO, r); return primeraFalta([x.gesto, "Falta elegir el gesto"], [x.momento, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
+  pendiente: r => { const x = gestoElegido(GESTO, r); return primeraFalta([x.gesto, "Falta elegir el hábito"], [x.momento, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, comparte la cobija, da bambú y pone el gesto en la rutina
   siguiente: "final",
 };
@@ -177,7 +173,8 @@ export const SEMILLA_CONTACTO = {
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
-  retomar: retomarAnterior,
+  partes: ["parches", "momentos", "pregunta", "chimenea"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 4"
+  retomar: guardado => primerMomento(MOMENTOS, retomarAnterior(guardado)),
 
   // Campos que se comparten con la pareja: se ven cuando los dos terminan.
   // comoSeSiente, el camino, las frases practicadas y el gesto son PRIVADOS y nunca van aquí.
@@ -200,8 +197,8 @@ export const SEMILLA_CONTACTO = {
     nota: "Aunque ya lo sepan, pregunten cada vez.",
     boton: "Volver al camino",
   },
-  // Nombres de momentos que solo tenía la versión anterior: alguien pudo haberla terminado antes
-  momentosAntes: { despedirnos: "Al despedirnos", abruma: "Cuando algo me abruma" },
+  // Nombres de momentos que ya no se preguntan: alguien pudo haberla terminado antes
+  momentosAntes: { reencontrarnos: "Al reencontrarnos", despertar: "Al despertar", viendo_algo: "Viendo una peli", triste: "En un día triste", despedirnos: "Al despedirnos", abruma: "Cuando algo me abruma" },
 
   portada: { etiqueta: "Semilla no.5", titulo: "Nuestra cobija", boton: "Empezar" },
 
@@ -212,7 +209,7 @@ export const SEMILLA_CONTACTO = {
       titulo: "Nuestra cobija",
       subtitulo: "El contacto con cariño puede dar calma y acercarlos. Descubre cuál te gusta y cuándo.", // PROPUESTO: introducción e instrucciones
       bandeja: "Hoy vas a…",
-      pasos: ["Coser en tu cobija el contacto que te gusta", "Jugar: ¿cercanía o espacio?", "Practicar cómo preguntar y decir “ahorita no”", "Elegir un gesto para tu rutina"],
+      pasos: ["Coser en tu cobija el contacto que te gusta", "Jugar: ¿cercanía o espacio?", "Practicar cómo preguntar y decir “ahorita no”", "Elegir un hábito para tu rutina"],
       duracion: "Unos 5 minutos. Tu pareja verá el contacto que te gusta y cuándo, cuando los dos terminen.", // APROBADO 25 dic 2026
       boton: "Empezar",
       siguiente: "parches",

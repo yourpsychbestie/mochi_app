@@ -15,9 +15,9 @@ describe("Semilla no.11 conectada al Camino", () => {
     expect(semillaDeLeccion("acceptance_commitment")).toBe(S);
     expect(TODAS_SEMILLAS.filter(s => s.reto?.tipo === "act")).toEqual([S]);
   });
-  it("todas las pantallas existen y son 6 pasos (la lectura y la misión no cuentan)", () => {
+  it("todas las pantallas existen y son 5 pasos (la lectura y la misión no cuentan)", () => {
     for (const p of Object.values(P)) if (typeof p.siguiente === "string") expect(P[p.siguiente]).toBeTruthy();
-    expect([...new Set(Object.values(P).map(p => p.paso).filter(Boolean))]).toEqual([1, 2, 3, 4, 5, 6]);
+    expect([...new Set(Object.values(P).map(p => p.paso).filter(Boolean))]).toEqual([1, 2, 3, 4, 5]);
     expect(P.lectura.paso).toBeUndefined();
     expect(P.mision.paso).toBeUndefined();
   });
@@ -26,11 +26,11 @@ describe("Semilla no.11 conectada al Camino", () => {
     expect(todo).not.toContain(TODO_TEXTO);
     expect(todo).not.toMatch(/italic|<i>|<em>/);
   });
-  it("la lección tiene los 6 bloques en orden", () => {
+  it("la lección es una sola historia en tres partes", () => {
     expect(P.lectura.tarjetas.map(t => t.titulo)).toEqual([
-      "🌊 Aceptación y Compromiso", "🌊 Luchar contra la marea", "💭 Defusión cognitiva", "🎯 Valores y metas", "⏳ El ejercicio de los 5 años", "🤔 REFLEXIONEN JUNTOS",
+      "🌊 Primero, lo que sientes", "💭 Luego, lo que piensas", "🎯 Al final, cómo quieres actuar",
     ]);
-    expect(P.lectura.tarjetas[0].autor).toBe("ACT · Terapia de Aceptación y Compromiso");
+    expect(P.lectura.tarjetas[0].autor).toBe("Basado en la terapia de aceptación y compromiso (ACT)");
   });
 });
 
@@ -60,7 +60,7 @@ describe("Semilla no.11 · privacidad", () => {
     expect(suyaVisible(P.brujula, { valores: ["carino"] }, { valores: ["humor"] })).toEqual(["humor"]);
   });
   it("las preguntas personales se pueden saltar", () => {
-    for (const id of ["pelota", "pensamiento", "brujula", "cincoAnos"]) expect(P[id].saltar).toBe("Saltar");
+    for (const id of ["pelota", "pensamiento", "brujula"]) expect(P[id].saltar).toBe("Saltar");
     expect(P.emocion.opciones.map(o => o.id)).toContain("prefiero_no");
   });
 });
@@ -110,10 +110,10 @@ describe("Semilla no.11 · pasos", () => {
       expect(leerDefusion("yo", m)).toMatchObject({ pensamiento: "no me quiere", antes: 5, despues: 2 });
     } finally { globalThis.localStorage = antes; }
   });
-  it("meta o valor: 3 metas y 2 valores, con la explicación al equivocarse", () => {
+  it("¿de quién depende?: 3 de la pareja y 2 de mí, con la explicación al equivocarse", () => {
     expect(P.metaValor.tarjetas.filter(t => t.caja === "meta")).toHaveLength(3);
     expect(P.metaValor.tarjetas.filter(t => t.caja === "valor")).toHaveLength(2);
-    for (const t of P.metaValor.tarjetas) expect(t.equivocada).toBe(t.caja === "meta" ? "Depende del otro." : "Depende de ti.");
+    for (const t of P.metaValor.tarjetas) expect(t.equivocada).toBe(t.caja === "meta" ? "Depende de tu pareja." : "Depende de ti.");
   });
   it("brújula: máximo 3 de 10 valores", () => {
     expect(P.brujula.max).toBe(3);

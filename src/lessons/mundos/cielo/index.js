@@ -1,4 +1,5 @@
-// El mundo de la Semilla no.9: "La regla de oro", su día de sol a luna.
+// El mundo de "Gestos de diario" (semilla9, se ve como no.8), su día de sol a luna.
+// `nube` y `juego` no se usan desde el 27 dic 2026.
 import Escenario from "./Escenario";
 import Portada from "./Portada";
 import Nube from "./Nube";

@@ -1,6 +1,6 @@
 // Reglas de la casita: qué cuartos están abiertos y qué muebles se ven.
 // Los muebles se guardan en el mismo mapa del jardín con prefijo: garden.casa_estufa = true | "owned".
-import { CUARTOS } from "../content/casa";
+import { CUARTOS, DIBUJOS } from "../content/casa";
 
 export const claveMueble = id => `casa_${id}`;
 
@@ -21,6 +21,6 @@ export const textoAbre = ({ n }) => `Terminen ${n} semillas entre los dos`;
 export const textoLleva = ({ lleva, meta }) => `Llevan ${lleva} de ${meta}`;
 
 // Lo que recibe la tienda para comprar, poner y quitar
-export const itemsDeCuarto = cuarto => cuarto.muebles.map(m => ({ id: claveMueble(m.id), name: m.name, cost: m.cost, mini: `/casa/mini/${m.id}.webp`, casa: true }));
+export const itemsDeCuarto = cuarto => cuarto.muebles.map(m => ({ id: claveMueble(m.id), name: m.name, cost: m.cost, mini: `${DIBUJOS}/mini/${m.id}.webp`, casa: true }));
 
 export const mueblesPuestos = garden => CUARTOS.flatMap(c => c.muebles).filter(m => garden?.[claveMueble(m.id)] === true);

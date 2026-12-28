@@ -4,15 +4,15 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 1,
     texto: "Escucha de verdad antes de pensar en tu respuesta.",
-    explicacion: "Muchas veces, cuando tu amor te habla, ya estás pensando en qué vas a responder. Así es difícil conectar de verdad.",
-    practica: "Cuando tu pareja te cuente algo, haz una pausa y repite con tus palabras lo que escuchaste antes de dar tu opinión. Así sabe que de verdad te importa lo que dice.",
+    explicacion: "Muchas veces, cuando tu amor te habla, ya estás pensando qué contestar. Así se te va la mitad de lo que dijo.",
+    practica: "Cuando tu pareja te cuente algo, haz una pausa y repite con tus palabras lo que escuchaste antes de dar tu opinión. Así sabe que le estás poniendo atención.",
     autor: "Dr. y Dra. Gottman",
     quienEs: "Psicólogos que llevan décadas estudiando parejas. Encontraron que las parejas que duran se sienten escuchadas, aunque discutan."
   },
   {
     id: 2,
     texto: "Agradece hoy algo específico.",
-    explicacion: "Un agradecimiento con detalles se queda en la memoria de tu amor: \"gracias por traerme café esta mañana, me salvaste el día\".",
+    explicacion: "Un “gracias” con detalles se recuerda más: \"gracias por traerme café esta mañana, me salvaste el día\".",
     practica: "Dile a tu pareja qué hizo, cuándo lo hizo y cómo te hizo sentir. Por ejemplo: \"Gracias por mandarme ese mensaje antes de mi junta, me dio mucha calma\".",
     autor: "Sara Algoe",
     quienEs: "Psicóloga de la Universidad de Carolina del Norte. Estudia la gratitud en pareja y encontró que agradecer ayuda a notar a la otra persona, recordar por qué la elegiste y sentir más unión."
@@ -27,8 +27,8 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 4,
-    texto: "Cuando te equivocas, pide perdón rápido y de corazón.",
-    explicacion: "Las parejas que duran también pelean, y saben reparar pronto. Un \"me equivoqué, lo siento\" sincero en las primeras horas ayuda mucho a sanar.",
+    texto: "Si te equivocaste, pide perdón pronto.",
+    explicacion: "Las parejas que duran también pelean, solo que se contentan más pronto. Un \"me equivoqué, lo siento\" el mismo día ayuda mucho.",
     practica: "Si hubo un malentendido, no esperes a que se enfríe. Di: \"Me equivoqué, lo siento. ¿Cómo puedo hacerlo mejor?\" Sin excusas y sin \"pero tú también...\".",
     autor: "Dr. y Dra. Gottman",
     quienEs: "Psicólogos que han observado a miles de parejas en su laboratorio. Encontraron que las parejas estables saben reparar después de una pelea."
@@ -43,9 +43,9 @@ export const CONSEJOS_DIARIOS = [
   },
   {
     id: 6,
-    texto: "Cuida los pequeños momentos de cada día.",
-    explicacion: "Un \"buenos días\" diario, o preguntar \"¿cómo estuvo tu día?\" con atención real, construye cercanía poco a poco.",
-    practica: "Crea un ritual de 2 minutos: un beso de despedida, un mensaje de buenas noches o preguntar qué fue lo mejor del día.",
+    texto: "Ten un detalle de diario.",
+    explicacion: "Un \"buenos días\" diario, o preguntar \"¿cómo estuvo tu día?\" y escuchar la respuesta, los va acercando.",
+    practica: "Elige algo de 2 minutos para todos los días: un beso de despedida, un mensaje de buenas noches o preguntar qué fue lo mejor del día.",
     autor: "Dr. y Dra. Gottman",
     quienEs: "Lo llaman la \"cuenta bancaria emocional\": cada gesto de cariño es un pequeño depósito que te protege cuando llegan las crisis."
   },
@@ -60,7 +60,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 8,
     texto: "Celebra los logros de tu pareja como si fueran tuyos.",
-    explicacion: "Cuando tu amor te cuenta algo bueno, tu reacción importa mucho. Responder con entusiasmo fortalece mucho la relación.",
+    explicacion: "Cuando tu amor te cuenta algo bueno, se fija en qué cara pones. Emocionarte con lo suyo los acerca.",
     practica: "Cuando tu pareja te dé una buena noticia, pregúntale detalles, celebra con ella y dile por qué te enorgullece. Evita minimizarla (\"eso es fácil\") o cambiar de tema.",
     autor: "Shelly Gable",
     quienEs: "Psicóloga que encontró que la forma en que respondes a las buenas noticias de tu pareja predice qué tan satisfechos están con su relación."
@@ -76,7 +76,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 10,
     texto: "Cambia el \"pero\" por \"y\".",
-    explicacion: "La palabra \"pero\" borra lo que dijiste antes. \"Te amo, pero...\" se escucha como si no lo dijeras en serio. Con \"y\" caben las dos cosas: \"Sé que traes cansancio y necesito hablar contigo\".",
+    explicacion: "Después de un \"pero\", ya nadie se acuerda de lo que dijiste antes. \"Te amo, pero...\" se escucha como si no lo dijeras en serio. Con \"y\" caben las dos cosas: \"Sé que traes cansancio y necesito hablar contigo\".",
     practica: "Pon atención a tus conversaciones. Cuando vayas a decir \"pero\", cámbialo por \"y\" y fíjate cómo cambia la plática.",
     autor: "Marsha Linehan",
     quienEs: "Psicóloga creadora de la Terapia Dialéctica Conductual (DBT), que enseña a sostener dos verdades al mismo tiempo."
@@ -103,7 +103,7 @@ export const CONSEJOS_DIARIOS = [
     explicacion: "El 69% de los conflictos de pareja vienen de diferencias de personalidad o de valores que no van a desaparecer. Las parejas que duran aprenden a \"bailar\" con esas diferencias.",
     practica: "Cuando salga su tema de siempre, dile a tu pareja con cariño: \"Ah, este es nuestro tema de siempre\". Reconocerlo ayuda a no tomarlo personal y a buscar acuerdos juntos.",
     autor: "Dr. y Dra. Gottman",
-    quienEs: "Llaman a estos \"problemas perpetuos\". Su objetivo es mantener la conexión a pesar de ellos."
+    quienEs: "Llaman a estos \"problemas perpetuos\". Dicen que lo importante es seguirse llevando bien aunque el tema no se resuelva."
   },
   {
     id: 14,
@@ -116,7 +116,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 15,
     texto: "Demuestra tu cariño con hechos.",
-    explicacion: "La pasión sube y baja en toda relación larga. La intimidad y el compromiso se eligen todos los días: mandar ese mensaje, hacer esa pregunta, dar ese abrazo.",
+    explicacion: "En toda relación larga la pasión sube y baja. Lo que sí puedes hacer cualquier día es mandar ese mensaje, preguntar cómo le fue o dar un abrazo.",
     practica: "Elige un acto de amor hoy, aunque no sientas \"mariposas\". Muchas veces el sentimiento regresa después de la acción.",
     autor: "Robert Sternberg",
     quienEs: "Propuso que el amor tiene 3 partes: intimidad, pasión y compromiso. Las parejas que duran cuidan las tres, sobre todo cuando la pasión baja."
@@ -140,7 +140,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 18,
     texto: "Hagan algo nuevo juntos.",
-    explicacion: "La rutina da seguridad y también apaga la chispa. Vivir algo nuevo en pareja trae de vuelta la emoción de los primeros meses.",
+    explicacion: "La rutina da tranquilidad, pero a veces también aburre. Hacer algo por primera vez ayuda a sentir otra vez algo de la emoción del principio.",
     practica: "Propón algo que nunca hayan hecho: una receta, una ruta distinta, un lugar cerca de casa que no conocen. Puede ser algo gratis, lo importante es que sea nuevo para los dos.",
     autor: "Arthur Aron",
     quienEs: "Psicólogo que encontró que las parejas que hacen actividades nuevas y retadoras juntas se sienten más satisfechas con su relación."
@@ -156,7 +156,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 20,
     texto: "Actúa como la pareja que quieres ser, aunque estés con coraje.",
-    explicacion: "Las emociones difíciles van a llegar, y tú decides qué hacer con ellas. Tener claro qué tipo de pareja quieres ser te ayuda a decidir cómo actuar en los momentos tensos.",
+    explicacion: "El coraje no lo eliges, pero sí lo que haces con él. Si ya sabes qué tipo de pareja quieres ser, es más fácil decidir en un momento tenso.",
     practica: "Escribe tres palabras que describan a la pareja que quieres ser (por ejemplo: paciente, honesta, juguetona). En la próxima tensión, pregúntate: \"¿Qué haría esa persona ahora?\".",
     autor: "Russ Harris",
     quienEs: "Médico y terapeuta, autor de ACT con amor. Lleva la Terapia de Aceptación y Compromiso a la vida en pareja."
@@ -164,7 +164,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 21,
     texto: "Toma su mano cuando la cosa se ponga difícil.",
-    explicacion: "El contacto de alguien que quieres le dice a tu cuerpo que no enfrentas el problema en soledad. El estrés se siente más ligero.",
+    explicacion: "Cuando alguien que quieres te toma la mano, el cuerpo se calma un poco. El problema sigue ahí, pero pesa menos.",
     practica: "Si tu amor está pasando por algo estresante, ofrécele tu mano o un abrazo largo antes de decir cualquier cosa.",
     autor: "James Coan",
     quienEs: "Neurocientífico de la Universidad de Virginia. En su estudio, tomar la mano de la pareja redujo la respuesta del cerebro ante una amenaza, sobre todo en las relaciones más felices."
@@ -172,7 +172,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 22,
     texto: "Trátate con la paciencia que le tendrías a tu pareja.",
-    explicacion: "Cuando te tratas con mucha dureza, esa dureza termina saliendo hacia los demás. Hablarte con cariño te deja más paciencia para tu amor.",
+    explicacion: "Si te regañas todo el día, llegas sin paciencia para nadie. Hablarte con cariño también le toca a tu amor.",
     practica: "La próxima vez que te equivoques, nota cómo te hablas. Cambia el \"soy un desastre\" por lo que le dirías a alguien que quieres: \"Fue un día pesado, mañana lo intento otra vez\".",
     autor: "Kristin Neff",
     quienEs: "Pionera en el estudio de la autocompasión. Encontró que las personas que se tratan con compasión son descritas por sus parejas como más cariñosas y menos controladoras."
@@ -188,7 +188,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 24,
     texto: "Cuida tu propio mundo.",
-    explicacion: "Cuando la relación se vuelve pura rutina y pendientes, el deseo se apaga. Ver a tu pareja en lo suyo, haciendo algo que le apasiona, despierta de nuevo la atracción.",
+    explicacion: "Cuando todo son pendientes, el deseo baja. Ver a tu pareja en algo que le encanta puede hacer que te vuelva a gustar como al principio.",
     practica: "Dedica un rato a algo que sea solo tuyo: un hobby, tus amistades, un proyecto. Y si puedes, observa a tu amor cuando está en lo suyo.",
     autor: "Esther Perel",
     quienEs: "Psicoterapeuta y autora de Inteligencia erótica. Explica que el amor busca cercanía y el deseo necesita un poco de distancia."
@@ -204,7 +204,7 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 26,
     texto: "Acompaña a tu pareja sin cargar su estrés.",
-    explicacion: "Si cada vez que tu amor se angustia tú también te angustias, los dos se hunden. Mantener tu calma mientras sigues presente le da un lugar seguro donde apoyarse.",
+    explicacion: "Si cada vez que tu amor se angustia tú también te angustias, los dos se hunden. Si tú sigues en calma y a su lado, tiene en quién apoyarse.",
     practica: "Cuando tu pareja esté nerviosa, respira profundo antes de responder y recuérdate: \"Puedo acompañarle sin hacer mía su emoción\".",
     autor: "Murray Bowen",
     quienEs: "Psiquiatra que estudió a las familias como sistemas. Llamó \"diferenciación\" a la capacidad de seguir cerca de los demás sin perder tu centro."
@@ -220,8 +220,8 @@ export const CONSEJOS_DIARIOS = [
   {
     id: 28,
     texto: "Perdona a tu ritmo.",
-    explicacion: "Guardar rencor te ata a lo que pasó. Perdonar te ayuda a soltar ese peso, a tu ritmo y con los límites que necesites.",
-    practica: "Si cargas algo que tu pareja hizo, intenta imaginar qué estaba viviendo en ese momento. Entender su contexto suele ser el primer paso para soltar.",
+    explicacion: "El rencor cansa. Perdonar puede tomar tiempo, y puedes hacerlo con los límites que necesites.",
+    practica: "Si cargas algo que tu pareja hizo, intenta imaginar qué estaba viviendo en ese momento. Entenderlo no lo justifica, pero a veces ayuda a soltar.",
     autor: "Everett Worthington",
     quienEs: "Psicólogo de Virginia Commonwealth University. Creó el modelo REACH, un camino de cinco pasos para perdonar que se ha probado en muchos estudios."
   },

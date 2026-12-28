@@ -20,6 +20,7 @@ const CSS = `
 .mk-brinca { transform-origin: 180px 454px; animation: mkBrinca .5s ease-out .5s both; }
 .mundo-jacaranda .ml-primario.ml-primario:disabled { background: #E6DDF0 !important; box-shadow: 0 5px 0 #C9BDD8 !important; color: #5D4C7A !important; opacity: 1 !important; }
 .mj-pantalla:has(.mk-sin-linea) + div { border-top-color: transparent !important; }
+@media (max-height: 760px) { .mk-moneda { display: none !important; } } /* en pantallas bajitas, primero los pasos */
 @media (max-width: 385px) { .mundo-jacaranda h1 + p { white-space: normal; } }
 @media (prefers-reduced-motion: reduce) { .mk-entra { opacity: 0; } }
 `;

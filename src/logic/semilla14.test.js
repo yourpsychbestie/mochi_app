@@ -29,9 +29,8 @@ describe("Semilla no.14 conectada al Camino", () => {
     expect(todo).not.toContain(TODO_TEXTO);
     expect(todo).not.toMatch(/italic|<i>|<em>/);
   });
-  it("la lección trae el texto del ciclo y el autor tal cual", () => {
-    const ciclo = P.lectura.tarjetas.find(t => t.titulo === "🔄 El ciclo de la intimidad");
-    expect(ciclo.texto).toBe("Los psicólogos Reis y Shaver describieron cómo crece la intimidad: me abro → me respondes con cariño → siento que me comprendes → confío más → me abro un poco más. Cada vuelta del ciclo los acerca un poco más. Alguien tiene que dar el primer paso, y puedes ser tú.");
+  it("la lectura son 2 tarjetas con autor, y el ciclo se explica en su ejercicio", () => {
+    expect(P.lectura.tarjetas).toHaveLength(2);
     expect(P.lectura.tarjetas[0].autor).toBe("Brené Brown · Investigación sobre vulnerabilidad");
     expect(P.ciclo.pasos.map(x => x.texto)).toEqual(CICLO_PASOS);
     expect(P.ciclo.final).toBe(PRIMER_PASO);

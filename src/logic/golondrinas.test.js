@@ -126,7 +126,7 @@ describe("quien venía de la versión anterior", () => {
     expect(S.retomar(viejo)).toEqual({ comoHagoOfertas: ["memes"], otraOferta: "" });
     expect(S.retomar(null)).toEqual({});
     for (const id of Object.keys(OFERTAS_ANTERIOR.pantallas)) expect(P[id], id).toBeUndefined();
-    expect(renderToStaticMarkup(h(LessonFlow, { config: S, guardado: viejo, onGuardarProgreso: nada, onCerrar: nada }))).toContain("¿Qué es un llamadito?");
+    expect(renderToStaticMarkup(h(LessonFlow, { config: S, guardado: viejo, onGuardarProgreso: nada, onCerrar: nada }))).toContain("Notar cuando tu pareja te busca y responderle."); // la portada empieza por el objetivo
   });
   it("sus misiones siguen teniendo su check-in", () => {
     expect([...TODAS_SEMILLAS, ...SEMILLAS_RETIRADAS].find(s => s.reto?.rutina && s.reto.tipo === "ofertas")).toBe(OFERTAS_ANTERIOR);

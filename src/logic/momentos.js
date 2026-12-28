@@ -1,4 +1,4 @@
-// Lógica del tendedero de momentos: fechas, agrupación por mes, racha semanal,
+// Lógica del tendedero de momentos: fechas, agrupación por mes,
 // "un día como hoy".
 
 // Lo que se ve en la polaroid cuando no hay foto
@@ -63,23 +63,6 @@ export const momentosDelMes = (momentos = [], hoy = new Date()) =>
   }).length;
 
 // Lunes de la semana de la fecha, como número de día para comparar semanas
-const inicioSemana = (d) => {
-  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const dia = (x.getDay() + 6) % 7; // lunes = 0
-  x.setDate(x.getDate() - dia);
-  return Math.round(x.getTime() / 86400000);
-};
-
-// Semanas seguidas (hasta esta o la pasada) con al menos un momento guardado
-export const semanasSeguidas = (momentos = [], hoy = new Date()) => {
-  const semanas = new Set(momentos.map(fechaMomento).filter(Boolean).map(inicioSemana));
-  let actual = inicioSemana(hoy);
-  if (!semanas.has(actual)) actual -= 7; // esta semana todavía no cuenta en contra
-  let n = 0;
-  while (semanas.has(actual)) { n++; actual -= 7; }
-  return n;
-};
-
 // Un momento de este mismo día en años pasados; si no hay, uno de hace más de 30 días
 export const momentoParaRevivir = (momentos = [], hoy = new Date()) => {
   const conFecha = ordenarMomentos(momentos).filter(m => fechaMomento(m));

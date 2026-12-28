@@ -160,8 +160,8 @@ const CALMA = {
 const GESTO = {
   tipo: "gesto",
   pieza: "gesto",
-  titulo: "Elige tu gesto",
-  subtitulo: `Un gesto es algo pequeño que les da calma. Lo vas a practicar durante ${DIAS} días.`,
+  titulo: "Elige tu hábito", // APROBADO 27 dic 2026
+  subtitulo: `Un hábito es algo pequeño que repites. Lo vas a practicar durante ${DIAS} días.`,
   gestosTitulo: "1. ¿Qué vas a hacer?",
   // Ids de la versión anterior. `rutina`: cómo sigue después del momento ("Al llegar a casa, …")
   gestos: [
@@ -185,7 +185,7 @@ const GESTO = {
   privado: `Solo tú lo ves · ${DIAS} días`,
   boton: "Agregar a mi rutina",
   lista: r => { const x = gestoPuente(GESTO, r); return !!x.gesto && !!x.momento; },
-  pendiente: r => { const x = gestoPuente(GESTO, r); return primeraFalta([x.gesto, "Falta elegir el gesto"], [x.momento, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
+  pendiente: r => { const x = gestoPuente(GESTO, r); return primeraFalta([x.gesto, "Falta elegir el hábito"], [x.momento, "Falta elegir cuándo"]); }, // APROBADO 25 dic 2026
   completa: true, // aquí termina la semilla: guarda, comparte las tablas, da bambú y pone el gesto en la rutina
   siguiente: "final",
 };
@@ -198,6 +198,7 @@ export const SEMILLA_APEGO = {
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
+  partes: ["alarma", "juego", "gesto"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
   retomar: retomarAnterior,
 
   // Se comparte con la pareja. Las respuestas del test, el resultado y el gesto NUNCA van aquí.
@@ -216,18 +217,18 @@ export const SEMILLA_APEGO = {
     boton: "Volver al camino",
   },
 
-  portada: { etiqueta: "Semilla no.9", titulo: "Apego y calma", boton: "Empezar" },
+  portada: { etiqueta: "Semilla no.9", titulo: "¿Qué te da calma?", boton: "Empezar" }, // APROBADO 27 dic 2026
 
   pantallas: {
     portada: {
       tipo: "inicio",
       pieza: "portada",
-      titulo: "Apego y calma",
+      titulo: "¿Qué te da calma?", // APROBADO 27 dic 2026
       subtitulo: "Hoy vas a armar un puente para llegar a {pareja} cuando algo te preocupe.",
       vacio: "Todavía no hay puente",
-      bandeja: "¿Qué es el apego?",
-      explica: "Cuando algo te asusta o te duele, buscas a alguien que te dé calma. Ese lazo se llama apego.",
-      pasos: ["Descubre cómo buscas calma", "Arma un puente con lo que te ayuda", "Elige un gesto para tu rutina"],
+      bandeja: "¿De qué se trata?", // APROBADO 27 dic 2026
+      explica: "Cuando algo te asusta o te duele, buscas a alguien que te dé calma. Cada quien lo hace a su manera.", // APROBADO 27 dic 2026
+      pasos: ["Contesta 10 preguntas sobre cómo buscas calma", "Arma un puente con lo que te ayuda", "Elige un hábito para tu rutina"], // APROBADO 27 dic 2026
       duracion: "Unos 6 minutos. Tu pareja solo verá lo que te da calma, cuando los dos terminen.", // APROBADO 25 dic 2026
       boton: "Empezar",
       siguiente: "alarma",
@@ -259,10 +260,10 @@ export const SEMILLA_APEGO = {
       titulo: "¡Tu puente está listo!",
       // {cosas}: "Estas 3 cosas te ayudan" o "Esto te ayuda", según cuántas tablas eligió
       subtitulo: "{cosas} a volver a la calma cuando sientes lejos a {pareja}.",
-      bandeja: "Tu gesto ya está en tu rutina",
+      bandeja: "Tu hábito ya está en tu rutina",
       nota: "Cuando lo hagas, márcalo en Raíces, en la parte “Yo”. Si un día se te pasa, no pierdes nada.",
-      comparte: "Cuando terminen los dos, {pareja} verá tu puente. Tus respuestas y tu gesto se quedan contigo.",
-      yaTermino: "{pareja} ya terminó. Abran sus puentes desde el camino. Tus respuestas y tu gesto se quedan contigo.",
+      comparte: "Cuando terminen los dos, {pareja} verá tu puente. Tus respuestas y tu hábito se quedan contigo.",
+      yaTermino: "{pareja} ya terminó. Abran sus puentes desde el camino. Tus respuestas y tu hábito se quedan contigo.",
       boton: "Ver mi rutina",
       irA: "rutina_yo",
       siguiente: null,
@@ -272,7 +273,7 @@ export const SEMILLA_APEGO = {
   // Es autoconocimiento, no un diagnóstico: nunca se muestran números.
   resultados: {
     busca: {
-      titulo: "Tiendes a buscar",
+      titulo: "Tiendes a buscar cercanía", // APROBADO 27 dic 2026
       pasa: "Buscas más: preguntas, escribes y quieres oír “aquí estoy”.",
       porque: "No es por molestar. Es la forma en que aprendiste a protegerte.",
       ayuda: "Decir lo que sientes sin reclamo: “Me dio miedo no saber de ti”.",
@@ -284,7 +285,7 @@ export const SEMILLA_APEGO = {
       ayuda: "Avisar antes de tomar tu espacio: “Necesito un rato, en la noche lo hablamos”.",
     },
     busca_y_se_aleja: {
-      titulo: "Tiendes a buscar y a alejarte",
+      titulo: "Tiendes a buscar cercanía y a alejarte", // APROBADO 27 dic 2026
       pasa: "Quieres mucha cercanía y, cuando llega, algo en ti pide distancia.",
       porque: "Se puede querer y temer la cercanía a la vez. Así aprendiste a protegerte.",
       ayuda: "Pedir algo pequeño y claro: “¿Me abrazas un ratito?”.",

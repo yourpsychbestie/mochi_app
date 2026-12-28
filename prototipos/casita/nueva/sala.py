@@ -121,8 +121,6 @@ if __name__=='__main__':
         if c>1: o.append(e(x,y-4,w*.49,w*.09,'#8a5530',.28))
         X,Y=x-w/2,y-h
         o.append(f'<image href="file://{R}/public/casa/obj/cochinito.webp" x="{X}" y="{Y}" width="{w}" height="{h}"/>' if n=='cochinito' else f'<g transform="translate({X} {Y})">{globals()[n](w,h)}</g>')
-    # sin pandas, para meterla en la app (los pandas los pone CasaMapa)
-    open(AQ+'/sala-app.svg','w').write((''.join(o)+'</svg>').replace(f'file://{R}/public',''))
     H=265;W=H*.647
     for l,s in (('a',-1),('b',1)):
         x=671+s*H*.246; o+=[e(x,724,W*.34,W*.08,'#8a5530',.3),f'<image href="file://{R}/public/jardin/panda-{l}.webp" x="{x-W/2}" y="{735-H}" width="{W}" height="{H}"/>']

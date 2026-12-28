@@ -7,7 +7,7 @@ import { C, Fuerte, Imagen, Lienzo, Materiales, PANDA, PISO } from "./dibujos";
 export default function Portada({ p, nombrePareja }) {
   return (
     <>
-      <Encabezado titulo={p.titulo}><span style={{ color: C.tinta }}>{conNombre(p.subtitulo, nombreO(nombrePareja))}</span></Encabezado>
+      <Encabezado titulo={p.titulo}>{p.subtitulo && <span style={{ color: C.tinta }}>{conNombre(p.subtitulo, nombreO(nombrePareja))}</span>}</Encabezado>
       <Lienzo piso={PISO}>
         <Fuerte armado={false} />
         <Materiales />

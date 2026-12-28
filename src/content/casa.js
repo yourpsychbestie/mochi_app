@@ -2,6 +2,8 @@
 // Medidas en el mapa de 5320×748. en = [x del centro, y donde toca el piso] (más de un lugar = varias piezas iguales).
 // capa: 0 = colgado en la pared, 1 = tapete; si no hay, el orden lo da y. luz = [dx, dy, radio] del brillo de noche.
 export const CASA_MAPA = { w: 5320, h: 748 };
+// Dibujos de la casita (se arman con prototipos/casita/nueva/arma.py). Los de /casa/obj siguen en la lotería y las semillas.
+export const DIBUJOS = "/casa/nueva";
 export const ALTO_PANDAS = 265; // casi como el refri: que se vean dueños de la casa
 
 export const CUARTOS = [

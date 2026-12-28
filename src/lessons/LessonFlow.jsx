@@ -28,6 +28,8 @@ import FraseFinal from "./componentes/FraseFinal";
 import CicloTocar from "./componentes/CicloTocar";
 import Ventanita from "./componentes/Ventanita";
 import PortadaGuia from "./componentes/PortadaGuia";
+import { Objetivo, CSS_PRESENTA } from "./componentes/Objetivo";
+import { OBJETIVOS, EMPEZAR, PASOS_TITULO, PASOS_BOTON } from "../content/objetivos";
 import { mundoDe, piezaDe } from "./mundos";
 import { nuevaVentanita, textoVentanitaListo } from "../logic/ventanitas";
 import { PantallaHerramienta, PantallaOrden, PantallaRespiracion, PantallaValidar, PantallaQuiz, PantallaFrase, PantallaReflexion } from "./PantallasDBT";
@@ -245,7 +247,13 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
     return () => clearTimeout(t);
   }, [pantalla, respuestas, frases, eleccion, reto, plan, historial]);
 
-  const p = config.pantallas[pantalla];
+  // La portada se ve en dos partes: primero el nombre y el objetivo, luego los pasos
+  const [presentada, setPresentada] = useState(pantalla !== config.inicio);
+  const objetivo = config.pantallas[pantalla].tipo === "inicio" ? OBJETIVOS[config.id] : null;
+  const presentando = !!objetivo && !presentada;
+  const p = !objetivo ? config.pantallas[pantalla]
+    : presentando ? { ...config.pantallas[pantalla], subtitulo: "", boton: EMPEZAR, objetivo }
+    : { ...config.pantallas[pantalla], titulo: PASOS_TITULO, boton: PASOS_BOTON };
   const setResp = patch => setRespuestas(r => ({ ...r, ...patch }));
   // La misión elegida debe seguir en la lista (puede cambiar si la pareja termina mientras tanto)
   const opcionesPlan = p.tipo === "elegir_plan" ? opcionesDePlan(config, p, respuestas, frases, suyas, nombrePareja) : [];
@@ -269,6 +277,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
 
   // Flecha "atrás": a la pantalla anterior; desde la primera, a la portada
   const atras = () => {
+    if (objetivo) { setPresentada(false); return; }
     if (historial.length) {
       setPantalla(historial[historial.length - 1]);
       setHistorial(historial.slice(0, -1));
@@ -277,6 +286,7 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
 
   const continuar = () => {
     if (!habilitado || avanzando.current) return;
+    if (presentando) { setPresentada(true); return; }
     if (suya !== null && !juntas) {
       setResp({ juntas: { ...(respuestas.juntas || {}), [pantalla]: true } });
       return;
@@ -785,20 +795,21 @@ export default function LessonFlow({ config, guardado, frasesIniciales, onGuarda
   const enLectura = p.tipo === "lectura";
   // En las escenas, a la escena anterior; desde la primera, a la pantalla anterior
   const escenaIdx = p.tipo === "escenas" ? estadoEscenas(p, respuestas).idx : 0;
-  const onAtras = !config.atras || p.sinAtras || (enLectura && !respuestas.lecturaIdx && !historial.length) ? undefined
-    : enLectura && respuestas.lecturaIdx ? () => setResp({ lecturaIdx: respuestas.lecturaIdx - 1 }) : escenaIdx ? () => setResp({ [p.campo]: { ...respuestas[p.campo], idx: escenaIdx - 1 } }) : atras;
+  const onAtras = !config.atras || presentando || p.sinAtras || (enLectura && !respuestas.lecturaIdx && !historial.length) ? undefined
+    : enLectura && respuestas.lecturaIdx ? () => setResp({ lecturaIdx: Math.min(respuestas.lecturaIdx, p.tarjetas.length - 1) - 1 }) : escenaIdx ? () => setResp({ [p.campo]: { ...respuestas[p.campo], idx: escenaIdx - 1 } }) : atras;
 
   if (Pieza || Juntas) {
     const { Escenario, Hojita, puntos } = mundoDe(config);
-    // "Semilla no.7 · Paso 3 de 7", salvo en la cocina, que ya lleva sus puntitos
-    const avance = puntos ? null : avanceDe(config, pantalla, respuestas);
-    const etiqueta = [config.portada?.etiqueta, avance && `Paso ${avance.paso} de ${avance.total}`].filter(Boolean).join(" · "); // APROBADO 25 dic 2026
+    // "Semilla no.7 · Parte 1 de 3", salvo en la cocina, que lo cuenta con sus puntitos
+    const avance = avanceDe(config, pantalla, respuestas);
+    const partes = puntos && avance?.nombre === "Parte" ? { paso: avance.paso, total: avance.total, nombrePaso: avance.nombre } : null;
+    const etiqueta = [config.portada?.etiqueta, !puntos && avance && `${avance.nombre} ${avance.paso} de ${avance.total}`].filter(Boolean).join(" · "); // APROBADO 25 dic 2026
     const V = Pieza || Juntas || {};
     return (
-      <Escenario paso={p.paso} total={config.totalPasos} {...V.avance?.({ p, respuestas })} lleno={V.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={etiqueta}
-        ancho={V.ancho} fondo={typeof V.fondo === "function" ? V.fondo({ p, respuestas }) : V.fondo} barra={V.Barra && <V.Barra key={pantalla} p={p} opciones={opcionesPlan} eleccion={eleccion} setEleccion={setEleccion} mision={mision} respuestas={respuestas} setResp={setResp} config={config} nombrePareja={nombrePareja} suyas={suyas} suya={suya} nombreYo={nombreYo} vinculada={!!ventanitas?.puedeEnviar} onContinuar={continuar} yaHecha={yaHecha} />} panda={!V.sinPanda} altoMin={V.altoMin}
+      <Escenario paso={p.paso} total={config.totalPasos} {...V.avance?.({ p, respuestas })} {...partes} lleno={V.lleno} onCerrar={onCerrar} onAtras={onAtras} boton={boton} etiqueta={etiqueta}
+        ancho={V.ancho} fondo={typeof V.fondo === "function" ? V.fondo({ p, respuestas }) : V.fondo} barra={presentando && V.Barra ? <Objetivo texto={objetivo} /> : V.Barra && <V.Barra key={pantalla} p={p} opciones={opcionesPlan} eleccion={eleccion} setEleccion={setEleccion} mision={mision} respuestas={respuestas} setResp={setResp} config={config} nombrePareja={nombrePareja} suyas={suyas} suya={suya} nombreYo={nombreYo} vinculada={!!ventanitas?.puedeEnviar} onContinuar={continuar} yaHecha={yaHecha} />} panda={!V.sinPanda} altoMin={V.altoMin}
         hojita={p.hojita && Hojita && !V.sinHojita ? <Hojita partes={config.hojita(respuestas)} actual={p.hojita} /> : null}>
-        <div key={juntas ? `${pantalla}_mochi` : pantalla} style={{ animation: `mlIn ${T.anim}`, ...(V.lleno ? { height: "100%" } : { minHeight: "100%", display: "flex", flexDirection: "column" }) }}>{contenido}</div>
+        <div key={presentando ? `${pantalla}_objetivo` : juntas ? `${pantalla}_mochi` : pantalla} className={presentando ? "ml-presenta" : undefined} style={{ animation: `mlIn ${T.anim}`, ...(V.lleno ? { height: "100%" } : { minHeight: "100%", display: "flex", flexDirection: "column" }) }}>{presentando && <style>{CSS_PRESENTA}</style>}{contenido}</div>
       </Escenario>
     );
   }

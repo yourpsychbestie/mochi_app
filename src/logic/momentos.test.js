@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { agruparPorMes, semanasSeguidas, momentoParaRevivir, momentosDelMes, adornoDe } from "./momentos";
+import { agruparPorMes, momentoParaRevivir, momentosDelMes, adornoDe } from "./momentos";
 
 const m = (iso, extra = {}) => ({ time: new Date(iso).toISOString(), title: iso, ...extra });
 
@@ -17,14 +17,6 @@ describe("momentos", () => {
 
   it("cuenta los del mes", () => {
     expect(momentosDelMes([m("2026-12-01T12:00"), m("2026-11-30T12:00")], new Date("2026-12-16T12:00"))).toBe(1);
-  });
-
-  it("cuenta semanas seguidas sin castigar la semana en curso", () => {
-    const hoy = new Date("2026-12-16T12:00"); // miércoles
-    const lista = [m("2026-12-09T12:00"), m("2026-12-02T12:00"), m("2026-11-18T12:00")];
-    expect(semanasSeguidas(lista, hoy)).toBe(2);
-    expect(semanasSeguidas([...lista, m("2026-12-14T12:00")], hoy)).toBe(3);
-    expect(semanasSeguidas([m("2026-11-01T12:00")], hoy)).toBe(0);
   });
 
   it("revive un aniversario o, si no hay, uno viejo", () => {

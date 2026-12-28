@@ -1,51 +1,67 @@
 POLÍTICA DE PRIVACIDAD - MOCHI
-================================
+==============================
+En Google Play se pega el enlace, no este texto: https://mochi-app.netlify.app/privacidad/
+Este archivo es copia de public/privacidad/index.html. Si cambia uno, cambia el otro.
 
-Última actualización: 21 de abril de 2026
+Última actualización: 25 de diciembre de 2026
+En Mochi cuidamos la información que nos comparten. Aquí explicamos qué datos usamos, para qué y qué pueden hacer con ellos.
 
-1. DATOS QUE RECOPILAMOS
-------------------------
-• Correo electrónico (para autenticación)
-• Nombre de usuario
-• Mensajes entre parejas (encriptados)
-• Progreso del jardín virtual
-• Respuestas a cuestionarios
+QUÉ INFORMACIÓN RECOPILAMOS
+---------------------------
+• Datos de la cuenta: correo electrónico, contraseña (guardada de forma cifrada) y el nombre que eligen mostrar.
+• Lo que escriben en la app: respuestas a preguntas y lecciones, momentos guardados, acuerdos y rutinas.
+• Fotos de sus momentos (opcional): solo las que ustedes elijan o tomen para un momento. El teléfono guarda en Mochi una copia pequeña, sin datos de ubicación; no subimos la original ni vemos el resto de su galería.
+• Actividad en la app: progreso en el Camino, días en que conectaron, bambú y decoraciones del jardín.
+• Tests de bienestar: respuestas a tests sobre su relación y su bienestar emocional. Son datos sensibles: no le mostramos a su pareja los de “Mis tests”.
+• Su aceptación: la fecha en que confirmaron tener 18 años o más y aceptaron este aviso.
 
-2. CÓMO USAMOS TUS DATOS
-------------------------
-• Sincronización entre dispositivos
-• Funcionamiento offline
-• Mejoras de la app
-• Notificaciones (opcionales)
+No pedimos su ubicación ni sus contactos, y no usamos publicidad.
 
-3. ALMACENAMIENTO
------------------
-• Firebase (Google Cloud) - servidores seguros
-• Dispositivo local - datos encriptados
-• Conexiones HTTPS/TLS en todo momento
-
-4. COMPARTIR DATOS
+PARA QUÉ LA USAMOS
 ------------------
-❌ NO vendemos datos a terceros
-❌ NO compartimos información personal
-✅ Solo si es requerido por ley
+• Para que la app funcione: guardar su progreso y conectar su cuenta con la de su pareja.
+• Para responder cuando nos escriben a soporte.
+• Para encontrar errores y mejorar la app.
 
-5. TUS DERECHOS
----------------
-• Acceder a tus datos
-• Eliminar tu cuenta
-• Exportar información
-• Corrección de datos
+SU PERMISO
+----------
+Algunas cosas que se guardan en Mochi son datos sensibles: emociones, salud emocional y vida de pareja. Por eso pedimos su permiso expreso antes de crear la cuenta, con una casilla que ustedes marcan. A las cuentas que ya existían se lo pedimos al entrar. Pueden retirarlo cuando quieran al borrar su cuenta o al escribirnos.
 
-6. SEGURIDAD
+CON QUIÉN SE COMPARTE
+---------------------
+• Con su pareja: al conectar sus cuentas, su pareja puede ver la información que comparten en el jardín (por ejemplo, sus respuestas una vez que los dos contestaron, los momentos guardados con sus fotos y la rutina en pareja).
+• Con proveedores técnicos: usamos Firebase (Google Cloud) como base de datos y Netlify como alojamiento, para guardar la información de forma segura. Solo la usan para darnos ese servicio.
+
+No vendemos ni rentamos su información a nadie.
+Lo que deben saber: la información viaja y se guarda protegida, pero no está cifrada de extremo a extremo. Eso significa que la responsable de Mochi tiene acceso técnico a la base de datos. “Solo tú lo ves” quiere decir que la app no se lo muestra a su pareja ni a otras personas usuarias.
+
+INVESTIGACIÓN ANÓNIMA (OPCIONAL)
+--------------------------------
+Solo usamos respuestas de los tests para investigación si nos dan su consentimiento expreso en Nosotros → Mis tests → Ayuda a la ciencia. Viene desactivado y la app funciona igual si no aceptan.
+
+• Qué se dona: las respuestas de opción múltiple y el resultado de los tests que elijan, el mes (no el día) y, si quieren, rango de edad, tiempo de relación, género y si viven juntos.
+• Qué nunca se dona: nombre, correo, cuenta, código de pareja, ni nada de lo que escriben (diario, frasquito, respuestas abiertas).
+• Anonimato: cada donación se guarda por separado, sin ningún dato que la ligue a ustedes. Nadie puede leerlas desde la app.
+• Uso: entender mejor cómo se cuidan las parejas y mejorar Mochi. Los resultados solo se publican en grupos grandes. Si un estudio se publica, contará con la aprobación de un comité de ética.
+• Retirar el consentimiento: pueden dejar de donar cuando quieran. Como lo ya enviado es anónimo, no podemos encontrarlo para borrarlo.
+• Edad: solo pueden donar personas mayores de 18 años.
+
+CUÁNTO TIEMPO LA GUARDAMOS
+--------------------------
+Guardamos su información mientras su cuenta esté activa. Pueden borrar su cuenta en cualquier momento desde la app; sus datos privados se eliminan de inmediato (y lo que escribieron para su pareja, si así lo eligen) y de las copias de seguridad en un máximo de 30 días. Las donaciones anónimas para investigación no se borran, porque no están ligadas a su cuenta. Más detalles en https://mochi-app.netlify.app/eliminar-cuenta.
+
+SUS DERECHOS
 ------------
-• Encriptación de extremo a extremo
-• Autenticación segura
-• Acceso restringido
-• Eliminación en 30 días tras cerrar cuenta
+Pueden borrar su cuenta desde la app en Nosotros → engrane → Eliminar cuenta. También pueden pedirnos ver, corregir o borrar su información escribiendo a ry.amiga.psicologaa@gmail.com.
 
-7. CONTACTO
------------
-📧 soporte@mochi.app
+EDAD
+----
+Mochi es solo para personas de 18 años o más. Lo preguntamos antes de crear la cuenta. Si nos enteramos de que una cuenta es de alguien menor, la borramos.
 
-Al usar Mochi aceptas esta política.
+CAMBIOS A ESTA POLÍTICA
+-----------------------
+Si cambiamos esta política, actualizaremos la fecha de arriba y avisaremos en la app cuando el cambio sea importante.
+
+CONTACTO
+--------
+Para cualquier duda sobre su privacidad: ry.amiga.psicologaa@gmail.com

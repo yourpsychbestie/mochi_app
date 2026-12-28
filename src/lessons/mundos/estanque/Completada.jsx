@@ -29,7 +29,7 @@ export default function Completada({ config, mias, suya, estado, nombrePareja, o
           {suyos.length > 0 && <Seccion titulo={conPareja(c.bloques[0].titulo, nombrePareja)} color="#FDE0EA"><Valores valores={suyos} /></Seccion>}
           {mios.length > 0 && <Seccion titulo={p.titulo}><Valores valores={mios} /></Seccion>}
           <Seccion titulo={c.platicar.tituloMundo} color="#E3D7FA">{c.platicar.preguntas.map(q => <p key={q} style={parrafo}>{q}</p>)}</Seccion>
-          {textoListo(mias.cincoAnos) && <Seccion titulo={config.pantallas.cincoAnos.titulo}><p style={parrafo}>{mias.cincoAnos}</p><div style={{ marginTop: 9 }}><Privado>{c.notaPrivada}</Privado></div></Seccion>}
+          {textoListo(mias.cincoAnos) && <Seccion titulo={c.cincoAnos}><p style={parrafo}>{mias.cincoAnos}</p><div style={{ marginTop: 9 }}><Privado>{c.notaPrivada}</Privado></div></Seccion>}
           <SecondaryButton onClick={onPracticar}>{c.practicar.boton}</SecondaryButton>
         </div>
       </div>

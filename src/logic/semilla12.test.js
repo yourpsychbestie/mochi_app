@@ -40,17 +40,18 @@ describe("Semilla no.12 conectada al Camino", () => {
 });
 
 describe("Semilla no.12 · lección (texto exacto)", () => {
-  it("cinco tarjetas en orden, con autor", () => {
-    expect(P.lectura.tarjetas.map(t => t.titulo)).toEqual(["🧘 Regulación Emocional", "🛑 STOP", "🧊 TIPP", "💚 Validar antes de solucionar", "🤔 REFLEXIONEN JUNTOS"]);
-    expect(P.lectura.tarjetas[0].autor).toBe("DBT · Terapia Dialéctica Conductual");
+  it("dos tarjetas con un ejemplo, con autor", () => {
+    expect(P.lectura.tarjetas.map(t => t.titulo)).toEqual(["🧘 Calma antes de explotar", "🛑 Así se ve frenar en 4 pasos"]);
+    expect(P.lectura.tarjetas[0].autor).toBe("Basado en la terapia dialéctica conductual (DBT) de Marsha Linehan");
     expect(P.lectura.boton).toBe("A practicar");
   });
-  it("STOP y TIPP llevan cada letra con su texto", () => {
-    expect(STOP.letras.map(l => `${l.letra} · ${l.nombre}`)).toEqual(["S · Para", "T · Toma distancia", "O · Observa", "P · Procede con consciencia"]);
-    expect(TIPP.letras.map(l => l.letra).join("")).toBe("TIPP");
+  it("los 4 pasos y las 4 formas de calmarse llevan su número y su texto", () => {
+    expect(STOP.letras.map(l => `${l.letra} · ${l.nombre}`)).toEqual(["1 · Frena", "2 · Toma distancia", "3 · Observa", "4 · Elige qué hacer"]);
+    expect(TIPP.letras.map(l => l.letra).join("")).toBe("1234");
+    expect(TIPP.letras.map(l => l.id)).toEqual(["temperatura", "ejercicio", "respiracion", "musculos"]);
     expect(TIPP.letras[0].texto).toContain("Si tienes algún problema del corazón, consulta antes con tu médico.");
-    expect(P.lectura.tarjetas[1].letras).toBe(STOP.letras);
-    expect(P.lectura.tarjetas[2].letras).toBe(TIPP.letras);
+    // El ejemplo usa los mismos pasos, en el mismo orden
+    expect(P.lectura.tarjetas[1].letras.map(l => l.nombre)).toEqual(STOP.letras.map(l => l.nombre));
   });
 });
 
@@ -90,7 +91,7 @@ describe("Semilla no.12 · pasos", () => {
   });
   it("paso 5: dos que validan y dos que no; al final la tarjeta de la lección", () => {
     expect(P.validar.tarjetas.filter(t => t.caja === "valida").map(t => t.id)).toEqual(["entiendo", "te_dolio"]);
-    expect(P.validar.final.titulo).toBe("💚 Validar antes de solucionar");
+    expect(P.validar.final.titulo).toBe("💚 Reconocer antes de solucionar");
   });
   it("paso 6: basta con una de las dos partes", () => {
     expect(puedeContinuar(P.plan, { respuestas: {} })).toBe(false);
@@ -151,15 +152,15 @@ describe("Semilla no.12 · Nuestra palabra", () => {
 });
 
 describe("Semilla no.12 · misión y completada", () => {
-  it("tres misiones; 'Respirar 1 minuto al día' fija 'Esta semana'", () => {
-    expect(MISIONES_12.map(m => m.label)).toEqual(["Respirar 1 minuto al día", "Usar STOP una vez", "Validar antes de solucionar"]);
+  it("tres misiones; la respiración fija 'Esta semana'", () => {
+    expect(MISIONES_12.map(m => m.label)).toEqual(["Practicar 1 minuto de respiración", "Usar los 4 pasos para frenar", "Reconocer lo que siente antes de solucionar"]);
     expect(MISIONES_12[0].fija).toEqual({ cuando: "esta_semana" });
     expect(P.mision.boton).toBe("Agregar a mi rutina");
   });
   it("el reto va a la rutina personal con tipo dbt y su fecha", () => {
     const ahora = new Date(2026, 11, 16, 10).getTime();
-    const reto = crearRetoRutina({ ...S.reto, texto: "Usar STOP una vez", cuando: "hoy", ahora });
-    expect(reto).toMatchObject({ tipo: "dbt", accion: "Usar STOP una vez", cuando: "hoy", estado: "pendiente" });
+    const reto = crearRetoRutina({ ...S.reto, texto: "Usar los 4 pasos para frenar", cuando: "hoy", ahora });
+    expect(reto).toMatchObject({ tipo: "dbt", accion: "Usar los 4 pasos para frenar", cuando: "hoy", estado: "pendiente" });
     expect(new Date(reto.venceEn).getDate()).toBe(16);
   });
   it("'Respirar ahora' abre la respiración sola, sin escalas", () => {

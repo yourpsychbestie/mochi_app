@@ -2,13 +2,13 @@ import { describe, it, expect } from "vitest";
 import { SEMILLA_CONTACTO as S } from "../lessons/semilla5.config";
 import { CONTACTO_ANTERIOR } from "../lessons/semilla5Anterior.config";
 import { TODAS_SEMILLAS, SEMILLAS_RETIRADAS } from "../lessons/LenguajesSerie";
-import { responderMomento, saltarMomento, gestoElegido, detalleGesto, compararCobijas, retomarAnterior } from "./cobija";
+import { responderMomento, saltarMomento, gestoElegido, detalleGesto, compararCobijas, retomarAnterior, primerMomento } from "./cobija";
 import { alternarOpcion, opcionDesactivada, puedeContinuar, siguientePantalla, respuestasCompartibles } from "./leccionFlow";
 import { crearHabitoSemilla, agregarHabitoSemilla, decidirHabitoSemilla, habitoVencido } from "./raices";
 
 const P = S.pantallas;
 const listo = {
-  contactoFavorito: ["abrazos", "mano"], momentos: { respuestas: { despertar: "una", enojo: "dos", publico: "depende", triste: "saltar" } },
+  contactoFavorito: ["abrazos", "mano"], momentos: { respuestas: { antes_dormir: "una", enojo: "dos", publico: "depende", triste: "saltar" } },
   frasePregunta: "cerquita", fraseNo: "gracias", fraseRecibir: "aqui_ando", comoSeSiente: "quisiera_mas", gesto: "preguntar_abrazo", momentoGesto: "llegar",
 };
 const recorrer = r => {
@@ -46,8 +46,8 @@ describe("parches y momentos", () => {
     expect(alternarOpcion(P.parches, cinco, "poco_contacto")).toEqual(["poco_contacto"]);
     expect(alternarOpcion(P.parches, ["poco_contacto"], "mano")).toEqual(["mano"]);
   });
-  it("son 8 momentos y se puede cambiar de opinión", () => {
-    expect(P.momentos.escenas).toHaveLength(8);
+  it("son 4 momentos y se puede cambiar de opinión", () => {
+    expect(P.momentos.escenas).toHaveLength(4);
     let r = responderMomento(P.momentos, {}, "enojo", "una");
     expect(puedeContinuar(P.momentos, { respuestas: r })).toBe(false); // el primero sigue sin respuesta
     r = { ...r, ...responderMomento(P.momentos, r, "enojo", "dos") };
@@ -64,9 +64,22 @@ describe("parches y momentos", () => {
   });
 });
 
+describe("quien ya la había empezado o terminado con 8 momentos", () => {
+  it("sigue en el primer momento que le falta, con lo que ya contestó", () => {
+    const r = { momentos: { idx: 3, respuestas: { reencontrarnos: "una", publico: "dos", despertar: "una" } } };
+    expect(S.retomar({ respuestas: r })).toEqual({ momentos: { ...r.momentos, idx: 1 } });
+    const lleno = { momentos: { idx: 7, respuestas: { publico: "una", dia_pesado: "una", enojo: "dos", antes_dormir: "una" } } };
+    expect(primerMomento(P.momentos, lleno)).toBe(lleno);
+    expect(primerMomento(P.momentos, {})).toEqual({});
+  });
+  it("los momentos que se quitaron conservan su nombre", () => {
+    for (const id of ["reencontrarnos", "despertar", "viendo_algo", "triste"]) expect(S.momentosAntes[id], id).toBeTruthy();
+  });
+});
+
 describe("privacidad", () => {
   it("a la pareja solo le llegan los parches y los momentos", () => {
-    expect(respuestasCompartibles(S, S.resultado(listo))).toEqual({ contactoFavorito: ["abrazos", "mano"], momentosDisfruta: ["despertar"], momentosEspacio: ["enojo"], momentosDepende: ["publico"] });
+    expect(respuestasCompartibles(S, S.resultado(listo))).toEqual({ contactoFavorito: ["abrazos", "mano"], momentosDisfruta: ["antes_dormir"], momentosEspacio: ["enojo"], momentosDepende: ["publico"] });
   });
   it("las pantallas compartidas avisan que se van a ver", () => {
     expect(P.parches.subtitulo).toMatch(/verá/);
@@ -114,8 +127,8 @@ describe("saltar un momento", () => {
   it("pasa solo al siguiente sin borrar lo demás; en el último se queda y deja continuar", () => {
     const [a, b] = P.momentos.escenas, fin = P.momentos.escenas.at(-1);
     expect(saltarMomento(P.momentos, { momentos: { idx: 1, respuestas: { [a.id]: "una" } } }, b.id).momentos).toEqual({ idx: 2, respuestas: { [a.id]: "una", [b.id]: "saltar" } });
-    const r = saltarMomento(P.momentos, { momentos: { idx: 7, respuestas: Object.fromEntries(P.momentos.escenas.slice(0, 7).map(e => [e.id, "una"])) } }, fin.id);
-    expect(r.momentos.idx).toBe(7);
+    const r = saltarMomento(P.momentos, { momentos: { idx: 3, respuestas: Object.fromEntries(P.momentos.escenas.slice(0, 3).map(e => [e.id, "una"])) } }, fin.id);
+    expect(r.momentos.idx).toBe(3);
     expect(puedeContinuar(P.momentos, { respuestas: r })).toBe(true);
   });
 });

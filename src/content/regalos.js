@@ -1,7 +1,7 @@
 // Regalos de las lecciones: al terminar cada una llega un objeto ligado a su tema.
 // Llave = parada del Camino. No se venden en la tienda; `cost` es lo que se da en bambú si ya lo tenían.
 // Frases: PROPUESTO.
-const J = "/jardin/obj/", K = "/casa/obj/";
+const J = "/jardin/obj/", K = "/casa/nueva/obj/";
 const jardin = (id, nombre, cost, frase) => ({ item: id, nombre, cost, frase, img: `${J}${id}.webp` });
 const casa = (id, nombre, cost, frase) => ({ item: `casa_${id}`, nombre, cost, frase, img: `${K}${id}.webp` });
 

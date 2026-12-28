@@ -10,7 +10,7 @@ const CSS = `
 @keyframes mgVoltea { from { transform: rotateX(80deg); } to { transform: none; } }
 @keyframes mgCae { 0% { transform: translateY(-30px); opacity: 0; } 25%, 70% { opacity: 1; } 100% { transform: translateY(60px); opacity: 0; } }
 .mundo-jacaranda p { text-wrap: balance; }
-.mundo-jacaranda button.ml-primario:disabled { opacity: 1 !important; background: #8A72B3 !important; box-shadow: 0 5px 0 #6C5594; }
+.mundo-jacaranda .ml-primario.ml-primario:disabled { background: #E6DDF0 !important; box-shadow: 0 5px 0 #C9BDD8 !important; color: #5D4C7A !important; opacity: 1 !important; }
 .mg-pop { transform-box: fill-box; transform-origin: 50% 100%; animation: mgPop .4s ease-out backwards; }
 .mg-ala { transform-origin: 62px 60px; animation: mgAleteo .5s ease-in-out infinite; }
 .mg-flota { animation: mgFlota 2.4s ease-in-out infinite; }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ALTO_PANDAS, CASA_MAPA, CUARTOS } from "../content/casa";
+import { ALTO_PANDAS, CASA_MAPA, CUARTOS, DIBUJOS } from "../content/casa";
 import { avanceCuarto, claveMueble, mueblesPuestos, textoAbre, textoLleva } from "../logic/casa";
 import { CSS_MAPA, suave, useDeslizar, ALTO_RECUADRO, BotonesZoom, PistaGestos, Sombra, Luz, PandasPareja } from "./mapaBase";
 
@@ -102,7 +102,7 @@ export default function CasaMapa({ garden, ropa, night, feliz, burbuja, onPet, o
           <div className="jm-mapa" style={{ width: CASA_MAPA.w, height: CASA_MAPA.h }}>
             {CUARTOS.map(c => (
               <React.Fragment key={c.id}>
-                <img src={`/casa/${c.id}.webp`} alt="" draggable={false} style={{ left: c.x, top: 0, width: c.w, height: CASA_MAPA.h }} />
+                <img src={`${DIBUJOS}/${c.id}.webp`} alt="" draggable={false} style={{ left: c.x, top: 0, width: c.w, height: CASA_MAPA.h }} />
                 {c.x > 0 && <div className="cm-muro" style={{ left: c.x - 13 }} />}
                 {!estados[c.id].abierto && <div className="cm-velo" style={{ left: c.x, width: c.w }} />}
               </React.Fragment>
@@ -114,7 +114,7 @@ export default function CasaMapa({ garden, ropa, night, feliz, burbuja, onPet, o
                 <React.Fragment key={`${claveMueble(m.id)}-${i}`}>
                   {capa > 1 && <Sombra x={x} y={y - 4} r={m.w * 0.47} z={capa} color={MADERA} />}
                   <div className="cm-mueble" style={{ position: "absolute", left: x - m.w / 2, top: y - m.h, width: m.w, height: m.h, zIndex: capa + 1, pointerEvents: "none" }}>
-                    <img src={`/casa/obj/${m.id}.webp`} alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%", transform: i % 2 ? "scaleX(-1)" : undefined }} />
+                    <img src={`${DIBUJOS}/obj/${m.id}.webp`} alt="" draggable={false} style={{ inset: 0, width: "100%", height: "100%", transform: i % 2 ? "scaleX(-1)" : undefined }} />
                   </div>
                   {night && m.luz && <Luz x={x + m.luz[0]} y={y + m.luz[1]} r={m.luz[2]} />}
                 </React.Fragment>

@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
+import { InicioLeccion } from "../lessons/componentes/Objetivo";
+import { OBJETIVOS, LETRERO_LECCION } from "../content/objetivos";
 
 const C = {
   cream: "#ded0f2", cream2: "#f8f3fc", dark: "#3f2f5a",
@@ -40,6 +42,8 @@ const buildSlides = (lesson) => [
 export default function LessonCardWizard({ lesson, onComplete, onClose, completed, partnerStatus, nameA = "Persona A", nameB = "Persona B" }) {
   const slides = buildSlides(lesson);
   const conImagenes = !!lesson.fullCardImages;
+  const objetivo = OBJETIVOS[lesson.id];
+  const [presentada, setPresentada] = useState(!objetivo);
   const [idx, setIdx] = useState(0);
   const [failed, setFailed] = useState({});
   const containerRef = useRef(null);
@@ -59,6 +63,10 @@ export default function LessonCardWizard({ lesson, onComplete, onClose, complete
     const newIdx = Math.round(el.scrollLeft / el.clientWidth);
     if (newIdx !== idx) setIdx(newIdx);
   };
+
+  // Primero su nombre y su objetivo, como las semillas
+  if (!presentada) return <InicioLeccion nombre={LETRERO_LECCION[lesson.id] || lesson.title} objetivo={objetivo}
+    imagen={{ src: `/lessons/inicio/${lesson.id}.webp`, w: 300, h: 180 }} onEmpezar={() => setPresentada(true)} onCerrar={onClose} />;
 
   return (
     <div style={fullStyles.wrap}>

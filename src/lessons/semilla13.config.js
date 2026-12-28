@@ -16,7 +16,7 @@
 //   - COMPARTIBLE (mochi, cuando los dos terminan): solo meCuesta (paso 6).
 //   - PRIVADO (solo su cuenta): juegos, necesidades, mensajes y el reto.
 //   - Los tableros de los juegos no se guardan en la cuenta (soloLocal).
-import { GUIA_REFLEXIONEN, AYUDA_MISION } from "./textos";
+import { AYUDA_MISION } from "./textos";
 import { venceReto } from "../logic/fechas";
 import { tieneAbsolutos, esPregunta, armarFrase, textoOpcion, pensamientoParaHablar, cambiarMensaje, nuevoMensaje, guardarMensaje } from "../logic/semilla13";
 import { nuevoId, primeraFalta } from "../logic/leccionFlow";
@@ -27,8 +27,9 @@ const img = (nombre, w = 300, h = 200) => ({ src: `/lessons/semilla13/${nombre}.
 
 const PRIVADO = "Esto solo lo verás tú";
 const COMPARTIDO = "Tu pareja lo verá cuando los dos contesten.";
-const TITULO = "Comunicación No Violenta";
-const AUTOR = "Marshall Rosenberg · Comunicación No Violenta";
+// 25 dic 2026: sin términos técnicos en títulos; los pasos se llaman igual aquí, en los juegos y al armar el mensaje
+const TITULO = "Di lo que te molesta sin pelear"; // APROBADO 25 dic 2026
+const AUTOR = "Basado en la Comunicación No Violenta de Marshall Rosenberg"; // APROBADO 25 dic 2026
 
 const CUANDO_13 = [
   { id: "hoy", label: "Hoy" },
@@ -40,7 +41,7 @@ const CUANDO_13 = [
 const PETICION_ESPACIO = "Una petición deja espacio para que el otro diga que sí, que no o que propongan otra cosa juntos.";
 export const TODO_JUNTO = {
   titulo: "✨ Todo junto",
-  texto: '"Esta semana los platos se quedaron en el fregadero tres noches. Me siento sin energía, porque necesito sentir que somos equipo en la casa. ¿Podríamos hacer un plan para repartirnos las tareas?"',
+  texto: '"Esta semana los trastes se quedaron en el fregadero tres noches. Me siento sin energía, porque necesito sentir que somos equipo en la casa. ¿Podríamos hacer un plan para repartirnos las tareas?"', // APROBADO 27 dic 2026
 };
 export const REFLEXIONEN = {
   titulo: "🤔 REFLEXIONEN JUNTOS",
@@ -53,10 +54,11 @@ export const REFLEXIONEN = {
 
 // Paso 5 · listas del constructor (sustantivos: no dependen del género de quien escribe)
 export const SENTIMIENTOS = ["tristeza", "soledad", "cansancio", "frustración", "preocupación", "miedo", "enojo", "confusión"];
-export const NECESIDADES = ["conexión", "apoyo", "descanso", "sentir que somos equipo", "reconocimiento", "tiempo para los dos", "espacio", "tranquilidad", "respeto", "diversión"];
+export const NECESIDADES = ["que nos sintamos cerca", "apoyo", "descanso", "sentir que somos equipo", "que notes lo que hago", "tiempo para los dos", "espacio", "tranquilidad", "respeto", "diversión"]; // APROBADO 27 dic 2026: la 1 y la 5
+const ID_ANTES = { "que nos sintamos cerca": "conexión", "que notes lo que hago": "reconocimiento" }; // ids de antes, para no perder lo ya elegido
 const OTRO = { id: "otro", label: "Otro", abreCampo: true }; // PROPUESTO
 
-const conOtro = lista => [...lista.map(t => ({ id: t, label: t })), OTRO];
+const conOtro = lista => [...lista.map(t => ({ id: ID_ANTES[t] || t, label: t })), OTRO];
 
 // Paso 5 · constructor: 4 pantallas + la frase. Se reusa en "Armar otro mensaje" de la semilla completada.
 const SALTAR_CONSTRUCTOR = "cuesta";
@@ -173,7 +175,7 @@ export function misionesCnv(r = {}) {
   return [
     ultimo
       ? { id: "decir", label: "Decir el mensaje que armé", detalle: ultimo.frase, mensajeId: ultimo.id }
-      : { id: "cuatro_pasos", label: "Usar los cuatro pasos en una conversación", detalle: '"Observar, sentir, necesitar, pedir."' },
+      : { id: "cuatro_pasos", label: "Usar los cuatro pasos en una conversación", detalle: '"Lo que pasó, cómo me siento, lo que necesito, lo que pido."' },
     { id: "siempre_nunca", label: 'Cambiar un "siempre" o "nunca" por lo que pasó', detalle: `"'Ayer…' en vez de 'Siempre…'"` },
     { id: "peticion", label: "Hacer una petición concreta", detalle: '"¿Podríamos…?"' },
   ];
@@ -194,25 +196,26 @@ export const SEMILLA_13 = {
   atras: true,
   sinPortada: true,
   inicio: "portada",
+  partes: ["lectura", "observacion", "c_paso"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
 
   compartir: ["meCuesta"],
   soloLocal: ["tablero_observacion", "tablero_sentimiento", "tablero_peticion"],
   // Datos de otras semillas que lee (Semilla no.10). Solo de la misma persona y nunca se comparten.
   deOtras: lecciones => ({ pensamientoHablar: pensamientoParaHablar(lecciones) }),
 
-  portada: { etiqueta: "Semilla no.10", titulo: TITULO },
+  portada: { etiqueta: "Semilla no.12", titulo: TITULO },
 
   pantallas: {
     // APROBADO 25 dic 2026 · Portada: de qué trata, qué se hace hoy, cuánto dura y qué verá la pareja
     portada: {
       tipo: "inicio",
       pieza: "portada",
-      etiqueta: "Semilla no.10",
+      etiqueta: "Semilla no.12",
       titulo: "Di lo que te molesta sin pelear",
       subtitulo: "Aprende cuatro pasos para decirle a tu pareja lo que te molesta sin atacar ni culpar.",
       bandeja: "Hoy vas a…",
-      pasos: ["Conocer los cuatro pasos", "Practicarlos con juegos cortos", "Armar un mensaje para algo que te pasa de verdad"],
-      duracion: "Unos 12 minutos. Tu mensaje es privado: tu pareja solo verá qué paso te cuesta más, cuando los dos terminen.",
+      pasos: ["Ver un ejemplo", "Practicar los cuatro pasos", "Armar un mensaje para algo que te pasa de verdad"], // APROBADO 27 dic 2026
+      duracion: "Unos 8 minutos. Tu mensaje es privado: tu pareja solo verá qué paso te cuesta más, cuando los dos terminen.",
       boton: "Empezar",
       siguiente: "lectura",
     },
@@ -225,80 +228,42 @@ export const SEMILLA_13 = {
       boton: "A practicar", // APROBADO 25 dic 2026: "Empezar" ya está en la portada
       saltar: "Saltar la lectura", // APROBADO 25 dic 2026: va directo al primer ejercicio
       tarjetas: [
+        // APROBADO 27 dic 2026: dos tarjetas con una sola historia, los trastes. Cada paso se explica en su juego
         {
-          etiqueta: "Semilla no.10",
+          etiqueta: "Semilla no.12",
           titulo: `💬 ${TITULO}`,
           autor: AUTOR,
           imagen: img("01_lectura_intro"),
-          texto: "Marshall Rosenberg creó un método para expresar lo que necesitamos sin atacar ni culpar. Son cuatro pasos sencillos que pueden cambiar mucho la forma en que tienen conversaciones difíciles.",
+          texto: 'Los trastes llevan tres noches en el fregadero y ya te cansaste. En lugar de "Nunca me ayudas", prueba con "Esta semana los trastes se quedaron en el fregadero tres noches". Lo primero suena a pelea. Lo segundo cuenta lo que pasó y se puede platicar.',
           dibujo: "tazas",
-          partes: ["Marshall Rosenberg creó un método para expresar lo que necesitamos sin atacar ni culpar.", "Son cuatro pasos sencillos que pueden cambiar mucho la forma en que tienen conversaciones difíciles."],
+          partes: ["Los trastes llevan tres noches en el fregadero y ya te cansaste.",
+            { antes: '"Nunca me ayudas"', despues: '"Esta semana los trastes se quedaron en el fregadero tres noches"' },
+            "Lo primero suena a pelea. Lo segundo cuenta lo que pasó y se puede platicar."],
         },
-        {
-          numero: "1",
-          titulo: "👁️ Observar sin evaluar",
-          imagen: img("01_lectura_observar"),
-          texto: 'Describe lo que pasó como lo grabaría una cámara, sin juicios. En lugar de "Nunca me ayudas", prueba con "Esta semana los platos se quedaron en el fregadero tres noches". Los juicios ponen al otro a la defensiva, y los hechos abren espacio para escuchar.',
-          dibujo: "camara",
-          partes: ["Describe lo que pasó como lo grabaría una cámara, sin juicios.",
-            { antes: '"Nunca me ayudas"', despues: '"Esta semana los platos se quedaron en el fregadero tres noches"' },
-            "Los juicios ponen al otro a la defensiva, y los hechos abren espacio para escuchar."],
-        },
-        {
-          numero: "2",
-          titulo: "💙 Identificar sentimientos",
-          imagen: img("01_lectura_sentir"),
-          texto: 'Di cómo te sientes. Rosenberg llamaba "falsos sentimientos" a palabras como "ignorado", "rechazado" o "manipulado", porque hablan de lo que el otro hizo más que de lo que sentimos. En lugar de "Siento que me ignoras", prueba con "Me siento triste" o "Me da miedo".',
-          dibujo: "taza",
-          partes: ["Di cómo te sientes.", 'Rosenberg llamaba "falsos sentimientos" a palabras como "ignorado", "rechazado" o "manipulado", porque hablan de lo que el otro hizo más que de lo que sentimos.',
-            { antes: '"Siento que me ignoras"', despues: '"Me siento triste" o "Me da miedo"' }],
-        },
-        {
-          numero: "3",
-          titulo: "🌱 Reconocer necesidades",
-          imagen: img("01_lectura_necesitar"),
-          texto: 'Detrás de cada emoción hay una necesidad. "Me siento sola" puede significar que necesitas conexión. "Me siento frustrado" puede significar que necesitas apoyo o descanso. Nombrar la necesidad ayuda a que el otro entienda qué hay detrás de tu emoción.',
-          dibujo: "frasco",
-          partes: ["Detrás de cada emoción hay una necesidad.",
-            { de: "Cuando dices", antes: '"Me siento sola"', a: "Puede significar que", despues: "necesitas conexión" },
-            { de: "Cuando dices", antes: '"Me siento frustrado"', a: "Puede significar que", despues: "necesitas apoyo o descanso" },
-            "Nombrar la necesidad ayuda a que el otro entienda qué hay detrás de tu emoción."],
-        },
-        {
-          numero: "4",
-          titulo: "🙏 Pedir algo concreto",
-          imagen: img("01_lectura_pedir"),
-          texto: `Pide algo específico, posible y negociable. En lugar de "Quiero que me quieras más", prueba con "¿Podríamos platicar 20 minutos sin teléfonos esta noche?". ${PETICION_ESPACIO}`,
-          dibujo: "receta",
-          partes: ["Pide algo específico, posible y negociable.",
-            { antes: '"Quiero que me quieras más"', despues: '"¿Podríamos platicar 20 minutos sin teléfonos esta noche?"' },
-            PETICION_ESPACIO],
-        },
-        { titulo: TODO_JUNTO.titulo, imagen: img("01_lectura_todo"), texto: TODO_JUNTO.texto,
+        { titulo: "✨ Así suena con los cuatro pasos", imagen: img("01_lectura_todo"), texto: TODO_JUNTO.texto,
           partes: [
-            { paso: "Lo que pasó", t: "Esta semana los platos se quedaron en el fregadero tres noches." },
+            { paso: "Lo que pasó", t: "Esta semana los trastes se quedaron en el fregadero tres noches." },
             { paso: "Cómo me siento", t: "Me siento sin energía," },
             { paso: "Lo que necesito", t: "porque necesito sentir que somos equipo en la casa." },
             { paso: "Lo que pido", t: "¿Podríamos hacer un plan para repartirnos las tareas?" },
           ] },
-        { titulo: REFLEXIONEN.titulo, texto: REFLEXIONEN.preguntas.join("\n"), dibujo: "tazas", partes: REFLEXIONEN.preguntas, guia: GUIA_REFLEXIONEN },
       ],
       siguiente: "observacion",
     },
 
     // 02 · Paso 1 · PRIVADO
     observacion: juego(1, "observacion", {
-      titulo: "¿Observación o juicio?",
-      ayuda: "Observación: lo que se vería en un video. Juicio: una crítica. Toca una frase y luego el dibujo donde va.", // APROBADO 25 dic 2026
+      titulo: "¿Hecho o juicio?",
+      ayuda: "Hecho: lo que se vería en un video. Juicio: una crítica. Toca una frase y luego el dibujo donde va.", // APROBADO 25 dic 2026
       cajas: [
-        { id: "observacion", label: "Observación", dibujo: "camara" },
+        { id: "observacion", label: "Hecho", dibujo: "camara" },
         { id: "juicio", label: "Juicio", dibujo: "etiqueta" },
       ],
       tarjetas: [
         { id: "nunca", texto: '"Nunca me ayudas"', caja: "juicio", retro: "El 'nunca' pone al otro a la defensiva.", equivocada: "El 'nunca' pone al otro a la defensiva." },
-        { id: "platos", texto: '"Esta semana los platos se quedaron en el fregadero tres noches"', caja: "observacion", retro: "Así lo grabaría una cámara.", equivocada: "Así lo grabaría una cámara." },
+        { id: "platos", texto: '"Esta semana los trastes se quedaron en el fregadero tres noches"', caja: "observacion", retro: "Así lo grabaría una cámara.", equivocada: "Así lo grabaría una cámara." }, // APROBADO 27 dic 2026
         { id: "desastre", texto: '"Eres un desastre"', caja: "juicio", retro: "Le pone una etiqueta a la persona.", equivocada: "Le pone una etiqueta a la persona." }, // CAMBIO
-        { id: "minutos", texto: '"Llegaste 40 minutos después de la hora que quedamos"', caja: "observacion", retro: "Un hecho, sin adjetivos.", equivocada: "Un hecho, sin adjetivos." },
+        { id: "minutos", texto: '"Ayer cociné yo y los trastes siguen ahí"', caja: "observacion", retro: "Un hecho, sin adjetivos.", equivocada: "Un hecho, sin adjetivos." }, // APROBADO 27 dic 2026
       ],
       final: { texto: "Piénsalo como lo grabaría una cámara." },
       siguiente: "sentimiento",
@@ -306,42 +271,38 @@ export const SEMILLA_13 = {
 
     // 03 · Paso 2 · PRIVADO
     sentimiento: juego(2, "sentimiento", {
-      titulo: "¿Sentimiento o falso sentimiento?",
-      ayuda: "El falso sentimiento suena a emoción, pero habla de lo que te hizo la otra persona. Toca una palabra y luego su taza.", // APROBADO 25 dic 2026
+      titulo: "¿Lo que siento o lo que me hizo?",
+      ayuda: "Decir “siento que…” a veces habla de la otra persona, no de ti. Toca una frase y luego su taza.", // APROBADO 27 dic 2026
       cajas: [
-        { id: "sentimiento", label: "Sentimiento", dibujo: "tazaMia" },
-        { id: "falso", label: "Falso sentimiento", dibujo: "tazaOtro" },
+        { id: "sentimiento", label: "Lo que siento", dibujo: "tazaMia" },
+        { id: "falso", label: "Lo que me hizo", dibujo: "tazaOtro" },
       ],
       tarjetas: [
-        ["ignorada", "Ignorada", "falso"], ["triste", "Triste", "sentimiento"], ["manipulado", "Manipulado", "falso"],
-        ["sola", "Sola", "sentimiento"], ["rechazado", "Rechazado", "falso"], ["cansada", "Cansada", "sentimiento"],
+        ["importo", '"Siento que no te importo"', "falso"], ["triste", '"Me siento triste"', "sentimiento"], // APROBADO 27 dic 2026
+        ["aprovechas", '"Siento que te aprovechas de mí"', "falso"], ["coraje", '"Me da coraje"', "sentimiento"], // APROBADO 27 dic 2026
       ].map(([id, texto, caja]) => {
-        const retro = caja === "falso" ? "Habla de lo que el otro hizo." : "Habla de lo que sientes tú.";
+        const retro = caja === "falso" ? "Habla de lo que hace la otra persona." : "Habla de lo que sientes tú.";
         return { id, texto, caja, retro, equivocada: retro };
       }),
       siguiente: "necesidad_1",
     }),
 
-    // 04 · Paso 3 · PRIVADO · 3 rondas, sin respuesta equivocada
-    ...Object.fromEntries([
-      ["necesidad_1", "r1", '"Me siento sola"', [["conexion", "Conexión"], ["orden", "Orden"], ["aventura", "Aventura"]], "La lección dice: conexión", "necesidad_2"],
-      ["necesidad_2", "r2", '"Me siento frustrado"', [["apoyo", "Apoyo"], ["descanso", "Descanso"], ["diversion", "Diversión"]], "La lección dice: apoyo o descanso", "necesidad_3"],
-      ["necesidad_3", "r3", '"Me siento cansada"', [["equipo", "Sentir que somos equipo en la casa"], ["aventura", "Aventura"], ["reconocimiento", "Reconocimiento"]], "La lección dice: sentir que somos equipo en la casa", "peticion"],
-    ].map(([id, ronda, frase, opciones, leccion, siguiente]) => [id, {
+    // 04 · Paso 3 · PRIVADO · sin respuesta equivocada // APROBADO 27 dic 2026: una sola ronda, con la misma historia
+    necesidad_1: {
       tipo: "elegir_una",
       pieza: "frascos",
       paso: 3,
       imagen: img("04_necesidad"),
-      titulo: "¿Qué necesidad hay detrás?",
-      ayuda: `Frase ${ronda[1]} de 3. Imagina que alguien te dice esto. ¿Qué crees que le hace falta?`, // APROBADO 25 dic 2026
-      frase,
-      campo: `necesidad_${ronda}`,
-      opciones: opciones.map(([oid, label]) => ({ id: oid, label })),
-      retro: { texto: "Puede ser. Cada quien conoce su necesidad. Lo importante es nombrarla.", cita: leccion },
+      titulo: "¿Qué le hace falta?",
+      ayuda: "Detrás de lo que sentimos hay algo que necesitamos. Si alguien te dice esto, ¿qué crees que necesita?",
+      frase: '"Me cansa ver los trastes sucios"',
+      campo: "necesidad_r1",
+      opciones: [{ id: "equipo", label: "Que sean equipo en la casa" }, { id: "descanso", label: "Descansar" }, { id: "reconocimiento", label: "Que noten lo que hace" }],
+      retro: { texto: "Puede ser. Cada quien conoce su necesidad. Lo importante es nombrarla." },
       privado: PRIVADO,
       boton: "Continuar",
-      siguiente,
-    }])),
+      siguiente: "peticion",
+    },
 
     // 05 · Paso 4 · PRIVADO
     peticion: juego(4, "peticion", {
@@ -352,10 +313,10 @@ export const SEMILLA_13 = {
         { id: "vaga", label: "Vaga", dibujo: "recetaHuecos" },
       ],
       tarjetas: [
-        { id: "quieras", texto: '"Quiero que me quieras más"', caja: "vaga", retro: "¿Qué tendría que hacer exactamente?", equivocada: "¿Qué tendría que hacer exactamente?" },
-        { id: "platicar", texto: '"¿Podríamos platicar 20 minutos sin teléfonos esta noche?"', caja: "concreta", retro: "Específica, posible y negociable.", equivocada: "Específica, posible y negociable." },
+        { id: "quieras", texto: '"Quiero que ayudes más"', caja: "vaga", retro: "¿Qué tendría que hacer exactamente?", equivocada: "¿Qué tendría que hacer exactamente?" }, // APROBADO 27 dic 2026
+        { id: "platicar", texto: '"¿Hoy tú lavas y yo seco?"', caja: "concreta", retro: "Queda claro qué hacer, y la otra persona puede proponer otra cosa.", equivocada: "Queda claro qué hacer, y la otra persona puede proponer otra cosa." }, // APROBADO 27 dic 2026
         { id: "cambia", texto: '"Ya cambia"', caja: "vaga", retro: "¿Qué tendría que hacer exactamente?", equivocada: "¿Qué tendría que hacer exactamente?" },
-        { id: "trastes", texto: '"¿Podrías lavar los trastes los martes y jueves?"', caja: "concreta", retro: "Específica, posible y negociable.", equivocada: "Específica, posible y negociable." }, // CAMBIO
+        { id: "trastes", texto: '"¿Podrías lavar los trastes los martes y jueves?"', caja: "concreta", retro: "Queda claro qué hacer, y la otra persona puede proponer otra cosa.", equivocada: "Queda claro qué hacer, y la otra persona puede proponer otra cosa." }, // CAMBIO
       ],
       siguiente: "c_paso",
     }),
@@ -373,7 +334,7 @@ export const SEMILLA_13 = {
       imagen: img("07_cuesta"),
       campo: "meCuesta",
       opciones: [
-        { id: "observar", label: "Observar sin juzgar" },
+        { id: "observar", label: "Contar lo que pasó sin juzgar" },
         { id: "sentir", label: "Decir lo que siento" },
         { id: "necesitar", label: "Saber qué necesito" },
         { id: "pedir", label: "Pedir algo concreto" },

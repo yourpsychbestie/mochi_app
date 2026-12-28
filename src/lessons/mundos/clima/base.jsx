@@ -23,7 +23,7 @@ export const Letras = ({ letras }) => (
 export const Renglon = ({ letra, nombre, on, color, apagado, onClick, className = "ml-press", ...x }) => (
   <button type="button" {...x} onClick={onClick} className={className}
     style={{ position: "relative", width: "100%", minHeight: 44, boxSizing: "border-box", padding: "4px 10px", display: "flex", alignItems: "center", gap: 11, textAlign: "left", borderRadius: 14, border: on ? `3.6px solid ${C.fuerte}` : `2.2px solid ${apagado ? "#A79FCB" : C.linea}`, background: apagado ? "#ECE6F4" : color, ...titulo, fontSize: 16.5, lineHeight: 1.2, cursor: apagado ? "default" : "pointer" }}>
-    <Letra d={28}>{letra}</Letra><span style={{ flex: 1 }}>{nombre}</span>
+    {letra && <Letra d={28}>{letra}</Letra>}<span style={{ flex: 1 }}>{nombre}</span>
     {apagado && <Palomita size={24} />}{on && <Palomita size={24} style={{ position: "absolute", top: -10, right: -6 }} />}
   </button>
 );

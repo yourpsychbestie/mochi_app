@@ -32,7 +32,7 @@ const Redondo = ({ onClick, ariaLabel, children }) => (
   </button>
 );
 
-export default function Escenario({ paso, total, onCerrar, onAtras, boton, children, etiqueta, barra = null, hojita = null, lleno = false, panda = true, altoMin = ALTO_MIN }) {
+export default function Escenario({ paso, total, nombrePaso = "Paso", onCerrar, onAtras, boton, children, etiqueta, barra = null, hojita = null, lleno = false, panda = true, altoMin = ALTO_MIN }) {
   const scroll = useRef(null);
   const visible = usePantallaVisible();
   const bajita = !!visible.height && visible.height < altoMin;
@@ -51,7 +51,7 @@ export default function Escenario({ paso, total, onCerrar, onAtras, boton, child
           <div style={{ background: "#fff", borderRadius: 22, padding: "5px 16px 6px", textAlign: "center", fontFamily: T.fontTitle, fontWeight: 800, fontSize: 15, lineHeight: 1.3 }}>
             {etiqueta}
             {!!paso && !!total && (
-              <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={paso} aria-label={`Paso ${paso} de ${total}`} style={{ display: "flex", justifyContent: "center", gap: 5, marginTop: 2 }}>
+              <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={paso} aria-label={`${nombrePaso} ${paso} de ${total}`} style={{ display: "flex", justifyContent: "center", gap: 5, marginTop: 2 }}>
                 {Array.from({ length: total }, (_, i) => <span key={i} style={{ width: 7, height: 7, borderRadius: "50%", background: i < paso ? C.rosa : "#E3D9EC" }} />)}
               </div>
             )}

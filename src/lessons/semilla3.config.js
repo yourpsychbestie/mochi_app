@@ -63,7 +63,7 @@ const ENVUELVE = {
   tipo: "envuelve",
   pieza: "envuelve",
   titulo: "Envuelve tu detalle",
-  subtitulo: "Dale tu toque antes de regalarlo",
+  subtitulo: "Es para planearlo. Tu pareja no ve nada.", // APROBADO 27 dic 2026
   queTitulo: "¿Qué le das?",
   ayuda: "Elige una de tus pistas o algo que no cuesta.",
   siempre: [
@@ -119,6 +119,7 @@ export const SEMILLA_REGALOS = {
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
+  partes: ["pistas", "envuelve", "frenos"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
 
   portada: { etiqueta: "Semilla no.3", titulo: "La cómoda de los detalles", boton: "Empezar" },
 
@@ -130,8 +131,8 @@ export const SEMILLA_REGALOS = {
       subtitulo: "Un buen detalle empieza por escuchar",
       ayuda: "Guarda lo que le gusta a {pareja} y prepárale una sorpresa. No tienes que gastar.",
       bandeja: "Hoy vas a…",
-      pasos: ["Guarda pistas de lo que le gusta", "Prepara un detalle", "Elige qué día dárselo"], // Aprobado por Johana, 24 dic 2026
-      duracion: "Unos 5 minutos. Solo tú lo ves.",
+      pasos: ["Guardar pistas de lo que le gusta", "Preparar un detalle", "Elegir qué día dárselo"], // APROBADO 27 dic 2026
+      duracion: "Unos 5 minutos. Después guardas una pista cada noche, por 14 días. Solo tú lo ves.", // APROBADO 27 dic 2026
       boton: "Empezar",
       siguiente: "pistas",
     },
@@ -194,7 +195,7 @@ export const SEMILLA_REGALOS = {
       titulo: "¡Tu cómoda está llena!",
       subtitulo: r => `${cuandoEs(fechaElegida(r), hoyClave()).replace("Este ", "El ")} toca darle su detalle`,
       nota: "{pareja} no sabrá nada hasta que se lo des",
-      ayuda: "Tus dos misiones están en Raíces, en la parte “Nosotros”. Solo salen en tu teléfono.", // APROBADO 25 dic 2026: la segunda frase
+      ayuda: "Tu misión y tu hábito están en Raíces, en la parte “Nosotros”. Solo salen en tu teléfono.", // APROBADO 27 dic 2026: el detalle es de una vez y las pistas son cada noche
       boton: "Ir a mi rutina",
       irA: "rutina",
       siguiente: null,

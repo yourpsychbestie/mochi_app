@@ -8,9 +8,9 @@ export const ORDEN_SEMILLAS = [
   "semilla8", // no.7 · cochinito
   "semilla9", // no.8 · de sol a luna
   "semilla6", // no.9 · puente
-  "semilla13", // no.10 · cocina
-  "semilla12", // no.11 · clima
-  "semilla10", // no.12 · detective
+  "semilla12", // no.10 · clima
+  "semilla10", // no.11 · detective
+  "semilla13", // no.12 · cocina
   "semilla11", // no.13 · estanque
   "semilla14", "semilla15",
 ];

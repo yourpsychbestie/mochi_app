@@ -4,10 +4,11 @@
 // La versión anterior está en semilla4Anterior.config.js (solo para lo que ya estaba en curso).
 //
 // Base: apoyo que responde a lo que el otro necesita (Reis), carga mental: anticipar, decidir y dar seguimiento
-// (Daminger), percepción de justicia en el reparto (Carlson) y planes "cuando pase X, yo hago Y" (Gollwitzer).
+// (Daminger) y planes "cuando pase X, yo hago Y" (Gollwitzer).
+// 27 dic 2026: se quitó la balanza del reparto, para llegar antes a elegir la tarea. Su pieza sigue en mundos/casita.
 import { SERIE_LENGUAJES } from "./leccion1.config";
 import { nombreO } from "../logic/jacaranda";
-import { elegidas, encargo, encargoListo, cuandoEmpieza, reparto, retomarAnterior } from "../logic/casita";
+import { elegidas, encargo, encargoListo, cuandoEmpieza, retomarAnterior } from "../logic/casita";
 import { primeraFalta } from "../logic/leccionFlow";
 
 const DIAS = 14;
@@ -79,7 +80,7 @@ const TARJETAS = {
   tarjetas: [
     { id: "trastes", label: "Lavar los trastes", atras: "Notar que ya no hay jabón", mueble: "fregadero" },
     { id: "cocinar", label: "Cocinar", atras: "Pensar qué se va a comer", mueble: "estufa" }, // PROPUESTO: atrás
-    { id: "cita", label: "Ir a una cita", atras: "Agendarla y recordar la hora", mueble: "reloj" }, // PROPUESTO: atrás
+    { id: "cita", label: "Ir al doctor", atras: "Sacar la cita y recordar la hora", mueble: "reloj" }, // APROBADO 27 dic 2026
     { id: "super", label: "Hacer el súper", atras: "Acordarse de qué falta", mueble: "frutas" },
   ],
   bandeja: "Pensar en todo también cansa",
@@ -89,28 +90,6 @@ const TARJETAS = {
   boton: "Continuar",
   lista: r => !!r.enLaCabeza,
   pendiente: () => "Contesta la pregunta", // APROBADO 25 dic 2026
-  siguiente: "balanza",
-};
-
-const BALANZA = {
-  tipo: "balanza",
-  pieza: "balanza",
-  titulo: "¿Cómo se reparten las tareas?", // Aprobado por Johana, 24 dic 2026
-  subtitulo: "Mueve el corazón hacia quien sientes que hace más",
-  yo: "Yo",
-  escala: ["Hago más", "Parejo", "{pareja} hace más"],
-  bandeja: "¿Qué te gustaría?",
-  // PROPUESTO: la pista que sale al elegir cada una
-  opciones: [
-    { id: "asi", label: "Así me gusta", pista: "Díselo hoy. Lo que funciona también se agradece" },
-    { id: "soltar", label: "Hacer menos", pista: "Pide una sola cosa y di cuándo la necesitas" },
-    { id: "encargarme", label: "Encargarme de algo", pista: "En el siguiente paso eliges de qué" },
-    { id: "platicarlo", label: "Platicarlo", pista: "Busquen un rato tranquilo, no a media discusión" },
-  ],
-  nota: "Es una foto de hoy. Solo la ves tú.",
-  boton: "Continuar",
-  lista: r => !!r.deseo,
-  pendiente: () => "Elige qué te gustaría", // APROBADO 25 dic 2026
   siguiente: "encargo",
 };
 
@@ -159,6 +138,7 @@ export const SEMILLA_SERVICIO = {
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
+  partes: ["cuartos", "mochila", "encargo"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
   retomar: retomarAnterior,
 
   portada: { etiqueta: "Semilla no.4", titulo: "La casita de las ayudas", boton: "Empezar" },
@@ -172,7 +152,7 @@ export const SEMILLA_SERVICIO = {
       ayuda: "Ayudarse con lo de diario hace que nadie cargue con todo.",
       prender: "Prender la luz de la cocina", // PROPUESTO: solo lo lee el lector de pantalla
       bandeja: "Hoy vas a…",
-      pasos: ["Di qué ayuda te gusta recibir", "Piensa qué le pesa a {pareja}", "Elige de qué te encargas tú"],
+      pasos: ["Decir qué ayuda te gusta recibir", "Pensar qué le pesa a {pareja}", "Elegir de qué te encargas tú"], // APROBADO 27 dic 2026
       duracion: "Unos 5 minutos. Tus respuestas solo las ves tú.",
       boton: "Empezar",
       siguiente: "cuartos",
@@ -180,7 +160,6 @@ export const SEMILLA_SERVICIO = {
     cuartos: CUARTOS,
     mochila: MOCHILA,
     tarjetas: TARJETAS,
-    balanza: BALANZA,
     encargo: ENCARGO,
     rutina: {
       tipo: "a_la_rutina",
@@ -226,8 +205,6 @@ export const SEMILLA_SERVICIO = {
       ayudas: elegidas(CUARTOS, r).map(x => x.label),
       carga: elegidas(MOCHILA, r).map(x => x.label),
       enLaCabeza: r.enLaCabeza || null,
-      reparto: reparto(r),
-      deseo: r.deseo || null,
       encargo: (ayuda?.habito || "").replace("{pareja}", nombreO(nombrePareja)),
       icono: ayuda?.icon || "casa",
       cuando: cuando ? `Cuando ${cuando.frase}` : "",

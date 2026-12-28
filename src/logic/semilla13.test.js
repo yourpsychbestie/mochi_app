@@ -28,21 +28,17 @@ describe("Semilla no.13 conectada al Camino", () => {
     expect(todo).not.toContain(TODO_TEXTO);
     expect(todo).not.toMatch(/italic|<i>|<em>/);
   });
-  it("la lección tiene sus bloques en orden, con el número grande en los 4 pasos", () => {
+  it("la lección son dos tarjetas con la misma historia", () => {
     const t = P.lectura.tarjetas;
-    expect(t.map(x => x.titulo)).toEqual([
-      "💬 Comunicación No Violenta", "👁️ Observar sin evaluar", "💙 Identificar sentimientos", "🌱 Reconocer necesidades",
-      "🙏 Pedir algo concreto", "✨ Todo junto", "🤔 REFLEXIONEN JUNTOS",
-    ]);
-    expect(t.map(x => x.numero ?? null)).toEqual([null, "1", "2", "3", "4", null, null]);
-    expect(t[0].autor).toBe("Marshall Rosenberg · Comunicación No Violenta");
-    expect(t[4].texto).toMatch(/que propongan otra cosa juntos\.$/);
+    expect(t.map(x => x.titulo)).toEqual(["💬 Di lo que te molesta sin pelear", "✨ Así suena con los cuatro pasos"]);
+    for (const x of t) expect(x.texto).toContain("los trastes se quedaron en el fregadero tres noches");
+    expect(t[0].autor).toBe("Basado en la Comunicación No Violenta de Marshall Rosenberg");
   });
   it("recorre todo en orden", () => {
     const vistas = [];
     let id = S.inicio;
     while (id) { vistas.push(id); id = siguientePantalla(S, id, {}); }
-    expect(vistas).toEqual(["portada", "lectura", "observacion", "sentimiento", "necesidad_1", "necesidad_2", "necesidad_3", "peticion",
+    expect(vistas).toEqual(["portada", "lectura", "observacion", "sentimiento", "necesidad_1", "peticion",
       "c_paso", "c_siento", "c_necesito", "c_pido", "c_frase", "cuesta", "mision", "sembrada"]);
   });
   it("cada juego tiene su propio tablero, y ninguno se guarda en la cuenta", () => {
@@ -60,12 +56,14 @@ describe("Semilla no.13 · juegos y necesidades", () => {
       for (const t of P[id].tarjetas) expect(cajas).toContain(t.caja);
     }
   });
-  it("las necesidades no tienen respuesta equivocada: la misma tarjeta con lo que dice la lección", () => {
-    for (const id of ["necesidad_1", "necesidad_2", "necesidad_3"]) {
-      expect(P[id].retro.texto).toBe("Puede ser. Cada quien conoce su necesidad. Lo importante es nombrarla.");
-      expect(P[id].retro.cita).toMatch(/^La lección dice: /);
-      expect(P[id].opciones.every(o => !o.retro)).toBe(true);
-    }
+  it("las necesidades no tienen respuesta equivocada ni «la lección dice»", () => {
+    expect(P.necesidad_1.retro.texto).toBe("Puede ser. Cada quien conoce su necesidad. Lo importante es nombrarla.");
+    expect(P.necesidad_1.opciones.every(o => !o.retro)).toBe(true);
+    expect(JSON.stringify(S)).not.toContain("La lección dice");
+  });
+  it("lo elegido antes con otro nombre se conserva", () => {
+    expect(partesMensaje({ cNecesito: "conexión" }).necesidad).toBe("que nos sintamos cerca");
+    expect(partesMensaje({ cNecesito: "reconocimiento" }).necesidad).toBe("que notes lo que hago");
   });
 });
 

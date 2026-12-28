@@ -48,7 +48,7 @@ CARACTERÍSTICAS PRINCIPALES:
 - Chat privado entre parejas (1 a 1)
 - Jardín virtual que crece con interacciones
 - Ejercicios de terapia de pareja basados en evidencia
-- Sistema de rachas para mantener la conexión
+- Álbum de estampas con lo que la pareja hace junta
 
 PARA PROBAR LA APP:
 La app está diseñada para ser usada por DOS personas. Para fines de revisión, puede:

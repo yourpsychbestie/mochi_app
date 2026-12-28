@@ -8,7 +8,7 @@ import { puedeContinuar, siguientePantalla } from "./leccionFlow";
 import { crearHabitoSemilla, agregarHabitoSemilla, decidirHabitoSemilla } from "./raices";
 
 const P = S.pantallas;
-const listo = { ayudas: ["cocinar", "x1"], ayudasPropias: [{ id: "x1", texto: "Sacar al perro" }], carga: ["trabajo"], enLaCabeza: "pareja", reparto: -1, deseo: "soltar", cuando: "cenar", encargo: "trastes" };
+const listo = { ayudas: ["cocinar", "x1"], ayudasPropias: [{ id: "x1", texto: "Sacar al perro" }], carga: ["trabajo"], enLaCabeza: "pareja", cuando: "cenar", encargo: "trastes" };
 
 describe("luces y mochila", () => {
   it("se prenden y se apagan en orden", () => {
@@ -40,13 +40,13 @@ describe("luces y mochila", () => {
 });
 
 describe("recorrido", () => {
-  it("las 8 pantallas en orden", () => {
+  it("las 7 pantallas en orden", () => {
     const orden = [S.inicio];
     while (siguientePantalla(S, orden.at(-1), {})) orden.push(siguientePantalla(S, orden.at(-1), {}));
-    expect(orden).toEqual(["portada", "cuartos", "mochila", "tarjetas", "balanza", "encargo", "rutina", "final"]);
+    expect(orden).toEqual(["portada", "cuartos", "mochila", "tarjetas", "encargo", "rutina", "final"]);
   });
   it("el botón se prende hasta que hay respuesta", () => {
-    for (const id of ["cuartos", "mochila", "tarjetas", "balanza", "encargo", "rutina"]) {
+    for (const id of ["cuartos", "mochila", "tarjetas", "encargo", "rutina"]) {
       expect(puedeContinuar(P[id], { respuestas: {} }), id).toBe(false);
       expect(puedeContinuar(P[id], { respuestas: listo }), id).toBe(true);
     }
@@ -57,14 +57,13 @@ describe("recorrido", () => {
 });
 
 describe("yo me encargo", () => {
-  it("pedir ayuda sale para quien ya hace más o quiere soltar algo", () => {
+  it("pedir ayuda sale para quien trae más en la cabeza", () => {
     const ids = r => opcionesEncargo(P.encargo, r).map(o => o.id);
     expect(ids({})).not.toContain("pedir");
-    expect(ids({ reparto: 1, deseo: "encargarme" })).not.toContain("pedir");
-    expect(ids({ reparto: -1 })).toContain("pedir");
-    expect(ids({ deseo: "soltar" })).toContain("pedir");
-    // Si cambió el reparto después de elegirla, hay que volver a elegir
-    expect(puedeContinuar(P.encargo, { respuestas: { cuando: "cenar", encargo: "pedir", reparto: 0 } })).toBe(false);
+    for (const enLaCabeza of ["pareja", "turnamos"]) expect(ids({ enLaCabeza })).not.toContain("pedir");
+    expect(ids({ enLaCabeza: "yo" })).toContain("pedir");
+    // Si cambió esa respuesta después de elegirla, hay que volver a elegir
+    expect(puedeContinuar(P.encargo, { respuestas: { cuando: "cenar", encargo: "pedir", enLaCabeza: "pareja" } })).toBe(false);
   });
   it("una propia se lee bien en la frase, la rutina y el cierre", () => {
     const de = t => encargo(P.encargo, { cuando: "salir", encargo: "otro", encargoOtro: t }).ayuda;

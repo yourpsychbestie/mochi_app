@@ -1,4 +1,4 @@
-// Pon en orden el STOP: cada paso que entra en su lugar despeja una nube y le deja su letra.
+// Pon en orden los 4 pasos: cada paso que entra en su lugar despeja una nube y le deja su número.
 import React from "react";
 import { T } from "../../ui";
 import { ordenTerminado, tocarEnOrden } from "../../../logic/leccionFlow";
@@ -43,7 +43,7 @@ Ordenar.Barra = ({ p, respuestas, setResp }) => {
       <div role="group" aria-labelledby="mk-orden" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {p.revueltas.map((id, i) => {
           const t = p.tarjetas.find(x => x.id === id), puesta = puestas.includes(id), mal = ultima && !ultima.ok && ultima.id === id;
-          return <Renglon key={`${id}_${mal ? estado.intentos : 0}`} className={mal ? "mk-tiembla" : "ml-press"} letra={t.letra} nombre={t.nombre} color={[C.azul, C.rosa, C.lila, C.amarillo][i]} apagado={puesta} disabled={puesta} onClick={() => tocar(id)} />;
+          return <Renglon key={`${id}_${mal ? estado.intentos : 0}`} className={mal ? "mk-tiembla" : "ml-press"} letra={p.sinNumero ? null : t.letra} nombre={t.nombre} color={[C.azul, C.rosa, C.lila, C.amarillo][i]} apagado={puesta} disabled={puesta} onClick={() => tocar(id)} />;
         })}
       </div>
       <div aria-live="polite">{ultima && !ultima.ok && <Recuadro color={NOTA}>{p.equivocada}</Recuadro>}</div>

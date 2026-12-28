@@ -13,11 +13,12 @@ const r0 = { loQuePaso: "Canceló la cena", pensamiento: "No le importo", intens
 const lleno = { ...r0, visto: "ignorando", cartas: [{ id: "a", texto: "Dijo que salió tarde", va: "pista" }], sobres: { amistad: "Pregúntale" }, otraExplicacion: "Tuvo un día pesado", intensidadDespues: 2, tipo: "malentendido" };
 
 describe("recorrido", () => {
-  it("las 10 pantallas en orden", () => {
+  it("las 11 pantallas en orden", () => {
     const orden = [S.inicio];
     while (siguientePantalla(S, orden.at(-1), {})) orden.push(siguientePantalla(S, orden.at(-1), {}));
-    expect(orden).toEqual(["portada", "visto", "trucos", "atrapa", "caso", "pistas", "sobres", "cierre", "rutina", "final"]);
+    expect(orden).toEqual(["portada", "visto", "trucos", "atrapa", "ejemplo", "caso", "pistas", "sobres", "cierre", "rutina", "final"]);
     expect(Object.keys(P)).toEqual(orden);
+    expect(S.repetir).not.toContain("ejemplo"); // al investigar otra idea ya no se repite
   });
   it("lo necesario se pide; buscar otra explicación nunca es obligatorio", () => {
     for (const id of ["visto", "caso", "cierre"]) expect(puedeContinuar(P[id], { respuestas: {} }), id).toBe(false);

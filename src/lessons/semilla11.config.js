@@ -9,10 +9,11 @@
 //
 // Privacidad:
 //   - COMPARTIBLE (mochi, cuando los dos terminan): solo valores (paso 5, la brújula).
-//   - PRIVADO (solo su cuenta): pelota, emoción, metaValor, cincoAnos y el reto.
+//   - PRIVADO (solo su cuenta): pelota, emoción, metaValor y el reto.
+//   - 27 dic 2026: se quitó el ejercicio de los 5 años. Quien ya lo contestó lo sigue viendo al reabrirla (cincoAnos).
 //   - SOLO EN ESTE TELÉFONO: la defusión (pensamiento y escalas). Nunca se guarda en la cuenta;
 //     src/logic/defusion.js la escribe en localStorage y solo guarda la última vez.
-import { GUIA_REFLEXIONEN, AYUDA_MISION } from "./textos";
+import { AYUDA_MISION } from "./textos";
 import { venceReto } from "../logic/fechas";
 import { fraseDefusion, sinQueInicial, bajo, textoDefusion, guardarDefusion } from "../logic/defusion";
 import { primeraFalta } from "../logic/leccionFlow";
@@ -26,8 +27,9 @@ const img = (nombre, w = 300, h = 200) => ({ src: `/lessons/semilla11/${nombre}.
 
 const PRIVADO = "Esto solo lo verás tú";
 const COMPARTIDO = "Tu pareja lo verá cuando los dos contesten.";
-const TITULO = "Aceptación y Compromiso";
-const AUTOR = "ACT · Terapia de Aceptación y Compromiso";
+// 25 dic 2026: sin términos técnicos en títulos; el nombre de la terapia queda solo como fuente
+const TITULO = "Hazle espacio a lo que sientes"; // APROBADO 25 dic 2026
+const AUTOR = "Basado en la terapia de aceptación y compromiso (ACT)"; // APROBADO 25 dic 2026
 
 const CUANDO_11 = [
   { id: "hoy", label: "Hoy" },
@@ -38,7 +40,7 @@ const CUANDO_11 = [
 // Texto de la lección (no cambiar nada)
 const MAREA = {
   titulo: "🌊 Luchar contra la marea",
-  texto: "Intentar suprimir una emoción es como tratar de mantener una pelota bajo el agua: cansa muchísimo y al final sale con más fuerza. Aceptar significa dejar de pelearte con lo que sientes. Desde ahí tienes más energía para decidir qué hacer.",
+  texto: "Aguantarte una emoción es como hundir una pelota en el agua: cansa muchísimo y al final sale con más fuerza. Si dejas de pelearte con lo que sientes, te queda más energía para decidir qué hacer.",
 };
 const REFLEXIONEN = {
   titulo: "🤔 REFLEXIONEN JUNTOS",
@@ -64,7 +66,7 @@ export const VALORES = [
   { id: "ternura", label: "Ternura", desde: "Desde la ternura", mision: "Darle un abrazo largo sin decir nada", ejemplo: '"Solo estar."' },
 ];
 
-const ACCION_PROPIA = { id: "propia", label: "Una acción que cuesta", detalle: '"Elige algo pequeño desde ese lugar, aunque dé miedo."', abreCampo: true };
+const ACCION_PROPIA = { id: "propia", label: "Una acción que cuesta", detalle: '"Algo pequeño que vaya con cómo quieres amar, aunque dé miedo."', abreCampo: true }; // APROBADO 27 dic 2026
 
 // Las 2 primeras misiones: las de los 2 primeros valores que eligió. Si eligió 1, la otra es Paciencia
 // (o Cariño, si ya eligió Paciencia). Si no eligió ninguno, Paciencia y Cariño. Siempre al final: la acción propia.
@@ -146,13 +148,14 @@ export const SEMILLA_ACT = {
   mundo: "estanque",
   caminoId: "acceptance_commitment", // ocupa la parada vieja del Camino ("La aceptación y el compromiso")
   caminoTitulo: "Manejar lo que sientes", // APROBADO: en el Camino se lee de qué trata, no el nombre del mundo
-  totalPasos: 6,
+  totalPasos: 5,
   puntos: true,
   bambu: 20,
   premiarSiYaLeida: true,
   atras: true,
   sinPortada: true,
   inicio: "portada",
+  partes: ["lectura", "pensamiento", "metaValor"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
 
   compartir: ["valores"],
   // El tablero del juego y la defusión nunca se guardan en la cuenta (la defusión va a localStorage)
@@ -171,8 +174,8 @@ export const SEMILLA_ACT = {
       imagen: { src: "/onboarding/bienvenida.webp", w: 278, h: 290 },
       bandeja: "¿De qué se trata?",
       explica: "Pelear con una emoción cansa mucho. Hoy vas a practicar otra forma de llevarla.",
-      pasos: ["Ponle nombre a lo que sientes", "Toma distancia de un pensamiento", "Elige los valores que te guían"],
-      duracion: "Unos 10 minutos. Tu pareja solo verá los valores que elijas, cuando los dos terminen.",
+      pasos: ["Ponle nombre a lo que sientes", "Toma distancia de un pensamiento", "Elige cómo quieres actuar"], // APROBADO 27 dic 2026
+      duracion: "Unos 7 minutos. Tu pareja solo verá los valores que elijas, cuando los dos terminen.",
       boton: "Empezar",
       siguiente: "lectura",
     },
@@ -184,35 +187,26 @@ export const SEMILLA_ACT = {
       boton: "A practicar", // APROBADO: "Empezar" ya está en la portada
       saltar: "Saltar la lectura", // APROBADO: va directo al primer ejercicio
       tarjetas: [
+        // APROBADO 27 dic 2026: tres tarjetas con una sola historia (no te contesta), una por cada parte de la semilla
         {
-          etiqueta: "Semilla no.13",
-          titulo: `🌊 ${TITULO}`,
-          escena: "intro",
+          titulo: "🌊 Primero, lo que sientes",
+          escena: "marea",
           autor: AUTOR,
-          imagen: img("01_lectura_intro"),
-          texto: "No podemos controlar nuestras emociones ni las de nuestra pareja, pero sí podemos elegir cómo actuar con ellas. La ACT nos invita a hacerle espacio a lo incómodo y a actuar de acuerdo con lo que realmente nos importa.",
+          imagen: img("01_lectura_marea"),
+          texto: "Tu pareja no te contesta y te da miedo. Esconder el miedo es como hundir una pelota en el agua: cansa y sale con más fuerza. Hacerle espacio es decirte “tengo miedo” y dejar que esté ahí.",
         },
-        { titulo: MAREA.titulo, escena: "marea", imagen: img("01_lectura_marea"), texto: MAREA.texto },
         {
-          titulo: "💭 Defusión cognitiva",
+          titulo: "💭 Luego, lo que piensas",
           escena: "defusion",
-          subtitulo: "Es decir: tomar distancia de un pensamiento", // APROBADO
           imagen: img("01_lectura_defusion"),
-          texto: 'Los pensamientos son algo que pasa por nuestra mente, y no siempre dicen la verdad. Prueba esto: en lugar de "mi pareja no me quiere", di "estoy teniendo el pensamiento de que mi pareja no me quiere". Esa pequeña frase crea distancia y te ayuda a observar el pensamiento sin dejar que te arrastre.',
+          texto: "Llega una idea: “mi pareja no me quiere”. Prueba decirte: “estoy teniendo el pensamiento de que mi pareja no me quiere”. Así es más fácil ver que es una idea, y no siempre un hecho.",
         },
         {
-          titulo: "🎯 Valores y metas",
+          titulo: "🎯 Al final, cómo quieres actuar",
           escena: "valores",
           imagen: img("01_lectura_valores"),
-          texto: 'Una meta depende del otro: "que mi pareja me hable más". Un valor depende de ti: "ser alguien que escucha con empatía". Los valores funcionan como una brújula. Te guían incluso en los días en que el otro no responde como esperabas.',
+          texto: "El miedo puede seguir ahí y tú eliges qué hacer. Si para ti es importante la paciencia, en lugar de reclamar esperas y luego preguntas: “¿Cómo te fue?”",
         },
-        {
-          titulo: "⏳ El ejercicio de los 5 años",
-          escena: "aniversario",
-          imagen: img("01_lectura_5anos"),
-          texto: "Imagina que es su aniversario dentro de 5 años. ¿Qué tipo de pareja te gustaría haber sido? ¿Cómo quieres que te recuerden? Elige una pequeña acción que puedas hacer hoy desde ese lugar, aunque cueste.",
-        },
-        { titulo: REFLEXIONEN.titulo, tituloMundo: REFLEXIONEN.tituloMundo, escena: "juntos", preguntas: REFLEXIONEN.preguntas, texto: REFLEXIONEN.preguntas.join(" "), guia: GUIA_REFLEXIONEN },
       ],
       siguiente: "pelota",
     },
@@ -280,24 +274,24 @@ export const SEMILLA_ACT = {
     metaValor: {
       tipo: "clasificar",
       paso: 4,
-      titulo: "¿Meta o valor?",
+      titulo: "¿Depende de mí o de mi pareja?", // APROBADO 27 dic 2026
       pieza: "metaValor",
-      ayuda: "Una meta depende de la otra persona. Un valor depende de ti.",
+      ayuda: "No puedes elegir lo que hace tu pareja. Sí puedes elegir cómo tratarle.", // APROBADO 27 dic 2026
       bandeja: "Toca una frase y luego su hoja",
       intenta: "Prueba con la otra hoja.", // APROBADO
       terminado: "¡Listo! Cada frase está en su hoja", // APROBADO
       campo: "metaValor",
-      cajas: [
-        { id: "meta", label: "Meta", porque: "depende de la otra persona" },
-        { id: "valor", label: "Valor", porque: "depende de ti" },
+      cajas: [ // APROBADO 27 dic 2026: nombres, razones y respuestas del juego
+        { id: "meta", label: "De mi pareja", porque: "no lo puedo controlar" },
+        { id: "valor", label: "De mí", porque: "lo puedo elegir" },
       ],
       // equivocada: lo que se explica si la suelta en la otra caja (la misma razón: de quién depende)
       tarjetas: [
-        { id: "hable", texto: '"Que mi pareja me hable más"', caja: "meta", retro: "Depende del otro.", equivocada: "Depende del otro." },
-        { id: "escucha", texto: '"Ser alguien que escucha con empatía"', caja: "valor", retro: "Depende de ti.", equivocada: "Depende de ti." },
-        { id: "perdon", texto: '"Que me pida perdón"', caja: "meta", retro: "Depende del otro.", equivocada: "Depende del otro." },
-        { id: "honesta", texto: '"Ser una persona honesta conmigo y contigo"', caja: "valor", retro: "Depende de ti.", equivocada: "Depende de ti." },
-        { id: "enoje", texto: '"Que no se enoje"', caja: "meta", retro: "Depende del otro.", equivocada: "Depende del otro." },
+        { id: "hable", texto: '"Que mi pareja me hable más"', caja: "meta", retro: "De tu pareja.", equivocada: "Depende de tu pareja." },
+        { id: "escucha", texto: '"Ser alguien que escucha con empatía"', caja: "valor", retro: "De ti.", equivocada: "Depende de ti." },
+        { id: "perdon", texto: '"Que me pida perdón"', caja: "meta", retro: "De tu pareja.", equivocada: "Depende de tu pareja." },
+        { id: "honesta", texto: '"Ser una persona honesta"', caja: "valor", retro: "De ti.", equivocada: "Depende de ti." },
+        { id: "enoje", texto: '"Que no se enoje"', caja: "meta", retro: "De tu pareja.", equivocada: "Depende de tu pareja." },
       ],
       boton: "Continuar",
       siguiente: "brujula",
@@ -319,27 +313,6 @@ export const SEMILLA_ACT = {
       opciones: VALORES.map(({ id, label }) => ({ id, label })),
       mochi: { titulo: "Así quiere amarte {pareja}" },
       nota: COMPARTIDO,
-      boton: "Continuar",
-      saltar: "Saltar",
-      siguiente: "cincoAnos",
-    },
-
-    // 07 · Paso 6 · PRIVADO
-    cincoAnos: {
-      tipo: "escribir",
-      paso: 6,
-      pieza: "escribe",
-      titulo: "¿Qué tipo de pareja te gustaría haber sido?",
-      ayuda: "Imagina que es su aniversario dentro de 5 años.",
-      bandeja: "Con una o dos frases basta",
-      imagen: img("07_aniversario"),
-      campo: "cincoAnos",
-      pistas: [
-        { label: "Alguien que…", inserta: "Alguien que " },
-        { label: "Quiero que me recuerde como…", inserta: "Quiero que me recuerde como " },
-      ],
-      placeholder: "Escribe aquí…",
-      privado: PRIVADO,
       boton: "Continuar",
       saltar: "Saltar",
       siguiente: "mision",
@@ -392,10 +365,11 @@ export const SEMILLA_ACT = {
   completada: {
     bloques: [{ pantalla: "brujula", titulo: "Así quiere amarte {pareja}" }],
     platicar: { titulo: REFLEXIONEN.titulo, tituloMundo: REFLEXIONEN.tituloMundo, preguntas: REFLEXIONEN.preguntas },
-    propias: ["brujula", "cincoAnos"],
+    propias: ["brujula"],
+    cincoAnos: "¿Qué tipo de pareja te gustaría haber sido?", // solo para quien lo contestó antes del 27 dic 2026
     notaPrivada: PRIVADO,
     // "Practicar defusión": repite el paso 3; solo se guarda la última vez, en este teléfono
-    practicar: { boton: "Practicar defusión", inicio: "pensamiento", pantallas: pantallasDefusion },
+    practicar: { boton: "Tomar distancia de un pensamiento", inicio: "pensamiento", pantallas: pantallasDefusion },
   },
 
   // Reto personal: rutina privada de quien hizo la semilla. No va a Burbuja.

@@ -11,7 +11,7 @@ export const CONOCE_CATS = {
     emoji: "🧸",
     label: "Tu historia",
     bg: "#f5edda",
-    descripcion: "Lo que viviste en tu infancia explica mucho de cómo quieres hoy. Van de lo ligero a lo profundo, a su ritmo.",
+    descripcion: "Mucho de cómo quieres hoy viene de tu infancia. Las primeras son ligeras; las otras, cuando se sientan a gusto.",
     levels: [2, 1, 2, 3, 1, 3, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 1, 1, 1, 1, 2, 3, 3],
     preguntas: [
       "¿Cuál es tu recuerdo más feliz de la infancia?",
@@ -44,7 +44,7 @@ export const CONOCE_CATS = {
     emoji: "⭐",
     label: "Tus favoritos",
     bg: "#fff4e0",
-    descripcion: "Lo que te gusta dice mucho de ti. Arranquen con lo fácil y terminen con lo que les mueve.",
+    descripcion: "Antojos, canciones, manías. Arranquen con lo fácil.",
     levels: [1, 1, 2, 2, 3, 3, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1],
     preguntas: [
       "¿Cuál es tu comida favorita?",
@@ -71,7 +71,7 @@ export const CONOCE_CATS = {
     emoji: "🌙",
     label: "Tus sueños",
     bg: "#f2ecd8",
-    descripcion: "De los planes de cada quien a lo que quieren construir juntos.",
+    descripcion: "Lo que quiere cada quien y lo que se les antoja hacer juntos.",
     levels: [1, 2, 3, 1, 3, 2, 1, 3, 3, 3, 3, 3, 1, 2, 2, 3, 3, 3, 3],
     preguntas: [
       "¿Qué te gustaría aprender a hacer este año?",
@@ -90,7 +90,7 @@ export const CONOCE_CATS = {
       "¿Qué cosa nueva te gustaría que aprendiéramos juntos?",
       "¿Qué sueño tuyo te gustaría que yo apoyara más?",
       "¿Qué tipo de persona quieres ser dentro de 20 años?",
-      "¿Qué legado te gustaría dejar?",
+      "¿Por qué cosas te gustaría que te recordaran?",
       "¿Qué te da sentido en la vida?",
       "¿Qué te gustaría que nuestra relación le enseñara a otros?"
     ]
@@ -99,7 +99,7 @@ export const CONOCE_CATS = {
     emoji: "🫂",
     label: "Tu forma de cuidar",
     bg: "#e4f0e0",
-    descripcion: "Cómo te gusta que te cuiden cuando estás mal, con cansancio o feliz. De lo cotidiano a lo íntimo.",
+    descripcion: "Cómo te gusta que te cuiden en un buen día y en uno malo. Las últimas son más personales.",
     levels: [1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3],
     preguntas: [
       "¿Qué actividad te ayuda a relajarte cuando el día estuvo pesado?",
@@ -107,12 +107,12 @@ export const CONOCE_CATS = {
       "¿Qué necesitas cuando tienes un día difícil?",
       "¿Qué necesitas de mí para pedirme apoyo con confianza?",
       "¿Qué te hace sentir más amor de mi parte?",
-      "¿Qué pequeña acción me dice 'estoy aquí contigo' para ti?",
+      "¿Qué detalle mío te hace sentir que estoy aquí contigo?",
       "En un día pesado, ¿qué te ayuda más: que te abracen, que te escuchen o que te distraigan?",
       "¿Cuál es tu señal de que algo te preocupa, aunque digas que todo bien?",
       "¿Qué te pone de malas más rápido de lo que te gustaría?",
       "¿Qué te cuesta pedir aunque lo necesites?",
-      "¿Qué te tiene ocupando la cabeza en esta temporada de tu vida?",
+      "¿Qué traes en la cabeza últimamente?",
       "Cuando estás en una racha pesada, ¿qué puedo hacer para que se sienta más ligera?",
       "Después de una discusión, ¿qué te ayuda a sentirte cerca de mí otra vez?",
       "¿Qué estás intentando mejorar de ti y cómo te gustaría que te apoyara?",
@@ -136,7 +136,7 @@ export const CONOCE_CATS = {
     emoji: "💞",
     label: "Lo nuestro",
     bg: "#fce4f4",
-    descripcion: "Lo que ven el uno en el otro y lo que han construido juntos.",
+    descripcion: "Lo que le ven al otro y lo que han vivido juntos.",
     levels: [1, 1, 1, 1, 2, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
     preguntas: [
       "¿Qué pensaste de mí la primera vez que nos vimos?",

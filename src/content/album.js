@@ -2,7 +2,7 @@
 // gana: { leccion } → pegada si una persona la terminó, dorada si la terminaron las dos.
 //       { cuenta, n, oro } → pegada al llegar a n, dorada al llegar a oro.
 // como = para ganarla; hecho = lo que se lee al abrir el sobre.
-const J = "/jardin/obj/", K = "/casa/obj/";
+const J = "/jardin/obj/", K = "/casa/nueva/obj/";
 const semilla = (id, leccion, n, nombre, img) => ({ id, nombre, img, gana: { leccion }, como: `Terminen la Semilla no.${n}`, hecho: `Por la Semilla no.${n}` });
 const leccion = (id, clave, titulo, nombre, img) => ({ id, nombre, img, gana: { leccion: clave }, como: `Terminen "${titulo}" en el Camino`, hecho: `Por "${titulo}"` });
 
@@ -14,16 +14,16 @@ export const PAGINAS = [
     estampas: [
       { id: "mensajera", nombre: "Mensajera", img: `${J}swallow1.webp`, gana: { cuenta: "mensajes", n: 1, oro: 20 }, como: "Manden un mensaje de amor", hecho: "Por su primer mensaje de amor", hechoOro: "Por 20 mensajes de amor", comoOro: "Junten 20 mensajes" },
       { id: "trato", nombre: "Trato hecho", img: `${K}cuadro.webp`, gana: { cuenta: "acuerdos", n: 1, oro: 5 }, como: "Firmen su primer acuerdo", hecho: "Por su primer acuerdo", hechoOro: "Por 5 acuerdos firmados", comoOro: "Firmen 5 acuerdos" },
-      semilla("cafecito", "couples_communication", 10, "Cafecito", `${K}carrito.webp`),
-      leccion("fuego", "four_horsemen", "Los 4 Jinetes que dañan la relación", "Fuego bajo", `${K}estufa.webp`),
-      leccion("puente", "repair_attempts", "La reparación después de pelear", "El puente", `${J}bridge.webp`),
-      semilla("mirada", "cognitive_restructuring", 12, "Otra mirada", `${K}espejo.webp`),
+      semilla("cafecito", "couples_communication", 12, "Cafecito", `${K}carrito.webp`),
+      leccion("fuego", "four_horsemen", "Lo que lastima al pelear", "Fuego bajo", `${K}estufa.webp`),
+      leccion("puente", "repair_attempts", "Reconciliarse", "El puente", `${J}bridge.webp`),
+      semilla("mirada", "cognitive_restructuring", 11, "Otra mirada", `${K}espejo.webp`),
       semilla("bajo_techo", "stress_together", 15, "Bajo techo", `${J}pagoda.webp`),
     ] },
   { id: "confiamos", nombre: "Confiamos", fondo: "#bccbf0", barra: "#7a9ad9",
     premio: { item: "heart_gate", nombre: "Arco del amor", img: `${J}heart_gate.webp` },
     estampas: [
-      { id: "semana", nombre: "Una semana", img: `${J}lantern.webp`, gana: { cuenta: "racha", n: 7, oro: 30 }, como: "Conecten 7 días seguidos", hecho: "Por 7 días conectando", hechoOro: "Por 30 días conectando", comoOro: "Conecten 30 días seguidos" },
+      { id: "semana", nombre: "Una semana", img: `${J}lantern.webp`, gana: { cuenta: "dias", n: 7, oro: 30 }, como: "Conecten 7 días, no tienen que ser seguidos", hecho: "Por 7 días conectando", hechoOro: "Por 30 días conectando", comoOro: "Junten 30 días" },
       { id: "curiosidad", nombre: "Curiosidad", img: `${K}buro.webp`, gana: { cuenta: "preguntas", n: 10, oro: 40 }, como: "Respondan 10 preguntas en el Camino", hecho: "Por 10 preguntas respondidas", hechoOro: "Por 40 preguntas respondidas", comoOro: "Respondan 40 preguntas" },
       semilla("aqui_estoy", "bids_connection", 6, "Aquí estoy", `${J}swallow2.webp`),
       semilla("te_ayudo", "love_languages_semilla4", 4, "Te ayudo", `${K}lampara.webp`),
@@ -45,9 +45,9 @@ export const PAGINAS = [
     estampas: [
       semilla("ahorritos", "positive_sentiment", 7, "Ahorritos", `${K}cochinito.webp`),
       semilla("cada_dia", "lesson8", 8, "Cada día", `${J}sun.webp`),
-      leccion("senales", "de_escalation", "Las señales antes de una pelea", "Las señales", `${J}willow.webp`),
-      leccion("marea", "emotional_flooding", "La inundación emocional", "La marea", `${K}tina.webp`),
-      semilla("clima", "emotional_regulation", 11, "El clima", `${J}clouds.webp`),
+      leccion("senales", "de_escalation", "Parar a tiempo", "Las señales", `${J}willow.webp`),
+      leccion("marea", "emotional_flooding", "Cuando todo te rebasa", "La marea", `${K}tina.webp`),
+      semilla("clima", "emotional_regulation", 10, "El clima", `${J}clouds.webp`),
       semilla("estanque", "acceptance_commitment", 13, "El estanque", `${J}lotus1.webp`),
     ] },
 ];

@@ -8,7 +8,6 @@ Luego en `npm run dev`, con dos cuentas vinculadas (dos navegadores):
 - [ ] Iniciar sesión y cerrar sesión.
 - [ ] Vincular pareja con el código.
 - [ ] Responder la Semilla del Día con las dos cuentas → se ve la respuesta de la pareja y suma bambú.
-- [ ] La racha marca "Hoy completado" en Nosotros.
 - [ ] Abrir una parada del Camino (pregunta, lección y acuerdo).
 - [ ] Comprar algo en la tienda → baja el bambú en las dos cuentas.
 - [ ] Ponerle ropa a tu panda: el de tu pareja no cambia, y en el otro teléfono se ve tu cambio.

@@ -497,10 +497,16 @@ export const primeraFalta = (...partes) => partes.find(([listo]) => !listo)?.[1]
 export const textoBoton = (p, respuestas = {}, eleccion = {}, habilitado = puedeContinuar(p, { respuestas, eleccion })) =>
   (!habilitado && p.pendiente?.(respuestas, eleccion)) || valor(p.boton, respuestas);
 
-// "Paso 3 de 7" de las semillas: la portada y la pantalla final no cuentan. null si esta pantalla no es un paso.
-// Sigue el camino según lo que ya contestó, así que el total puede cambiar si una respuesta abre otra ruta.
+// "Parte 1 de 3" de las semillas: las mismas partes que anuncia su portada (`config.partes`). La portada y la pantalla
+// final no cuentan. null si esta pantalla no es un paso.
+// Al repetir solo un pedazo ("Investigar otra idea") no están todas las partes: ahí cuenta pantallas, "Paso 1 de 4".
 const FUERA_DE_PASOS = ["inicio", "listo", "listo_reto", "sembrada", "cierre_sin_reto"];
 export function avanceDe(config, pantalla, respuestas = {}) {
+  const { partes } = config, ids = Object.keys(config.pantallas);
+  if (partes?.every(x => ids.includes(x))) {
+    if (!ids.includes(pantalla) || FUERA_DE_PASOS.includes(config.pantallas[pantalla].tipo)) return null;
+    return { nombre: "Parte", paso: partes.filter(x => ids.indexOf(x) <= ids.indexOf(pantalla)).length, total: partes.length };
+  }
   const ruta = [], vistas = new Set();
   let id = config.inicio;
   while (id && config.pantallas[id] && !vistas.has(id)) {
@@ -509,7 +515,7 @@ export function avanceDe(config, pantalla, respuestas = {}) {
     id = siguientePantalla(config, id, respuestas);
   }
   const i = ruta.indexOf(pantalla);
-  return i < 0 || ruta.length < 2 ? null : { paso: i + 1, total: ruta.length };
+  return i < 0 || ruta.length < 2 ? null : { nombre: "Paso", paso: i + 1, total: ruta.length };
 }
 
 export const tableroCompleto = p => ({ colocadas: Object.fromEntries(p.tarjetas.map(t => [t.id, t.caja])) });

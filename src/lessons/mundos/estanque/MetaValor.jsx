@@ -1,4 +1,4 @@
-// ¿Meta o valor? Se toca una frase en la bandeja y luego la hoja donde va. La elegida vive en el tablero, que nunca se guarda en la cuenta.
+// ¿Depende de mí o de mi pareja? Se toca una frase en la bandeja y luego la hoja donde va. La elegida vive en el tablero, que nunca se guarda en la cuenta.
 import React from "react";
 import { T } from "../../ui";
 import { juegoTerminado, soltarTarjeta, tableroCompleto } from "../../../logic/leccionFlow";
@@ -32,7 +32,7 @@ export default function MetaValor({ p, tablero, onTablero }) {
         {puesta && !elegida && (([x, y]) => (
           <div key={puesta.id} className="me-sale" style={{ pointerEvents: "none" }}>
             <NubeTexto aria-hidden="true" x={x - 93} y={y - 112} w={186} h={78} size={14.5}>{limpia(puesta.texto)}</NubeTexto>
-            <Letrero x={x - 72} y={y + 32} w={144}>{puesta.retro.replace(".", "")}</Letrero>
+            <Letrero x={x - 72} y={y + 40} w={144}>{puesta.retro.replace(".", "")}</Letrero>
           </div>
         ))(LUGAR[puesta.caja])}
       </Lienzo>

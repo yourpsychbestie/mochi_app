@@ -91,7 +91,8 @@ export function HojaGracias({ pareja, onPlantar, onCerrar, diaria = false }) {
 
         <div style={{ position: "relative", height: 128, marginTop: 8, borderRadius: 20, border: `2.5px solid ${LINEA}`, background: CIELO, overflow: "hidden" }}>
           <div style={{ position: "absolute", left: "-10%", width: "120%", height: 70, bottom: -26, boxSizing: "border-box", background: PASTO, border: `2.5px solid ${LINEA}`, borderRadius: "50% 50% 0 0 / 60% 60% 0 0" }} />
-          {elegida && <img key={`${cualidad}${plantada}`} className="grat-anim" src={florSrc(elegida.color)} alt="" style={{ position: "absolute", left: "50%", bottom: 14, height: 98, transform: "translateX(-50%)", transformOrigin: "50% 100%", animation: "gratBrote 0.45s ease both" }} />}
+          {/* La flor está desde el inicio (rosa) y toma el color de la cualidad al elegirla */}
+          <img key={`${cualidad}${plantada}`} className="grat-anim" src={florSrc(florDe({ cualidad }).color)} alt="" style={{ position: "absolute", left: "50%", bottom: 14, height: 98, transform: "translateX(-50%)", transformOrigin: "50% 100%", animation: "gratBrote 0.45s ease both" }} />
         </div>
 
         {plantada ? (
@@ -109,17 +110,17 @@ export function HojaGracias({ pareja, onPlantar, onCerrar, diaria = false }) {
               </div>
             )}
             <div id="grat-cualidad" style={pregunta}>¿Qué ves en {pareja}?</div>
-            <div role="radiogroup" aria-labelledby="grat-cualidad" style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 6 }}>
+            <div role="radiogroup" aria-labelledby="grat-cualidad" style={{ display: "grid", gridTemplateColumns: `repeat(${CUALIDADES.length}, minmax(0, 1fr))`, gap: 6 }}>
               {CUALIDADES.map(c => {
                 const on = c.id === cualidad;
                 return (
-                  <button key={c.id} role="radio" aria-checked={on} onClick={() => setCualidad(c.id)} style={{ background: on ? c.bg : "#fff", border: `2.5px solid ${on ? LINEA : C.border}`, borderRadius: 16, padding: "7px 0 5px", fontFamily: "'Nunito',sans-serif", fontSize: "clamp(0.62rem, 3.1vw, 0.76rem)", letterSpacing: "-0.2px", fontWeight: 800, color: on ? c.ink : C.inkM, cursor: "pointer" }}>
+                  <button key={c.id} role="radio" aria-checked={on} onClick={() => setCualidad(c.id)} style={{ background: on ? c.bg : "#fff", border: `2.5px solid ${on ? LINEA : C.border}`, borderRadius: 16, padding: "7px 0 5px", fontFamily: "'Nunito',sans-serif", fontSize: "clamp(0.7rem, 3.5vw, 0.85rem)", fontWeight: 800, color: on ? c.ink : C.inkM, cursor: "pointer" }}>
                     <img src={florSrc(c.color)} alt="" style={{ display: "block", height: 42, margin: "0 auto 3px" }} />{c.label}
                   </button>
                 );
               })}
             </div>
-            <button onClick={plantar} disabled={!listo} style={{ ...botonGrande(listo), marginTop: 17 }}>{listo ? "Plantar la flor" : frase ? "Elige su flor" : "Completa la frase"}</button>
+            <button onClick={plantar} disabled={!listo} style={{ ...botonGrande(listo), marginTop: 17 }}>{listo ? "Plantar la flor" : frase ? "Elige qué ves" : "Completa la frase"}</button>
             {diaria && <button onClick={onCerrar} style={{ display: "block", width: "100%", minHeight: 44, marginTop: 8, border: "none", background: "transparent", fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: "0.9rem", color: C.inkM, cursor: "pointer" }}>Hoy no, gracias</button>}
           </>
         )}
@@ -156,7 +157,8 @@ function Campo({ mes, elegidaId, brotaNueva, onElegir, onAntes, onDespues }) {
             <div key={p} style={{ position: "relative", flex: "0 0 100%", height: "100%", scrollSnapAlign: "start" }}>
               {items.map((g, i) => {
                 const l = LUGARES[i];
-                const { color, cualidad } = florDe(g);
+                const { color } = florDe(g);
+                const cualidad = cualidadDe(g.cualidad)?.label.toLowerCase();
                 const sel = g.id === elegidaId;
                 return (
                   <button key={g.id} onClick={() => onElegir(g.id)} aria-pressed={sel} aria-label={`Flor${cualidad ? ` de ${cualidad}` : ""}, ${fechaNota(g)}`}
@@ -233,7 +235,7 @@ export default function GratitudSection({ user, gratitud = [], onAddGratitud }) 
               <span>{vista === "mi" ? `De ${nota.authorName || pareja}` : "De ti"}</span><span>{fechaNota(nota)}</span>
             </div>
             <div style={{ fontSize: "1rem", fontWeight: 700, lineHeight: 1.4, color: C.ink, marginTop: 5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{nota.text}</div>
-            {cualidad && <span style={{ display: "inline-block", marginTop: 9, background: cualidad.bg, color: cualidad.ink, borderRadius: 50, padding: "5px 12px", fontSize: "0.82rem", fontWeight: 800 }}>{vista === "mi" ? "Ve en ti" : `Ves en ${pareja}`}: {cualidad.id}</span>}
+            {cualidad && <span style={{ display: "inline-block", marginTop: 9, background: cualidad.bg, color: cualidad.ink, borderRadius: 50, padding: "5px 12px", fontSize: "0.82rem", fontWeight: 800 }}>{vista === "mi" ? "Ve en ti" : `Ves en ${pareja}`}: {cualidad.label.toLowerCase()}</span>}
           </>
         ) : (
           <div style={{ textAlign: "center", fontSize: "0.95rem", fontWeight: 700, lineHeight: 1.45, color: C.inkM }}>

@@ -119,6 +119,7 @@ export const SEMILLA_TIEMPO = {
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
+  partes: ["cojines", "celulares", "ratito"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
   retomar: retomarAnterior,
 
   portada: { etiqueta: "Semilla no.2", titulo: "El fuerte de cobijas", boton: "Empezar" },
@@ -129,9 +130,9 @@ export const SEMILLA_TIEMPO = {
       pieza: "portada",
       titulo: "El fuerte de cobijas",
       subtitulo: "Planea mínimo 10 minutos al día con {pareja}, sin celular", // Aprobado por Johana, 24 dic 2026
-      ayuda: "Ponerse atención, aunque sea poquito, ayuda a sentirse cerca.",
+      ayuda: "Van a armar un refugio para estar sin celular y ponerse atención.", // APROBADO 27 dic 2026
       bandeja: "Hoy vas a…",
-      pasos: ["Elige qué te gusta hacer en pareja", "Decide dónde guardar los celulares", "Arma su ratito: qué, cuándo y cuánto"],
+      pasos: ["Elegir qué te gusta hacer en pareja", "Decidir dónde guardar los celulares", "Armar su ratito: qué, cuándo y cuánto"], // APROBADO 27 dic 2026
       duracion: "Unos 5 minutos. {pareja} solo verá el plan.",
       boton: "Empezar",
       siguiente: "cojines",

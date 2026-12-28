@@ -5,13 +5,14 @@ import { PAGINAS, BAMBU_SI_YA_LO_TIENEN } from "../content/album";
 const largo = v => (Array.isArray(v) ? v.length : 0);
 
 // Todo lo que cuenta es de los dos; nunca se separa por persona
-export const contarAlbum = ({ messages, burbuja, conoce, gratitud, momentos, rachaMasLarga } = {}) => ({
+export const contarAlbum = ({ messages, burbuja, conoce, gratitud, momentos, dias, rachaMasLarga } = {}) => ({
   mensajes: largo(messages),
   acuerdos: Object.values(burbuja || {}).filter(a => a?.status === "approved").length,
   preguntas: Object.values(conoce || {}).filter(r => r?.owner || r?.partner).length,
   gracias: largo(gratitud),
   momentos: largo(momentos),
-  racha: rachaMasLarga || 0,
+  // Días en total, sin importar huecos. La marca de antes cuenta, para que nadie pierda lo que ya llevaba
+  dias: Math.max(new Set((dias || []).filter(d => d?.completed && d.date).map(d => d.date)).size, rachaMasLarga || 0),
 });
 
 // 0 = falta, 1 = ganada, 2 = dorada

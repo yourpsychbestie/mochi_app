@@ -24,14 +24,14 @@ export const DIARIO_TYPES = [
     sub: "Entender cómo te afectó algo que pasó",
     intro: {
       titulo: "¿Qué es ABCD?",
-      texto: "Es una forma simple de ordenar tu mente cuando te activas. Reestructurar no es mentirte: es pasar de un pensamiento automático que duele a una idea más completa y justa.",
+      texto: "Sirve para ordenar la cabeza cuando algo te movió. Escribes qué pasó, qué pensaste y qué sentiste, y luego buscas otra forma de verlo que también sea cierta.",
       ejemplo: 'A: "No respondió en 2 horas". B: "Seguro ya no le importo". C: "Ansiedad, me cerré". D: "Puede traer mucho encima; cuando pueda, pregunto con calma".',
     },
     prompts: [
-      { key:"a", label:"A · Situación activadora", hint:"¿Qué pasó exactamente?", ayuda:"Describe solo lo que se vio, como si fueras una cámara. Sin adivinar intenciones." },
-      { key:"b", label:"B · Pensamiento automático", hint:"¿Qué pensé en ese momento?", ayuda:"Escribe la frase exacta que se te vino a la mente, incluso si suena extrema." },
-      { key:"c", label:"C · Emoción y consecuencia", hint:"¿Cómo me sentí? ¿Qué hice?", ayuda:"Nombra emoción + reacción. Por ejemplo: ansiedad + me callé / enojo + discutí." },
-      { key:"d", label:"D · Perspectiva alternativa", hint:"¿Qué puedo ver de otra manera?", ayuda:"Busca una versión más amplia y realista, sin negar lo que sentiste." },
+      { key:"a", label:"A · Situación activadora", hint:"¿Qué pasó exactamente?", ayuda:"Cuenta solo lo que habría grabado una cámara, sin adivinar por qué lo hizo." },
+      { key:"b", label:"B · Pensamiento automático", hint:"¿Qué pensé en ese momento?", ayuda:"Escribe la frase tal como se te vino, aunque suene exagerada." },
+      { key:"c", label:"C · Emoción y consecuencia", hint:"¿Cómo me sentí? ¿Qué hice?", ayuda:"Qué sentiste y qué hiciste. Por ejemplo: me dio ansiedad y me callé." },
+      { key:"d", label:"D · Perspectiva alternativa", hint:"¿Qué puedo ver de otra manera?", ayuda:"Busca otra explicación que también pueda ser cierta. Lo que sentiste sigue contando." },
     ]
   },
   {
@@ -41,7 +41,7 @@ export const DIARIO_TYPES = [
     prompts: [
       { key:"q1", label:"¿Qué pasó?", hint:"Sin culpar, solo los hechos..." },
       { key:"q2", label:"¿Qué sentí?", hint:"Emociones, sensaciones..." },
-      { key:"q3", label:"¿Qué necesitaba yo?", hint:"La necesidad detrás de la reacción..." },
+      { key:"q3", label:"¿Qué necesitaba yo?", hint:"Qué me hacía falta en ese momento..." },
       { key:"q4", label:"¿Qué querría decirle?", hint:"Con calma, ¿qué diría ahora?" },
     ]
   },
@@ -51,7 +51,7 @@ export const DIARIO_TYPES = [
     sub: "Anotar rápido cómo te sentiste",
     prompts: [
       { key:"q1", label:"Mi día en una oración", hint:"¿Cómo estuvo?" },
-      { key:"q2", label:"Lo más significativo", hint:"Un momento, una palabra..." },
+      { key:"q2", label:"Lo que más se me quedó", hint:"Un momento, una palabra..." },
       { key:"q3", label:"En mi relación hoy", hint:"¿Cómo me sentí con mi pareja?", dePareja: true },
     ]
   },
@@ -71,7 +71,7 @@ export const DIARIO_TYPES = [
     sub: "Hablarte como le hablarías a quien quieres",
     prompts: [
       { key:"q1", label:"¿Qué me está costando hoy?", hint:"Sin adornarlo y sin exagerarlo..." },
-      { key:"q2", label:"Si esto le pasara a alguien que quiero, ¿qué le diría?", hint:"Con las palabras que usarías con tu mejor amiga..." },
+      { key:"q2", label:"Si esto le pasara a alguien que quiero, ¿qué le diría?", hint:"Como se lo dirías en persona..." },
       { key:"q3", label:"Lo mismo, dicho para mí", hint:"Escríbetelo a ti: 'estás haciendo lo que puedes con...'" },
       { key:"q4", label:"Lo que necesito hoy", hint:"Descansar, pedir ayuda, poner un límite..." },
     ]
@@ -81,7 +81,7 @@ export const DIARIO_TYPES = [
     label: "🧭 Mis valores",
     sub: "Volver a lo que de verdad te importa",
     prompts: [
-      { key:"q1", label:"El valor que quiero honrar hoy", hint:"Ej: calma, honestidad, cuidarme, valentía..." },
+      { key:"q1", label:"El valor que quiero cuidar hoy", hint:"Ej: calma, honestidad, cuidarme, valentía..." },
       { key:"q2", label:"¿Dónde me alejé de él?", hint:"Solo míralo, sin regañarte..." },
       { key:"q3", label:"Un paso pequeñísimo hacia ese valor", hint:"Tan pequeño que sea imposible fallar..." },
     ]

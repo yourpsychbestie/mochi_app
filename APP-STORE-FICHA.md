@@ -59,7 +59,7 @@ CONÓCETE
 Tests de autoconocimiento sobre personalidad y fortalezas. Los resultados son solo para conocerse mejor, no son un diagnóstico.
 
 SU JARDÍN
-Cada ejercicio les da bambú para decorar su jardín y la casita de los pandas. Mantengan su racha y vean crecer lo que cultivan.
+Cada ejercicio les da bambú para decorar su jardín y la casita de los pandas. Vean crecer lo que cultivan, a su ritmo.
 
 PRIVACIDAD
 Sin anuncios. No vendemos sus datos. Tu pareja no ve lo que marcas solo para ti. Pueden borrar su cuenta desde la app. Para mayores de 18 años.

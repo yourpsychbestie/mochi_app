@@ -17,7 +17,7 @@
 //     palabraPropuesta y la palabra que cada quien tocó como "Nuestra palabra".
 //   - PRIVADO (solo su cuenta): cuandoExploto, stop, respiración, tipp, validar y el reto.
 //   - Los tableros de los juegos no se guardan en la cuenta (soloLocal).
-import { GUIA_REFLEXIONEN, AYUDA_MISION } from "./textos";
+import { AYUDA_MISION } from "./textos";
 import { venceReto } from "../logic/fechas";
 import { subio } from "../logic/semilla12";
 import { primeraFalta } from "../logic/leccionFlow";
@@ -28,8 +28,10 @@ const img = (nombre, w = 300, h = 200) => ({ src: `/lessons/semilla12/${nombre}.
 
 const PRIVADO = "Esto solo lo verás tú";
 const COMPARTIDO = "Tu pareja lo verá cuando los dos contesten.";
-const TITULO = "Regulación Emocional";
-const AUTOR = "DBT · Terapia Dialéctica Conductual";
+// 25 dic 2026: sin términos técnicos en títulos ni instrucciones; el nombre de la técnica queda solo como fuente. APROBADO: títulos,
+// nombres de los pasos y de las cuatro formas de calmarse, juego de las nubes y misiones.
+const TITULO = "Calma antes de explotar";
+const AUTOR = "Basado en la terapia dialéctica conductual (DBT) de Marsha Linehan";
 
 const CUANDO_12 = [
   { id: "hoy", label: "Hoy" },
@@ -37,31 +39,38 @@ const CUANDO_12 = [
   { id: "esta_semana", label: "Esta semana" },
 ];
 
-// ── Texto de la lección (no cambiar nada) ──
+// ── Texto de la lección ── (los `id` no se cambian: con ellos se guarda lo que contestó cada quien)
 export const STOP = {
-  titulo: "🛑 STOP",
+  titulo: "🛑 Frenar en 4 pasos",
   subtitulo: "Para cuando sientes que vas a explotar",
   letras: [
-    { id: "S", letra: "S", nombre: "Para", texto: "detente. No digas ni hagas nada todavía." },
-    { id: "T", letra: "T", nombre: "Toma distancia", texto: "da un paso atrás, respira y date unos segundos." },
-    { id: "O", letra: "O", nombre: "Observa", texto: "¿qué estás sintiendo? ¿Qué está pasando realmente?" },
-    { id: "P", letra: "P", nombre: "Procede con consciencia", texto: "pregúntate qué respuesta te ayudaría a cuidar la relación y actúa desde ahí." },
+    { id: "S", letra: "1", nombre: "Frena", texto: "no digas ni hagas nada todavía." },
+    { id: "T", letra: "2", nombre: "Toma distancia", texto: "da un paso atrás, respira y date unos segundos." },
+    { id: "O", letra: "3", nombre: "Observa", texto: "¿qué estás sintiendo? ¿Qué está pasando realmente?" },
+    { id: "P", letra: "4", nombre: "Elige qué hacer", texto: "pregúntate qué respuesta te ayudaría a cuidar la relación y actúa desde ahí." },
   ],
 };
+// APROBADO 27 dic 2026: los 4 pasos en la historia de la cena, para la lectura
+const EJEMPLO_STOP = [
+  ["S", "te quedas en silencio. Todavía no contestas."],
+  ["T", "vas por un vaso de agua y respiras."],
+  ["O", "notas el enojo, y también que te preocupaste."],
+  ["P", "le dices: “Me preocupé. ¿Me avisas la próxima vez?”"],
+].map(([id, texto]) => ({ ...STOP.letras.find(l => l.id === id), texto }));
 const CUIDADO_CORAZON = "Si tienes algún problema del corazón, consulta antes con tu médico.";
 export const TIPP = {
-  titulo: "🧊 TIPP",
+  titulo: "🧊 Calmar tu cuerpo",
   subtitulo: "Para cuando la emoción es muy intensa",
   letras: [
-    { id: "temperatura", letra: "T", nombre: "Temperatura", texto: `mojarte la cara con agua fría ayuda al cuerpo a calmarse rápido. ${CUIDADO_CORAZON}` },
-    { id: "ejercicio", letra: "I", nombre: "Intenso ejercicio", texto: "unos minutos de saltos, correr o subir escaleras ayudan a descargar la energía del enojo." },
-    { id: "respiracion", letra: "P", nombre: "Pausar la respiración", texto: "respira lento, haciendo la exhalación más larga que la inhalación. Por ejemplo, inhala en 4 y exhala en 6." },
-    { id: "musculos", letra: "P", nombre: "Progresiva relajación muscular", texto: "tensa un grupo de músculos al inhalar y suéltalo al exhalar, poco a poco por todo el cuerpo." },
+    { id: "temperatura", letra: "1", nombre: "Agua fría", texto: `mojarte la cara con agua fría ayuda al cuerpo a calmarse rápido. ${CUIDADO_CORAZON}` },
+    { id: "ejercicio", letra: "2", nombre: "Moverte con energía", texto: "unos minutos de saltos, correr o subir escaleras ayudan a descargar la energía del enojo." },
+    { id: "respiracion", letra: "3", nombre: "Respirar lento", texto: "respira lento, sacando el aire más despacio de como entra. Por ejemplo, inhala en 4 y exhala en 6." },
+    { id: "musculos", letra: "4", nombre: "Apretar y soltar", texto: "tensa un grupo de músculos al inhalar y suéltalo al exhalar, poco a poco por todo el cuerpo." },
   ],
 };
 export const VALIDAR = {
-  titulo: "💚 Validar antes de solucionar",
-  texto: 'Cuando tu pareja está molesta, antes de buscar soluciones, reconoce lo que siente: "Entiendo que te moleste, tiene sentido después de lo que pasó". Validar significa reconocer que sus emociones tienen una razón de ser, aunque tú lo veas diferente. Sentir que te comprenden baja mucho la defensiva.',
+  titulo: "💚 Reconocer antes de solucionar",
+  texto: 'Cuando tu pareja está molesta, antes de buscar soluciones, reconoce lo que siente: "Entiendo que te moleste, tiene sentido después de lo que pasó". Con eso le dices que lo que siente tiene sentido, aunque tú lo veas diferente. Cuando alguien siente que le entienden, es más fácil que se calme. En terapia esto se llama validar.',
 };
 export const REFLEXIONEN = {
   titulo: "🤔 REFLEXIONEN JUNTOS",
@@ -69,7 +78,7 @@ export const REFLEXIONEN = {
   preguntas: [
     "¿Qué técnica creen que les serviría más?",
     "¿En qué momento de la semana podrían practicarla?",
-    "¿Cómo se sienten cuando el otro valida lo que sienten?",
+    "¿Cómo se sienten cuando su pareja reconoce lo que sienten?",
   ],
 };
 
@@ -119,19 +128,19 @@ const respiracion = {
 
 // Qué se hace en cada una, para elegir sin haber leído la lección // APROBADO 25 dic 2026
 const RESUMEN_TIPP = {
-  temperatura: "Mojarte la cara con agua fría",
+  temperatura: "Mojarte la cara",
   ejercicio: "Saltar o correr unos minutos",
-  respiracion: "Respirar lento",
-  musculos: "Apretar y soltar los músculos",
+  respiracion: "Sacar el aire más despacio",
+  musculos: "Tensar los músculos y relajarlos",
 };
 
 // La calma se contesta con un clima; estos nombres los lee el lector de pantalla // APROBADO
 const CLIMAS = ["Tormenta", "Lluvia", "Nublado", "Sol con nubes", "Cielo despejado"];
 
 export const MISIONES_12 = [
-  { id: "respirar", label: "Respirar 1 minuto al día", detalle: '"Inhala en 4, exhala en 6."', fija: { cuando: "esta_semana" } },
-  { id: "stop", label: "Usar STOP una vez", detalle: '"La próxima vez que sientas que vas a explotar."' },
-  { id: "validar", label: "Validar antes de solucionar", detalle: '"Tiene sentido que te sientas así."' },
+  { id: "respirar", label: "Practicar 1 minuto de respiración", detalle: '"Inhala en 4, exhala en 6."', fija: { cuando: "esta_semana" } },
+  { id: "stop", label: "Usar los 4 pasos para frenar", detalle: '"La próxima vez que sientas que vas a explotar."' },
+  { id: "validar", label: "Reconocer lo que siente antes de solucionar", detalle: '"Tiene sentido que te sientas así."' },
 ];
 
 export const ME_AYUDA = [
@@ -154,23 +163,24 @@ export const SEMILLA_12 = {
   atras: true,
   sinPortada: true,
   inicio: "portada",
+  partes: ["lectura", "respira_antes", "validar"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
 
   compartir: ["meAyuda", "palabraPropuesta", "palabraElegida", "palabraElegidaEn"],
   soloLocal: ["tablero", "stopJuego"],
 
-  portada: { etiqueta: "Semilla no.11", titulo: TITULO },
+  portada: { etiqueta: "Semilla no.10", titulo: TITULO },
 
   pantallas: {
     // APROBADO · Portada: de qué trata, qué se hace hoy, cuánto dura y qué verá la pareja
     portada: {
       tipo: "inicio",
       pieza: "portada",
-      etiqueta: "Semilla no.11",
+      etiqueta: "Semilla no.10",
       titulo: "Calma antes de explotar",
       subtitulo: "Cuando el enojo sube mucho es fácil decir algo que lastima. Aprende a bajarlo antes de hablar.",
       imagen: { src: "/lessons/dbt/dbt_portada.png", w: 290, h: 165 },
       bandeja: "Hoy vas a…",
-      pasos: ["Conocer dos técnicas para calmarte", "Practicar una respiración de 1 minuto", "Armar tu parte del plan para cuando discutan"],
+      pasos: ["Conocer 4 pasos para frenar", "Practicar cómo calmar tu cuerpo", "Armar tu parte del plan para cuando discutan"], // APROBADO 27 dic 2026
       duracion: "Unos 10 minutos. Tu pareja solo verá qué te ayuda y la palabra de pausa que propongas, cuando los dos terminen.",
       boton: "Empezar",
       siguiente: "lectura",
@@ -184,17 +194,15 @@ export const SEMILLA_12 = {
       saltar: "Saltar la lectura", // APROBADO: va directo al primer ejercicio
       tarjetas: [
         {
-          etiqueta: "Semilla no.11",
+          etiqueta: "Semilla no.10",
           titulo: `🧘 ${TITULO}`,
           escena: "intro",
           autor: AUTOR,
           imagen: img("01_lectura_intro"),
-          texto: "Las emociones intensas pueden llevarnos a decir o hacer cosas que dañan la relación. La DBT, creada por Marsha Linehan, nos da herramientas concretas para bajar la intensidad y responder con más calma. Piensen en esta semilla como su caja de emergencia.",
+          // APROBADO 27 dic 2026: dos tarjetas con una sola historia, la cena. Calmar el cuerpo y reconocer se explican en su ejercicio
+          texto: 'Quedaron de cenar y tu pareja llega una hora tarde, sin avisar. Sientes calor en la cara y ya traes la frase lista: "Nunca piensas en mí". Si la dices así, empieza la pelea. Si te frenas un momento, puedes decir lo que de verdad te pasa.',
         },
-        { titulo: STOP.titulo, escena: "stop", subtitulo: STOP.subtitulo, imagen: img("01_lectura_stop"), letras: STOP.letras, guia: "Cada letra es un paso. Las letras vienen del inglés." },
-        { titulo: TIPP.titulo, escena: "tipp", subtitulo: TIPP.subtitulo, imagen: img("01_lectura_tipp"), letras: TIPP.letras, guia: "Son cuatro opciones. Con una que te funcione es suficiente." },
-        { titulo: VALIDAR.titulo, escena: "validar", imagen: img("01_lectura_validar"), texto: VALIDAR.texto },
-        { titulo: REFLEXIONEN.titulo, tituloMundo: REFLEXIONEN.tituloMundo, escena: "juntos", preguntas: REFLEXIONEN.preguntas, texto: REFLEXIONEN.preguntas.join("\n"), guia: GUIA_REFLEXIONEN },
+        { titulo: "🛑 Así se ve frenar en 4 pasos", escena: "stop", subtitulo: "La misma cena, con una pausa", imagen: img("01_lectura_stop"), letras: EJEMPLO_STOP }, // APROBADO 27 dic 2026
       ],
       siguiente: "cuandoExploto",
     },
@@ -228,14 +236,15 @@ export const SEMILLA_12 = {
       primero: "¿Cuál va primero?", // APROBADO
       sigue: "¿Cuál sigue?", // APROBADO
       paso: 2,
-      titulo: "Pon en orden el STOP", // APROBADO (el mismo de la semilla DBT anterior)
-      ayuda: "Son los cuatro pasos para frenar antes de explotar. Toca primero el que harías primero, luego el que sigue.", // APROBADO
+      titulo: "Pon en orden los 4 pasos", // APROBADO 25 dic 2026
+      ayuda: "Son los pasos para frenar antes de explotar. Toca primero el que harías primero, luego el que sigue.", // APROBADO
       campo: "stop",
       campoJuego: "stopJuego",
+      sinNumero: true, // en los renglones no se ve el número: diría la respuesta
       tarjetas: STOP.letras, // en el orden correcto
       revueltas: ["O", "S", "P", "T"],
       equivocada: "Esa va más adelante. ¿Cuál va primero?", // APROBADO
-      retro: { texto: "Ya tienes tu STOP." },
+      retro: { texto: "Ya tienes tus 4 pasos para frenar." },
       boton: "Continuar",
       siguiente: "respira_antes",
     },
@@ -280,7 +289,7 @@ export const SEMILLA_12 = {
       tipo: "elegir_una",
       pieza: "tipp",
       paso: 4,
-      titulo: "¿Qué parte de TIPP te late probar?",
+      titulo: "¿Qué te late probar para calmarte?",
       ayuda: "Son cuatro formas de calmar tu cuerpo cuando la emoción es muy fuerte. Elige una.", // APROBADO
       campo: "tipp",
       opciones: TIPP.letras.map(l => ({
@@ -292,7 +301,7 @@ export const SEMILLA_12 = {
         retro: PRECAUCION[l.id] || RETRO_TIPP,
       })),
       privado: PRIVADO,
-      // Con precaución (Temperatura, Intenso ejercicio), el botón es "Entendido"
+      // Con precaución (Agua fría, Moverte con energía), el botón es "Entendido"
       boton: r => (PRECAUCION[r.tipp] ? "Entendido" : "Continuar"),
       siguiente: "validar",
     },
@@ -305,18 +314,18 @@ export const SEMILLA_12 = {
       intenta: "Prueba con la otra nube.", // APROBADO
       terminado: "¡Listo! Cada frase está en su nube", // APROBADO
       paso: 5,
-      titulo: "¿Valida o no valida?",
-      ayuda: "Validar es reconocer lo que tu pareja siente, aunque tú lo veas distinto.", // APROBADO
+      titulo: "¿Qué frase le haría sentir que le entiendes?", // APROBADO 27 dic 2026
+      ayuda: "Decirle que lo que siente tiene sentido ayuda mucho, aunque tú lo veas distinto.", // APROBADO 27 dic 2026
       imagen: img("06_validar"),
       etiquetaGlobo: "Tu pareja dice:", // APROBADO
       globo: '"Me sentí muy mal cuando no llegaste a la cena"',
       campo: "validar",
       cajas: [
-        { id: "valida", label: "Valida" },
-        { id: "no_valida", label: "No valida" },
+        { id: "valida", label: "Sí ayuda" }, // APROBADO 27 dic 2026
+        { id: "no_valida", label: "No ayuda" }, // APROBADO 27 dic 2026
       ],
       tarjetas: [
-        { id: "entiendo", texto: '"Entiendo que te hayas sentido mal, tiene sentido después de lo que pasó"', caja: "valida", retro: "Reconoce que su emoción tiene una razón de ser.", equivocada: "Reconoce que su emoción tiene una razón de ser." },
+        { id: "entiendo", texto: '"Entiendo que te hayas sentido mal, tiene sentido después de lo que pasó"', caja: "valida", retro: "Le dice que lo que siente tiene sentido.", equivocada: "Le dice que lo que siente tiene sentido." },
         { id: "no_es_para_tanto", texto: '"No es para tanto"', caja: "no_valida", retro: "Minimiza lo que siente.", equivocada: "Minimiza lo que siente." },
         { id: "no_esperarme", texto: '"Lo que tienes que hacer es no esperarme"', caja: "no_valida", retro: "Busca la solución antes de escuchar.", equivocada: "Busca la solución antes de escuchar." },
         { id: "te_dolio", texto: '"Te dolió que no llegara, ¿verdad?"', caja: "valida", retro: "Nombra lo que siente.", equivocada: "Nombra lo que siente." },

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
-import { CUARTOS, CASA_MAPA } from "../content/casa";
+import { CUARTOS, CASA_MAPA, DIBUJOS } from "../content/casa";
 import { avanceCuarto, semillasEntreLosDos, mueblesPuestos, itemsDeCuarto } from "./casa";
 import { objetosVisibles } from "./jardin";
 import { GARDEN_ITEMS } from "../content/tienda";
@@ -35,10 +35,10 @@ describe("casita", () => {
   it("cada mueble tiene precio, dibujo y cabe en su cuarto", () => {
     expect(CUARTOS.reduce((x, c) => { expect(c.x).toBe(x); return x + c.w; }, 0)).toBe(CASA_MAPA.w);
     CUARTOS.forEach(c => {
-      expect(existsSync(`public/casa/${c.id}.webp`), c.id).toBe(true);
+      expect(existsSync(`public${DIBUJOS}/${c.id}.webp`), c.id).toBe(true);
       c.muebles.forEach(m => {
         expect(m.cost, m.id).toBeGreaterThan(0);
-        ["obj", "mini"].forEach(d => expect(existsSync(`public/casa/${d}/${m.id}.webp`), `${d} ${m.id}`).toBe(true));
+        ["obj", "mini"].forEach(d => expect(existsSync(`public${DIBUJOS}/${d}/${m.id}.webp`), `${d} ${m.id}`).toBe(true));
         m.en.forEach(([x, y]) => {
           expect(x - m.w / 2, m.id).toBeGreaterThanOrEqual(c.x - 2);
           expect(x + m.w / 2, m.id).toBeLessThanOrEqual(c.x + c.w + 2);

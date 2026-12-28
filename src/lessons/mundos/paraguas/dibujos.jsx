@@ -39,7 +39,7 @@ export const Campo = ({ children, minimo = "min(236px, 28vh)", corto }) => <Lien
 export const Piso = () => <Loma y={436} />;
 
 // Título y explicación, con los renglones parejos
-export const Titulo = ({ p, nombre, children = p.subtitulo }) => <Encabezado titulo={p.titulo}><span style={{ display: "block", textWrap: "balance" }}>{conPareja(children, nombre)}</span></Encabezado>;
+export const Titulo = ({ p, nombre, children = p.subtitulo }) => <Encabezado titulo={p.titulo}>{children && <span style={{ display: "block", textWrap: "balance" }}>{conPareja(children, nombre)}</span>}</Encabezado>;
 
 export const Letrero = ({ children, color, style }) => (
   <div style={{ boxSizing: "border-box", display: "grid", placeItems: "center", borderRadius: 11, border: `2.2px solid ${C.linea}`, background: color, color: C.tinta, fontFamily: T.fontTitle, fontWeight: 800, fontSize: 15, lineHeight: 1, ...style }}>{children}</div>

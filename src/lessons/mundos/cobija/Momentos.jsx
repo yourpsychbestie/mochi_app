@@ -1,4 +1,4 @@
-// Ocho momentos: ¿una cobija para los dos o cada quien la suya? No hay respuesta correcta y se puede cambiar.
+// Los momentos: ¿una cobija para los dos o cada quien la suya? No hay respuesta correcta y se puede cambiar.
 import React from "react";
 import { T } from "../../ui";
 import { estadoEscenas } from "../../../logic/leccionFlow";

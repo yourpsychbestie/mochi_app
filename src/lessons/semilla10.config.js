@@ -99,13 +99,14 @@ export const SEMILLA_TCC10 = {
   sinPortada: true, // la portada es la primera pantalla del mundo
   atras: true,
   inicio: "portada",
+  partes: ["visto", "trucos", "ejemplo"], // en qué pantalla empieza cada renglón de la portada: así cuenta "Parte 1 de 3"
   retomar: retomarAnterior,
   unir: unirCasos, // al repetirla se conservan los casos que ya tenía
   // "Investigar otra idea": estas pantallas otra vez, y lo que guarda cada vez
   repetir: ["caso", "pistas", "sobres", "cierre"],
   resultadoRepetir: r => caso(r),
 
-  portada: { etiqueta: "Semilla no.12", titulo: "Detectives de ideas" },
+  portada: { etiqueta: "Semilla no.11", titulo: "Detectives de ideas" },
 
   pantallas: {
     portada: {
@@ -154,6 +155,24 @@ export const SEMILLA_TCC10 = {
       casi: "Era otro", // PROPUESTO
       era: "Es “{truco}”.", // PROPUESTO
       boton: r => (estadoEscenas(SEMILLA_TCC10.pantallas.atrapa, r).ultima ? "Continuar" : "Siguiente frase"),
+      siguiente: "ejemplo",
+    },
+    // APROBADO 27 dic 2026: la pantalla completa. El caso del visto ya resuelto, antes de investigar el propio
+    ejemplo: {
+      tipo: "lectura",
+      pieza: "ejemplo",
+      titulo: "Así se resuelve un caso",
+      subtitulo: "¿Te acuerdas del mensaje en visto? Mira cómo se investiga.",
+      tarjetas: [{
+        idea: { nombre: "Lo que pensé", texto: "“Me está ignorando”" },
+        pista: { nombre: "Pista", texto: "Me dijo que hoy tenía junta" },
+        suposicion: { nombre: "Suposición", texto: "No quiere hablar conmigo" },
+        otra: { nombre: "¿Qué más pudo pasar?", texto: "Quizá lo leyó en la junta y no pudo contestar" },
+        texto: "Antes me la creía muchísimo. Ahora, poquito.",
+      }],
+      bandeja: "¿Cómo quedó la idea?",
+      nota: "No siempre baja. A veces descubres algo que sí hay que hablar.",
+      boton: "Ahora, mi caso",
       siguiente: "caso",
     },
     caso: {
@@ -169,7 +188,7 @@ export const SEMILLA_TCC10 = {
       bandeja: "¿No sabes qué escribir? Toca una idea",
       ideas: ["No le importo", "Ya no me quiere", "Todo lo hago yo"],
       otra: "+ Escribir la mía",
-      fuerza: "¿Qué tan fuerte la sientes?",
+      fuerza: "¿Qué tanto te la crees?", // APROBADO 27 dic 2026
       ...ESCALA,
       privado: SOLO_TU,
       boton: "Investigar mi idea",
@@ -222,7 +241,7 @@ export const SEMILLA_TCC10 = {
       pieza: "cierre",
       titulo: "Cierra tu caso",
       subtitulo: ["Ya juntaste pistas y otras explicaciones.", "Vuelve a mirar tu primera idea."],
-      fuerza: "¿Qué tan fuerte la sientes ahora?",
+      fuerza: "¿Qué tanto te la crees ahora?", // APROBADO 27 dic 2026
       ...ESCALA,
       antes: "Antes marcaste {n}",
       bandeja: "¿Qué crees que fue?",
